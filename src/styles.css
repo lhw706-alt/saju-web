@@ -4050,3 +4050,12 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .pair-art { width: 56px; height: 56px; margin: 2px 0 4px; }
 .pair-seal { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line); font-family: var(--serif); font-size: 26px; color: var(--text); }
 .book-hero, .intro-dosa, .day-dosa { display: block; width: 120px !important; height: 120px !important; margin-left: auto; margin-right: auto; border-radius: 50%; overflow: hidden; filter: none; }
+
+/* 2026-12-03 풀이 전 추가 질문·이름 궁합 입력(도사 창 안) */
+.ask-step .ask-q + .ask-q { margin-top: 18px; }
+.ask-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-choices .step-choice { flex: 0 0 auto; min-height: 40px; padding: 8px 14px; font-size: 15px; }
+.name-ask .step-q { margin-top: 16px; font-size: 17px; }
+.name-ask .step-q:first-of-type { margin-top: 4px; }
+.name-ask-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.dtalk .name-ask-note { color: rgba(255, 255, 255, 0.6); }

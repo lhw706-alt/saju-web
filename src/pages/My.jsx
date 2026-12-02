@@ -30,7 +30,7 @@ const MY_TABS = [
   { id: 'records', label: '풀이 기록', to: '/my/records' },
   { id: 'badges', label: '내 배지', to: '/my/badges' },
   { id: 'payments', label: '결제 내역', to: '/my/payments' }, // 2026-12-02 '복채' 탭 대신
-  { id: 'charms', label: '부적 도감', to: '/my/charms' },
+  // { id: 'charms', label: '부적 도감', to: '/my/charms' }, // 2026-12-03 천동이 시절 페이지 닫음
   { id: 'support', label: '고객센터', to: '/my/support' },
 ];
 const INQ_TYPES = { site: '이용 문의', error: '풀이·계산 오류 신고', ad: '제휴·광고 제안', etc: '기타' };

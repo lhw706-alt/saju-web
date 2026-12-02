@@ -16,6 +16,7 @@ import StoryReport from '../components/StoryReport.jsx';
 import DosaStage from '../components/DosaStage.jsx';
 import StepForm from '../components/StepForm.jsx';
 import AskStep from '../components/AskStep.jsx';
+import NameAskForm from '../components/NameAskForm.jsx';
 import { ASKS } from '../lib/asks.js';
 import { saveInput, markFresh } from '../lib/storage.js';
 import { guestCanView, markGuestView } from '../lib/history.js';
@@ -109,7 +110,7 @@ export default function Story() {
   const begin = () => {
     trackEvent('story_cta', { item });
     if (st.startPath) return navigate(st.startPath); // 이름 궁합처럼 생년월일이 필요 없는 풀이
-    saveTopic(st.topic);
+    if (!st.nameForm) saveTopic(st.topic);
     setAsking(true);
   };
   const submitIn = (input) => {
@@ -155,7 +156,16 @@ export default function Story() {
             {dosa.name} <span>{dosa.hanja}</span>
           </p>
           <div className="dtalk-form">
-            {pending ? (
+            {st.nameForm ? (
+              <NameAskForm
+                onSubmit={(info) => {
+                  try {
+                    sessionStorage.setItem('saju:name-input', JSON.stringify(info));
+                  } catch {}
+                  navigate('/name-match?run=1');
+                }}
+              />
+            ) : pending ? (
               <AskStep set={item} onDone={(ask) => finishIn(ask ? { ...pending, ask } : pending)} />
             ) : (
               <StepForm preview askName onSubmit={submitIn} submitLabel="다음" />
@@ -195,7 +205,7 @@ export default function Story() {
 
         {done && (
           <div className="dtalk-asks">
-            <p className="dtalk-honest">{HONEST_NOTE}</p>
+            <p className="dtalk-honest">{st.nameForm ? HONEST_NOTE.replace('여덟 글자에', '이름 소리에') : HONEST_NOTE}</p>
             <button type="button" className="dstory-cta" onClick={begin}>
               {st.startCta || st.cta}
             </button>

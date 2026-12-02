@@ -43,13 +43,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/fortune" element={<Home />} />
-          <Route path="/classic" element={<Classic />} /> {/* 예전 메인 — 관리자 보관용 (2026-12-02) */}
-          <Route path="/charms" element={<CharmBook />} />
+          <Route path="/classic" element={<Navigate to="/" replace />} /> {/* 2026-12-03 천동이 시절 페이지 닫음 */}
+          <Route path="/charms" element={<Navigate to="/" replace />} />
           <Route path="/match/:token" element={<MatchInvite />} />
           <Route path="/start" element={<Start />} />
           <Route path="/story/:item" element={<Story />} /> {/* 이야기 맛보기 (2026-12-02) */}
           <Route path="/result" element={<Result />} />
-          <Route path="/lucky" element={<Lucky />} />
+          <Route path="/lucky" element={<Navigate to="/" replace />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/newyear" element={<NewYear />} />
@@ -57,10 +57,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/tti" element={<Tti />} />
           <Route path="/iljoo" element={<Iljoo />} />
           <Route path="/name-match" element={<NameMatch />} />
-          <Route path="/wish" element={<Wish />} />
+          <Route path="/wish" element={<Navigate to="/" replace />} />
           {/* 별마루 임시 비활성화 (2026-12-03 사용자 지시) — 다시 열려면 element 를 <Byeolmaru /> 로, contents.js status live */}
           <Route path="/byeolmaru" element={BYEOLMARU_ON ? <Byeolmaru /> : <Navigate to="/" replace />} />
-          <Route path="/talisman" element={<Talisman />} />
+          <Route path="/talisman" element={<Navigate to="/" replace />} />
           <Route path="/tarot" element={<Tarot />} />
           <Route path="/dosa/:id" element={<DosaPage />} />
           {/* 2026-12-02 충전 화면을 없앰 → 결제 내역으로 */}

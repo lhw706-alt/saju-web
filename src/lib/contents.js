@@ -47,12 +47,12 @@ export const CONTENTS = [
   { id: 'namematch', group: 'saju', title: '이름 궁합', desc: '이름 두 개로 알아보는 우리 사이의 케미', glyph: '緣', el: 'wood', status: 'live', path: '/name-match', hook: '이름으로 보는 우리 사이' },
 
   { id: 'byeolmaru', group: 'luck', title: '별마루', desc: '밤하늘 마당을 걸으며 별을 헤아리고 쉬어 가기', glyph: '星', el: 'water', status: 'off', path: '/byeolmaru', feature: true, hook: '밤하늘 마당에서 쉬어 가기' },
-  { id: 'number', group: 'luck', title: '행운의 번호', desc: '천둥도사가 하루 한 번 뽑아 주는 6개의 숫자', glyph: '數', el: 'water', status: 'live', path: '/lucky', hook: '오늘의 숫자 여섯 개' },
+  { id: 'number', group: 'luck', title: '행운의 번호', desc: '천둥도사가 하루 한 번 뽑아 주는 6개의 숫자', glyph: '數', el: 'water', status: 'off', path: '/lucky', hook: '오늘의 숫자 여섯 개' },
   { id: 'blessing', group: 'luck', title: '천생복덕운', desc: '타고난 복을 활용하는 방법', glyph: '福', el: 'earth', status: 'soon' },
   { id: 'moving', group: 'luck', title: '이사택일', desc: '한눈에 보는 이사하기 좋은 날', glyph: '移', el: 'wood', status: 'soon' },
   { id: 'grow', group: 'luck', title: '천동이 키우기', desc: '매일 할 일로 기운을 모아 천동이를 깨워요', glyph: '育', el: 'earth', status: 'off', path: '/my/grow', hook: '천동이를 깨워 볼까' }, // 2026-11-19 리텐션 ② — 2026-12-03 천동이 캐릭터를 빼며 숨김
-  { id: 'wish', group: 'luck', title: '소원 빌기', desc: '소원을 하늘에 띄우고 서로 응원하기', glyph: '願', el: 'water', status: 'live', path: '/wish', hook: '하늘에 띄우는 내 소원' },
-  { id: 'charm', group: 'luck', title: '행운의 부적', desc: '지금 나에게 필요한 행운을 펼치기', glyph: '符', el: 'fire', status: 'live', path: '/talisman', hook: '지금 필요한 행운은' },
+  { id: 'wish', group: 'luck', title: '소원 빌기', desc: '소원을 하늘에 띄우고 서로 응원하기', glyph: '願', el: 'water', status: 'off', path: '/wish', hook: '하늘에 띄우는 내 소원' },
+  { id: 'charm', group: 'luck', title: '행운의 부적', desc: '지금 나에게 필요한 행운을 펼치기', glyph: '符', el: 'fire', status: 'off', path: '/talisman', hook: '지금 필요한 행운은' },
   { id: 'sal', group: 'luck', title: '살풀이', desc: '원국의 살(煞), 겁내지 않고 이해하기', glyph: '解', el: 'metal', status: 'hold' },
 
   { id: 'ask', group: 'fortune', title: '천둥도사에게 묻기', desc: '내 사주로 궁금한 걸 물어봐요', glyph: '問', el: 'water', status: 'soon' },

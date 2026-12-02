@@ -368,7 +368,7 @@ STORIES_BY_ITEM.namematch = {
   topic: 'namematch',
   title: '이름 궁합',
   startCta: '홍선 도령에게 이름 궁합 보기',
-  startPath: '/name-match?go=1',
+  nameForm: true, // 2026-12-03: 대화 창 안에서 이름 입력 → /name-match?run=1 로 바로 분석
   intro: ['오, 이름 두 개 들고 왔구나. 얼굴에 다 쓰여 있어요.', '생년월일 몰라도 돼요. 이름 소리만으로도 둘 사이 결이 꽤 보이거든요.', '당신 이름이랑 그 사람 이름, 부채 위에 올려 봐요.'],
   beats: () => [],
 };

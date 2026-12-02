@@ -106,7 +106,7 @@ export default function NameMatch() {
   const navigate = useNavigate();
   const { auth, openLogin } = useOutletContext();
   // ?go=1 = 홍선 도령 맞이(/story/namematch)를 지나 왔으면 소개 없이 바로 입력 (2026-12-03)
-  const [phase, setPhase] = useState(() => (new URLSearchParams(window.location.search).get('go') ? 'form' : 'intro')); // intro | form | analyzing | result
+  const [phase, setPhase] = useState(() => { const q = new URLSearchParams(window.location.search); return q.get('run') ? 'wait' : q.get('go') ? 'form' : 'intro'; }); // intro | form | analyzing | result
   const [me, setMe] = useState('');
   const [partner, setPartner] = useState('');
   const [relation, setRelation] = useState('');
@@ -116,8 +116,27 @@ export default function NameMatch() {
   const [minDone, setMinDone] = useState(false);
   const ctrlRef = useRef(null);
   const topRef = useRef(null);
+  const runRef = useRef(false);
 
   useEffect(() => () => ctrlRef.current?.abort(), []);
+  // 홍선 도령 대화 창에서 이름을 받아 왔으면 바로 분석 (2026-12-03)
+  useEffect(() => {
+    if (!auth.ready || runRef.current || !new URLSearchParams(window.location.search).get('run')) return;
+    runRef.current = true; // 개발 모드(StrictMode)에서 두 번 돌지 않게
+    let info = null;
+    try {
+      info = JSON.parse(sessionStorage.getItem('saju:name-input') || 'null');
+      sessionStorage.removeItem('saju:name-input');
+    } catch {}
+    if (info?.me && info?.partner && info?.relation) {
+      setMe(info.me);
+      setPartner(info.partner);
+      setRelation(info.relation);
+      setPhase('form'); // 비회원 제한에 걸리면 입력 화면에 남음
+      start(info);
+    } else setPhase('form');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.ready]);
   const ok = nameOk(me) && nameOk(partner) && !!relation;
 
   const run = async (ids, info) => {
@@ -139,14 +158,14 @@ export default function NameMatch() {
     );
   };
 
-  const start = () => {
-    if (!ok) return;
-    const info = { me: cleanName(me), partner: cleanName(partner), relation };
+  const start = (given) => {
+    if (!given && !ok) return;
+    const info = given || { me: cleanName(me), partner: cleanName(partner), relation };
     const key = nameKey(info.me, info.partner, info.relation);
     if (!auth.user) {
       if (!guestCanView(key)) {
         trackEvent('guest_limit', { from: 'name_match' });
-        openLogin('천둥도사가 기운을 아끼는 중이에요. 로그인하면 이름 궁합을 계속 볼 수 있어요.');
+        openLogin('홍선 도령이 기운을 아끼는 중이에요. 로그인하면 이름 궁합을 계속 볼 수 있어요.');
         return;
       }
       markGuestView(key);
@@ -232,7 +251,7 @@ export default function NameMatch() {
             이름만으로 알아보는
             <br />두 사람의 궁합
           </h1>
-          <p className="nm-lead">우리는 얼마나 잘 맞을까? 이름 속 소리에 숨겨진 두 사람의 케미를 천둥도사가 풀어 드려요.</p>
+          <p className="nm-lead">우리는 얼마나 잘 맞을까? 이름 속 소리에 숨겨진 두 사람의 케미를 홍선 도령이 풀어 드려요.</p>
           <Stage />
           <LiquidMetalButton
             label="우리의 궁합 확인하기"
