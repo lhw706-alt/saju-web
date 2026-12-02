@@ -9,6 +9,7 @@ import { DOSAS, dosaById, dosaOfItem } from '../lib/dosas.js';
 import { DosaArt, DosaCard, DosaPortrait, ItemRows } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
 import DosaTalk from '../components/DosaTalk.jsx';
+import MenuIcon from '../components/MenuIcon.jsx';
 import { trackEvent } from '../lib/analytics.js';
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -283,10 +284,15 @@ export default function Home() {
 
       {showFun && (
         <Sec id="sec-fun" anchor="luck" seal="樂" title="잠깐 쉬어 가는 놀이">
-          <ul className="hrow is-wide">
-            {FUN_ITEMS.map((id) => (
-              <li key={id}>
-                <DosaCard c={contentById(id)} variant="wide" onOpen={(x) => openContent(x, 'fun')} />
+          {/* 놀이는 한 영역에 칸으로 묶음 (2026-12-02 사용자 지시) — 그림 없는 색·한자 배너 대신 선 아이콘 */}
+          <ul className="hfun">
+            {FUN_ITEMS.map(contentById).filter(Boolean).map((c) => (
+              <li key={c.id}>
+                <button type="button" id={`card-${c.id}`} className={c.status !== 'live' ? 'is-soon' : ''} onClick={() => openContent(c, 'fun')}>
+                  <MenuIcon id={c.id} className="hfun-ic" />
+                  <strong>{c.title}</strong>
+                  <span>{c.status !== 'live' ? '준비중이에요' : c.hook || c.desc}</span>
+                </button>
               </li>
             ))}
           </ul>

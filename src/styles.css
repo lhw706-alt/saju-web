@@ -3453,3 +3453,17 @@ html:has(.dtalk), body:has(.dtalk) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .dtalk, .dtalk-art img, .dtalk-asks li, .dtalk-next { animation: none; } }
 .dtalk-art { height: 66%; }
 .dtalk-art img { object-position: 50% 10%; }
+
+/* 3차 (2026-12-02 사용자 지시): 목록 앞 한자 동그라미 → 뜻이 보이는 선 아이콘, 놀이는 한 영역 칸 묶음 */
+.hcur-row { grid-template-columns: 24px 1fr auto; gap: 12px; }
+.hcur-ic { width: 22px; height: 22px; color: var(--text-2); }
+.hfun { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0; padding: 4px 14px; list-style: none; border-radius: 18px; background: var(--soft); }
+.hfun > li { border-top: 1px solid var(--line-soft); }
+.hfun > li:nth-child(-n + 2) { border-top: 0; }
+.hfun > li:nth-child(odd) { border-right: 1px solid var(--line-soft); }
+.hfun button { display: grid; justify-items: start; gap: 4px; width: 100%; height: 100%; padding: 16px 12px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hfun button:active { opacity: 0.7; }
+.hfun button.is-soon { opacity: 0.5; }
+.hfun-ic { width: 24px; height: 24px; margin-bottom: 4px; color: var(--text-2); }
+.hfun strong { font-size: 15px; font-weight: 600; color: var(--text-strong); }
+.hfun span { font-size: 13px; line-height: 1.4; color: var(--muted); word-break: keep-all; }
