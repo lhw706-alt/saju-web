@@ -12,6 +12,7 @@ import { ELEMENT_KO } from '../lib/saju.js';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
 import PayButton from './PayButton.jsx';
+import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
 
 const Check = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -56,23 +57,33 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
   const [payVisible, setPayVisible] = useState(false);
   const inp = chart.input;
   const bookUrl = `/result?v=book&t=${item}`;
+  const cta = st.cta || `${st.book.title} 받기`;
+  // 입력을 마치고 맛보기로 넘어올 때 '읽는 중' 화면 한 번 (2026-12-02 사용자 지시)
+  const aKey = analyzedKey(item, inp);
+  const [reading, setReading] = useState(() => !wasAnalyzed(aKey));
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+  }, [reading]);
   useEffect(() => {
     const el = payRef.current;
     if (!el || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(([e]) => setPayVisible(e.isIntersecting), { threshold: 0.15 });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [reading]);
 
   const toPay = (from = 'sticky') => {
     trackEvent('story_book', { item, from });
     payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const hideTo = () => toPay('blur');
+
+  if (reading) return (
+    <div className="srep" style={{ '--ring': dosa.tone[0], '--ring-deep': dosa.tone[1] }}>
+      <StoryAnalyze item={item} f={f} dosa={dosa} storeKey={aKey} onDone={() => setReading(false)} />
+    </div>
+  );
 
   return (
     <div className="srep" style={{ '--ring': dosa.tone[0], '--ring-deep': dosa.tone[1] }}>
@@ -239,10 +250,10 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
           <PayButton
             order={{ kind: 'product', item, input, returnTo: bookUrl }}
             won={won}
-            label={`${st.book.title} 받기`}
+            label={cta}
             member={member}
             openLogin={openLogin}
-            loginReason={`${st.book.title}는 로그인한 뒤 결제할 수 있어요.`}
+            loginReason={`로그인하면 ${st.book.title}를 무료로 받아 마이페이지에 보관할 수 있어요.`}
             onOwned={() => navigate(bookUrl)}
             onBefore={() => trackEvent('story_book', { item, from: 'pay' })}
             className="srep-paybtn"
@@ -256,7 +267,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
 
       <div className={`srep-sticky${payVisible ? ' is-hidden' : ''}`}>
         <button type="button" onClick={() => toPay()}>
-          {st.book.title} 받기
+          {cta}
         </button>
       </div>
     </div>

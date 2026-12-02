@@ -3638,3 +3638,26 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .srep-pkg-total { margin-left: auto; font-size: 13px; font-weight: 500; color: #7a756e; }
 .srep-pkg-tx { flex: 1; min-width: 0; }
 .srep-pkg-len { flex: none; margin-top: 2px; font-size: 13px; color: #8f8a83; white-space: nowrap; }
+
+/* 이야기 '읽는 중' 화면 (2026-12-02) — 레포트와 같은 먹 바탕, 얇은 숫자·가는 막대·선 아이콘 */
+.sana { display: grid; place-items: center; min-height: 100dvh; padding: 32px 24px calc(40px + env(safe-area-inset-bottom)); }
+.sana-in { width: 100%; max-width: 380px; }
+.sana-who { display: flex; align-items: center; gap: 10px; margin: 0 0 34px; font-size: 14px; color: var(--srep-sub); letter-spacing: -0.01em; }
+.sana-who img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--ring), 0 0 0 4px rgba(255, 255, 255, 0.06); }
+.sana-pct { margin: 0; font-family: var(--font, inherit); font-size: 68px; font-weight: 300; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: #f5efe5; }
+.sana-pct span { margin-left: 4px; font-size: 26px; font-weight: 400; color: color-mix(in srgb, var(--ring) 70%, #f5efe5); }
+.sana-bar { position: relative; height: 3px; margin: 22px 0 30px; border-radius: 3px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+.sana-bar i { position: absolute; inset: 0; transform-origin: left; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--ring) 70%, #fff), var(--ring)); transition: transform 0.2s linear; }
+.sana-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.sana-list li { display: flex; align-items: center; gap: 12px; min-height: 46px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 15px; letter-spacing: -0.01em; animation: sana-in 0.38s ease both; }
+.sana-list li.is-done { color: rgba(236, 230, 220, 0.5); }
+.sana-list li.is-done .sana-ic { color: color-mix(in srgb, var(--ring) 75%, #fff); }
+.sana-list li.is-now { color: #f5efe5; font-weight: 500; }
+.sana-list b { font-weight: 600; color: #f5efe5; }
+.sana-ic { display: grid; place-items: center; flex: none; width: 20px; height: 20px; }
+.sana-spin { width: 16px; height: 16px; border-radius: 50%; border: 1.6px solid rgba(255, 255, 255, 0.16); border-top-color: var(--ring); animation: sana-spin 0.8s linear infinite; }
+.sana-tx { min-width: 0; }
+.sana-skip { display: block; margin: 30px auto 0; padding: 8px 12px; border: 0; background: none; font-size: 13px; color: rgba(236, 230, 220, 0.45); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@keyframes sana-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sana-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sana-list li { animation: none; } .sana-spin { animation-duration: 2.4s; } }

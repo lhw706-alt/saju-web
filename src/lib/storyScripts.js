@@ -287,6 +287,7 @@ export const STORIES_BY_ITEM = {
     beats: loveBeats,
     report: loveReport,
     head: '연애 사주 풀이',
+    cta: '반복되는 연애 패턴 끊어 내기',
     book: { title: '연애 사주 풀이 책', points: CHAPTERS.love },
   },
   reunion: {
@@ -298,6 +299,7 @@ export const STORIES_BY_ITEM = {
     beats: reunionBeats,
     report: reunionReport,
     head: '재회 사주 풀이',
+    cta: '끊어진 인연 다시 붙잡아 보기',
     book: { title: '재회 사주 풀이 책', points: CHAPTERS.reunion },
   },
 };
