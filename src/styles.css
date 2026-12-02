@@ -3994,3 +3994,13 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .hbf-img.is-fit img { object-fit: fill; }
 .hbf-img.is-crop img { object-fit: cover; }
 .hbf-img.is-fit::before, .hbf-img.is-crop::before { display: none; }
+
+/* 하단 탭 화이트 (2026-12-03 사용자 지시: 흰 캡슐, 아이콘 크게, 아이콘 위·글자 아래) */
+.bnav { background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(25, 23, 21, 0.06); box-shadow: 0 14px 34px -12px rgba(25, 23, 21, 0.22), 0 2px 8px rgba(25, 23, 21, 0.06); padding: 5px; border-radius: 26px; }
+.bnav a, .bnav button { flex-direction: column; gap: 3px; min-height: 58px; padding: 0; border-radius: 20px; color: rgba(25, 23, 21, 0.42); }
+.bnav a:hover, .bnav button:hover { color: rgba(25, 23, 21, 0.7); }
+.bnav-ic { width: 27px; height: 27px; }
+.bnav .bnav-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 12px; font-weight: 500; color: inherit; letter-spacing: -0.01em; }
+.bnav .on, .bnav .on .bnav-ic, .bnav .on .bnav-label { color: #191715; }
+.bnav .on .bnav-label { font-weight: 600; animation: none; }
+.bnav-pill { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 20px; background: #f4f1ea; box-shadow: none; }
