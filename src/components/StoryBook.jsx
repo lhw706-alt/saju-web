@@ -13,6 +13,7 @@ import { trackEvent } from '../lib/analytics.js';
 import { sendKakao } from '../lib/share.js';
 import { forServer, myName, nameDeep, withName } from '../lib/callName.js';
 import { showAlert } from './ConfirmHost.jsx';
+import ReviewForm from './ReviewForm.jsx';
 
 // 책 아래 버튼: PDF 저장 · 카카오톡으로 보내기(내게 보내기 등 — 링크는 마이페이지 책) · 마이페이지에서 보기
 export function BookActions({ item, link }) {
@@ -51,6 +52,7 @@ export function BookActions({ item, link }) {
         )}
       </div>
       <p>{onMy ? '' : '모든 장이 나온 뒤에 저장해 주세요. '}저장 창이 뜨면 ‘PDF로 저장’을 고르면 돼요. 휴대폰은 공유 → 인쇄에서 PDF로 저장할 수 있어요. 카카오톡에서 ‘나와의 채팅’으로 보내 두면 링크를 눌러 언제든 다시 열 수 있어요(로그인 필요). 이 책은 마이페이지 › 풀이 기록에 계속 남아요.</p>
+      <ReviewForm item={item} />
     </div>
   );
 }

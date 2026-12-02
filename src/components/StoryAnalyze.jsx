@@ -6,6 +6,7 @@ import { ELEMENT_KO } from '../lib/saju.js';
 import { GROUP_NAME, topGroup } from '../lib/storyLong.js';
 import { portraitSrc } from '../lib/dosas.js';
 import { myName } from '../lib/callName.js';
+import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
 
 const STEP_MS = 640;
 
@@ -31,7 +32,16 @@ function steps(item, f) {
     { doing: '앞으로 12달 흐름 겹쳐 보는 중', done: <>앞으로 <b>12달</b>의 흐름을 계산했어요</> },
     { doing: '풀이 정리하는 중', done: <>풀이를 다 정리했어요</> },
   ];
-  return [...head, ...(item === 'reunion' ? reunion : love), ...tail];
+  // 다른 도사 풀이 (2026-12-02): 대본의 달 이름으로
+  const st = STORIES_BY_ITEM[item];
+  const other = st?.months
+    ? [
+        { doing: `${st.title} 쪽 기운 살피는 중`, done: <><b>{st.title}</b>에서 드러나는 성향을 읽었어요</> },
+        { doing: `${st.months.goodLabel} 찾는 중`, done: <>앞으로 1년 중 <b>{st.months.goodLabel}</b>을 찾았어요</> },
+        { doing: `${st.months.careLabel} 찾는 중`, done: <><b>{st.months.careLabel}</b>도 짚어 뒀어요</> },
+      ]
+    : null;
+  return [...head, ...(item === 'reunion' ? reunion : item === 'love' ? love : other || love), ...tail];
 }
 
 const Done = () => (
@@ -91,7 +101,7 @@ export default function StoryAnalyze({ item, f, dosa, storeKey, onDone }) {
       <div className="sana-in">
         <p className="sana-who">
           <img src={portraitSrc(dosa, 'face')} alt="" decoding="async" />
-          {dosa.name}이 {myName() ? `${myName()}님` : '당신'}의 사주를 읽고 있어요
+          {dosa.name}{(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} {myName() ? `${myName()}님` : '당신'}의 사주를 읽고 있어요
         </p>
         <p className="sana-pct">
           {shown}

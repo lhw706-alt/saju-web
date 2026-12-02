@@ -2,13 +2,16 @@
 // 상단 고정 탭(GNB)은 Layout 이 그림 — 여기서는 주소 ?c=메뉴 를 읽어 그 묶음만 보여 줌.
 // 위에서부터(전체): 큰 배너(넘기기) → 혹시 내 얘기? → 뭘 볼지 모르겠다면 → 맛보기 무료 → 고민 묶음들 → 하루 운세(가로 배너) → 놀이(가로 배너)
 // 문구·도사 이름은 참고 사이트(cheongimun.com)와 겹치지 않게 (2026-12-02 사용자 지시)
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CONTENTS, MENU, SECTIONS, HOME_SECTIONS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
 import { DOSAS, dosaById, dosaOfItem, productArtSrc } from '../lib/dosas.js';
 import { DosaArt, DosaCard, DosaPortrait, ItemRows } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
 import DosaTalk from '../components/DosaTalk.jsx';
+import ReviewStrip from '../components/ReviewStrip.jsx';
+import { recentStories } from '../lib/recentStory.js';
+import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
 import MenuIcon from '../components/MenuIcon.jsx';
 import { trackEvent } from '../lib/analytics.js';
 
@@ -61,6 +64,30 @@ function Banner({ onOpen }) {
 
 // 오늘의 일진 — 오늘(KST) 일주. 상자·검은 칸·알약 버튼 없이 위아래 얇은 줄과 글자 계층만 (2026-12-02 사용자 지시 'AI 티' 빼기)
 // lunar 계산은 따로 불러옴(메인 묶음을 가볍게)
+// 최근 본 이야기 이어 보기 (2026-12-02 UX: 자이가르닉 효과 · 제이콥의 법칙 — 다른 앱의 '이어 보기'와 같은 모양)
+function RecentStories() {
+  const [list] = useState(() => recentStories().filter((x) => STORIES_BY_ITEM[x.item]));
+  if (!list.length) return null;
+  return (
+    <nav className="hrecent" aria-label="최근 본 이야기">
+      <span className="hrecent-h">최근 본 이야기</span>
+      <ul>
+        {list.map((x) => {
+          const d = dosaOfItem(x.item);
+          return (
+            <li key={x.item}>
+              <Link to={`/story/${x.item}`} onClick={() => trackEvent('recent_story', { item: x.item })}>
+                {d && <DosaPortrait dosa={d} size="thumb" />}
+                {STORIES_BY_ITEM[x.item].title}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 function TodayIljin({ onOpen }) {
   const [t, setT] = useState(null);
   useEffect(() => {
@@ -229,10 +256,14 @@ export default function Home() {
           {/* 2026-12-02 사용자 지시: 맨 위는 큰 도사 그림 배너, 그 아래부터 고민별 섹션 */}
           <Banner onOpen={openContent} />
           <TodayIljin onOpen={() => openContent(contentById('today'), 'iljin')} />
+          <RecentStories />
 
-          {HOME_SECTIONS.map((s) => {
+          {HOME_SECTIONS.map((s, i) => {
             const d = s.dosa ? dosaById(s.dosa) : null;
             return (
+              <Fragment key={s.id}>
+              {/* 후기는 고민 섹션 두 개를 본 뒤 (실제 후기 3개 이상일 때만) */}
+              {i === 2 && <ReviewStrip Sec={Sec} />}
               <Sec key={s.id} id={s.id} anchor={s.anchor} seal={s.seal} title={s.title} sub={s.sub} dosa={d}>
                 <ul className={`hrow${s.wide ? ' is-wide' : ''}`}>
                   {s.items.map(contentById).filter(Boolean).map((c) => (
@@ -242,6 +273,7 @@ export default function Home() {
                   ))}
                 </ul>
               </Sec>
+              </Fragment>
             );
           })}
 

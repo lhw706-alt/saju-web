@@ -33,6 +33,8 @@ import { pollOf, kstDate } from '../../src/lib/poll.js';
 import { BADGES } from '../../src/lib/badges.js';
 import { productById, PAID_ITEMS, cosmeticById, cosmeticsAt, wishWon, ORDER_STATUS } from '../../src/lib/products.js';
 import { levelOf } from '../../src/lib/grow.js';
+import { reviewProblem, maskNick } from '../../src/lib/review.js';
+import { STORIES_BY_ITEM } from '../../src/lib/storyScripts.js';
 import { smsEnv, sendSms } from '../lib/sms.mjs';
 import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets } from '../lib/purchases.mjs';
 import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId } from '../lib/checkout.mjs';
@@ -902,6 +904,74 @@ export default async (req, context) => {
   // 목록: GET /api/wish?sort=new|hot&cat= (공개·숨김 아닌 것, 최대 120개) · 내 소원: GET /api/wish?mine=1
   // 쓰기: POST /api/wish {text, cat, pub} (회원, 하루 3개) · POST /api/wish/cheer {id} (회원, 소원마다 1번, 내 소원도 가능)
   //       POST /api/wish/done {id, done} · POST /api/wish/report {id} · DELETE /api/wish?id= (본인)
+  // ── 풀이 후기 (2026-12-02) — 풀이 책을 실제로 받은 회원만, 풀이마다 한 개(다시 쓰면 바뀜) ──
+  // Blobs 'reviews': 'v/<id>' = { id, uid, item, stars, text, nick, createdAt, hidden }, 'u/<회원번호>/<item>' = id
+  // GET /api/review?item=&limit= (공개) · GET /api/review?mine=1 · POST /api/review {item, stars, text} · DELETE /api/review?item=
+  // 관리자: POST /api/admin/reviews {} 목록 · {id, hidden} 숨기기/보이기
+  if (path === '/api/review' || path === '/api/admin/reviews') {
+    const rv = getStore({ name: 'reviews', consistency: 'strong' });
+    const loadAll = async () => {
+      const { blobs } = await rv.list({ prefix: 'v/' });
+      const keys = blobs.map((b) => b.key).sort().slice(0, 300); // id 가 시간 역순이라 키 순 = 최신순
+      return (await Promise.all(keys.map((k) => rv.get(k, { type: 'json' }).catch(() => null)))).filter(Boolean);
+    };
+    const out = (r) => ({ id: r.id, item: r.item, stars: r.stars, text: r.text, nick: maskNick(r.nick), createdAt: r.createdAt });
+    if (path === '/api/admin/reviews') {
+      if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+      const bad = adminAuth(req, ip);
+      if (bad) return json({ error: bad.error }, bad.status);
+      const body = await readJson();
+      if (body?.id) {
+        const r = await rv.get(`v/${String(body.id).replace(/[^a-z0-9-]/g, '')}`, { type: 'json' }).catch(() => null);
+        if (!r) return json({ error: '후기를 찾지 못했어요.' }, 404);
+        r.hidden = body.hidden !== false;
+        await rv.setJSON(`v/${r.id}`, r);
+      }
+      return json({ reviews: (await loadAll()).map((r) => ({ ...out(r), fullNick: r.nick, uid: r.uid, hidden: !!r.hidden })) });
+    }
+    const s = secret ? verify(cookies(req)[SESSION], secret) : null;
+    if (req.method === 'GET') {
+      if (url.searchParams.get('mine')) {
+        if (!s) return json({ error: '로그인이 필요해요.', login: true }, 401);
+        const { blobs } = await rv.list({ prefix: `u/${s.sub}/` });
+        const mine = await Promise.all(blobs.map(async (b) => rv.get(`v/${await rv.get(b.key)}`, { type: 'json' }).catch(() => null)));
+        return json({ reviews: mine.filter(Boolean).map(out) });
+      }
+      const item = url.searchParams.get('item');
+      const limit = Math.min(40, Math.max(1, Number(url.searchParams.get('limit')) || 20));
+      const shown = (await loadAll()).filter((r) => !r.hidden && (!item || r.item === item));
+      const avg = shown.length ? Math.round((shown.reduce((a, r) => a + r.stars, 0) / shown.length) * 10) / 10 : null;
+      return new Response(JSON.stringify({ count: shown.length, avg, reviews: shown.slice(0, limit).map(out) }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'netlify-cdn-cache-control': 'public, s-maxage=60' } });
+    }
+    if (!s) return json({ error: '로그인이 필요해요.', login: true }, 401);
+    if (wishLimited(s.sub) || wishLimited(ip)) return json({ error: '요청이 많아요. 잠시 뒤 다시 시도해 주세요.' }, 429);
+    const body = req.method === 'POST' ? await readJson() : null;
+    const item = req.method === 'DELETE' ? url.searchParams.get('item') : body?.item;
+    if (!STORIES_BY_ITEM[item]) return json({ error: '어느 풀이의 후기인지 알 수 없어요.' }, 400);
+    const idx = `u/${s.sub}/${item}`;
+    const prevId = await rv.get(idx);
+    if (req.method === 'DELETE') {
+      if (prevId) await Promise.all([rv.delete(`v/${prevId}`), rv.delete(idx)]);
+      return json({ ok: true });
+    }
+    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    const stars = Number(body?.stars);
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) return json({ error: '별점을 골라 주세요.' }, 400);
+    const text = String(body?.text || '').trim();
+    const problem = reviewProblem(text);
+    if (problem) return json({ error: problem }, 400);
+    // 풀이 책을 실제로 받은 사람만 (풀이 기록에 그 종류가 있어야 함)
+    const recs = await listRecords(s.sub, 200).catch(() => []);
+    if (!recs.some((r) => r.kind === item)) return json({ error: '풀이 책을 받은 뒤에 후기를 남길 수 있어요.' }, 403);
+    const user = await users().get(s.sub, { type: 'json' }).catch(() => null);
+    const id = prevId || `${(9e15 - Date.now()).toString(36)}-${randomBytes(3).toString('hex')}`;
+    const prev = prevId ? await rv.get(`v/${prevId}`, { type: 'json' }).catch(() => null) : null;
+    const r = { id, uid: s.sub, item, stars, text, nick: user?.displayNick || '회원', createdAt: prev?.createdAt || new Date().toISOString(), ...(prev ? { editedAt: new Date().toISOString() } : {}), hidden: !!prev?.hidden };
+    await rv.setJSON(`v/${id}`, r);
+    await rv.set(idx, id);
+    return json({ ok: true, review: out(r) });
+  }
+
   if (path === '/api/wish' || path.startsWith('/api/wish/')) {
     const ws = getStore({ name: 'wishes', consistency: 'strong' });
     const s = secret ? verify(cookies(req)[SESSION], secret) : null;
@@ -1119,6 +1189,9 @@ export default async (req, context) => {
       const wishes = getStore({ name: 'wishes', consistency: 'strong' });
       const { blobs: wk } = await wishes.list({ prefix: `u/${s.sub}/` });
       await Promise.all(wk.flatMap((b) => [wishes.delete(b.key), wishes.delete(`w/${b.key.split('/')[2]}`)]));
+      const rvs = getStore({ name: 'reviews', consistency: 'strong' }); // 풀이 후기 (2026-12-02)
+      const { blobs: rk } = await rvs.list({ prefix: `u/${s.sub}/` }).catch(() => ({ blobs: [] }));
+      await Promise.all(rk.map(async (b) => { const id = await rvs.get(b.key); await Promise.all([rvs.delete(b.key), id ? rvs.delete(`v/${id}`) : null]); }));
       const { blobs: gk } = await wishes.list({ prefix: `g/${s.sub}/` }); // 내가 응원한 기록
       await Promise.all(gk.map((b) => wishes.delete(b.key)));
       await getStore({ name: 'visits', consistency: 'strong' }).delete(s.sub).catch(() => {}); // 방문 기록(배지)
@@ -1354,4 +1427,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };

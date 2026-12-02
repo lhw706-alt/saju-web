@@ -6,6 +6,10 @@ import { Link } from 'react-router-dom';
 import Markdown from './Markdown.jsx';
 import { GlossaryProvider } from './Glossary.jsx';
 import Select from './Select.jsx';
+import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
+import { BOOK_PART_IDS } from '../lib/topics.js';
+
+const isBook = (kind) => !!BOOK_PART_IDS[kind];
 import { splitSections } from './NewYearMonthly.jsx';
 import { fmtWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
@@ -22,7 +26,7 @@ const JSON_BLOCK = /```json[\s\S]*?```/g;
 function sectionsOf(r) {
   const p = r.parts || {};
   if (r.kind === 'life') return ['life1', 'life2', 'life3', 'life4'].flatMap((id) => splitSections((p[id] || '').replace(JSON_BLOCK, '')));
-  if (r.kind === 'love' || r.kind === 'reunion') return [r.kind, ...(r.kind === 'love' ? ['lv1', 'lv2', 'lv3', 'lv4', 'lv5'] : ['rn1', 'rn2', 'rn3', 'rn4'])].flatMap((id) => splitSections(p[id] || ''));
+  if (isBook(r.kind)) return [r.kind, ...BOOK_PART_IDS[r.kind]].flatMap((id) => splitSections(p[id] || ''));
   if (r.kind === 'match') return ['match1', 'match2'].flatMap((id) => splitSections((p[id] || '').replace(JSON_BLOCK, '')));
   return [...(p.newyear ? [{ title: '한 해의 흐름', text: p.newyear.replace(JSON_BLOCK, '') }] : []), ...splitSections(p.nym1), ...splitSections(p.nym2)].map((m) => ({ ...m, title: m.title.replace(/^\d{4}년\s*/, '') }));
 }
@@ -47,7 +51,7 @@ function Body({ r }) {
   const cur = secs[Math.min(tab, secs.length - 1)];
   return (
     <div className="rec-body">
-      {(r.kind === 'love' || r.kind === 'reunion') && (
+      {isBook(r.kind) && (
         <Link to={`/my/book/${r.id}`} className="rec-book">
           책으로 보기 · PDF 저장 ›
         </Link>
@@ -101,8 +105,7 @@ export default function PaidRecords() {
     { value: 'newyear', label: '신년운세' },
     { value: 'life', label: '평생 사주' },
     { value: 'match', label: '궁합' },
-    { value: 'love', label: '연애 사주' },
-    { value: 'reunion', label: '재회 사주' },
+    ...Object.entries(STORIES_BY_ITEM).filter(([k]) => (list || []).some((r) => r.kind === k)).map(([k, st]) => ({ value: k, label: st.title })),
     { value: 'tarot', label: '타로' },
   ];
   const shown = (list || []).filter((r) => (who === 'all' || labelOf(r) === who) && (kind === 'all' || r.kind === kind));
@@ -151,7 +154,7 @@ export default function PaidRecords() {
           <ul className="rec-list">
             {shown.map((r) => {
               const on = open === r.id;
-              const title = r.kind === 'tarot' ? `${r.topic}${r.question ? ` — ${r.question}` : ''}` : r.kind === 'life' ? '평생 사주 리포트' : r.kind === 'match' ? '사주 궁합' : r.kind === 'love' ? '연애 사주 풀이 책' : r.kind === 'reunion' ? '재회 사주 풀이 책' : `${r.year}년 신년운세`;
+              const title = r.kind === 'tarot' ? `${r.topic}${r.question ? ` — ${r.question}` : ''}` : r.kind === 'life' ? '평생 사주 리포트' : r.kind === 'match' ? '사주 궁합' : STORIES_BY_ITEM[r.kind] ? `${STORIES_BY_ITEM[r.kind].title} 풀이 책` : `${r.year}년 신년운세`;
               const sub = r.kind === 'tarot' ? `${dateOf(r.at)} · ${r.spread === 3 ? '세 장' : '한 장'} · ${cardsText(r.cards)}` : `${dateOf(r.at)}${r.who ? ` · ${r.who}` : ''}`;
               return (
                 <li key={r.id} className={`rec-item${on ? ' on' : ''}`}>

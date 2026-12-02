@@ -150,6 +150,11 @@ export const BANNERS = [ // 도사마다 한 장 (그림 속 이름 띠가 곧 �
   { item: 'money', kicker: '만석 도령의', title: '재물운' },
   { item: 'tarot', kicker: '별아기 서아의', title: '타로 한 장' },
 ];
+// 이야기 맛보기가 있는 풀이는 카드에서 바로 /story 로 (2026-12-02)
+for (const id of ['health', 'spirit', 'marriage', 'remarry', 'child', 'family', 'money', 'career', 'year', 'month']) {
+  const c = CONTENTS.find((x) => x.id === id);
+  if (c) c.path = `/story/${id}`;
+}
 export const contentById = (id) => CONTENTS.find((c) => c.id === id) || null;
 
 export const SOON_MESSAGE = {

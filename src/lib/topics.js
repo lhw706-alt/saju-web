@@ -1,3 +1,4 @@
+import { STORY_DOMAINS, BOOK_PREFIX } from './stories/index.js';
 // 풀이 주제 (화면과 서버 함수가 함께 사용)
 // year: 'next' 이면 서버가 내년 세운을 기준 연도로 넘긴다 (신년운세).
 export const NEXT_YEAR = new Date().getFullYear() + 1;
@@ -259,7 +260,16 @@ export const BOOK_PARTS = [
   { id: 'rn3', paid: 'reunion', label: '재회 사주 풀이 책 · 3장', focus: '다시 이어지기 쉬운 기운과 시기', format: `${H('3장. 다시 이어지기 쉬운 기운과 시기', ['다시 이어지기 쉬운 기운', '다시 이어지기 어려운 기운', '대운으로 본 큰 흐름', '올해와 내년 세운으로 본 흐름', '연락을 해 볼 때와 기다릴 때'])}\n${BOOK_RULE} 전체 1,600~2,000자.` },
   { id: 'rn4', paid: 'reunion', label: '재회 사주 풀이 책 · 4장', focus: '다시 만난다면, 혹은 놓아준다면', format: `${H('4장. 다시 만난다면, 혹은 놓아준다면', ['다시 만난다면 달라져야 할 태도', '첫 연락에서 지킬 것', '놓아주기로 한다면 마음을 정리하는 법', '다음 인연을 위해 남길 것', '홍선 도령의 마지막 한마디'])}\n${BOOK_RULE} 마지막 한마디는 2~3문장. 전체 1,500~1,900자.` },
 ];
-export const BOOK_PART_IDS = { love: ['lv1', 'lv2', 'lv3', 'lv4', 'lv5'], reunion: ['rn1', 'rn2', 'rn3', 'rn4'] };
+// 다른 도사 풀이 책 (2026-12-02) — 장은 대본(src/lib/stories)의 chapters 에서
+const DOSA_KO = { cheondung: '천둥도사(정통 사주를 맡은 노도사)', wolha: '월하 아씨(결혼·인연을 맡은 아씨)', jaun: '자운 할매(자녀·가족을 맡은 할머니)', heukjeop: '흑접 무녀(마음속 그림자를 비추는 무녀)', cheongmyeong: '청명 선생(한 해의 흐름을 맡은 젊은 학자)', seorin: '서린 천기(시기와 리듬을 읽는 청년)', mansuk: '만석 도령(재물·일을 맡은 청년)' };
+const bookRule = (dosa) => BOOK_RULE.replace('홍선 도령(연애·재회를 맡은 도사)', DOSA_KO[dosa] || '도사');
+const SAFE = { health: ' 질병 이름·진단·치료·약은 말하지 않고 생활 습관과 컨디션으로만 쓴다.', money: ' 투자 종목·코인·매매 시점은 말하지 않는다.', spirit: " 귀신·저주·신살로 겁주지 않고, 부적·굿을 권하지 않는다. '그림자'는 마음속 숨은 면이라는 뜻이다.", child: ' 난임·유산·아이의 병을 예언하지 않고, 아이가 있다고 단정하지 않는다.', remarry: ' 이혼이나 재혼을 장담·예언하지 않는다.' };
+for (const [item, c] of Object.entries(STORY_DOMAINS)) {
+  c.chapters.forEach((ch, i) => {
+    BOOK_PARTS.push({ id: `${BOOK_PREFIX[item]}${i + 1}`, paid: item, label: `${c.title} 풀이 책 · ${i + 1}장`, focus: ch.focus, format: `${H(ch.h, ch.subs)}\n${bookRule(c.dosa)}${SAFE[item] || ''} 전체 1,600~2,000자.` });
+  });
+}
+export const BOOK_PART_IDS = { love: ['lv1', 'lv2', 'lv3', 'lv4', 'lv5'], reunion: ['rn1', 'rn2', 'rn3', 'rn4'], ...Object.fromEntries(Object.entries(STORY_DOMAINS).map(([item, c]) => [item, c.chapters.map((_, i) => `${BOOK_PREFIX[item]}${i + 1}`)])) };
 
 export const topicById = (id) =>
   TOPICS.find((t) => t.id === id) || DAY_TOPICS.find((t) => t.id === id) || REPORT_PARTS.find((t) => t.id === id) || BOOK_PARTS.find((t) => t.id === id) || MATCH_PARTS.find((t) => t.id === id) || NEWYEAR_MONTH_PARTS.find((t) => t.id === id) || PEEK_TOPICS.find((t) => t.id === id) || (id === 'match' ? MATCH_TOPIC : id === 'tti' ? TTI_TOPIC : id === 'free' ? FREE_TOPIC : null);

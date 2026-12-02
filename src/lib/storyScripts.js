@@ -5,6 +5,7 @@
 import { STEM_INFO, BRANCH_INFO } from './iljoo.js';
 import { CORE, PALACE, GROUP_OF, GROUP_NAME, topGroup, loveWarning, reunionWarning, CHARM, AFFECTION } from './storyLong.js';
 import { ELEMENT_KO, STEMS, BRANCHES, STEM_ELEMENT, BRANCH_ELEMENT, STEM_YANG, BRANCH_YANG, tenGod } from './saju.js';
+import { STORY_DOMAINS } from './stories/index.js';
 
 const josa = (w, a, b) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b); // 받침 있으면 a
 const EL_WORD = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' };
@@ -282,7 +283,7 @@ export const STORIES_BY_ITEM = {
     dosa: 'hongseon',
     topic: 'love',
     title: '연애 사주',
-    cta: '홍선 도령에게 연애 사주 보기',
+    startCta: '홍선 도령에게 연애 사주 보기',
     intro: ['어서 와요. 표정 보니 누구 생각 중이네.', '말 안 해도 돼요. 부채 한 번 펼치면 그 사람 마음 결이 보이니까.', '태어난 날만 알려 줘요. 나머진 내가 읽을게요.'],
     beats: loveBeats,
     report: loveReport,
@@ -294,7 +295,7 @@ export const STORIES_BY_ITEM = {
     dosa: 'hongseon',
     topic: 'reunion',
     title: '재회 사주',
-    cta: '홍선 도령에게 재회 사주 보기',
+    startCta: '홍선 도령에게 재회 사주 보기',
     intro: ['끝난 줄 알았는데… 아직이죠?', '괜찮아요. 끊어진 실도 어디서 끊겼는지 알면 보이는 게 있어요.', '당신이 태어난 날부터 알려 줘요.'],
     beats: reunionBeats,
     report: reunionReport,
@@ -303,4 +304,62 @@ export const STORIES_BY_ITEM = {
     book: { title: '재회 사주 풀이 책', points: CHAPTERS.reunion },
   },
 };
+
+// ── 다른 도사 풀이: 대본(src/lib/stories)을 같은 레포트 모양으로 (2026-12-02 사용자 지시) ──
+function domainReport(c, f) {
+  const g = topGroup(f.gods);
+  const core = c.core[g];
+  const pal = c.palace[GROUP_OF[f.day.god]] || c.palace.self;
+  const months = monthsOf(f);
+  const has = (x, gods) => gods.includes(x.stemGod) || gods.includes(x.branchGod);
+  const goodM = monthText(months.filter((x) => has(x, c.months.good)));
+  const careM = monthText(months.filter((x) => (c.months.care === 'clash' ? CLASH(x.branch, f.day.branch) : has(x, c.months.care))));
+  const yearGood = [f.seun.stemGod, f.seun.branchGod].some((x) => c.months.good.includes(x));
+  const fill = (s) => String(s).replaceAll('{year}', String(f.seun.year)).replaceAll('{yearKo}', f.seun.ko);
+  const el = f.dm.element;
+  const ch = c.chapters;
+  return {
+    hook: c.hook[g],
+    quote: `“${f.stem.care}” 이 한 줄이 ${c.title}에서도 그대로 드러나요.`,
+    intro: c.lead,
+    base: {
+      h: '당신의 여덟 글자에서 먼저 읽은 것',
+      ps: [`당신의 날 글자는 ${f.dm.stem}(${f.dm.ko}${ELEMENT_KO[el]}), ‘${f.stem.image}’의 기운이에요. ${f.stem.desc}`, c.element[el], `빛나는 점은 이거예요. ${f.stem.good} 반대로, ${f.stem.care}`, c.strong[f.strong], ...f.missing.map((e) => c.missing[e])],
+    },
+    stories: [
+      { tag: '첫 번째 이야기', h: core.h, ps: core.ps, steps: core.steps },
+      { tag: '두 번째 이야기', h: pal.h, ps: pal.ps, q: pal.q },
+    ],
+    warning: { tag: '조심할 것', ...c.warning[f.strong] },
+    year: { h: `${f.seun.year}년의 흐름`, ps: [fill(yearGood ? c.year.good : c.year.calm)] },
+    summary: [
+      { h: c.summaryHeads[0], items: [f.stem.good.replace(/요\.$/, '요'), ...core.good], lock: { label: '당신에게 가장 필요한 한 가지', value: c.fix[f.strong] } },
+      { h: c.summaryHeads[1], items: core.bad, lock: { label: `앞으로 1년, ${c.months.careLabel}`, value: careM } },
+      { h: '풀이 책에서 여는 것', items: ch.map((x) => x.h), lock: { label: `앞으로 1년, ${c.months.goodLabel}`, value: goodM } },
+    ],
+    chapters: ch.map((x) => ({ h: x.h, ps: [x.teaser], hidden: x.hidden })),
+    after: c.after,
+    locked: [
+      { label: `앞으로 1년, ${c.months.goodLabel}`, value: goodM, note: MONTH_NOTE },
+      { label: `앞으로 1년, ${c.months.careLabel}`, value: careM, note: MONTH_NOTE },
+      { label: '당신에게 가장 필요한 한 가지', value: c.fix[f.strong] },
+    ],
+  };
+}
+for (const [item, c] of Object.entries(STORY_DOMAINS)) {
+  STORIES_BY_ITEM[item] = {
+    dosa: c.dosa,
+    topic: item,
+    title: c.title,
+    startCta: c.startCta,
+    intro: c.intro,
+    beats: () => [],
+    report: (f) => domainReport(c, f),
+    head: c.head,
+    cta: c.cta,
+    book: { title: `${c.title} 풀이 책`, points: c.chapters.map((x) => x.h) },
+    months: c.months,
+  };
+  CHAPTERS[item] = c.chapters.map((x) => x.h);
+}
 export const STORY_ITEMS = Object.keys(STORIES_BY_ITEM);

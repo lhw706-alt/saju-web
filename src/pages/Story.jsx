@@ -4,6 +4,7 @@
 // 움직임: 지금은 그림 연출(천천히 다가오기·숨쉬듯 흔들림·꽃잎). dosas.js 의 video: true 면 public/dosa/v/<id>.mp4 를 같은 자리에 깜(나중에 교체).
 // 화면 모양은 도사 대화(DosaTalk)의 .dtalk 를 같이 씀.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { rememberStory } from '../lib/recentStory.js';
 import { createPortal } from 'react-dom';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { dosaById, portraitSrc, portraitVideo } from '../lib/dosas.js';
@@ -83,6 +84,7 @@ export default function Story() {
   useEffect(() => {
     if (!st) return;
     trackEvent(chart ? 'story_start' : 'story_open', { item });
+    if (chart) rememberStory(item);
     setN(0);
     setReply(null);
   }, [item, !!chart]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -165,7 +167,7 @@ export default function Story() {
         {done && (
           <div className="dtalk-asks">
             <button type="button" className="dstory-cta" onClick={begin}>
-              {st.cta}
+              {st.startCta || st.cta}
             </button>
             <p className="dstory-note">이야기 맛보기는 무료예요. 생년월일은 이 기기에만 잠깐 두고 저장하지 않아요.</p>
           </div>

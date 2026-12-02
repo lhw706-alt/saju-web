@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { askConfirm, showAlert } from '../components/ConfirmHost.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 import AdminOrders from '../components/AdminOrders.jsx';
+import AdminReviews from '../components/AdminReviews.jsx';
 
 const INQ_TYPES = { site: '이용 문의', error: '풀이·계산 오류 신고', ad: '제휴·광고 제안', etc: '기타' };
 const fmt = (iso) => {
@@ -182,6 +183,9 @@ export default function Admin() {
             <button type="button" role="tab" aria-selected={tab === 'orders'} className={tab === 'orders' ? 'on' : ''} onClick={() => setTab('orders')}>
               주문
             </button>
+            <button type="button" role="tab" aria-selected={tab === 'reviews'} className={tab === 'reviews' ? 'on' : ''} onClick={() => setTab('reviews')}>
+              후기
+            </button>
             <button type="button" role="tab" aria-selected={tab === 'test'} className={tab === 'test' ? 'on' : ''} onClick={() => setTab('test')}>
               테스트 계정 {tests.length}
             </button>
@@ -216,6 +220,8 @@ export default function Admin() {
                 </ul>
               )}
             </div>
+          ) : tab === 'reviews' ? (
+            <AdminReviews pw={pw} />
           ) : tab === 'orders' ? (
             <AdminOrders pw={pw} users={data.users} onPhone={(id, phone) => setData((old) => ({ ...old, users: old.users.map((x) => (x.id === id ? { ...x, phone } : x)) }))} />
           ) : tab === 'lucky' ? (

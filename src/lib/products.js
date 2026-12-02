@@ -3,6 +3,8 @@
 // Design Ref: docs/02-design/features/hanji-renewal.design.md §3.3
 // 상품 id 는 예전 금전 상품과 같게 둠(산 상품 키 u/회원/상품/해시 가 그대로 이어지게).
 
+import { STORY_DOMAINS, BOOK_PREFIX } from './stories/index.js';
+
 export const fmtWon = (n) => `${Number(n || 0).toLocaleString('ko-KR')}원`;
 
 // 2026-12-02 사용자 결정: 스마트로가 승인을 안 해 줘서 결제를 없앰 → 모든 유료 상품을 결제 없이 0원으로 열어 둠.
@@ -18,6 +20,7 @@ export const PRODUCTS = {
   // 이야기 맛보기 뒤 전체 풀이 책 (2026-12-02 사용자 결정: 맛보기만 무료, 가격은 임시 — 휴대폰 화면 + PDF 책)
   love: { won: 3000, label: '연애 사주 풀이 책', short: '연애 사주', once: true },
   reunion: { won: 3000, label: '재회 사주 풀이 책', short: '재회 사주', once: true },
+  ...Object.fromEntries(Object.entries(STORY_DOMAINS).map(([id, c]) => [id, { won: 3000, label: `${c.title} 풀이 책`, short: c.title, once: true }])), // 다른 도사 풀이 책 (2026-12-02, 지금은 무료)
   tarot1: { won: 2000, label: '타로 한 장', ticket: true },
   tarot3: { won: 4000, label: '타로 세 장 펼침', ticket: true },
 };
@@ -34,6 +37,7 @@ export const PAID_ITEMS = {
   match: { perYear: false, pair: true, kind: 'match', prefix: 'mt' },
   love: { perYear: false, kind: 'love', prefix: 'lv' },
   reunion: { perYear: false, kind: 'reunion', prefix: 'rn' },
+  ...Object.fromEntries(Object.keys(STORY_DOMAINS).map((id) => [id, { perYear: false, kind: id, prefix: BOOK_PREFIX[id] }])),
 };
 
 // 메인 카드·메뉴에 적는 가격 (contents.js id → 원). from = '부터'

@@ -284,7 +284,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             {dosa.name}의 {st.book.title}
           </h2>
           <p className="srep-pay-lead">
-            여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 {dosa.name}이 여덟 글자 전체와 10년·올해의 흐름을 함께 놓고, 아래 장들을 {name ? `${name}님` : '당신'}의 사주에 맞춰 처음부터 새로 써 드려요.
+            여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 {dosa.name}{(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 여덟 글자 전체와 10년·올해의 흐름을 함께 놓고, 아래 장들을 {name ? `${name}님` : '당신'}의 사주에 맞춰 처음부터 새로 써 드려요.
           </p>
           <p className="srep-pay-lead">듣기 좋은 말로 덮어 두지 않아요. 여덟 글자에 보이는 그대로, 약한 곳은 약하다고 짚어 드려요.</p>
 
@@ -294,7 +294,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             <div className="srep-pkg-cover">
               <img src={portraitSrc(dosa, 'face')} alt="" decoding="async" />
               <div>
-                <p className="srep-pkg-by">{dosa.name}이 쓰는</p>
+                <p className="srep-pkg-by">{dosa.name}{(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 쓰는</p>
                 <p className="srep-pkg-title">{st.book.title}</p>
                 <p className="srep-pkg-stats">
                   <span>{st.book.points.length}장</span>

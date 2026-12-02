@@ -3,6 +3,7 @@
 // 카카오 개발자 콘솔: 앱 → 제품 링크 관리 → 웹 도메인 에 사이트 주소가 등록돼 있어야 카드의 링크·버튼이 동작
 import { SITE } from '../site.js';
 import { dosaOfItem } from './dosas.js';
+import { STORY_ITEMS } from './storyScripts.js';
 
 // 지금 보고 있는 결과의 도사 (2026-12-02 사용자 지시: 공유 카드 그림 = 결과에서 본 도사, public/share/dosa-<id>.jpg 800×400)
 const TOPIC_ITEM = { overall: 'life', free: 'free' };
@@ -14,7 +15,7 @@ export function currentDosa() {
     const t = q.get('t');
     let item = null;
     if (pathname.startsWith('/story/')) item = pathname.split('/')[2];
-    else if (pathname.startsWith('/my/book/')) item = ['love', 'reunion'].includes(pathname.split('/')[3]) ? pathname.split('/')[3] : 'love';
+    else if (pathname.startsWith('/my/book/')) item = STORY_ITEMS.includes(pathname.split('/')[3]) ? pathname.split('/')[3] : 'love';
     else if (pathname.startsWith('/tarot')) item = 'tarot';
     else if (pathname.startsWith('/result')) {
       if (v === 'book') item = t;

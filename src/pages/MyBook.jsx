@@ -1,5 +1,5 @@
 // 풀이 책 다시 보기 /my/book/:id (2026-12-02 사용자 지시 — 결제 전 로그인 → 마이페이지에서 꾸준히 보고, PDF 저장, 카카오톡으로 보내기)
-// :id = 풀이 기록 id, 또는 love·reunion(그 종류의 가장 최근 책 — 카카오톡으로 보낸 링크).
+// :id = 풀이 기록 id, 또는 이야기 종류 id(love·money 등 — 그 종류의 가장 최근 책, 카카오톡으로 보낸 링크).
 // 생년월일 없이 서버 풀이 기록(/api/records)만으로 그림: 표지(who) · 가려 둔 계산값(locked) · 네 장(parts lv1~4 / rn1~4).
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
@@ -42,7 +42,7 @@ export default function MyBook() {
     return (
       <section className="mybook-empty">
         <h1>아직 받은 풀이 책이 없어요</h1>
-        <p>연애·재회 이야기 맛보기를 듣고 풀이 책을 받으면 여기에 남아요.</p>
+        <p>도사의 이야기 맛보기를 듣고 풀이 책을 받으면 여기에 남아요.</p>
         <Link to={`/story/${STORIES_BY_ITEM[id] ? id : 'love'}`} className="btn-primary inline">
           이야기 맛보기 듣기
         </Link>
