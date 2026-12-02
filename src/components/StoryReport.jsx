@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { portraitSrc } from '../lib/dosas.js';
 import { storyFacts } from '../lib/storyScripts.js';
+import { GROUP_OF, topGroup } from '../lib/storyLong.js';
+import { BOOK_PART_IDS, topicById } from '../lib/topics.js';
 import { ELEMENT_KO } from '../lib/saju.js';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
@@ -34,16 +36,74 @@ const Lock = () => (
 );
 
 // 흐리게 가린 글 (실제 내용 — 결제하면 풀이 책에서)
-function Blur({ children, toPay }) {
+// 2026-12-02 사용자 지시: 결제하면 3~4줄뿐이라고 느끼지 않게 — 같은 영역 안에서 겹친 종이 모양 + '이어지는 분량'
+function Blur({ children, toPay, more = '풀이 책에서 더 길게 이어져요' }) {
   return (
     <div className="srep-hide">
       <p className="srep-blur" aria-hidden="true">
         {children}
       </p>
       <button type="button" className="srep-hide-btn" onClick={toPay}>
-        <Lock /> 풀이 책에서 이어져요
+        <span className="srep-hide-top">
+          <Lock /> 풀이 책에서 이어져요
+        </span>
+        <span className="srep-hide-more">{more}</span>
       </button>
     </div>
+  );
+}
+
+// 한눈에 보기 (2026-12-02 사용자 지시: 그래프로 표현할 수 있는 건 그래프로) — 여덟 글자 속 개수 그대로
+const EL_ROWS = [['wood', '나무', '자라고 뻗는 힘'], ['fire', '불', '드러내고 달아오르는 힘'], ['earth', '흙', '버티고 감싸는 힘'], ['metal', '쇠', '자르고 정하는 힘'], ['water', '물', '스며들고 생각하는 힘']];
+const GROUP_ROWS = [['self', '나를 지키는 힘'], ['give', '표현하는 힘'], ['wealth', '현실 감각'], ['power', '책임감'], ['mind', '생각의 깊이']];
+function Glance({ chart, f }) {
+  const els = chart.elements || {};
+  const elMax = Math.max(1, ...Object.values(els));
+  const sum = { self: 0, give: 0, wealth: 0, power: 0, mind: 0 };
+  for (const [g, n] of Object.entries(f.gods || {})) if (GROUP_OF[g]) sum[GROUP_OF[g]] += n;
+  const gMax = Math.max(1, ...Object.values(sum));
+  const top = topGroup(f.gods);
+  return (
+    <section className="srep-sec srep-glance" aria-label="한눈에 보기">
+      <p className="srep-tag">한눈에 보기</p>
+      <h2>여덟 글자를 그림으로 보면</h2>
+      <div className="glance-card">
+        <p className="glance-h">다섯 기운의 균형</p>
+        <ul className="glance-bars">
+          {EL_ROWS.map(([k, ko, desc]) => (
+            <li key={k} className={`el-${k}`}>
+              <span className="glance-lb">
+                {ko}
+                <small>{desc}</small>
+              </span>
+              <span className="glance-track">
+                <i style={{ width: `${((els[k] || 0) / elMax) * 100}%` }} />
+              </span>
+              <b>{els[k] || 0}</b>
+            </li>
+          ))}
+        </ul>
+        {f.missing.length > 0 && <p className="glance-note">비어 있는 기운: {f.missing.map((k) => EL_ROWS.find((r) => r[0] === k)?.[1]).join(' · ')} — 운에서 채워질 때 달라져요</p>}
+      </div>
+      <div className="glance-card">
+        <p className="glance-h">성향 다섯 가지</p>
+        <ul className="glance-bars is-group">
+          {GROUP_ROWS.map(([k, ko]) => (
+            <li key={k} className={k === top ? 'is-top' : ''}>
+              <span className="glance-lb">
+                {ko}
+                {k === top && <em>가장 강해요</em>}
+              </span>
+              <span className="glance-track">
+                <i style={{ width: `${(sum[k] / gMax) * 100}%` }} />
+              </span>
+              <b>{sum[k]}</b>
+            </li>
+          ))}
+        </ul>
+        <p className="glance-note">숫자는 여덟 글자 가운데 그 성향에 해당하는 글자 수예요.</p>
+      </div>
+    </section>
   );
 }
 
@@ -123,6 +183,8 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
           ))}
         </section>
 
+        <Glance chart={chart} f={f} />
+
         {rep.stories.map((s) => (
           <section key={s.h} className="srep-sec srep-story">
             <p className="srep-tag">{s.tag}</p>
@@ -196,13 +258,13 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
         <section className="srep-sec srep-chapters" aria-label="풀이 책 미리 보기">
           <p className="srep-tag">풀이 책 미리 보기</p>
           <h2>{st.book.title}에 담긴 {['', '한', '두', '세', '네', '다섯', '여섯'][rep.chapters.length] || rep.chapters.length} 장</h2>
-          {rep.chapters.map((c) => (
+          {rep.chapters.map((c, i) => (
             <div key={c.h} className="srep-ch">
               <h3>{c.h}</h3>
               {c.ps.map((p) => (
                 <p key={p}>{p}</p>
               ))}
-              <Blur toPay={hideTo}>{c.hidden}</Blur>
+              <Blur toPay={hideTo} more={`이 장 전체 약 2쪽 · 소제목 ${(topicById(BOOK_PART_IDS[item]?.[i])?.format.match(/^### /gm) || []).length || 5}개`}>{c.hidden}</Blur>
             </div>
           ))}
         </section>
@@ -246,7 +308,6 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
                 <li key={x}>
                   <span className="srep-pkg-no">{String(i + 1).padStart(2, '0')}</span>
                   <span className="srep-pkg-tx">{x.replace(/^\d+장\.\s*/, '')}</span>
-                  <span className="srep-pkg-len">약 2쪽</span>
                 </li>
               ))}
             </ol>
@@ -276,9 +337,6 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             className="srep-paybtn"
           />
           <p className="srep-pay-note">{won > 0 ? '한 번 결제하면 같은 사람의 풀이 책은 다시 볼 때 결제가 들지 않고, 마이페이지 ‘풀이 기록’에 남아요.' : '지금은 결제 없이 무료로 받을 수 있어요. 로그인하면 마이페이지 ‘풀이 기록’에 남아 언제든 다시 보고 PDF로 저장할 수 있어요.'}</p>
-          <button type="button" className="srep-again" onClick={() => navigate(`/story/${item}`)}>
-            {dosa.name}의 이야기 다시 듣기
-          </button>
         </section>
       </article>
 

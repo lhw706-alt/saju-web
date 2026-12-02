@@ -120,11 +120,6 @@ export default function Result() {
         >
           <StoryBook key={JSON.stringify(input)} item={t} chart={chart} input={input} member={member} openLogin={openLogin} />
         </PaidGate>
-        <div className="report-bottom no-print">
-          <Link to={`/story/${t}?s=1`} className="btn-ghost inline">
-            이야기 다시 듣기
-          </Link>
-        </div>
       </GlossaryProvider>
     );
   }

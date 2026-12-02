@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { SITE } from '../site.js';
 import Logo from './Logo.jsx';
 import { MENU } from '../lib/contents.js';
-import FortuneFab from './FortuneFab.jsx';
 import ContactModal from './ContactModal.jsx';
 import LoginModal from './LoginModal.jsx';
 import UserMenu from './UserMenu.jsx';
@@ -251,11 +250,6 @@ export default function Layout() {
       <main className="main">
         <Outlet context={{ auth, openLogin: (reason) => askLogin(typeof reason === 'string' ? reason : ''), notify: showNotice, openContact, inquiryVer, logout, withdraw, setNick: (nick) => setAuth((a) => ({ ...a, user: a.user ? { ...a.user, nick } : a.user })) }} />
       </main>
-      <FortuneFab
-        loggedIn={!!auth.user}
-        onNeedLogin={(msg) => askLogin(msg)}
-        onNotice={showNotice}
-      />
 
       <footer className="footer">
         {/* 약관 개정 공지 (2026-12-02 시행 — 사용자 지시로 바로 배포, 2주 동안 보임) */}

@@ -36,14 +36,20 @@ export function BookActions({ item, link }) {
       <button type="button" className="btn-primary" onClick={save}>
         PDF 책으로 저장하기
       </button>
-      <button type="button" className="btn-ghost" onClick={kakao}>
-        카카오톡으로 보내기
-      </button>
-      {!onMy && (
-        <Link to={link} className="btn-ghost">
-          마이페이지에서 보기
-        </Link>
-      )}
+      <div className={`sbook-pair${onMy ? ' is-one' : ''}`}>
+        <button type="button" className="sbook-kakao" onClick={kakao}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4C6.9 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 6l-.9 3.3c-.1.3.3.6.6.4l3.9-2.6c.4 0 .9.1 1.3.1 5.1 0 9-3.2 9-7.2S17.1 4 12 4z" fill="currentColor" />
+          </svg>
+          카카오톡 보내기
+        </button>
+        {!onMy && (
+          <Link to={link} className="sbook-my">
+            마이페이지에서 보기
+            <span aria-hidden="true">›</span>
+          </Link>
+        )}
+      </div>
       <p>{onMy ? '' : '모든 장이 나온 뒤에 저장해 주세요. '}저장 창이 뜨면 ‘PDF로 저장’을 고르면 돼요. 휴대폰은 공유 → 인쇄에서 PDF로 저장할 수 있어요. 카카오톡에서 ‘나와의 채팅’으로 보내 두면 링크를 눌러 언제든 다시 열 수 있어요(로그인 필요). 이 책은 마이페이지 › 풀이 기록에 계속 남아요.</p>
     </div>
   );

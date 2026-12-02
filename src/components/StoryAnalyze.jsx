@@ -111,9 +111,6 @@ export default function StoryAnalyze({ item, f, dosa, storeKey, onDone }) {
             );
           })}
         </ol>
-        <button type="button" className="sana-skip" onClick={finish}>
-          바로 보기
-        </button>
       </div>
     </div>
   );

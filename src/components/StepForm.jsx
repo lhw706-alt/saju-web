@@ -62,6 +62,9 @@ const QUESTIONS = ['성별을 골라 주세요', '언제 태어났나요?', '몇
 export default function StepForm({ initial, onSubmit, showSaved = true, submitLabel = '사주 펼쳐 보기', mine = null, preview = false, askName = false }) {
   const [f, setF] = useState({ ...EMPTY, ...initial });
   const [step, setStep] = useState(0);
+  const [nameDone, setNameDone] = useState(!askName); // 이름 단계 (askName 일 때 맨 앞, 필수)
+  const total = STEPS.length + (askName ? 1 : 0);
+  const nowNo = askName ? (nameDone ? step + 2 : 1) : step + 1;
   const [error, setError] = useState('');
   const [minuteError, setMinuteError] = useState(''); // 분 칸 바로 아래에 보이는 안내
   const yearRef = useRef(null);
@@ -118,11 +121,19 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
     onSubmit(data);
   };
   const applyPreset = (x) => {
-    if (check(x)) onSubmit(x); // 불러오면 바로 결과로
+    const y = askName ? { ...x, name: cleanName(f.name) || x.name } : x; // 방금 적은 이름이 먼저
+    if (check(y)) onSubmit(y); // 불러오면 바로 결과로
   };
 
   const submit = (e) => {
     e.preventDefault();
+    if (askName && !nameDone) {
+      const nm = cleanName(f.name);
+      if (nm.length < 2) return setError('이름을 2글자 이상 적어 주세요.');
+      setF((p) => ({ ...p, name: nm }));
+      setError('');
+      return setNameDone(true);
+    }
     if (step === 1) return nextFromDate();
     if (step === 2) return nextFromTime();
     if (step !== 3) return;
@@ -133,26 +144,27 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
     <form className="steps card" onSubmit={submit} noValidate>
       <div className="steps-head">
         <div className="steps-bar" aria-hidden="true">
-          <span style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+          <span style={{ width: `${(nowNo / total) * 100}%` }} />
         </div>
         <p className="steps-count">
-          <b>{step + 1}</b> / {STEPS.length} · {STEPS[step]}
+          <b>{nowNo}</b> / {total} · {askName && !nameDone ? '이름' : STEPS[step]}
         </p>
       </div>
 
+      {askName && !nameDone ? (
+        <div className="step step-name" key="name">
+          <h2 className="step-q">어떻게 불러 드릴까요?</h2>
+          <p className="step-name-sub">도사가 풀이 글에서 이 이름으로 불러 드려요.</p>
+          <input className="step-name-in" type="text" value={f.name || ''} maxLength={10} autoComplete="given-name" autoFocus placeholder="김서연" aria-label="이름" onChange={(e) => setF((p) => ({ ...p, name: e.target.value }))} />
+          <p className="step-name-note">이름은 이 브라우저에만 두고 서버로 보내지 않아요.</p>
+          {error && <p className="error" role="alert">{error}</p>}
+        </div>
+      ) : (
       <div className="step" key={step}>
 
         {step === 0 && showSaved && (presets.length > 0 || mine) && <SavedPresets mine={mine} onPick={applyPreset} />}
 
         {peek && <PeekStrip chart={peek} step={step} />}
-
-        {step === 0 && askName && (
-          <label className="step-name">
-            <span>불러 드릴 이름 <small>(선택)</small></span>
-            <input type="text" value={f.name || ''} maxLength={10} autoComplete="given-name" placeholder="예: 지우 — 비우면 '당신'으로 불러요" onChange={(e) => setF((p) => ({ ...p, name: e.target.value }))} />
-            <small className="step-name-note">풀이 글에서 이 이름으로 불러 드려요. 이 브라우저에만 두고 서버로 보내지 않아요.</small>
-          </label>
-        )}
 
         <h2 className="step-q">{QUESTIONS[step]}</h2>
 
@@ -254,16 +266,17 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
 
         {error && <p className="error" role="alert">{error}</p>}
       </div>
+      )}
 
       <div className="steps-nav">
-        {step > 0 && (
-          <button type="button" className="step-back" onClick={() => setStep((s) => s - 1)}>
+        {(step > 0 || (askName && nameDone)) && (
+          <button type="button" className="step-back" onClick={() => (step > 0 ? setStep((s) => s - 1) : setNameDone(false))}>
             이전
           </button>
         )}
-        {step > 0 && (
+        {(step > 0 || (askName && !nameDone)) && (
           <button type="submit" className="btn-primary">
-            {step === 3 ? submitLabel : '다음'}
+            {askName && !nameDone ? '다음' : step === 3 ? submitLabel : '다음'}
           </button>
         )}
       </div>

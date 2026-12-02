@@ -71,9 +71,6 @@ export default function CharmBook({ embedded = false }) {
           </p>
           <p className="book-count-sub">{got ? `벌써 부적 ${got}장을 모았어요!` : '아직 모은 부적이 없어요.'}</p>
         </div>
-        <button type="button" className="book-count-btn" onClick={openFortune} disabled={today}>
-          {today ? '오늘 완료' : '펼치기'}
-        </button>
       </div>
 
       <p className="book-streak">
@@ -152,11 +149,6 @@ export default function CharmBook({ embedded = false }) {
         />
       )}
 
-      <div className="book-bottom">
-        <button type="button" className="btn-primary" onClick={openFortune} disabled={today}>
-          {today ? '오늘의 부적을 펼쳤어요 · 내일 또 만나요' : '오늘의 부적 펼치기'}
-        </button>
-      </div>
     </section>
   );
 }
