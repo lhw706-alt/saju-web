@@ -22,7 +22,8 @@ export function fitArt(e) {
   const box = img.parentElement;
   if (!box || !img.naturalWidth || !box.clientHeight) return;
   const diff = img.naturalWidth / img.naturalHeight / (box.clientWidth / box.clientHeight) - 1;
-  box.classList.toggle('is-fit', Math.abs(diff) <= 0.08);
+  // 11% 안쪽이면 살짝 늘여(fill) 칸에 맞춤 — 잘라 내면 그림 테두리 장식이 끊겨 보여서 (2026-12-03 사용자 지시 '높이 안 맞음')
+  box.classList.toggle('is-fit', Math.abs(diff) <= 0.11);
 }
 
 export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
