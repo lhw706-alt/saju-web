@@ -85,7 +85,7 @@ export default function Layout() {
   useEffect(() => {
     const on = (e) => {
       const d = e.detail;
-      if (d?.levelUp) showNotice(`천동이가 '${d.name}'(으)로 자랐어요!${d.unlocks?.length ? ` 별마루 꾸미기 ‘${d.unlocks.join('·')}’를 입을 수 있어요.` : ''}`);
+      if (d?.levelUp) showNotice(`천동이가 '${d.name}'(으)로 자랐어요!`);
     };
     window.addEventListener('saju:grow', on);
     return () => window.removeEventListener('saju:grow', on);

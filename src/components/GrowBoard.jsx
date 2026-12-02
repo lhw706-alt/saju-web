@@ -6,14 +6,13 @@ import { Link } from 'react-router-dom';
 import { dosaFaceSvg } from '../brand/dosaArt.js';
 import { LEVELS } from '../lib/grow.js';
 
-const STAMP = { visit: '訪', fortune: '運', diary: '記', star: '星', cheer: '願', iljoo: '日' };
-const SHORT = { visit: '들르기', fortune: '오늘 운세', diary: '운세 일기', star: '별 헤아리기', cheer: '소원 응원', iljoo: '일주 카드' };
+const STAMP = { visit: '訪', fortune: '運', diary: '記', cheer: '願', iljoo: '日' };
+const SHORT = { visit: '들르기', fortune: '오늘 운세', diary: '운세 일기', cheer: '소원 응원', iljoo: '일주 카드' };
 // 아직 안 한 일 → 천동이 한마디
 const SAY = {
   visit: '왔구나. 오늘도 기운 좀 나눠 줄래?',
   fortune: '오늘 운세를 같이 보면 눈이 번쩍 뜨일 텐데.',
   diary: '오늘 하루는 어땠어? 한 줄만 들려줘.',
-  star: '별마루 하늘에 별 하나만 켜 줘.',
   cheer: '누군가의 소원에 응원 하나 보내 볼까?',
   iljoo: '친구 일주도 궁금하지 않아?',
 };
@@ -91,7 +90,7 @@ export default function GrowBoard() {
           );
         })}
       </ul>
-      <p className="grow-note">도장은 하루에 한 번씩 찍혀요. 안 찍힌 도장을 누르면 하러 갈 수 있어요. 단계가 오르면 별마루 꾸미기가 하나씩 풀려요.</p>
+      <p className="grow-note">도장은 하루에 한 번씩 찍혀요. 안 찍힌 도장을 누르면 하러 갈 수 있어요.</p>
     </section>
   );
 }
