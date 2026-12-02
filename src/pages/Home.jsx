@@ -47,7 +47,7 @@ function Banner({ onOpen }) {
             <li key={x.item} className={`hbf-slide${off === 0 ? ' is-on' : off < 0 ? ' is-prev' : ' is-next'}`}>
               <button type="button" className="hbf-card" onClick={() => (off === 0 ? onOpen(c, 'banner') : go(k))} aria-label={`${x.kicker} ${x.title}`} tabIndex={off === 0 ? 0 : -1}>
                 <span className="hbf-img" style={{ '--hero': `url(${portraitSrc(dd, 'hero')})` }}>
-                  <img src={portraitSrc(dd, 'hero')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  <img src={portraitSrc(dd, 'hero')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" onLoad={(e) => { const m = e.currentTarget; if (m.naturalWidth) m.parentElement.style.aspectRatio = `${m.naturalWidth} / ${m.naturalHeight}`; }} />
                 </span>
               </button>
             </li>
@@ -319,7 +319,7 @@ export default function Home() {
               {/* 후기는 고민 섹션 두 개를 본 뒤 (실제 후기 3개 이상일 때만) */}
               {i === 2 && <ReviewStrip Sec={Sec} />}
               <Sec key={s.id} id={s.id} anchor={s.anchor} seal={s.seal} title={s.title} sub={s.sub} dosa={d}>
-                <ul className={`hrow${s.wide ? ' is-wide' : ''}${s.grid ? ' is-grid' : ''}`}>
+                <ul className={`hrow${s.wide ? ' is-wide' : ''}${s.grid ? ' is-mini' : ''}`}>
                   {s.items.map(contentById).filter(Boolean).map((c) => (
                     <li key={c.id}>
                       <DosaCard c={c} id={`card-${c.id}`} variant={s.wide ? 'wide' : 'card'} byline onOpen={(x) => openContent(x, s.id)} />

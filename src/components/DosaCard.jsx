@@ -15,6 +15,16 @@ const EL_TONE = {
 };
 const toneOf = (c, d) => d?.tone || EL_TONE[c?.el] || EL_TONE.earth;
 
+// 그림 비율이 칸 비율과 8% 안쪽으로 비슷하면 칸을 꽉 채움(cover, 가장자리 조금만 잘림) — 빈 띠가 생기지 않게 (2026-12-03 사용자 지시)
+// 많이 다르면 그대로 전체 보여 주기(contain + 흐린 배경). 많이 다른 그림 목록은 docs/assets/dosa-fit-request.md
+export function fitArt(e) {
+  const img = e.currentTarget;
+  const box = img.parentElement;
+  if (!box || !img.naturalWidth || !box.clientHeight) return;
+  const diff = img.naturalWidth / img.naturalHeight / (box.clientWidth / box.clientHeight) - 1;
+  box.classList.toggle('is-fit', Math.abs(diff) <= 0.08);
+}
+
 export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
   const [top, bottom, glow] = toneOf(c, dosa);
   const style = { '--art-top': top, '--art-bottom': bottom, '--art-glow': glow };
@@ -38,7 +48,7 @@ export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
       </span>
     ) : (
       <span className={`art is-${size} has-img`} style={size === 'hero' ? { ...style, '--hero': `url(${portraitSrc(dosa, 'hero')})` } : { ...style, '--img': `url(${card})` }} aria-hidden="true">
-        <img src={size === 'hero' ? portraitSrc(dosa, 'hero') : card} alt="" loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" />
+        <img src={size === 'hero' ? portraitSrc(dosa, 'hero') : card} alt="" loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" onLoad={fitArt} />
       </span>
     );
   }

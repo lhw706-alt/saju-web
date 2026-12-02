@@ -36,6 +36,8 @@ function useTyping(line) {
 }
 
 // 도사 무대: 그림(또는 영상) + 움직임 + 꽃잎
+const HONEST_LINE = '미리 말해 둘게요. 듣기 좋은 말만 골라 주진 않아요. 여덟 글자에 보이는 그대로, 아픈 데도 솔직하게 짚을게요.';
+
 export default function Story() {
   const { item } = useParams();
   const [params] = useSearchParams();
@@ -57,7 +59,12 @@ export default function Story() {
   }, [input && JSON.stringify(input)]);
 
   // 대사 목록: 입력 전 맞이 대사만 (입력 뒤엔 대화 대신 레포트 StoryReport — 2026-12-02 사용자 지시)
-  const beats = useMemo(() => (st?.intro || []).map((say) => ({ say })), [st]);
+  // 모든 이야기에서 마지막 대사 앞에 '솔직하게 말한다'는 다짐을 강조해서 넣음 (2026-12-03 사용자 지시)
+  const beats = useMemo(() => {
+    const list = (st?.intro || []).map((say) => ({ say }));
+    list.splice(Math.max(0, list.length - 1), 0, { say: HONEST_LINE, strong: true });
+    return list;
+  }, [st]);
   const [n, setN] = useState(0);
   const [reply, setReply] = useState(null); // 손님이 고른 답에 도사가 이어 하는 말
   const beat = beats[n] || {};
@@ -156,7 +163,7 @@ export default function Story() {
         <p className="dtalk-name">
           {dosa.name} <span>{dosa.hanja}</span>
         </p>
-        <button type="button" className="dtalk-line" onClick={next} aria-live="polite" disabled={done || (beat.ask && !reply && !typing)}>
+        <button type="button" className={`dtalk-line${beat.strong && !reply ? ' is-strong' : ''}`} onClick={next} aria-live="polite" disabled={done || (beat.ask && !reply && !typing)}>
           <span className="visually-hidden">{line}</span>
           <span aria-hidden="true">
             {line.slice(0, shown)}

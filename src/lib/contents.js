@@ -30,7 +30,7 @@ export const CONTENTS = [
   { id: 'child', group: 'saju', title: '자녀운', desc: '자녀 인연과 우리 아이와의 관계', glyph: '子', el: 'water', status: 'live', topic: 'child', hook: '우리 아이와 나는 어떤 사이' },
   { id: 'remarry', group: 'saju', title: '재혼·새 출발', desc: '두 번째 인연과 새로 시작할 때', glyph: '春', el: 'wood', status: 'live', topic: 'remarry', hook: '다시 시작해도 괜찮을까' },
   { id: 'month', group: 'fortune', title: '이달의 운세', desc: '이번 달 월건으로 본 한 달 흐름', glyph: '月', el: 'water', status: 'live', topic: 'month', hook: '이번 달은 어떻게 흘러갈까' },
-  { id: 'spirit', group: 'fortune', title: '그림자 사주', desc: '내 사주에 드리운 그림자 기운', glyph: '影', el: 'water', status: 'live', topic: 'spirit', hook: '밤이면 깨어나는 내 안의 기운' },
+  { id: 'spirit', group: 'fortune', title: '숨은 성격 사주', desc: '남들은 잘 모르는 내 속마음·숨은 성격', glyph: '影', el: 'water', status: 'live', topic: 'spirit', hook: '밤이면 깨어나는 내 안의 기운' },
   { id: 'tojeong', group: 'saju', title: '토정비결', desc: '144괘로 보는 한 해와 달마다 운', glyph: '卦', el: 'earth', status: 'soon' },
 
   { id: 'today', group: 'fortune', title: '오늘의 운세', desc: '오늘 일진과 내 원국이 만나는 하루', glyph: '今', el: 'wood', status: 'live', topic: 'today', hook: '오늘 하루는 어떨까' },
@@ -78,7 +78,7 @@ export const MENU = [
   { id: 'newyear', label: '신년운세' },
   { id: 'month', label: '이달 운세' },
   { id: 'today', label: '오늘 운세' },
-  { id: 'spirit', label: '그림자 사주' },
+  { id: 'spirit', label: '숨은 성격' },
   { id: 'tarot', label: '타로' },
   { id: 'fun', label: '행운' },
 ];
@@ -144,7 +144,7 @@ export const BANNERS = [ // 도사마다 한 장 (2026-12-03: 아래 캡션에 �
   { item: 'reunion', kicker: '홍선 도령의', title: '재회운', say: '끊어진 실도 다시 보면 매듭이 남아 있지요' },
   { item: 'marriage', kicker: '월하 아씨의', title: '결혼운', say: '달빛 아래, 당신의 붉은 실을 따라가 볼게요' },
   { item: 'child', kicker: '자운 할매의', title: '자녀운', say: '우리 아이 속마음, 할매가 들여다봐 줄게' },
-  { item: 'spirit', kicker: '흑접 무녀의', title: '그림자 사주', say: '밤의 나비가 당신 마음속 그림자를 비춰요' },
+  { item: 'spirit', kicker: '흑접 무녀의', title: '숨은 성격 사주', say: '밤의 나비가 남들은 모르는 당신 속마음을 비춰요' },
   { item: 'newyear', kicker: '청명 선생의', title: '신년운세', say: '다가올 해의 흐름, 한 장씩 정리해 드릴게요' },
   { item: 'month', kicker: '서린 천기의', title: '이달의 운세', say: '이번 달의 리듬, 별의 시계로 읽어요' },
   { item: 'money', kicker: '만석 도령의', title: '재물운', say: '돈이 새는 구멍부터 막고 시작하죠' },
@@ -173,7 +173,7 @@ export const CARD_SAY = {
   tomorrow: '내일을 미리 준비해 둘까요',
   tti: '우리 띠 오늘 운세, 바로 봐요',
   date: '중요한 그날, 기운을 미리 봐요',
-  spirit: '마음속 그림자를 조용히 비춰 볼게요',
+  spirit: '남들은 모르는 당신 속마음, 조용히 비춰 볼게요',
   tarot: '카드 한 장으로 지금 마음을 들여다봐요',
 };
 // 이야기 맛보기가 있는 풀이는 카드에서 바로 /story 로 (2026-12-02)

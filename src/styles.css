@@ -3809,8 +3809,6 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 @media (prefers-reduced-motion: reduce) { .hbf-slide, .hbf-say { transition: none; animation: none; } .hbf-slide.is-on .hbf-img::before, .hbf-line i { animation: none; } }
 
 /* 하루 운세 묶음 2×2 (2026-12-03 사용자 지시 — 가로 배너가 너무 커서) */
-.hrow.is-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin: 0; padding: 0; overflow: visible; }
-.hrow.is-grid > li { flex: none; }
 
 /* 카드 제목 앞 도사 이름 (2026-12-03) */
 .dcard-by { color: var(--muted); font-weight: 500; }
@@ -3849,3 +3847,96 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 @keyframes sana-breathe { to { transform: scale(1.05) translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .sana-stage img { animation: none; } }
 .hbf-cap.is-min { margin-top: 10px; padding-bottom: 4px; }
+
+/* 빈 띠 줄이기 (2026-12-03 사용자 지시 '빈 곳이 너무 많아'):
+   배너는 칸을 그림 비율 그대로(그림이 뜨면 Home 이 aspect-ratio 를 맞춤), 카드는 비율이 비슷하면 꽉 채움(DosaCard fitArt) */
+.hbf-track { align-items: center; }
+.hbf-img { aspect-ratio: 1 / 1; transition: aspect-ratio 0.2s; }
+.art.has-img.is-fit img { object-fit: cover; }
+.art.has-img.is-fit::before { display: none; }
+.hrow.is-mini .art.is-card.has-img { aspect-ratio: 0.52; }
+.hbf-cap.is-min .hbf-foot { justify-content: center; }
+.hbf-cap.is-min .hbf-num { margin-left: 0; }
+
+/* 도사 창 안 입력 — 다크 전면 수정 (2026-12-03 사용자 지시 '구려, 트렌디하게, 다크모드 대응 안 됨')
+   상자 없이 어둠 위에 바로: 도사 색 빛 진행 점 · 명조 질문 · 밑줄 입력 · 유리 칸 · 알약 버튼. 흰 칸이 남지 않게 토큰을 모두 어둡게 */
+.dtalk .dtalk-form {
+  --acc: color-mix(in srgb, var(--ring) 40%, #f6e7c8);
+  --bg: rgba(255, 255, 255, 0.04); --bg-2: rgba(255, 255, 255, 0.06); --surface: rgba(255, 255, 255, 0.06); --surface-2: rgba(255, 255, 255, 0.07); --surface-on: rgba(255, 255, 255, 0.14);
+  --soft: rgba(255, 255, 255, 0.06); --track: rgba(255, 255, 255, 0.08);
+  --text: #f4eee4; --text-strong: #fff; --text-2: rgba(244, 238, 228, 0.78); --muted: rgba(244, 238, 228, 0.58); --faint: rgba(244, 238, 228, 0.38);
+  --line: rgba(255, 255, 255, 0.14); --line-soft: rgba(255, 255, 255, 0.08);
+  --primary: var(--acc); --primary-line: color-mix(in srgb, var(--acc) 60%, transparent); --primary-soft: color-mix(in srgb, var(--acc) 14%, transparent); --primary-strong: #fff; --on-primary: #15110d;
+  color: var(--text);
+}
+.dtalk .dtalk-form .steps.card { padding: 4px 2px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+/* 진행: 가는 줄 + 도사 색 빛 */
+.dtalk .dtalk-form .steps-bar { height: 3px; background: rgba(255, 255, 255, 0.1); }
+.dtalk .dtalk-form .steps-bar span { background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 50%, transparent), var(--acc)); box-shadow: 0 0 12px color-mix(in srgb, var(--acc) 70%, transparent); }
+.dtalk .dtalk-form .steps-count { font-size: 13px; letter-spacing: 0.08em; color: var(--muted); }
+.dtalk .dtalk-form .steps-count b { color: var(--acc); }
+.dtalk .dtalk-form .step-q { font-family: var(--serif); font-size: 25px; line-height: 1.35; color: #fff; letter-spacing: -0.01em; }
+/* 입력칸: 밑줄형, 크게 */
+.dtalk .dtalk-form .input input, .dtalk .dtalk-form .sel-trigger {
+  height: 54px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.22); border-radius: 0; background: transparent; color: #fff;
+  padding-left: 2px; font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; box-shadow: none;
+}
+.dtalk .dtalk-form .input input::placeholder { color: rgba(244, 238, 228, 0.3); }
+.dtalk .dtalk-form .input input:focus, .dtalk .dtalk-form .sel-trigger:focus-visible, .dtalk .dtalk-form .sel.is-open .sel-trigger { border-bottom-color: var(--acc); box-shadow: 0 1px 0 0 var(--acc); outline: none; }
+.dtalk .dtalk-form .input span { color: var(--muted); font-size: 15px; }
+.dtalk .dtalk-form .sel-trigger { width: 100%; text-align: left; }
+.dtalk .dtalk-form .sel-trigger * { color: inherit; }
+.dtalk .dtalk-form .sel-list { background: #1d1a17; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7); }
+.dtalk .dtalk-form .sel-option { color: var(--text-2); }
+.dtalk .dtalk-form .sel-option.is-active { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.dtalk .dtalk-form .sel-option.is-selected { color: var(--acc); }
+/* 양력·음력: 유리 알약 */
+.dtalk .dtalk-form .seg { padding: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+.dtalk .dtalk-form .seg label { border-radius: 99px; color: var(--muted); background: none; box-shadow: none; }
+.dtalk .dtalk-form .seg label.on { background: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+/* 성별 등 고르기: 유리 칸, 고르면 도사 색 빛 */
+.dtalk .dtalk-form .step-choice { height: 88px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1); background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)); color: var(--text); font-size: 17px; backdrop-filter: blur(6px); transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+.dtalk .dtalk-form .step-choice:hover { border-color: rgba(255, 255, 255, 0.24); }
+.dtalk .dtalk-form .step-choice:active { transform: scale(0.98); }
+.dtalk .dtalk-form .step-choice.on, .dtalk .dtalk-form .step-choice[aria-pressed='true'] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, transparent); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 16%, transparent), 0 10px 30px -14px var(--acc); }
+.dtalk .dtalk-form .step-skip { border-radius: 99px; border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.03); }
+/* 버튼: 알약 */
+.dtalk .dtalk-form .steps-nav { gap: 10px; align-items: center; }
+.dtalk .dtalk-form .btn-primary { height: 56px; border-radius: 99px; background: #f4eee4; color: #15110d; font-size: 16px; box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--acc) 80%, transparent); }
+.dtalk .dtalk-form .btn-primary:hover { background: #fff; }
+.dtalk .dtalk-form .step-back { width: 56px; height: 56px; padding: 0; border-radius: 50%; border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); color: var(--text-2); font-size: 13px; }
+/* 여덟 글자 미리보기: 상자 없이, 빈칸은 점선 유리 */
+.dtalk .dtalk-form .peek { background: none; border: 0; padding: 4px 0 0; }
+.dtalk .dtalk-form .peek-g.is-empty { background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(255, 255, 255, 0.18); color: rgba(244, 238, 228, 0.35); }
+.dtalk .dtalk-form .peek-label { color: var(--muted); }
+.dtalk .dtalk-form .peek-msg { color: var(--text-2); }
+/* 불러오기 카드: 유리 */
+.dtalk .dtalk-form .saved-title { color: var(--text); }
+.dtalk .dtalk-form .saved-note { color: var(--muted); }
+.dtalk .dtalk-form .saved-card { border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); border-radius: 18px; }
+.dtalk .dtalk-form .saved-card:hover { background: rgba(255, 255, 255, 0.09); }
+.dtalk .dtalk-form .saved-card-main b { color: #fff; }
+.dtalk .dtalk-form .saved-card-main span { color: var(--muted); }
+.dtalk .dtalk-form .saved-card-edit { color: var(--muted); }
+.dtalk .dtalk-form .hint, .dtalk .dtalk-form .step-name-sub, .dtalk .dtalk-form .field-msg { color: var(--muted); }
+.dtalk .dtalk-form .error { color: #ff8a80; }
+/* 감싸는 칸 테두리도 없앰 */
+.dtalk-box.is-form { background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.35)); }
+.dtalk .dtalk-form .step-name-in { height: 54px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.22); border-radius: 0; background: transparent; color: #fff; padding: 0 2px; font-size: 22px; font-weight: 500; box-shadow: none; outline: none; }
+.dtalk .dtalk-form .step-name-in::placeholder { color: rgba(244, 238, 228, 0.3); }
+.dtalk .dtalk-form .step-name-in:focus { border-bottom-color: var(--acc); box-shadow: 0 1px 0 0 var(--acc); }
+.dtalk .dtalk-form .sel-trigger.is-empty { color: rgba(244, 238, 228, 0.3); font-weight: 400; }
+.dtalk .dtalk-form .peek { margin-bottom: 14px; }
+.dtalk .dtalk-form .step { gap: 14px; }
+/* 솔직하게 말한다는 다짐 대사 강조 (2026-12-03) */
+.dtalk-line.is-strong { color: #fff; }
+.dtalk-line.is-strong > span[aria-hidden] { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--seal) 55%, transparent) 62%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.dtalk-box:has(.dtalk-line.is-strong) { border-color: color-mix(in srgb, var(--seal) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--seal) 30%, transparent), 0 12px 40px -18px var(--seal); }
+/* 하루 운세: 작은 카드 4장 한 줄 가로 넘기기 (2026-12-03 사용자 지시 '영역 많이 줄이고 1×4 가로 슬라이드') */
+.hrow.is-mini > li { flex-basis: 104px; }
+.hrow.is-mini .dcard-title, .hrow.is-mini .dcard h3 { font-size: 14px; }
+.hrow.is-mini .dcard-hook, .hrow.is-mini .dcard p { display: none; }
+/* 배너 그림자가 넘기기 칸 아래에서 잘려 보이던 것 (2026-12-03) — 가로 스크롤 칸은 세로로도 잘라서, 아래 여백을 그림자만큼 줌 */
+.hbf-track { padding-top: 14px; padding-bottom: 40px; }
+.hbf-cap.is-min { margin-top: -22px; }
+.hrow.is-mini .dcard-by { display: none; }
