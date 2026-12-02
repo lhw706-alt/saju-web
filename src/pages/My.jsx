@@ -446,7 +446,7 @@ export default function My() {
       {/* 이 브라우저에만 기억한 사주 정보 */}
       <div className="my-sec card">
         <h2 className="my-sec-title">
-          저장된 사주 정보 <small>이 브라우저에 최근 5명까지 기억해요</small>
+          저장된 사주 정보
         </h2>
         {/* 입력 화면 불러오기와 같은 카드 UI — 카드나 연필을 누르면 수정·삭제 (2026-11-15 사용자 지시) */}
         <SavedPresets key={presets.length} mine={null} manage />

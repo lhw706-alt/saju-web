@@ -115,7 +115,11 @@ function guestSeen() {
 // 이 사람을 볼 수 있는지 (이미 본 사람은 몇 번이든 다시 볼 수 있음)
 // 궁합은 두 사람을 한 번으로 셈 (pairKey)
 export const pairKey = (me, partner) => `${personKey(me)}&${personKey(partner)}`;
-export function guestCanView(input) {
+// 2026-12-03 사용자 지시: 로그인 없이도 모두 볼 수 있음 — 로그인은 결제(유료 풀이 열기) 때만. 비회원 제한 없앰
+export function guestCanView() {
+  return true;
+}
+export function guestCanViewOld(input) {
   const seen = guestSeen();
   const k = typeof input === 'string' ? input : personKey(input);
   return seen.includes(k) || seen.length < GUEST_LIMIT;

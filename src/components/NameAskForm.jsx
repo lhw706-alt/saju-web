@@ -34,7 +34,6 @@ export default function NameAskForm({ onSubmit }) {
           </button>
         ))}
       </div>
-      <p className="name-ask-note">이름은 궁합 풀이에만 쓰고 서버에 저장하지 않아요.</p>
       <div className="steps-nav">
         <button type="submit" className="btn-primary" disabled={!ok}>
           이름 궁합 보기

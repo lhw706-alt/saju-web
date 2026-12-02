@@ -3,7 +3,7 @@
 // 풀이는 두 부분을 동시에 요청(name1 점수·유형 / name2 상세, src/lib/nameTopics.js). 이름은 서버에 저장하지 않고,
 // 같은 이름·관계로 다시 보면 이 브라우저에 남긴 풀이를 그대로 보여 줌(localStorage saju:name-readings, 최근 12건).
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Navigate, useNavigate, useOutletContext } from 'react-router-dom';
 import { streamNameMatch, END_MESSAGES } from '../lib/stream.js';
 import { RELATIONS, relationById, nameOk, cleanName, nameSound, elRelation, nameKey, EL_KO, EL_HAN } from '../lib/nameSound.js';
 import { guestCanView, markGuestView } from '../lib/history.js';
@@ -242,6 +242,9 @@ export default function NameMatch() {
       </div>
     ) : null;
 
+  // 2026-12-03 사용자 지시: 예전 소개·입력 페이지는 없앰 — 입력은 홍선 도령 대화 창(/story/namematch)에서만
+  if (phase === 'intro' || phase === 'form') return <Navigate to="/story/namematch" replace />;
+
   return (
     <article className="nm" ref={topRef}>
       {phase === 'intro' && (
@@ -313,7 +316,6 @@ export default function NameMatch() {
           <div className="nm-submit">
             <LiquidMetalButton type="submit" label="궁합 분석하기" width={200} disabled={!ok} />
           </div>
-          <p className="nm-privacy">이름은 궁합 풀이에만 쓰고 서버에 저장하지 않아요. 같은 이름으로 다시 볼 수 있게 이 브라우저에만 남아요.</p>
         </form>
       )}
 

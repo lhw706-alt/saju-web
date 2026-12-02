@@ -4059,3 +4059,8 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .name-ask .step-q:first-of-type { margin-top: 4px; }
 .name-ask-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
 .dtalk .name-ask-note { color: rgba(255, 255, 255, 0.6); }
+
+/* 2026-12-03 사용자 지시: 고르기 칸 둥근 모양 일관 — 도사 창 안 추가 질문·이름 궁합 관계는 같은 알약 */
+.dtalk .dtalk-form .ask-choices { gap: 8px; }
+.dtalk .dtalk-form .ask-choices .step-choice { flex: 0 0 auto; height: 44px; min-height: 0; padding: 0 18px; border-radius: 999px; font-size: 15px; }
+.ask-choices .step-choice { border-radius: 999px; }
