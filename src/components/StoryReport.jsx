@@ -1,7 +1,9 @@
-// 이야기 맛보기 레포트 (2026-12-02 사용자 지시 — 생년월일을 넣은 뒤엔 대화 대신 다크 화면의 긴 글로)
-// 순서: 제목 → 도사 그림(둥근 카드) → 왼쪽 줄 인용 제목 → 본문 여러 단락(계산값 + 고정 문장, 풀이 비용 0원)
-//       → 중요한 몇 가지는 흐리게(실제 계산값 — 결제하면 풀이 책 맨 앞에 그대로) → 아래 결제 영역(금액은 여기에만) + 아래 고정 버튼
-// 정가·할인·마감 시계처럼 사실이 아닌 압박 표시는 쓰지 않음(표시광고법).
+// 이야기 맛보기 레포트 (2026-12-02 사용자 지시 — 생년월일을 넣은 뒤엔 대화 대신 다크 화면의 긴 글로, 정보를 많이)
+// 순서: 제목 → 둥근 도사 그림 → 들어가는 글 → 왼쪽 줄 인용 → 여덟 글자에서 먼저 읽은 것 → 첫 번째 이야기(+ 해 볼 것 3가지)
+//       → 두 번째 이야기(+ 스스로 물어볼 질문) → 조심할 것(뒷부분 흐리게) → 올해 흐름 → 사주 요약 3묶음(하나씩 흐리게)
+//       → 풀이 책 장 맛보기(뒷부분 흐리게) → 읽고 나면 → 아래 결제 영역(금액은 여기에만) + 아래 고정 버튼
+// 글은 모두 계산값 + 고정 문장(src/lib/storyScripts.js · storyLong.js, 풀이 비용 0원). 흐리게 가린 글도 실제 이 사람에게 해당하는 내용.
+// 정가·할인·마감 시계·'잠금 N개' 같은 지어낸 압박 표시는 쓰지 않음(표시광고법).
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { portraitSrc } from '../lib/dosas.js';
@@ -22,6 +24,26 @@ const Book = () => (
     <path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z M12 6v13.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
   </svg>
 );
+const Lock = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+  </svg>
+);
+
+// 흐리게 가린 글 (실제 내용 — 결제하면 풀이 책에서)
+function Blur({ children, toPay }) {
+  return (
+    <div className="srep-hide">
+      <p className="srep-blur" aria-hidden="true">
+        {children}
+      </p>
+      <button type="button" className="srep-hide-btn" onClick={toPay}>
+        <Lock /> 풀이 책에서 이어져요
+      </button>
+    </div>
+  );
+}
 
 export default function StoryReport({ item, st, dosa, chart, input }) {
   const navigate = useNavigate();
@@ -46,10 +68,11 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
     return () => io.disconnect();
   }, []);
 
-  const toPay = () => {
-    trackEvent('story_book', { item, from: 'sticky' });
+  const toPay = (from = 'sticky') => {
+    trackEvent('story_book', { item, from });
     payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  const hideTo = () => toPay('blur');
 
   return (
     <div className="srep" style={{ '--ring': dosa.tone[0], '--ring-deep': dosa.tone[1] }}>
@@ -66,35 +89,110 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
 
       <article className="srep-body">
         <p className="srep-who">
-          {inp.year}년생 · {inp.gender === 'female' ? '여성' : '남성'} · {f.dm.ko}{ELEMENT_KO[f.dm.element]} 일간
+          {inp.year}년생 · {inp.gender === 'female' ? '여성' : '남성'} · {f.dm.ko}{ELEMENT_KO[f.dm.element]} 일간 · {st.head}
         </p>
-        <h1 className="srep-title">당신의 {st.head}</h1>
+        <h1 className="srep-title">{rep.hook}</h1>
         <figure className="srep-art">
           <img src={portraitSrc(dosa, 'face')} alt={`${dosa.name} 그림`} decoding="async" />
         </figure>
+
+        <div className="srep-intro">
+          {rep.intro.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
         <blockquote className="srep-quote">{rep.quote}</blockquote>
 
-        {rep.sections.map((s, i) => (
-          <section key={s.h} className="srep-sec" style={{ animationDelay: `${0.1 + i * 0.08}s` }}>
+        <section className="srep-sec">
+          <h2>{rep.base.h}</h2>
+          {rep.base.ps.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </section>
+
+        {rep.stories.map((s) => (
+          <section key={s.h} className="srep-sec srep-story">
+            <p className="srep-tag">{s.tag}</p>
             <h2>{s.h}</h2>
             {s.ps.map((p) => (
               <p key={p}>{p}</p>
             ))}
+            {s.steps && (
+              <ol className="srep-steps">
+                {s.steps.map((x) => (
+                  <li key={x.h}>
+                    <h3>{x.h}</h3>
+                    {x.ps.map((p) => (
+                      <p key={p}>{p}</p>
+                    ))}
+                  </li>
+                ))}
+              </ol>
+            )}
+            {s.q && (
+              <p className="srep-ask">
+                스스로에게 물어보세요.
+                <strong>“{s.q}”</strong>
+              </p>
+            )}
           </section>
         ))}
 
-        <section className="srep-sec srep-locked" aria-label="풀이 책에서 볼 수 있는 내용">
-          <h2>여기부터는 풀이 책에서</h2>
-          <p>{dosa.name}이 당신의 여덟 글자에서 미리 찾아 둔 것이에요. 결제하면 풀이 책 맨 앞에서 바로 볼 수 있어요.</p>
+        <section className="srep-sec srep-story srep-warn">
+          <p className="srep-tag">{rep.warning.tag}</p>
+          <h2>{rep.warning.h}</h2>
+          {rep.warning.ps.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          <Blur toPay={hideTo}>{rep.warning.hidden}</Blur>
+        </section>
+
+        <section className="srep-sec">
+          <h2>{rep.year.h}</h2>
+          {rep.year.ps.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </section>
+
+        <section className="srep-sum" aria-label="사주 요약">
+          <p className="srep-sum-title">당신의 사주 요약</p>
+          {rep.summary.map((g) => (
+            <div key={g.h} className="srep-sum-group">
+              <h3>{g.h}</h3>
+              <ul>
+                {g.items.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+                <li className="is-lock">
+                  <span>{g.lock.label}</span>
+                  <span className="srep-blur" aria-hidden="true">
+                    {g.lock.value}
+                  </span>
+                </li>
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <section className="srep-sec srep-chapters" aria-label="풀이 책 미리 보기">
+          <p className="srep-tag">풀이 책 미리 보기</p>
+          <h2>{st.book.title}에 담긴 네 장</h2>
+          {rep.chapters.map((c) => (
+            <div key={c.h} className="srep-ch">
+              <h3>{c.h}</h3>
+              {c.ps.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              <Blur toPay={hideTo}>{c.hidden}</Blur>
+            </div>
+          ))}
+        </section>
+
+        <section className="srep-sec srep-after">
+          <h2>풀이 책을 읽고 나면</h2>
           <ul>
-            {rep.locked.map((x) => (
-              <li key={x.label}>
-                <span className="srep-lk-label">{x.label}</span>
-                <span className="srep-blur" aria-hidden="true">
-                  {x.value}
-                </span>
-                <span className="visually-hidden">풀이 책에서 볼 수 있어요</span>
-              </li>
+            {rep.after.map((t) => (
+              <li key={t}>{t}</li>
             ))}
           </ul>
         </section>
@@ -105,7 +203,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             {dosa.name}의 {st.book.title}
           </h2>
           <p className="srep-pay-lead">
-            여기까지는 태어난 날의 글자로 읽은 맛보기예요. 풀이 책에서는 여덟 글자 전체와 대운·세운을 함께 놓고, 가려 둔 이야기까지 끝까지 풀어 드려요.
+            여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 {dosa.name}이 여덟 글자 전체와 대운·세운을 함께 놓고, 위의 네 장을 당신의 사주에 맞춰 처음부터 새로 써 드려요.
           </p>
           <p className="srep-pay-lead">듣기 편한 말만 담지는 않았어요. 그래도 알고 나면, 같은 장면 앞에서 다른 선택을 할 수 있어요.</p>
 
@@ -115,7 +213,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
               {st.book.title}
             </p>
             <ul>
-              {[...st.book.points, '흐리게 가려 둔 세 가지', '휴대폰으로 보고 PDF 책으로 저장'].map((p) => (
+              {[...st.book.points, '맛보기에서 흐리게 가려 둔 내용 전부', '휴대폰으로 보고 PDF 책으로 저장'].map((p) => (
                 <li key={p}>
                   <Check />
                   {p}
@@ -147,7 +245,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
       </article>
 
       <div className={`srep-sticky${payVisible ? ' is-hidden' : ''}`}>
-        <button type="button" onClick={toPay}>
+        <button type="button" onClick={() => toPay()}>
           {st.book.title} 받기
         </button>
       </div>

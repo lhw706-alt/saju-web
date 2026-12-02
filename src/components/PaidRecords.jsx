@@ -22,7 +22,7 @@ const JSON_BLOCK = /```json[\s\S]*?```/g;
 function sectionsOf(r) {
   const p = r.parts || {};
   if (r.kind === 'life') return ['life1', 'life2', 'life3', 'life4'].flatMap((id) => splitSections((p[id] || '').replace(JSON_BLOCK, '')));
-  if (r.kind === 'love' || r.kind === 'reunion') return splitSections(p[r.kind] || '');
+  if (r.kind === 'love' || r.kind === 'reunion') return [r.kind, ...(r.kind === 'love' ? ['lv1', 'lv2', 'lv3', 'lv4'] : ['rn1', 'rn2', 'rn3', 'rn4'])].flatMap((id) => splitSections(p[id] || ''));
   if (r.kind === 'match') return ['match1', 'match2'].flatMap((id) => splitSections((p[id] || '').replace(JSON_BLOCK, '')));
   return [...(p.newyear ? [{ title: '한 해의 흐름', text: p.newyear.replace(JSON_BLOCK, '') }] : []), ...splitSections(p.nym1), ...splitSections(p.nym2)].map((m) => ({ ...m, title: m.title.replace(/^\d{4}년\s*/, '') }));
 }

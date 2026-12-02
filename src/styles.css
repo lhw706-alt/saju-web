@@ -3583,3 +3583,40 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .sbook-open dt { font-size: 14px; color: var(--muted); }
 .sbook-open dd { margin: 2px 0 0; font-size: 16px; line-height: 1.6; color: var(--text-strong); }
 .sbook-open small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+
+/* 이야기 레포트 2차 (2026-12-02 사용자 지시 — 정보를 많이: 들어가는 글·이야기 둘·조심할 것·사주 요약·책 장 미리 보기) */
+.srep-intro { margin: 0 0 28px; }
+.srep-intro p { margin: 0 0 12px; font-family: var(--serif); font-size: 18px; line-height: 1.75; color: #f3ede3; word-break: keep-all; }
+.srep-intro p:last-child { margin-bottom: 0; }
+.srep-tag { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: color-mix(in srgb, var(--seal) 70%, #fff); }
+.srep-story { padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.srep-story h2 { font-size: 21px; line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
+.srep-steps { counter-reset: st; display: grid; gap: 18px; margin: 22px 0 0; padding: 0; list-style: none; }
+.srep-steps li { counter-increment: st; padding: 0 0 0 38px; position: relative; }
+.srep-steps li::before { content: counter(st); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%; font-size: 13px; font-weight: 600; color: #fff; }
+.srep-steps h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; line-height: 1.45; color: #fff; }
+.srep-steps p { margin: 0 0 8px; }
+.srep-ask { margin: 20px 0 0 !important; padding: 16px 0 0; border-top: 1px dashed rgba(255, 255, 255, 0.16); font-size: 15px !important; }
+.srep-ask strong { display: block; margin-top: 8px; font-family: var(--serif); font-size: 18px; font-weight: 400; line-height: 1.65; color: #fff; word-break: keep-all; }
+.srep-hide { position: relative; margin: 4px 0 0; }
+.srep-hide .srep-blur { margin: 0; padding: 0; font-size: 16px; line-height: 1.85; min-height: 84px; }
+.srep-hide-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: rgba(13, 12, 11, 0.72); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.srep-sum { margin: 0 0 30px; padding: 26px 0 4px; border-top: 1px solid rgba(255, 255, 255, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.srep-sum-title { margin: 0 0 18px; font-size: 19px; font-weight: 600; color: #fff; text-align: center; }
+.srep-sum-group { margin: 0 0 22px; }
+.srep-sum-group h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: color-mix(in srgb, var(--gold, #c9a24c) 80%, #fff); }
+.srep-sum-group ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.srep-sum-group li { padding: 10px 0 10px 14px; position: relative; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 15px; line-height: 1.6; color: var(--srep-sub); word-break: keep-all; }
+.srep-sum-group li::before { content: ''; position: absolute; left: 2px; top: 19px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
+.srep-sum-group li.is-lock { display: grid; gap: 4px; }
+.srep-sum-group li.is-lock > span:first-child { color: #fff; font-weight: 600; }
+.srep-chapters h2 { margin-bottom: 18px; }
+.srep-ch { padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.srep-ch h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 19px; font-weight: 400; color: #fff; }
+.srep-ch p { margin: 0 0 10px; }
+.srep-after ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.srep-after li { padding: 0 0 0 26px; position: relative; font-size: 16px; line-height: 1.7; color: #f3ede3; word-break: keep-all; }
+.srep-after li::before { content: '—'; position: absolute; left: 0; color: color-mix(in srgb, var(--seal) 70%, #fff); }
+.sbook-ch { margin: 0 0 28px; }
+.sbook-ch .loading { padding: 18px 0; }
+@media print { .sbook-ch { break-before: page; } }

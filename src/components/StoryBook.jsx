@@ -1,13 +1,86 @@
 // 풀이 책 (2026-12-02 사용자 결정: 이야기 맛보기 뒤 전체 풀이는 결제 — 휴대폰 화면으로 보고 PDF 책으로도 저장)
-// 결제 확인은 Result 의 PaidGate, 여기선 책 표지 + 전체 풀이(Reading only) + 'PDF로 저장'(브라우저 인쇄 → PDF).
-// 인쇄할 때는 .sbook 만 보이게(styles.css @media print).
+// 결제 확인은 Result 의 PaidGate, 여기선 책 표지 + 맛보기에서 가려 둔 계산값 + 네 장(topics.js BOOK_PARTS, 동시에 받음) + 'PDF로 저장'.
+// 장마다 한 번 받은 글은 이 브라우저·계정에 기억(history.js) — 다시 열어도 새로 부르지 않음. 인쇄할 때는 .sbook 만(styles.css @media print).
+import { useEffect, useState } from 'react';
 import { dosaById } from '../lib/dosas.js';
 import { STORIES_BY_ITEM, storyFacts } from '../lib/storyScripts.js';
+import { BOOK_PART_IDS } from '../lib/topics.js';
 import { ELEMENT_KO } from '../lib/saju.js';
-import Reading from './Reading.jsx';
+import { localParts, rememberPart, serverParts } from '../lib/history.js';
+import Markdown from './Markdown.jsx';
 import { trackEvent } from '../lib/analytics.js';
 
-export default function StoryBook({ item, chart, input, member, openLogin }) {
+const END_RE = /\n*\[\[END:(\w+)\]\]\s*$/;
+
+// 장 하나: 기억한 글 → 없으면 서버에서 받아 흘려 보여 줌
+function Chapter({ id, input, member, n }) {
+  const [st, setSt] = useState({ text: '', status: 'loading', error: null });
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    let alive = true;
+    const set = (p) => alive && setSt((s) => ({ ...s, ...p }));
+    (async () => {
+      set({ text: '', status: 'loading', error: null });
+      let memo = localParts(input, id)[id];
+      if (!memo && member) {
+        memo = (await serverParts(input, id))[id];
+        if (memo) rememberPart(input, id, id, memo);
+      }
+      if (memo) return set({ text: memo, status: 'done' });
+      try {
+        const res = await fetch('/api/reading', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input, topic: id }), signal: ctrl.signal });
+        if (!res.ok || !res.body) {
+          const d = await res.json().catch(() => ({}));
+          return set({ status: 'error', error: d.error || '이 장을 불러오지 못했어요.' });
+        }
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let text = '';
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          text += dec.decode(value, { stream: true });
+          set({ text: text.replace(END_RE, '') });
+        }
+        const m = text.match(END_RE);
+        const clean = text.replace(END_RE, '');
+        if (m && !clean.trim()) return set({ status: 'error', error: '이 장을 다 받지 못했어요.' });
+        set({ text: clean, status: m ? 'cut' : 'done' });
+        if (!m) rememberPart(input, id, id, clean, { member });
+      } catch (e) {
+        if (e.name !== 'AbortError') set({ status: 'error', error: '네트워크 연결을 확인하고 다시 시도해 주세요.' });
+      }
+    })();
+    return () => {
+      alive = false;
+      ctrl.abort();
+    };
+  }, [id, retry]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <section className="sbook-ch">
+      {st.status === 'loading' && !st.text && (
+        <div className="loading">
+          <span className="moon-spin" aria-hidden="true" />
+          {n}장을 쓰고 있어요…
+        </div>
+      )}
+      {st.text && <Markdown text={st.text} />}
+      {st.status === 'loading' && st.text && <span className="cursor" aria-hidden="true" />}
+      {(st.status === 'error' || st.status === 'cut') && (
+        <div className="notice no-print">
+          <p>{st.error || '이 장이 중간에 끊겼어요.'}</p>
+          <button type="button" className="btn-ghost" onClick={() => setRetry((x) => x + 1)}>
+            이 장 다시 받기
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function StoryBook({ item, chart, member }) {
   const st = STORIES_BY_ITEM[item];
   const d = dosaById(st.dosa);
   const inp = chart.input;
@@ -31,8 +104,9 @@ export default function StoryBook({ item, chart, input, member, openLogin }) {
         <p className="sbook-date">{today} · 사주천문</p>
       </header>
       <ol className="sbook-toc">
+        <li>맛보기에서 가려 둔 이야기</li>
         {st.book.points.map((p) => (
-          <li key={p}>{p}</li>
+          <li key={p}>{p.replace(/^\d장\.\s*/, '')}</li>
         ))}
       </ol>
       {locked.length > 0 && (
@@ -51,12 +125,14 @@ export default function StoryBook({ item, chart, input, member, openLogin }) {
           </dl>
         </section>
       )}
-      <Reading input={inp} initialTopic={st.topic} member={member} openLogin={openLogin} only={st.topic} paidOk />
+      {(BOOK_PART_IDS[item] || []).map((id, i) => (
+        <Chapter key={id} id={id} n={i + 1} input={inp} member={member} />
+      ))}
       <div className="sbook-actions no-print">
         <button type="button" className="btn-primary" onClick={save}>
           PDF 책으로 저장하기
         </button>
-        <p>저장 창이 뜨면 ‘PDF로 저장’을 골라 주세요. 휴대폰은 공유 → 인쇄에서 PDF로 저장할 수 있어요. 이 풀이는 마이페이지 ‘풀이 기록’에도 남아요.</p>
+        <p>네 장이 모두 나온 뒤에 저장해 주세요. 저장 창이 뜨면 ‘PDF로 저장’을 고르면 돼요. 휴대폰은 공유 → 인쇄에서 PDF로 저장할 수 있어요. 이 풀이는 마이페이지 ‘풀이 기록’에도 남아요.</p>
       </div>
     </article>
   );

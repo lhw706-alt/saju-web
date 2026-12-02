@@ -26,7 +26,7 @@ import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeE
 import { getStore } from '@netlify/blobs';
 import { createRateLimiter } from '../lib/guard.mjs';
 import { computeSaju, normalizeInput, SajuInputError } from '../../src/lib/saju.js';
-import { TOPICS, REPORT_PARTS, DAY_TOPICS } from '../../src/lib/topics.js';
+import { TOPICS, REPORT_PARTS, DAY_TOPICS, BOOK_PARTS } from '../../src/lib/topics.js';
 import { passwordOk } from '../../src/lib/password.js';
 import { WISH_DAILY, WISH_HIDE_REPORTS, wishCat, wishProblem } from '../../src/lib/wish.js';
 import { pollOf, kstDate } from '../../src/lib/poll.js';
@@ -77,7 +77,7 @@ const inquiryLimited = createRateLimiter(5, 10 * 60_000); // 같은 회원 10분
 // 같은 생년월일시·주제·연도로 다시 보면 새로 만들지 않고 이걸 보여 줌 (화면 src/lib/history.js). 탈퇴하면 지움.
 const historyStore = () => getStore({ name: 'history', consistency: 'strong' });
 const HISTORY_TOPICS = new Set(['life', 'newyearMonth', 'free', ...TOPICS.map((t) => t.id)]);
-const HISTORY_PARTS = new Set([...REPORT_PARTS.map((p) => p.id), ...TOPICS.map((t) => t.id), ...DAY_TOPICS.map((t) => t.id), 'tti', 'match', 'match1', 'match2', 'nym1', 'nym2', 'free']);
+const HISTORY_PARTS = new Set([...REPORT_PARTS.map((p) => p.id), ...BOOK_PARTS.map((p) => p.id), ...TOPICS.map((t) => t.id), ...DAY_TOPICS.map((t) => t.id), 'tti', 'match', 'match1', 'match2', 'nym1', 'nym2', 'free']);
 const historyTopicOk = (t) =>
   HISTORY_TOPICS.has(t) ||
   (typeof t === 'string' && t.startsWith('match@') && t.length < 120) || // 궁합: 'match@상대키'
