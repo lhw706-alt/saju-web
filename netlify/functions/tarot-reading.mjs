@@ -7,7 +7,7 @@ import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { getStore } from '@netlify/blobs';
 import { putRecord, recordId, ticketOf, setTicket } from '../lib/purchases.mjs';
-import { PRODUCTS } from '../../src/lib/products.js';
+import { PRODUCTS, FREE_ALL } from '../../src/lib/products.js';
 
 // 2026-11-15 사용자 지시: 타로는 처음부터 유료(한 장 10금전·세 장 20금전, 회원만). 하루 횟수 제한은 없앴고,
 // 'tarot-count' 는 활동 배지(타로 본 횟수) 셈용으로만 남김.
@@ -65,16 +65,16 @@ export default async (req, context) => {
   const member = sessionOf(req);
   if (!member) return json({ error: '타로는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', reason: 'login', login: true, won: price.won }, 401);
   const orderId = String(body?.order || '');
-  const ticket = /^SC[a-z0-9]{6,40}$/.test(orderId) ? await ticketOf(member.sub, orderId) : null;
-  if (!ticket || ticket.used || ticket.item !== itemId) return json({ error: `${price.label}는 ${price.won.toLocaleString('ko-KR')}원이에요. 결제한 뒤 볼 수 있어요.`, reason: 'pay_required', won: price.won }, 402);
+  const ticket = !FREE_ALL && /^SC[a-z0-9]{6,40}$/.test(orderId) ? await ticketOf(member.sub, orderId) : null; // 지금은 무료 — 이용권 확인 안 함
+  if (!FREE_ALL && (!ticket || ticket.used || ticket.item !== itemId)) return json({ error: `${price.label}는 ${price.won.toLocaleString('ko-KR')}원이에요. 결제한 뒤 볼 수 있어요.`, reason: 'pay_required', won: price.won }, 402);
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return json({ error: '풀이가 아직 준비되지 않았어요.', reason: 'disabled' }, 503);
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
   if (rateLimited(ip)) return json({ error: '요청이 많아요. 1분 뒤에 다시 시도해 주세요.', reason: 'rate_limited' }, 429);
 
-  await setTicket(member.sub, orderId, { ...ticket, used: true, usedAt: new Date().toISOString() });
-  const giveBack = () => setTicket(member.sub, orderId, { ...ticket, used: false }).catch(() => {}); // 풀이를 못 만들면 이용권을 되살림
+  if (ticket) await setTicket(member.sub, orderId, { ...ticket, used: true, usedAt: new Date().toISOString() });
+  const giveBack = () => (ticket ? setTicket(member.sub, orderId, { ...ticket, used: false }).catch(() => {}) : Promise.resolve()); // 풀이를 못 만들면 이용권을 되살림
   await store.set(countKey, String(used + 1)); // 배지용 셈
 
   const lines = picked.map((p, i) => `- ${spread.pos[i]}: ${p.card.ko}(${p.card.en}) ${p.rev ? '역방향' : '정방향'} — 핵심어: ${p.rev ? p.card.rev : p.card.up}`).join('\n');

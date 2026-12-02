@@ -6,7 +6,7 @@ import { trackEvent } from '../lib/analytics.js';
 import { saveTopic } from '../lib/storage.js';
 import { skyState } from '../lib/byeolmaruSky.js';
 import { copyText, sendKakao } from '../lib/share.js';
-import { COSMETICS, WISH_WON, LANTERN_WON, fmtWon } from '../lib/products.js';
+import { COSMETICS, WISH_WON, LANTERN_WON, fmtWon, FREE_ALL } from '../lib/products.js';
 import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 import { WISH_MAX, wishProblem } from '../lib/wish.js';
 import { askConfirm } from '../components/ConfirmHost.jsx';
@@ -902,6 +902,7 @@ export default function Byeolmaru() {
                   <p className="bm-wish-count">
                     {compose.text.length}/{WISH_MAX} · 이름·연락처는 적지 말아 주세요
                   </p>
+                  {!FREE_ALL && (
                   <div className="bm-wish-seg" role="radiogroup" aria-label="등불 크기">
                     <button type="button" role="radio" aria-checked={!compose.big} className={compose.big ? '' : 'on'} onClick={() => setCompose((c) => ({ ...c, big: false }))}>
                       등불 <small>무료</small>
@@ -910,6 +911,7 @@ export default function Byeolmaru() {
                       큰 등불 <small>{fmtWon(LANTERN_WON)}부터</small>
                     </button>
                   </div>
+                  )}
                   <p className="bm-wish-note">
                     {compose.big ? '하늘에 더 크고 밝게 떠요. 넣은 정성만큼 소원 옆에 보여요' : '하늘에 등불로 떠요'}
                   </p>

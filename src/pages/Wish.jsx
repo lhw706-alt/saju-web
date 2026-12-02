@@ -9,7 +9,7 @@ import LiquidMetalButton from '../components/LiquidMetalButton.jsx';
 import { trackEvent } from '../lib/analytics.js';
 import { dosaArtSvg } from '../brand/dosaArt.js';
 import Select from '../components/Select.jsx';
-import { WISH_WON, WISH_WON_MAX, wishWonOk, fmtWon } from '../lib/products.js';
+import { WISH_WON, WISH_WON_MAX, wishWonOk, fmtWon, FREE_ALL } from '../lib/products.js';
 import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 import { askConfirm, showAlert } from '../components/ConfirmHost.jsx';
 import { createPortal } from 'react-dom';
@@ -550,6 +550,8 @@ export default function Wish() {
               </button>
             </div>
             <p className="wish-seg-desc">{pub ? '다른 사람도 볼 수 있어요. 이름 없이 익명으로 보여요.' : '나만 볼 수 있어요. 다른 사람에게는 보이지 않아요.'}</p>
+            {!FREE_ALL && (
+            <>
             {/* 정성 넣기 (2026-12-02 사용자 결정: 그때그때 원하는 금액을 단건결제) — 넣은 정성은 소원 옆에 보이고, 정성순으로 정렬됨 */}
             <p className="nm-label">정성 넣기 <small>선택</small></p>
             <div className="wish-offer-pick" role="radiogroup" aria-label="넣을 정성">
@@ -576,12 +578,14 @@ export default function Wish() {
             <p className="wish-seg-desc">
               {offer > 0 && !offerOk ? '1,000원 단위로 1,000원~100,000원 사이에서 적어 주세요.' : offer > 0 ? `정성을 담아 ${fmtWon(offer)}을 넣어요. 결제가 끝나면 소원이 하늘에 떠요.` : '정성을 넣으면 소원 옆에 정성이 보이고, 정성순으로 위에 떠요.'}
             </p>
+            </>
+            )}
             {err && (
               <p className="nm-err" role="alert">
                 {err}
               </p>
             )}
-            {offer > 0 ? (
+            {!FREE_ALL && offer > 0 ? (
               <PayButton
                 order={{ kind: 'wish', won: offer, draft: { text: text.trim(), cat: wcat || 'etc', pub }, returnTo: '/wish' }}
                 won={offer || 0}

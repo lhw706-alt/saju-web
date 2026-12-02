@@ -33,7 +33,6 @@ import { pollOf, kstDate } from '../../src/lib/poll.js';
 import { BADGES } from '../../src/lib/badges.js';
 import { productById, PAID_ITEMS, cosmeticById, cosmeticsAt, wishWon, ORDER_STATUS } from '../../src/lib/products.js';
 import { levelOf } from '../../src/lib/grow.js';
-import { smartroEnv, ediDate, encryptData } from '../lib/smartro.mjs';
 import { smsEnv, sendSms } from '../lib/sms.mjs';
 import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets } from '../lib/purchases.mjs';
 import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId } from '../lib/checkout.mjs';
@@ -752,8 +751,8 @@ export default async (req, context) => {
 
   if (path === '/api/wallet' || path.startsWith('/api/pay/') || path.startsWith('/api/wallet/')) {
     const s = secret ? verify(cookies(req)[SESSION], secret) : null;
-    const sm = smartroEnv(); // 2026-11-18 스마트로 (예전 토스 TOSS_SECRET_KEY)
-    const payOn = sm.ready;
+    const sm = { ready: false, mode: null }; // 2026-12-02 스마트로 해지 — 결제 없음(모든 유료 무료, products.js FREE_ALL)
+    const payOn = false;
     if (!s) return json({ error: '로그인이 필요해요.', login: true, enabled: payOn }, 401);
     if (historyLimited(s.sub)) return json({ error: '요청이 많아요. 잠시 뒤 다시 시도해 주세요.' }, 429);
     const orders = getStore({ name: 'orders', consistency: 'strong' });
@@ -809,50 +808,8 @@ export default async (req, context) => {
       await otp.delete(s.sub).catch(() => {});
       return json({ ok: true, phone: maskTel(cur.tel) });
     }
-    if (path === '/api/pay/order') {
-      // 단건결제 주문 (2026-12-02 hanji-renewal) — {kind: product|tarot|wish|lantern, item?, input?, won?, draft?, returnTo}
-      // 금액·상품명은 서버 상품표(products.js)로만. Design Ref: §4.2. 스마트로 결제창 값은 예전과 같음(주문번호 Moid 는 특수문자 없이)
-      if (!payOn) return json({ error: '결제가 아직 준비되지 않았어요.' }, 503);
-      const built = await buildOrder(s.sub, body);
-      if (built.error) return json({ error: built.error, ...(built.owned ? { owned: true } : {}) }, built.status || 400);
-      // 구매자 휴대폰 번호 — 스마트로 필수 값(BuyerTel). 문자 인증이 켜져 있으면 인증한 번호(회원 기록 phone)만, 아니면 입력값
-      const me = (await users().get(s.sub, { type: 'json' }).catch(() => null)) || {};
-      const tel = smsOn ? me.phone || '' : String(body?.tel || '').replace(/[^0-9]/g, '');
-      if (smsOn && !TEL_RE.test(tel)) return json({ error: '처음 결제할 때 휴대폰 인증이 필요해요.', needPhone: true }, 403);
-      if (!TEL_RE.test(tel)) return json({ error: '휴대폰 번호를 확인해 주세요.', field: 'tel', needTel: true }, 400);
-      const orderId = newOrderId();
-      const order = built.order;
-      await saveOrder(orderId, order);
-      const u = me;
-      const edi = ediDate();
-      const amt = String(order.won);
-      return json({
-        mode: sm.mode,
-        orderId,
-        fields: {
-          PayMethod: 'CARD',
-          GoodsCnt: '1',
-          GoodsName: `사주천문 ${built.goods}`.slice(0, 40),
-          Amt: amt,
-          Moid: orderId,
-          Mid: sm.mid,
-          ReturnUrl: `${url.origin}/api/pay/smartro/return`,
-          StopUrl: `${url.origin}/api/pay/smartro/stop`,
-          BuyerName: String(u.displayNick || '사주천문 회원').slice(0, 20),
-          BuyerTel: tel,
-          BuyerEmail: u.provider === 'email' && u.email ? u.email : '',
-          MallUserId: s.sub.replace(/[^A-Za-z0-9]/g, '').slice(0, 20),
-          ShowEasyPay: 'Y',
-          EdiDate: edi,
-          EncryptData: encryptData(edi, sm.mid, amt, sm.key),
-          // 스마트로 MID 기본값은 '부가세 직접계산' — Amt = TaxAmt + VatAmt + TaxFreeAmt 가 맞아야 함(빈 값이면 [1614] 거래금액 합계오류, 2026-11-19)
-          // 디지털 콘텐츠는 과세: 부가세 = 결제 금액의 1/11 반올림
-          VatAmt: String(Math.round(order.won / 11)),
-          TaxAmt: String(order.won - Math.round(order.won / 11)),
-          TaxFreeAmt: '0',
-        },
-      });
-    }
+    // 단건결제 주문 — 2026-12-02 스마트로 해지로 결제 없음. 새 결제대행사를 붙이면 다시 만듦(git 기록에 예전 코드)
+    if (path === '/api/pay/order') return json({ error: '지금은 결제 없이 무료로 볼 수 있어요.', free: true }, 410);
     // POST /api/wallet/owned {item, input} → { owned, won } — 이름은 화면 호환으로 유지 (Design Ref: §4.1)
     if (path === '/api/wallet/owned') {
       const item = String(body?.item || '');

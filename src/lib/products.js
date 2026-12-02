@@ -5,6 +5,11 @@
 
 export const fmtWon = (n) => `${Number(n || 0).toLocaleString('ko-KR')}원`;
 
+// 2026-12-02 사용자 결정: 스마트로가 승인을 안 해 줘서 결제를 없앰 → 모든 유료 상품을 결제 없이 0원으로 열어 둠.
+// 화면·서버가 같이 봄: 서버 owned() 는 늘 true(로그인만 필요), 타로 이용권 확인 생략, 정성·큰 등불 칸 숨김.
+// 새 결제대행사를 붙일 때 false 로 바꾸고 결제 연동(PayButton·/api/pay/order)을 다시 만듦. 원래 가격은 listWon 에 남김.
+export const FREE_ALL = true;
+
 // once: 사람(·해·두 사람)마다 한 번 사면 다시 볼 때 결제 없음 / ticket: 한 번 쓰는 이용권(타로)
 export const PRODUCTS = {
   life: { won: 8000, label: '평생 사주 리포트', once: true },
@@ -16,6 +21,10 @@ export const PRODUCTS = {
   tarot1: { won: 2000, label: '타로 한 장', ticket: true },
   tarot3: { won: 4000, label: '타로 세 장 펼침', ticket: true },
 };
+if (FREE_ALL) for (const p of Object.values(PRODUCTS)) {
+  p.listWon = p.won;
+  p.won = 0;
+}
 export const productById = (id) => (Object.hasOwn(PRODUCTS, id) ? PRODUCTS[id] : null);
 
 // 사람마다 한 번 사는 상품. perYear 면 해마다 따로(신년운세), pair 면 두 사람 조합마다(궁합)

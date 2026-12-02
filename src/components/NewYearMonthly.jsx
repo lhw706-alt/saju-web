@@ -102,7 +102,7 @@ export default function NewYearMonthly({ input, member, openLogin }) {
         {!state.owned && member !== null && <PeekPreview topic="peek-newyear" input={input} year={NEXT_YEAR} />}
         <div className="nym-head">
           <div>
-            <p className="nym-kicker">{won.toLocaleString('ko-KR')}원</p>
+            <p className="nym-kicker">{won > 0 ? `${won.toLocaleString('ko-KR')}원` : '무료'}</p>
             <h2 id="nym-title">{NEXT_YEAR}년 신년운세</h2>
             <p className="nym-desc">한 해의 큰 흐름과 계절마다 운, 그리고 1월부터 12월까지 달마다 바뀌는 기운이 내 사주와 어떻게 만나는지 천둥도사가 하나하나 짚어 드려요.</p>
           </div>

@@ -3,7 +3,7 @@
 import { getStore } from '@netlify/blobs';
 import { createHash } from 'node:crypto';
 import { normalizeInput } from '../../src/lib/saju.js';
-import { PAID_ITEMS } from '../../src/lib/products.js';
+import { PAID_ITEMS, FREE_ALL } from '../../src/lib/products.js';
 
 // 산 상품 (2026-11-14): Blobs 'purchases', 키 = u/회원번호/상품/사람·연도 해시 → 같은 사람·같은 해 상품은 한 번만 결제. 생년월일은 해시만
 const purchases = () => getStore({ name: 'purchases', consistency: 'strong' });
@@ -12,7 +12,7 @@ export function purchaseKey(uid, item, input, extra = '') {
   const who = [n.calendar, n.leap ? 1 : 0, n.year, n.month, n.day, n.timeKnown ? `${n.hour}:${n.minute}` : '-', n.gender, n.city].join('|');
   return `u/${uid}/${item}/${createHash('sha256').update(`${who}#${extra}`).digest('base64url').slice(0, 32)}`;
 }
-export const owned = async (key) => Boolean(await purchases().get(key).catch(() => null));
+export const owned = async (key) => FREE_ALL || Boolean(await purchases().get(key).catch(() => null)); // 지금은 무료(FREE_ALL)
 export const markOwned = (key, info) => purchases().setJSON(key, { ...info, at: new Date().toISOString() });
 // 사람마다 사는 상품의 키 — 신년운세는 내년 연도까지, 궁합(pair)은 input.partner 해시를 붙임
 export const itemKey = (uid, item, input) => PAID_ITEMS[item]?.pair

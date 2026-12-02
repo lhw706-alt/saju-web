@@ -193,7 +193,7 @@ export default function Tarot() {
                       <span className="tarot-count-txt">
                         <b>{TAROT_SPREADS[n].label}</b>
                         <span>{TAROT_SPREADS[n].desc}</span>
-                        <span className="tarot-price">{fmtWon(PRODUCTS[n === 3 ? 'tarot3' : 'tarot1'].won)}</span>
+                        <span className="tarot-price">{PRODUCTS[n === 3 ? 'tarot3' : 'tarot1'].won > 0 ? fmtWon(PRODUCTS[n === 3 ? 'tarot3' : 'tarot1'].won) : '무료'}</span>
                       </span>
                     </button>
                   ))}
@@ -224,7 +224,7 @@ export default function Tarot() {
           <button type="button" className="btn-primary tarot-go" onClick={begin}>
             카드 섞기
           </button>
-          <p className="tarot-left">카드를 고르고 이름까지는 무료로 볼 수 있어요. 천둥도사의 풀이는 {fmtWon(won)}이에요.</p>
+          <p className="tarot-left">{won > 0 ? `카드를 고르고 이름까지는 무료로 볼 수 있어요. 천둥도사의 풀이는 ${fmtWon(won)}이에요.` : '지금은 천둥도사의 풀이까지 무료예요. 로그인하면 풀이 기록에 남아요.'}</p>
         </section>
       )}
 
@@ -285,6 +285,10 @@ export default function Tarot() {
                 openLogin={openLogin}
                 loginReason="타로 풀이는 결제한 뒤 볼 수 있어요. 로그인해 주세요."
                 onBefore={saveDraft}
+                onFree={() => {
+                  setTicket('free');
+                  readWith('', { topic, count, question, deck, chosen });
+                }}
                 refundText="결제한 타로 풀이는 제공받은 후에는 청약철회(환불)가 어려워요. 풀이를 받지 못하면 이용권이 그대로 남아요."
               />
               <button type="button" className="tarot-again" onClick={again}>

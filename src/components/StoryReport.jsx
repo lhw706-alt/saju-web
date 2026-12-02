@@ -204,7 +204,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
         </section>
 
         <section className="srep-pay" ref={payRef} id="srep-pay" aria-labelledby="srep-pay-title">
-          <p className="srep-pay-eyebrow">전체 풀이</p>
+          <p className="srep-pay-eyebrow">{won > 0 ? '전체 풀이' : '전체 풀이 · 지금은 무료'}</p>
           <h2 id="srep-pay-title">
             {dosa.name}의 {st.book.title}
           </h2>
@@ -243,7 +243,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             onBefore={() => trackEvent('story_book', { item, from: 'pay' })}
             className="srep-paybtn"
           />
-          <p className="srep-pay-note">한 번 결제하면 같은 사람의 풀이 책은 다시 볼 때 결제가 들지 않고, 마이페이지 ‘풀이 기록’에 남아요.</p>
+          <p className="srep-pay-note">{won > 0 ? '한 번 결제하면 같은 사람의 풀이 책은 다시 볼 때 결제가 들지 않고, 마이페이지 ‘풀이 기록’에 남아요.' : '지금은 결제 없이 무료로 받을 수 있어요. 로그인하면 마이페이지 ‘풀이 기록’에 남아 언제든 다시 보고 PDF로 저장할 수 있어요.'}</p>
           <button type="button" className="srep-again" onClick={() => navigate(`/story/${item}`)}>
             {dosa.name}의 이야기 다시 듣기
           </button>
