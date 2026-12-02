@@ -99,6 +99,19 @@ export const SECTIONS = [
   { id: 'sec-today', menu: ['today'], seal: '日', dosa: 'seorin', title: '아침마다 한 장씩 넘기는 운세', items: ['today', 'tomorrow', 'tti', 'date'], wide: true, anchor: 'fortune' },
   { id: 'sec-tarot', menu: ['tarot'], seal: '星', dosa: 'seoa', title: '마음이 복잡한 밤엔 카드 한 장', items: ['tarot'] },
 ];
+// 메인 '전체'에서 고민 묶음 13개를 길게 늘어놓는 대신 한 칸에서 탭으로 고름 (2026-12-02 사용자 지시: 세로 스크롤이 너무 김)
+// 도사 한 명 = 탭 하나, 풀이는 그 도사가 맡은 것(dosas.js items). 고민별 메뉴(?c=love 등)에서는 예전처럼 묶음을 다 보여 줌.
+export const CONCERN_TABS = [
+  { dosa: 'hongseon', label: '연애·재회', title: '읽씹 하나에 밤새 뒤척였다면' },
+  { dosa: 'wolha', label: '결혼·궁합', title: '평생 같이 걸을 사람을 찾는다면' },
+  { dosa: 'jaun', label: '가족', title: '가족인데 왜 이렇게 어려울까' },
+  { dosa: 'cheondung', label: '나·건강', title: '나도 나를 잘 모르겠다면', anchor: 'saju' },
+  { dosa: 'mansuk', label: '재물·직업', title: '통장이 늘 제자리라면' },
+  { dosa: 'cheongmyeong', label: '신년운세', title: '다가올 해를 미리 그려 보고 싶다면' },
+  { dosa: 'seorin', label: '오늘·이달', title: '아침마다 한 장씩 넘기는 운세', wide: true, anchor: 'fortune' },
+  { dosa: 'heukjeop', label: '그림자', title: '밤만 되면 유난히 예민해진다면' },
+  { dosa: 'seoa', label: '타로', title: '마음이 복잡한 밤엔 카드 한 장' },
+];
 // '내 얘기 같다면' — 고민 문장 카드 (누르면 그 풀이로)
 export const STORIES = [
   { item: 'love', text: '좋아요 하나에도 의미를 찾게 되는 사람' },

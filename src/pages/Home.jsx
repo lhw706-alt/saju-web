@@ -4,8 +4,8 @@
 // 문구·도사 이름은 참고 사이트(cheongimun.com)와 겹치지 않게 (2026-12-02 사용자 지시)
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { CONTENTS, MENU, SECTIONS, STORIES, FIRST_ITEMS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
-import { DOSAS, dosaById, dosaOfItem } from '../lib/dosas.js';
+import { CONTENTS, MENU, SECTIONS, CONCERN_TABS, STORIES, FIRST_ITEMS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
+import { DOSAS, dosaById, dosaOfItem, productArtSrc } from '../lib/dosas.js';
 import { DosaArt, DosaCard, DosaPortrait, ItemRows } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
 import DosaTalk from '../components/DosaTalk.jsx';
@@ -105,10 +105,11 @@ function Curated({ dosa, items, onOpen, place, wide }) {
   const list = items.map(contentById).filter(Boolean);
   const style = { '--ring': dosa.tone[0], '--ring-2': dosa.tone[2] };
   if (wide) {
+    const cover = list.find((c) => productArtSrc(c.id, 'wide')) || list[0];
     return (
       <div className="hcur is-panel is-wide" style={style}>
-        <button type="button" className="hcur-cover" onClick={() => onOpen(list[0], place)} aria-label={`${list[0].title} 보기`}>
-          <DosaArt c={list[0]} dosa={dosa} size="wide" />
+        <button type="button" className="hcur-cover" onClick={() => onOpen(cover, place)} aria-label={`${cover.title} 보기`}>
+          <DosaArt c={cover} dosa={dosa} size="wide" />
         </button>
         <ItemRows dosa={dosa} list={list} onOpen={(c) => onOpen(c, place)} />
       </div>
@@ -137,6 +138,39 @@ function Curated({ dosa, items, onOpen, place, wide }) {
       </button>
       <ItemRows dosa={dosa} list={list} onOpen={(c) => onOpen(c, place)} />
     </div>
+  );
+}
+
+// 고민 고르기 (메인 '전체') — 탭 하나에 도사 한 명, 아래 한 칸만 바뀜 (2026-12-02 사용자 지시: 세로 스크롤이 너무 김)
+function ConcernPicker({ pick, setPick, onOpen }) {
+  const t = CONCERN_TABS.find((x) => x.dosa === pick) || CONCERN_TABS[0];
+  const d = dosaById(t.dosa);
+  return (
+    <section id={t.anchor} className="hsec hpick" aria-labelledby="sec-pick-h">
+      <div className="hsec-head">
+        <span className="hsec-seal" aria-hidden="true">選</span>
+        <span className="hsec-tt">
+          <h2 id="sec-pick-h" className="hsec-h">고민별로 골라 보기</h2>
+        </span>
+      </div>
+      <div className="hpick-tabs" role="tablist" aria-label="고민">
+        {CONCERN_TABS.map((x) => (
+          <button key={x.dosa} type="button" role="tab" aria-selected={x.dosa === t.dosa} className={x.dosa === t.dosa ? 'on' : ''} onClick={() => { setPick(x.dosa); trackEvent('concern_tab', { tab: x.dosa }); }}>
+            {x.label}
+          </button>
+        ))}
+      </div>
+      <div className="hpick-body" role="tabpanel" key={t.dosa}>
+        <p className="hpick-title">{t.title}</p>
+        <Link to={`/dosa/${d.id}`} className="hsec-by">
+          <DosaPortrait dosa={d} size="thumb" />
+          {d.name}{(d.name.charCodeAt(d.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 풀어요
+          <span className="hsec-by-hanja">{d.hanja}</span>
+          <span aria-hidden="true">›</span>
+        </Link>
+        <Curated dosa={d} items={d.items} onOpen={onOpen} place={`pick_${d.id}`} wide={t.wide} />
+      </div>
+    </section>
   );
 }
 
@@ -170,6 +204,7 @@ export default function Home() {
   const tab = MENU.some((m) => m.id === params.get('c')) ? params.get('c') : 'all';
   const [toast, setToast] = useState(null);
   const [talk, setTalk] = useState(null); // 대화 중인 도사
+  const [pick, setPick] = useState(CONCERN_TABS[0].dosa); // 고민 고르기 탭
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
@@ -182,6 +217,13 @@ export default function Home() {
   }, [tab]);
 
   // 예전 주소(#saju·#fortune·#luck·#card-match)로 들어오면 그 자리로
+  useEffect(() => {
+    if (!hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    const byAnchor = CONCERN_TABS.find((x) => x.anchor === id);
+    const byCard = id.startsWith('card-') && CONCERN_TABS.find((x) => dosaById(x.dosa).items.includes(id.slice(5)));
+    if (byAnchor || byCard) setPick((byAnchor || byCard).dosa);
+  }, [hash]);
   useEffect(() => {
     if (!hash) return;
     const go = () => {
@@ -206,7 +248,15 @@ export default function Home() {
   };
 
   const all = tab === 'all';
-  const sections = SECTIONS.filter((s) => all || s.menu.includes(tab));
+  // 고민 메뉴: 같은 도사 묶음이 두 번 나오면 하나로 합침(풀이는 겹치지 않게) — 세로 길이 줄이기 (2026-12-02)
+  const sections = all
+    ? []
+    : SECTIONS.filter((s) => s.menu.includes(tab)).reduce((acc, s) => {
+        const same = acc.find((x) => x.dosa === s.dosa);
+        if (same) same.items = [...new Set([...same.items, ...s.items])];
+        else acc.push({ ...s, items: [...s.items] });
+        return acc;
+      }, []);
   const showFun = all || tab === 'fun';
   const soon = CONTENTS.filter((c) => c.status !== 'live');
 
@@ -255,6 +305,7 @@ export default function Home() {
             <span className="hfree-s">내 사주 핵심부터 연애·재물·가족·건강까지, 결제 전에 먼저 확인해요</span>
             <span className="hfree-go">무료로 먼저 보기 <span aria-hidden="true">›</span></span>
           </button>
+          <ConcernPicker pick={pick} setPick={setPick} onOpen={openContent} />
         </>
       )}
 

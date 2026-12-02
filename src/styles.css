@@ -3467,3 +3467,15 @@ html:has(.dtalk), body:has(.dtalk) { overflow: hidden; }
 .hfun-ic { width: 24px; height: 24px; margin-bottom: 4px; color: var(--text-2); }
 .hfun strong { font-size: 15px; font-weight: 600; color: var(--text-strong); }
 .hfun span { font-size: 13px; line-height: 1.4; color: var(--muted); word-break: keep-all; }
+
+/* 고민 고르기 (메인 '전체' — 2026-12-02 사용자 지시: 묶음 13개 대신 탭 한 칸) */
+.hpick-tabs { display: flex; gap: 18px; margin: 0 -16px 16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line-soft); }
+.hpick-tabs::-webkit-scrollbar { display: none; }
+.hpick-tabs button { position: relative; flex: none; height: 40px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.hpick-tabs button.on { color: var(--text-strong); font-weight: 600; }
+.hpick-tabs button.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text-strong); }
+.hpick-body { animation: hpick-in 0.3s ease both; }
+.hpick-title { margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong); }
+.hpick-body > .hsec-by { margin-bottom: 14px; }
+@keyframes hpick-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .hpick-body { animation: none; } }
