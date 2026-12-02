@@ -1,6 +1,7 @@
 // 메인 (2026-12-02 사용자 지시: 흰 바탕 + 레퍼런스 사이트 구성, 메뉴는 연애·결혼·가족·건강·신년운세·나처럼 직관적으로)
 // 상단 고정 탭(GNB)은 Layout 이 그림 — 여기서는 주소 ?c=메뉴 를 읽어 그 묶음만 보여 줌.
-// 위에서부터(전체): 큰 배너(넘기기) → 어, 내 얘기 같다면 → 처음이라면 → 무료로 먼저 → 고민 묶음들 → 하루 운세(가로 배너) → 행운(가로 배너)
+// 위에서부터(전체): 큰 배너(넘기기) → 혹시 내 얘기? → 뭘 볼지 모르겠다면 → 맛보기 무료 → 고민 묶음들 → 하루 운세(가로 배너) → 놀이(가로 배너)
+// 문구·도사 이름은 참고 사이트(cheongimun.com)와 겹치지 않게 (2026-12-02 사용자 지시)
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CONTENTS, MENU, SECTIONS, STORIES, FIRST_ITEMS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
@@ -108,7 +109,7 @@ export default function Home() {
         <>
           <Banner onOpen={openContent} />
 
-          <Sec id="sec-story" emoji="✨" title="어, 이거 내 얘기 같은데?">
+          <Sec id="sec-story" emoji="🫣" title="혹시, 지금 내 얘기?">
             <ul className="hrow is-story">
               {STORIES.map((st) => {
                 const c = contentById(st.item);
@@ -125,7 +126,7 @@ export default function Home() {
             </ul>
           </Sec>
 
-          <Sec id="sec-first" emoji="👀" title="처음이라면 여기부터">
+          <Sec id="sec-first" emoji="🧭" title="뭘 볼지 모르겠다면">
             <ul className="hrow is-small">
               {FIRST_ITEMS.map((id) => (
                 <li key={id}>
@@ -141,11 +142,11 @@ export default function Home() {
                 <DosaArt key={id} c={contentById(id)} dosa={dosaOfItem(id)} size="mini" />
               ))}
             </span>
-            <span className="hfree-k">무료 풀이부터</span>
-            <strong className="hfree-t">먼저 보고, 마음에 들면 더 깊이</strong>
-            <span className="hfree-s">사주·연애·재물·직업·가족·건강은 무료 풀이부터 볼 수 있어요</span>
+            <span className="hfree-k">결제 전에</span>
+            <strong className="hfree-t">맛보기 풀이는 무료예요</strong>
+            <span className="hfree-s">내 사주 핵심부터 연애·재물·가족·건강까지, 돈 내기 전에 먼저 확인해요</span>
             <button type="button" className="hfree-btn" onClick={() => openContent(contentById('free'), 'free_strip')}>
-              무료 풀이 보기 <span aria-hidden="true">→</span>
+              맛보기 풀이 보기 <span aria-hidden="true">→</span>
             </button>
           </div>
         </>
@@ -172,7 +173,7 @@ export default function Home() {
       })}
 
       {showFun && (
-        <Sec id="sec-fun" anchor="luck" emoji="🎈" title="가볍게 하나 해 볼까요?">
+        <Sec id="sec-fun" anchor="luck" emoji="🎐" title="잠깐 쉬어 가는 놀이">
           <ul className="hrow is-wide">
             {FUN_ITEMS.map((id) => (
               <li key={id}>

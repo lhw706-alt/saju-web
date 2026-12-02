@@ -15,9 +15,9 @@ const toneOf = (c, d) => d?.tone || EL_TONE[c?.el] || EL_TONE.earth;
 
 export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
   const [top, bottom, glow] = toneOf(c, dosa);
-  const src = dosa?.art ? portraitSrc(dosa, size === 'hero' ? 1080 : 540) : null;
+  const src = portraitSrc(dosa);
   return (
-    <span className={`art is-${size}`} style={{ '--art-top': top, '--art-bottom': bottom, '--art-glow': glow }} aria-hidden="true">
+    <span className={`art is-${size}${src ? ' has-img' : ''}`} style={{ '--art-top': top, '--art-bottom': bottom, '--art-glow': glow }} aria-hidden="true">
       {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span className="art-mark">{c?.glyph || dosa?.hanja?.[0] || '天'}</span>}
       <span className="art-text">
         {kicker !== '' && <span className="art-kicker">{kicker ?? (dosa && !dosa.supporting ? `${dosa.name}의` : '')}</span>}
@@ -29,7 +29,7 @@ export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
 
 // 예전 이름 (DosaPage·StartIntro·결과 화면에서 씀): 초상 자리
 export function DosaPortrait({ dosa, size = 'card', className = '' }) {
-  const src = dosa?.art ? portraitSrc(dosa, size === 'hero' ? 1080 : 540) : null;
+  const src = portraitSrc(dosa);
   const [top, bottom, glow] = toneOf(null, dosa);
   return (
     <span className={`dosa-ph is-${size}${className ? ` ${className}` : ''}`} style={{ '--art-top': top, '--art-bottom': bottom, '--art-glow': glow }} aria-hidden="true">
@@ -41,7 +41,7 @@ export function DosaPortrait({ dosa, size = 'card', className = '' }) {
 // 메인·도사 화면의 상품 카드: 그림(포스터 제목) → 상품명 → 한 줄 질문
 // variant: card(세로 3:4) · wide(가로 배너)
 export function DosaCard({ c, dosaId, onOpen, id, variant = 'card' }) {
-  const d = dosaById(dosaId) || dosaOfItem(c?.id);
+  const d = dosaOfItem(c?.id) || dosaById(dosaId); // 상품마다 맡은 도사 그림 (묶음 도사는 맡은 도사가 없을 때만)
   const soon = c.status !== 'live';
   return (
     <button type="button" id={id} className={`dcard is-${variant}${soon ? ' is-soon' : ''}`} onClick={() => onOpen(c)}>

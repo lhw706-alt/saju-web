@@ -3214,3 +3214,10 @@ body:has(.bm) .topbar { display: none !important; }
 body:has(.classic) .app { max-width: 760px; }
 .classic { margin: 0 -16px -40px; padding: 8px 20px 48px; min-height: 100vh; background: var(--bg); color: var(--text); }
 .classic-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 32px 0 0; font-size: 13px; color: var(--muted); }
+
+/* 도사 그림이 있는 카드 (2026-12-02 사용자 그림) — 얼굴이 위쪽에 있어 위 기준으로 자름, 큰 배너는 원본이 가로로 넓어 1:1 */
+.art.has-img img { object-position: 50% 20%; }
+.art.has-img::after { background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.08) 52%, transparent 70%); }
+.art.is-hero.has-img { aspect-ratio: 1 / 1; }
+.art.is-wide.has-img img { object-position: 50% 30%; }
+.dosa-ph img { object-position: 50% 20%; }
