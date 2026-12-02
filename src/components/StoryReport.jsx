@@ -226,6 +226,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
           </p>
           <p className="srep-pay-lead">듣기 좋은 말로 덮어 두지 않아요. 여덟 글자에 보이는 그대로, 약한 곳은 약하다고 짚어 드려요.</p>
 
+          {/* PDF(A4) 쪽수: 장마다 1,500~2,000자 ≈ 2쪽(인쇄 때 장마다 새 쪽) + 표지·가려 둔 이야기 2쪽 — 글자 수는 정확히 셀 수 없어 쪽수로 (2026-12-02 사용자 지시) */}
           {/* 풀이 책 구성 — 표지 띠 + 장 목록(번호·글자 수) + 함께 오는 것 칩 (2026-12-02 사용자 지시: 트렌디하게) */}
           <div className="srep-pkg">
             <div className="srep-pkg-cover">
@@ -235,7 +236,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
                 <p className="srep-pkg-title">{st.book.title}</p>
                 <p className="srep-pkg-stats">
                   <span>{st.book.points.length}장</span>
-                  <span>약 {(st.book.points.length * 1500).toLocaleString('ko-KR')}~{(st.book.points.length * 2000).toLocaleString('ko-KR')}자</span>
+                  <span>A4 약 {2 + st.book.points.length * 2}쪽</span>
                   <span>PDF 저장</span>
                 </p>
               </div>
@@ -245,7 +246,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
                 <li key={x}>
                   <span className="srep-pkg-no">{String(i + 1).padStart(2, '0')}</span>
                   <span className="srep-pkg-tx">{x.replace(/^\d+장\.\s*/, '')}</span>
-                  <span className="srep-pkg-len">~2,000자</span>
+                  <span className="srep-pkg-len">약 2쪽</span>
                 </li>
               ))}
             </ol>
