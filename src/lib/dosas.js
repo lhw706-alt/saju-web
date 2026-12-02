@@ -134,4 +134,8 @@ export const DOSAS = [
 export const dosaById = (id) => DOSAS.find((d) => d.id === id) || null;
 export const dosaOfItem = (itemId) => DOSAS.find((d) => d.items.includes(itemId)) || null;
 // 초상 이미지 경로 (조연은 없음)
+// 상품별 그림 (2026-12-02): public/dosa/p/<상품id>-card.webp · -plate.webp — 지금은 도사 그림의 띠 글자만 상품 이름으로 바꾼 임시본
+//   (scratchpad cut3.mjs 방식). 상품마다 새 그림이 오면 같은 이름으로 덮어쓰면 됨. 요청서: docs/assets/dosa-image-request.md
+export const PRODUCT_ART = new Set(["child","date","family","free","health","iljoo","life","love","marriage","match","month","namematch","newyear","remarry","reunion","spirit","today","tomorrow","tti","year"]);
+export const productArtSrc = (itemId, kind = 'card') => (PRODUCT_ART.has(itemId) ? `/dosa/p/${itemId}-${kind}.webp` : null);
 export const portraitSrc = (d, kind = 'card') => (d?.art ? `/dosa/${d.id}${kind === 'face' ? '' : `-${kind}`}.webp` : null);

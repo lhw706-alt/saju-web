@@ -3233,3 +3233,7 @@ body:has(.classic) .app { max-width: 760px; }
 .art.is-wide.has-img .art-face { object-fit: cover; object-position: 50% 15%; -webkit-mask-image: linear-gradient(to right, #000 78%, transparent); mask-image: linear-gradient(to right, #000 78%, transparent); }
 .art.is-wide.has-img .art-plate { margin-left: -12%; width: 112%; object-fit: contain; object-position: 50% 50%; -webkit-mask-image: linear-gradient(to right, transparent, #000 14%); mask-image: linear-gradient(to right, transparent, #000 14%); }
 .hrow.is-story > li { flex-basis: 196px; }
+
+/* 가로 배너 이름 띠 뒤: 같은 띠 그림을 크게 흐리게 깔아 네모 경계가 안 보이게 (2026-12-02) */
+.art.is-wide.has-img::before { content: ''; position: absolute; inset: -20px; z-index: 0; background: var(--plate) center / cover no-repeat; filter: blur(18px) brightness(0.8); }
+.art.is-wide.has-img img { position: relative; z-index: 1; }

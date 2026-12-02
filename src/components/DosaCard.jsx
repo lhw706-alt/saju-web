@@ -1,7 +1,7 @@
 // 도사 상품 카드 (2026-12-02 hanji-renewal → 같은 날 사용자 지시로 흰 바탕·레퍼런스 구성)
 // 그림 자리: 도사 그림이 아직 없어서(사용자 지시: 시안 대신 빈 자리) 도사 색 그라데이션 + 큰 한자 무늬 + 포스터 제목('○○의 / 제목')으로 채움.
 // 그림이 생기면 dosas.js 의 art: true → public/dosa/<id>@540.webp 를 같은 자리에 깔고 제목만 위에 얹음.
-import { dosaById, dosaOfItem, portraitSrc } from '../lib/dosas.js';
+import { dosaById, dosaOfItem, portraitSrc, productArtSrc } from '../lib/dosas.js';
 
 // 도사가 없는 콘텐츠(부적·번호 등)는 오행 색으로
 const EL_TONE = {
@@ -18,14 +18,17 @@ export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
   const style = { '--art-top': top, '--art-bottom': bottom, '--art-glow': glow };
   // 도사 그림이 있으면 그림 속 이름 글씨·띠가 곧 제목 — 위에 글자를 얹지 않음 (2026-12-02 사용자 지시)
   if (dosa?.art) {
+    // 상품별 그림(띠에 상품 이름)이 있으면 그것, 없으면 도사 그림
+    const card = productArtSrc(c?.id, 'card') || portraitSrc(dosa, 'card');
+    const plate = productArtSrc(c?.id, 'plate') || portraitSrc(dosa, 'plate');
     return size === 'wide' ? (
-      <span className="art is-wide has-img" style={style} aria-hidden="true">
+      <span className="art is-wide has-img" style={{ ...style, '--plate': `url(${plate})` }} aria-hidden="true">
         <img className="art-face" src={portraitSrc(dosa, 'face')} alt="" loading="lazy" decoding="async" />
-        <img className="art-plate" src={portraitSrc(dosa, 'plate')} alt="" loading="lazy" decoding="async" />
+        <img className="art-plate" src={plate} alt="" loading="lazy" decoding="async" />
       </span>
     ) : (
       <span className={`art is-${size} has-img`} style={style} aria-hidden="true">
-        <img src={portraitSrc(dosa, 'card')} alt="" loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" />
+        <img src={card} alt="" loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" />
       </span>
     );
   }
