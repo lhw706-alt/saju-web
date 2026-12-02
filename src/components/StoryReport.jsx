@@ -13,6 +13,7 @@ import { PRODUCTS, fmtWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
 import PayButton from './PayButton.jsx';
 import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
+import { myName, nameDeep } from '../lib/callName.js';
 
 const Check = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -51,7 +52,8 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
   const { auth, openLogin } = useOutletContext() || {};
   const member = auth?.ready ? !!auth.user : null;
   const f = storyFacts(chart);
-  const rep = st.report(f);
+  const name = myName();
+  const rep = nameDeep(st.report(f), name);
   const won = PRODUCTS[item].won;
   const payRef = useRef(null);
   const [payVisible, setPayVisible] = useState(false);
@@ -100,7 +102,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
 
       <article className="srep-body">
         <p className="srep-who">
-          {inp.year}년생 · {inp.gender === 'female' ? '여성' : '남성'} · {f.dm.ko}{ELEMENT_KO[f.dm.element]} 일간 · {st.head}
+          {name && `${name}님 · `}{inp.year}년생 · {inp.gender === 'female' ? '여성' : '남성'} · {f.stem.image} 같은 사람 · {st.head}
         </p>
         <h1 className="srep-title">{rep.hook}</h1>
         <figure className="srep-art">
@@ -220,26 +222,40 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             {dosa.name}의 {st.book.title}
           </h2>
           <p className="srep-pay-lead">
-            여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 {dosa.name}이 여덟 글자 전체와 대운·세운을 함께 놓고, 위의 장들을 당신의 사주에 맞춰 처음부터 새로 써 드려요.
+            여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 {dosa.name}이 여덟 글자 전체와 10년·올해의 흐름을 함께 놓고, 아래 장들을 {name ? `${name}님` : '당신'}의 사주에 맞춰 처음부터 새로 써 드려요.
           </p>
-          <p className="srep-pay-lead">듣기 편한 말만 담지는 않았어요. 그래도 알고 나면, 같은 장면 앞에서 다른 선택을 할 수 있어요.</p>
+          <p className="srep-pay-lead">듣기 좋은 말로 덮어 두지 않아요. 여덟 글자에 보이는 그대로, 약한 곳은 약하다고 짚어 드려요.</p>
 
+          {/* 풀이 책 구성 — 표지 띠 + 장 목록(번호·글자 수) + 함께 오는 것 칩 (2026-12-02 사용자 지시: 트렌디하게) */}
           <div className="srep-pkg">
-            <p className="srep-pkg-head">
-              <Book />
-              {st.book.title}
-              <span className="srep-pkg-total">
-                {['', '한', '두', '세', '네', '다섯', '여섯'][st.book.points.length]} 장 · 약 {(st.book.points.length * 1500).toLocaleString('ko-KR')}~{(st.book.points.length * 2000).toLocaleString('ko-KR')}자
-              </span>
-            </p>
-            <ul>
-              {[...st.book.points, '맛보기에서 흐리게 가려 둔 내용 전부', '휴대폰으로 보고 PDF 책으로 저장'].map((p, i) => (
-                <li key={p}>
-                  <Check />
-                  <span className="srep-pkg-tx">{p}</span>
-                  {i < st.book.points.length && <span className="srep-pkg-len">약 1,500~2,000자</span>}
+            <div className="srep-pkg-cover">
+              <img src={portraitSrc(dosa, 'face')} alt="" decoding="async" />
+              <div>
+                <p className="srep-pkg-by">{dosa.name}이 쓰는</p>
+                <p className="srep-pkg-title">{st.book.title}</p>
+                <p className="srep-pkg-stats">
+                  <span>{st.book.points.length}장</span>
+                  <span>약 {(st.book.points.length * 1500).toLocaleString('ko-KR')}~{(st.book.points.length * 2000).toLocaleString('ko-KR')}자</span>
+                  <span>PDF 저장</span>
+                </p>
+              </div>
+            </div>
+            <ol className="srep-pkg-list">
+              {st.book.points.map((x, i) => (
+                <li key={x}>
+                  <span className="srep-pkg-no">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="srep-pkg-tx">{x.replace(/^\d+장\.\s*/, '')}</span>
+                  <span className="srep-pkg-len">~2,000자</span>
                 </li>
               ))}
+            </ol>
+            <ul className="srep-pkg-extra">
+              <li>
+                <Check /> 맛보기에서 가려 둔 내용 전부
+              </li>
+              <li>
+                <Check /> 마이페이지에 보관 · PDF 책
+              </li>
             </ul>
             <p className="srep-pkg-price">
               <span>결제 금액</span>

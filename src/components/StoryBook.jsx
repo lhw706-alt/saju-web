@@ -11,6 +11,7 @@ import Markdown from './Markdown.jsx';
 import { Link, useLocation } from 'react-router-dom';
 import { trackEvent } from '../lib/analytics.js';
 import { sendKakao } from '../lib/share.js';
+import { forServer, myName, nameDeep, withName } from '../lib/callName.js';
 import { showAlert } from './ConfirmHost.jsx';
 
 // 책 아래 버튼: PDF 저장 · 카카오톡으로 보내기(내게 보내기 등 — 링크는 마이페이지 책) · 마이페이지에서 보기
@@ -67,7 +68,7 @@ function Chapter({ id, input, member, n }) {
       }
       if (memo) return set({ text: memo, status: 'done' });
       try {
-        const res = await fetch('/api/reading', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input, topic: id }), signal: ctrl.signal });
+        const res = await fetch('/api/reading', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: forServer(input), topic: id }), signal: ctrl.signal });
         if (!res.ok || !res.body) {
           const d = await res.json().catch(() => ({}));
           return set({ status: 'error', error: d.error || '이 장을 불러오지 못했어요.' });
@@ -104,7 +105,7 @@ function Chapter({ id, input, member, n }) {
           {n}장을 쓰고 있어요…
         </div>
       )}
-      {st.text && <Markdown text={st.text} />}
+      {st.text && <Markdown text={withName(st.text)} />}
       {st.status === 'loading' && st.text && <span className="cursor" aria-hidden="true" />}
       {(st.status === 'error' || st.status === 'cut') && (
         <div className="notice no-print">
@@ -123,7 +124,8 @@ export default function StoryBook({ item, chart, member }) {
   const d = dosaById(st.dosa);
   const inp = chart.input;
   const dm = chart.dayMaster;
-  const locked = st.report ? st.report(storyFacts(chart)).locked : []; // 맛보기에서 흐리게 가려 둔 계산값 — 책에선 그대로
+  const name = myName();
+  const locked = st.report ? nameDeep(st.report(storyFacts(chart)).locked, name) : []; // 맛보기에서 흐리게 가려 둔 계산값 — 책에선 그대로
   const today = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
   return (
     <article className="sbook">
@@ -133,7 +135,7 @@ export default function StoryBook({ item, chart, member }) {
         </p>
         <h1>{st.book.title}</h1>
         <p className="sbook-who">
-          {inp.year}년생 · {inp.gender === 'female' ? '여성' : '남성'} · {dm.ko}{ELEMENT_KO[dm.element]} 일간
+          {name && `${name}님 · `}{inp.year}년생 · {inp.gender === 'female' ? '여성' : '남성'} · {dm.ko}{ELEMENT_KO[dm.element]} 일간
         </p>
         <p className="sbook-date">{today} · 사주천문</p>
       </header>

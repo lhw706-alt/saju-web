@@ -5,6 +5,7 @@ import { CITIES, computeSaju, SajuInputError } from '../lib/saju.js';
 import Select from './Select.jsx';
 import { loadPresets, savePreset } from '../lib/storage.js';
 import SavedPresets from './SavedPresets.jsx';
+import { cleanName } from '../lib/callName.js';
 import { iljooInfo } from '../lib/iljoo.js';
 
 // 입력하는 동안 여덟 글자가 하나씩 채워지는 미리보기 (2026-11-22 사용자 지시 — 점진적 정보 제공)
@@ -58,7 +59,7 @@ const QUESTIONS = ['성별을 골라 주세요', '언제 태어났나요?', '몇
 
 // showSaved=false: 저장된 정보 목록 숨김 (마이페이지 등록용), submitLabel: 마지막 버튼 글자
 // mine: 마이페이지에 등록한 내 사주 정보(로그인 회원) — 불러오기 목록 맨 위에 '내 정보'로 미리 선택해 둠
-export default function StepForm({ initial, onSubmit, showSaved = true, submitLabel = '사주 펼쳐 보기', mine = null, preview = false }) {
+export default function StepForm({ initial, onSubmit, showSaved = true, submitLabel = '사주 펼쳐 보기', mine = null, preview = false, askName = false }) {
   const [f, setF] = useState({ ...EMPTY, ...initial });
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
@@ -91,7 +92,7 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
   };
 
   const pickGender = (g) => {
-    setF((p) => ({ ...p, gender: g }));
+    setF((p) => ({ ...p, gender: g, ...(p.name ? { name: cleanName(p.name) } : {}) }));
     setStep(1);
   };
   // 생년월일만 먼저 검사 (시각은 다음 단계에서)
@@ -144,6 +145,14 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
         {step === 0 && showSaved && (presets.length > 0 || mine) && <SavedPresets mine={mine} onPick={applyPreset} />}
 
         {peek && <PeekStrip chart={peek} step={step} />}
+
+        {step === 0 && askName && (
+          <label className="step-name">
+            <span>불러 드릴 이름 <small>(선택)</small></span>
+            <input type="text" value={f.name || ''} maxLength={10} autoComplete="given-name" placeholder="예: 지우 — 비우면 '당신'으로 불러요" onChange={(e) => setF((p) => ({ ...p, name: e.target.value }))} />
+            <small className="step-name-note">풀이 글에서 이 이름으로 불러 드려요. 이 브라우저에만 두고 서버로 보내지 않아요.</small>
+          </label>
+        )}
 
         <h2 className="step-q">{QUESTIONS[step]}</h2>
 

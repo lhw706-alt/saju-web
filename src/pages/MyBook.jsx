@@ -7,6 +7,7 @@ import { dosaById } from '../lib/dosas.js';
 import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
 import { BOOK_PART_IDS } from '../lib/topics.js';
 import Markdown from '../components/Markdown.jsx';
+import { withName } from '../lib/callName.js';
 import { BookActions } from '../components/StoryBook.jsx';
 
 export default function MyBook() {
@@ -87,13 +88,13 @@ export default function MyBook() {
         )}
         {old && (
           <section className="sbook-ch">
-            <Markdown text={old} />
+            <Markdown text={withName(old, '')} />
           </section>
         )}
         {ids.map((x) =>
           parts[x] ? (
             <section key={x} className="sbook-ch">
-              <Markdown text={parts[x]} />
+              <Markdown text={withName(parts[x], '')} />
             </section>
           ) : null,
         )}

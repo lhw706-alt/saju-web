@@ -4,6 +4,7 @@ import { TOPICS, isDayTopic, dayTopicDate, ymdOf } from '../lib/topics.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
+import { forServer } from '../lib/callName.js';
 import NewYearMonthly from './NewYearMonthly.jsx';
 
 const END_MESSAGES = {
@@ -71,7 +72,7 @@ export default function Reading({ input, initialTopic = null, member = false, op
       const res = await fetch('/api/reading', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(date ? { input, topic: id, date } : { input, topic: id }),
+        body: JSON.stringify(date ? { input: forServer(input), topic: id, date } : { input: forServer(input), topic: id }),
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {

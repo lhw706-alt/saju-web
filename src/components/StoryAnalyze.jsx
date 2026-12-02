@@ -5,29 +5,31 @@ import { useEffect, useMemo, useState } from 'react';
 import { ELEMENT_KO } from '../lib/saju.js';
 import { GROUP_NAME, topGroup } from '../lib/storyLong.js';
 import { portraitSrc } from '../lib/dosas.js';
+import { myName } from '../lib/callName.js';
 
 const STEP_MS = 640;
 
 function steps(item, f) {
   const top = GROUP_NAME[topGroup(f.gods)].split('(')[0];
+  // 전문 용어 대신 바로 이해되는 말로 (2026-12-02 사용자 지시)
   const head = [
-    { doing: '여덟 글자 펼치는 중', done: <>여덟 글자 <b>8자</b> 확인 완료</> },
-    { doing: '타고난 기질 읽는 중', done: <>날 글자 <b>{f.dm.stem}({f.dm.ko})</b> · {ELEMENT_KO[f.dm.element]}의 기운 확인</> },
-    { doing: '십성 구조 분석 중', done: <>가장 큰 무리 <b>{top}</b> 감지</> },
+    { doing: '태어난 날의 여덟 글자 펼치는 중', done: <>태어난 날의 <b>여덟 글자</b>를 펼쳤어요</> },
+    { doing: '타고난 성격 읽는 중', done: <>타고난 성격은 <b>{f.stem.image}</b>를 닮았어요</> },
+    { doing: '가장 강한 성향 찾는 중', done: <>가장 강한 성향은 <b>{top}</b></> },
   ];
   const love = [
-    { doing: '인연의 별 찾는 중', done: f.lover > 0 ? <>인연의 별 <b>{f.lover}개</b> 찾음</> : <>인연의 별은 <b>숨은 자리</b>에 — 운에서 찾아요</> },
-    { doing: '끌림의 기운 살피는 중', done: f.peach > 0 ? <>도화 <b>{f.peach}개</b> 포착</> : <>도화 없음 — <b>천천히 스며드는</b> 인연</> },
-    { doing: '마음이 머무는 자리 읽는 중', done: <>일지 <b>{f.day.animal}</b>의 자리 확인</> },
+    { doing: '사랑이 들어오는 자리 찾는 중', done: f.lover > 0 ? <>사랑이 들어오는 자리 <b>{f.lover}곳</b>을 찾았어요</> : <>사랑은 <b>운이 들어올 때</b> 또렷해지는 타입이에요</> },
+    { doing: '첫인상의 매력 살피는 중', done: f.peach > 0 ? <>사람 눈을 끄는 매력이 <b>{f.peach}곳</b>에 있어요</> : <>첫눈보다 <b>천천히 스며드는</b> 매력이에요</> },
+    { doing: '연인 앞에서의 모습 읽는 중', done: <>연인 앞에서 보이는 <b>진짜 모습</b>을 읽었어요</> },
   ];
   const reunion = [
-    { doing: '자존심의 별 세는 중', done: <>자존심의 별 <b>{f.self}개</b> 확인</> },
-    { doing: '표현의 별 세는 중', done: <>표현의 별 <b>{f.express}개</b> 확인</> },
-    { doing: '마음이 머무는 자리 읽는 중', done: <>일지 <b>{f.day.animal}</b>의 자리 확인</> },
+    { doing: '자존심이 얼마나 센지 보는 중', done: <>자존심 기운 <b>{f.self > 2 ? '강한 편' : f.self > 0 ? '보통' : '약한 편'}</b></> },
+    { doing: '마음을 말로 꺼내는 힘 보는 중', done: <>마음을 표현하는 힘 <b>{f.express > 2 ? '강한 편' : f.express > 0 ? '보통' : '약한 편'}</b></> },
+    { doing: '헤어진 뒤 마음이 남는 곳 읽는 중', done: <>헤어진 뒤에도 <b>마음이 남는 곳</b>을 읽었어요</> },
   ];
   const tail = [
-    { doing: '앞으로 12달 흐름 겹쳐 보는 중', done: <><b>12달</b> 흐름 계산 완료</> },
-    { doing: '풀이 정리하는 중', done: <>풀이 준비 완료</> },
+    { doing: '앞으로 12달 흐름 겹쳐 보는 중', done: <>앞으로 <b>12달</b>의 흐름을 계산했어요</> },
+    { doing: '풀이 정리하는 중', done: <>풀이를 다 정리했어요</> },
   ];
   return [...head, ...(item === 'reunion' ? reunion : love), ...tail];
 }
@@ -89,7 +91,7 @@ export default function StoryAnalyze({ item, f, dosa, storeKey, onDone }) {
       <div className="sana-in">
         <p className="sana-who">
           <img src={portraitSrc(dosa, 'face')} alt="" decoding="async" />
-          {dosa.name}이 당신의 사주를 읽고 있어요
+          {dosa.name}이 {myName() ? `${myName()}님` : '당신'}의 사주를 읽고 있어요
         </p>
         <p className="sana-pct">
           {shown}

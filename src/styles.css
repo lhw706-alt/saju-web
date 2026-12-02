@@ -3661,3 +3661,30 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 @keyframes sana-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes sana-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .sana-list li { animation: none; } .sana-spin { animation-duration: 2.4s; } }
+
+/* 입력 첫 단계 — 불러 드릴 이름 (2026-12-02) */
+.step-name { display: grid; gap: 8px; margin: 0 0 22px; }
+.step-name > span { font-size: 15px; font-weight: 600; color: var(--text); }
+.step-name > span small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.step-name input { height: 50px; padding: 0 14px; border: 1px solid var(--line, #e3e1dc); border-radius: 12px; background: var(--bg, #fff); font: inherit; font-size: 16px; color: var(--text); }
+.step-name input:focus { outline: none; border-color: var(--text); }
+.step-name-note { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* 풀이 책 구성 카드 다시 (2026-12-02 사용자 지시: 트렌디하게) — 위의 .srep-pkg 규칙을 덮어씀 */
+.srep-pkg { margin: 26px 0 20px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 18px 40px -22px rgba(30, 20, 10, 0.35); text-align: left; overflow: hidden; }
+.srep-pkg-cover { display: flex; align-items: center; gap: 14px; padding: 20px 20px 18px; background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--ring) 55%, #1a1310) 0%, #15110e 70%); color: #f5efe5; }
+.srep-pkg-cover img { flex: none; width: 58px; height: 58px; border-radius: 16px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.srep-pkg-by { margin: 0 0 2px; font-size: 12px; letter-spacing: 0.06em; color: rgba(245, 239, 229, 0.62); }
+.srep-pkg-title { margin: 0 0 9px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.srep-pkg-stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.srep-pkg-stats span { padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: 500; color: rgba(245, 239, 229, 0.88); }
+.srep-pkg-list { display: grid; margin: 0; padding: 6px 20px; list-style: none; counter-reset: none; }
+.srep-pkg-list li { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid #f0ede8; font-size: 15px; line-height: 1.4; color: #221f1c; }
+.srep-pkg-list li:last-child { border-bottom: 0; }
+.srep-pkg-no { flex: none; width: 24px; font-family: var(--serif); font-size: 17px; color: color-mix(in srgb, var(--ring) 80%, #191919); font-variant-numeric: tabular-nums; }
+.srep-pkg-tx { flex: 1; min-width: 0; word-break: keep-all; }
+.srep-pkg-len { flex: none; padding: 3px 8px; border-radius: 999px; background: #f5f3ef; font-size: 12px; color: #8f8a83; white-space: nowrap; }
+.srep-pkg-extra { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 4px 20px 16px; list-style: none; }
+.srep-pkg-extra li { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px 7px 8px; border-radius: 999px; background: #f6f4f0; font-size: 13px; color: #4a4642; }
+.srep-pkg-extra li svg { width: 16px; height: 16px; color: color-mix(in srgb, var(--ring) 80%, #191919); }
+.srep-pkg-price { margin: 0 20px; padding: 16px 0 20px; border-top: 1px dashed #e6e2dc; }

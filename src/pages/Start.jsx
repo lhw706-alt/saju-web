@@ -171,7 +171,7 @@ export default function Start() {
               </button>
             </>
           ) : (
-            <StepForm key="me" preview mine={mine} onSubmit={onSubmit} submitLabel="다음: 상대 정보" />
+            <StepForm key="me" preview askName mine={mine} onSubmit={onSubmit} submitLabel="다음: 상대 정보" />
           )}
         </>
       ) : (
@@ -204,7 +204,7 @@ export default function Start() {
               )}
             </div>
           )}
-          <StepForm preview mine={mine} onSubmit={onSubmit} />
+          <StepForm preview askName mine={mine} onSubmit={onSubmit} />
         </>
       )}
     </section>
