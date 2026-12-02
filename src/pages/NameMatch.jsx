@@ -17,7 +17,8 @@ import LiquidMetalButton from '../components/LiquidMetalButton.jsx';
 import GlassIcon, { LineIcon } from '../components/GlassIcon.jsx';
 
 // 3D 천동이 + 둘레를 도는 이름 패(名)·하트 (행운의 번호와 같은 품질, 2026-11-14 사용자 지시). 불러오는 동안·WebGL 이 없으면 2D 그림
-import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
+import DosaFace from '../components/DosaFace.jsx';
+import { dosaById, portraitSrc } from '../lib/dosas.js'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 const Stage = ({ mode = 'idle', small = false }) => (
   <div className={`nm-stage${small ? ' is-small' : ''}`}>
     <DosaFace id="hongseon" busy={(mode) === 'drawing'} />
@@ -213,6 +214,10 @@ export default function NameMatch() {
   const soundA = useMemo(() => (sent ? nameSound(sent.me) : null), [sent]);
   const soundB = useMemo(() => (sent ? nameSound(sent.partner) : null), [sent]);
   const flow = soundA && soundB ? elRelation(soundA.main, soundB.main) : null;
+  const host = dosaById('hongseon');
+  const intro = r1.sections[0] || null;
+  const rest = r1.sections.slice(1);
+  const quote = r1.data?.type?.desc || r1.data?.subtitle || '';
 
   const again = () => {
     ctrlRef.current?.abort();
@@ -248,8 +253,8 @@ export default function NameMatch() {
   if (phase === 'intro' || phase === 'form') return <Navigate to="/story/namematch" replace />;
 
   return (
-    <article className={`nm${phase === 'analyzing' || phase === 'result' ? ' is-dark' : ''}`} ref={topRef}>
-      {(phase === 'analyzing' || phase === 'result') && (
+    <article className={`nm${phase === 'analyzing' ? ' is-dark' : ''}`} ref={topRef}>
+      {phase === 'analyzing' && (
         <button type="button" className="dtalk-close nm-close" onClick={() => navigate('/')} aria-label="나가기">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
@@ -344,119 +349,61 @@ export default function NameMatch() {
       )}
 
       {phase === 'result' && sent && (
-        <>
-          <section className="nm-head">
-            <DosaFace id="hongseon" size="sm" className="nm-host" />
-            <p className="nm-kicker">홍선 도령이 읽은 이름 궁합</p>
-            <h1 className="nm-pair" aria-label={`${sent.me}와 ${sent.partner}의 이름 궁합`}>
-              <span className="nm-tag">
-                <small>나</small>
-                <b>{sent.me}</b>
-              </span>
-              <GlassIcon kind={rel?.id} />
-              <span className="nm-tag">
-                <small>상대</small>
-                <b>{sent.partner}</b>
-              </span>
-            </h1>
-            <p className="nm-rel-text">{rel?.label} 사이</p>
-            <div className="nm-ring" role="img" aria-label={score != null ? `이름 궁합 ${score}점` : '점수를 계산하는 중'}>
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <circle className="nm-ring-track" cx="60" cy="60" r="52" fill="none" strokeWidth="8" />
-                {score != null && (
-                  <circle className="nm-ring-val" cx="60" cy="60" r="52" fill="none" strokeWidth="8" strokeLinecap="round" strokeDasharray={2 * Math.PI * 52} strokeDashoffset={2 * Math.PI * 52 * (1 - score / 100)} />
-                )}
+        // 2026-12-03 사용자 지시: 점수 원·항목 막대·글자 칸 같은 '결과값' 없이, 이야기 레포트처럼 도사가 읽어 주는 긴 글로
+        <div className="srep nm-rep" style={{ '--ring': host.tone[0], '--ring-deep': host.tone[1] }}>
+          <div className="srep-top">
+            <button type="button" onClick={() => navigate('/')} aria-label="나가기">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
-              {score != null ? (
-                <span className="nm-ring-num">
-                  <b>{score}</b>
-                  <small>점</small>
-                </span>
-              ) : (
-                <span className="moon-spin" aria-hidden="true" />
-              )}
-            </div>
-            {r1.data?.title && <p className="nm-r-title">{r1.data.title}</p>}
-            {r1.data?.subtitle && <p className="nm-r-sub">{r1.data.subtitle}</p>}
-          </section>
-
-          {r1.data?.areas && (
-            <section className="nm-sec card">
-              <h2>궁합 항목별 점수</h2>
-              <ul className="nm-bars">
-                {AREAS.map(([k, label]) => (
-                  <li key={k}>
-                    <span>{label}</span>
-                    <span className="nm-bar" aria-hidden="true">
-                      <i style={{ width: `${clamp(r1.data.areas[k])}%` }} />
-                    </span>
-                    <b>{clamp(r1.data.areas[k])}점</b>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {r1.data?.type?.name && (
-            <section className="nm-sec nm-type card">
-              <p className="nm-type-k">두 사람의 관계 유형</p>
-              <h2>{r1.data.type.name}</h2>
-              <p>{r1.data.type.desc}</p>
-            </section>
-          )}
-
-          <section className="nm-sec card">
-            <h2>이름 소리로 본 근거</h2>
-            <div className="nm-sound-box">
-              <SoundRow name={sent.me} sound={soundA} />
-              <SoundRow name={sent.partner} sound={soundB} />
-            </div>
-            {flow && <p className="nm-flow">{flow.text}</p>}
-            <p className="nm-basis">글자마다 첫소리(초성)로 소리 오행을 정했어요 — 성명학에서 흔히 쓰는 기준(ㄱㅋ 목, ㄴㄷㄹㅌ 화, ㅇㅎ 토, ㅅㅈㅊ 금, ㅁㅂㅍ 수)이에요. 한자 뜻과 획수, 사주는 보지 않았어요.</p>
-          </section>
-
-          {r1.sections.map((s) => (
-            <section key={s.title} className="nm-sec card">
-              <h2>{s.title}</h2>
-              <Markdown text={s.text} />
-            </section>
-          ))}
-          {p1.status === 'loading' && !r1.sections.length && <p className="hint center">홍선 도령이 풀이를 쓰고 있어요…</p>}
-          <EndNote part={p1} id="name1" />
-
-          <section className="nm-report">
-            <p className="nm-kicker">두 사람의 숨겨진 궁합</p>
-            <h2 className="nm-report-title">상세 리포트</h2>
-            {r2.sections.map((s) => (
-              <div key={s.title} className="nm-sec card">
-                <h3>{s.title}</h3>
-                <Markdown text={s.text} />
+            </button>
+            <p>
+              {host.name} <span>{host.hanja}</span>
+            </p>
+          </div>
+          <article className="srep-body">
+            <p className="srep-who">
+              {sent.me} · {sent.partner} · {rel?.label} 사이 · 이름 궁합
+            </p>
+            <h1 className="srep-title">{r1.data?.title || `${sent.me}님과 ${sent.partner}님, 두 이름이 만나면`}</h1>
+            <figure className="srep-art">
+              <img src={portraitSrc(host, 'face')} alt={`${host.name} 그림`} decoding="async" />
+            </figure>
+            {intro ? (
+              <div className="srep-intro">
+                <Markdown text={intro.text} terms={false} />
               </div>
+            ) : (
+              p1.status === 'loading' && <p className="srep-wait">홍선 도령이 두 이름을 읽고 있어요…</p>
+            )}
+            {quote && <blockquote className="srep-quote">{quote}</blockquote>}
+            {[...rest, ...r2.sections].map((x) => (
+              <section key={x.title} className="srep-sec">
+                <h2>{x.title}</h2>
+                <Markdown text={x.text} terms={false} />
+              </section>
             ))}
-            {p2.status === 'loading' && !r2.sections.length && <p className="hint center">상세 리포트를 쓰고 있어요…</p>}
+            {p2.status === 'loading' && intro && <p className="srep-wait">이어지는 이야기를 쓰고 있어요…</p>}
+            <EndNote part={p1} id="name1" />
             <EndNote part={p2} id="name2" />
-          </section>
 
-          <section className="nm-next">
-            <div className="nm-saju card">
-              <b>태어난 정보로 더 깊이 보기</b>
-              <p>이름 궁합은 이름 소리만 봐요. 두 사람의 생년월일시로 오행과 사주 구성의 조화를 보는 사주 궁합도 있어요.</p>
-              <button type="button" className="btn-primary" onClick={toSaju}>
+            <section className="srep-sec nm-rep-next">
+              <h2>태어난 날로 더 깊이 보고 싶다면</h2>
+              <p>이름 궁합은 이름의 소리만 읽어요. 두 사람의 생년월일시로 기운의 조화를 읽는 사주 궁합도 있어요.</p>
+              <button type="button" className="nm-rep-main" onClick={toSaju}>
                 사주로 정밀 궁합 보기
               </button>
-            </div>
-            <button type="button" className="btn-ghost nm-again" onClick={again}>
-              다른 사람과 이름 궁합 보기
-            </button>
-            <p className="nm-note">이름 소리로 보는 재미 콘텐츠예요. 관계에 대한 결정은 두 사람의 마음으로 해 주세요.</p>
-          </section>
-
-          <ResultShare
-            title="이름 궁합 결과를 나눠 보세요"
-            path="/name-match"
-            kakao={{ title: score != null ? `우리 이름 궁합 ${score}점!` : '홍선 도령의 이름 궁합', description: '이름 두 개로 알아보는 우리 사이의 케미. 너도 해 볼래?', button: '이름 궁합 보기' }}
-          />
-        </>
+              <button type="button" className="srep-again" onClick={() => navigate('/story/namematch')}>
+                다른 사람과 이름 궁합 보기
+              </button>
+            </section>
+            <ResultShare
+              title="이름 궁합을 나눠 보세요"
+              path="/story/namematch"
+              kakao={{ title: '홍선 도령의 이름 궁합', description: '이름 두 개로 알아보는 우리 사이의 케미. 너도 해 볼래?', button: '이름 궁합 보기' }}
+            />
+          </article>
+        </div>
       )}
     </article>
   );
