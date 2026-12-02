@@ -7,10 +7,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { dosaById, portraitSrc, portraitVideo } from '../lib/dosas.js';
-import { STORIES_BY_ITEM, storyFacts } from '../lib/storyScripts.js';
+import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
 import { computeSaju } from '../lib/saju.js';
 import { loadInput, saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
+import StoryReport from '../components/StoryReport.jsx';
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const STORY_KEY = 'saju:story'; // 입력을 마치면 이 이야기로 돌아옴 (Start.jsx 가 읽음)
@@ -68,12 +69,12 @@ export default function Story() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [input && JSON.stringify(input)]);
 
-  // 대사 목록: 입력 전 = 맞이 대사, 입력 뒤 = 이야기(손님 답 포함)
-  const beats = useMemo(() => (chart ? st.beats(storyFacts(chart)) : (st?.intro || []).map((say) => ({ say }))), [chart, st]);
+  // 대사 목록: 입력 전 맞이 대사만 (입력 뒤엔 대화 대신 레포트 StoryReport — 2026-12-02 사용자 지시)
+  const beats = useMemo(() => (st?.intro || []).map((say) => ({ say })), [st]);
   const [n, setN] = useState(0);
   const [reply, setReply] = useState(null); // 손님이 고른 답에 도사가 이어 하는 말
   const beat = beats[n] || {};
-  const line = reply ?? beat.say ?? '';
+  const line = reply ?? beat.say ?? beats[n - 1]?.say ?? ''; // 손님 답 고르는 동안엔 앞 대사를 남겨 둠 (빈 상자 방지)
   const [shown, typing, finish] = useTyping(line);
   const last = n >= beats.length - 1 && !reply;
   const done = last && !typing && !beat.ask;
@@ -94,6 +95,7 @@ export default function Story() {
 
   if (!st) return <Navigate to="/" replace />;
   if (params.get('s') === '1' && !chart) return <Navigate to={`/story/${item}`} replace />;
+  if (chart) return <StoryReport item={item} st={st} dosa={dosa} chart={chart} input={input} />;
 
   const next = () => {
     if (typing) return finish();
@@ -133,14 +135,6 @@ export default function Story() {
           <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         </svg>
       </button>
-      {chart && (
-        <ol className="dstory-dots" aria-hidden="true">
-          {beats.map((_, i) => (
-            <li key={i} className={i < n ? 'is-done' : i === n ? 'is-on' : ''} />
-          ))}
-        </ol>
-      )}
-
       <div className="dtalk-box" ref={boxRef}>
         <p className="dtalk-name">
           {dosa.name} <span>{dosa.hanja}</span>
@@ -168,32 +162,12 @@ export default function Story() {
           </div>
         )}
 
-        {done && !chart && (
+        {done && (
           <div className="dtalk-asks">
             <button type="button" className="dstory-cta" onClick={begin}>
               {st.cta}
             </button>
             <p className="dstory-note">이야기 맛보기는 무료예요. 생년월일은 이 기기에만 잠깐 두고 저장하지 않아요.</p>
-          </div>
-        )}
-        {done && chart && (
-          <div className="dtalk-asks">
-            <button type="button" className="dstory-cta" onClick={() => { trackEvent('story_book', { item }); navigate(`/result?v=book&t=${item}`); }}>
-              {st.book.title} 펼쳐 보기
-            </button>
-            <ul className="dstory-points">
-              {st.book.points.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-            <div className="dtalk-foot">
-              <button type="button" onClick={() => { setN(0); setReply(null); }}>
-                처음부터 다시 듣기
-              </button>
-              <button type="button" onClick={() => navigate('/')}>
-                다음에 볼게요
-              </button>
-            </div>
           </div>
         )}
         {!done && !(beat.ask && !reply) && (

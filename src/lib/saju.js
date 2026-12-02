@@ -23,11 +23,11 @@ export const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
 export const ELEMENT_KO = { wood: '목', fire: '화', earth: '토', metal: '금', water: '수' };
 export const ELEMENT_HANJA = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
 
-const STEM_ELEMENT = { 甲: 'wood', 乙: 'wood', 丙: 'fire', 丁: 'fire', 戊: 'earth', 己: 'earth', 庚: 'metal', 辛: 'metal', 壬: 'water', 癸: 'water' };
-const BRANCH_ELEMENT = { 子: 'water', 丑: 'earth', 寅: 'wood', 卯: 'wood', 辰: 'earth', 巳: 'fire', 午: 'fire', 未: 'earth', 申: 'metal', 酉: 'metal', 戌: 'earth', 亥: 'water' };
+export const STEM_ELEMENT = { 甲: 'wood', 乙: 'wood', 丙: 'fire', 丁: 'fire', 戊: 'earth', 己: 'earth', 庚: 'metal', 辛: 'metal', 壬: 'water', 癸: 'water' };
+export const BRANCH_ELEMENT = { 子: 'water', 丑: 'earth', 寅: 'wood', 卯: 'wood', 辰: 'earth', 巳: 'fire', 午: 'fire', 未: 'earth', 申: 'metal', 酉: 'metal', 戌: 'earth', 亥: 'water' };
 // 음양: 천간은 순서 짝수가 양. 지지는 명리 관례(子·午·巳·亥 체용 구분)에 따라 '용(用)' 기준.
-const STEM_YANG = (s) => STEMS.indexOf(s) % 2 === 0;
-const BRANCH_YANG = { 子: false, 丑: false, 寅: true, 卯: false, 辰: true, 巳: true, 午: false, 未: false, 申: true, 酉: false, 戌: true, 亥: true };
+export const STEM_YANG = (s) => STEMS.indexOf(s) % 2 === 0;
+export const BRANCH_YANG = { 子: false, 丑: false, 寅: true, 卯: false, 辰: true, 巳: true, 午: false, 未: false, 申: true, 酉: false, 戌: true, 亥: true };
 
 // 지장간 (본기를 맨 앞에 둠)
 const HIDDEN = {

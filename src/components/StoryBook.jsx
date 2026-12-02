@@ -2,7 +2,7 @@
 // 결제 확인은 Result 의 PaidGate, 여기선 책 표지 + 전체 풀이(Reading only) + 'PDF로 저장'(브라우저 인쇄 → PDF).
 // 인쇄할 때는 .sbook 만 보이게(styles.css @media print).
 import { dosaById } from '../lib/dosas.js';
-import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
+import { STORIES_BY_ITEM, storyFacts } from '../lib/storyScripts.js';
 import { ELEMENT_KO } from '../lib/saju.js';
 import Reading from './Reading.jsx';
 import { trackEvent } from '../lib/analytics.js';
@@ -12,6 +12,7 @@ export default function StoryBook({ item, chart, input, member, openLogin }) {
   const d = dosaById(st.dosa);
   const inp = chart.input;
   const dm = chart.dayMaster;
+  const locked = st.report ? st.report(storyFacts(chart)).locked : []; // 맛보기에서 흐리게 가려 둔 계산값 — 책에선 그대로
   const today = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
   const save = () => {
     trackEvent('book_pdf', { item });
@@ -34,6 +35,22 @@ export default function StoryBook({ item, chart, input, member, openLogin }) {
           <li key={p}>{p}</li>
         ))}
       </ol>
+      {locked.length > 0 && (
+        <section className="sbook-open">
+          <h2>맛보기에서 가려 둔 이야기</h2>
+          <dl>
+            {locked.map((x) => (
+              <div key={x.label}>
+                <dt>{x.label}</dt>
+                <dd>
+                  {x.value}
+                  {x.note && <small>{x.note}</small>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       <Reading input={inp} initialTopic={st.topic} member={member} openLogin={openLogin} only={st.topic} paidOk />
       <div className="sbook-actions no-print">
         <button type="button" className="btn-primary" onClick={save}>
