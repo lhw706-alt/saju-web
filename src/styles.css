@@ -3630,3 +3630,6 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .sbook-actions .btn-ghost { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .rec-book { display: inline-block; margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--text-strong); text-decoration: underline; text-underline-offset: 3px; }
 .srep-sub { margin: 22px 0 8px; font-size: 16px; font-weight: 600; color: #fff; }
+
+/* 메인 고민별 섹션 — 제목 아래 고민 문장 (2026-12-02) */
+.hsec-sub { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); letter-spacing: -0.01em; }

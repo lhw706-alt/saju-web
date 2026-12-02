@@ -112,6 +112,18 @@ export const CONCERN_TABS = [
   { dosa: 'heukjeop', label: '그림자', title: '밤만 되면 유난히 예민해진다면' },
   { dosa: 'seoa', label: '타로', title: '마음이 복잡한 밤엔 카드 한 장' },
 ];
+// 메인 '전체' 고민별 섹션 (2026-12-02 사용자 지시: 맨 위 큰 도사 배너 다음부터 사람들이 가장 많이 고민하는 순서로 섹션을 나눔 —
+//   나를 알아봐요 → 연애 → 결혼·궁합 → 돈과 일 → 가족 → 한 해 흐름 → 오늘 → 마음). sub = 이런 사람에게(고민 문장), dosa 가 없으면 도사 줄 없음.
+export const HOME_SECTIONS = [
+  { id: 'hs-me', anchor: 'saju', seal: '我', title: '나를 알아봐요', sub: '남들 말 말고, 내 기준이 궁금할 때', dosa: 'cheondung', items: ['free', 'life', 'iljoo', 'health'] },
+  { id: 'hs-love', anchor: 'love', seal: '戀', title: '연애가 궁금해요', sub: '좋아요 하나에도 마음이 흔들린다면', dosa: 'hongseon', items: ['love', 'reunion', 'namematch'] },
+  { id: 'hs-marriage', anchor: 'marriage', seal: '婚', title: '결혼·궁합이 궁금해요', sub: '평생 같이 걸을 사람을 찾고 있다면', dosa: 'wolha', items: ['marriage', 'match', 'remarry'] },
+  { id: 'hs-money', anchor: 'money', seal: '財', title: '돈과 일이 고민이에요', sub: '월급날이 지나면 통장이 금세 조용해진다면', dosa: 'mansuk', items: ['money', 'career'] },
+  { id: 'hs-family', anchor: 'family', seal: '家', title: '가족·자녀가 고민이에요', sub: '가족에게만은 말이 곱게 안 나간다면', dosa: 'jaun', items: ['child', 'family'] },
+  { id: 'hs-year', anchor: 'newyear', seal: '年', title: '한 해 흐름을 미리 봐요', sub: '달력 마지막 장 앞에서 한숨이 나온다면', dosa: 'cheongmyeong', items: ['newyear', 'year', 'month'] },
+  { id: 'hs-today', anchor: 'fortune', seal: '日', title: '오늘 하루를 미리 봐요', sub: '아침마다 한 장씩 넘기는 운세', dosa: 'seorin', items: ['today', 'tomorrow', 'tti', 'date'], wide: true },
+  { id: 'hs-mind', anchor: 'mind', seal: '影', title: '마음이 복잡한 밤이라면', sub: '생각이 많아지고 꿈이 생생해질 때', items: ['spirit', 'tarot'] },
+];
 // '내 얘기 같다면' — 고민 문장 카드 (누르면 그 풀이로)
 export const STORIES = [
   { item: 'love', text: '좋아요 하나에도 의미를 찾게 되는 사람' },

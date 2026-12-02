@@ -4,7 +4,7 @@
 // 문구·도사 이름은 참고 사이트(cheongimun.com)와 겹치지 않게 (2026-12-02 사용자 지시)
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { CONTENTS, MENU, SECTIONS, CONCERN_TABS, STORIES, FIRST_ITEMS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
+import { CONTENTS, MENU, SECTIONS, HOME_SECTIONS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
 import { DOSAS, dosaById, dosaOfItem, productArtSrc } from '../lib/dosas.js';
 import { DosaArt, DosaCard, DosaPortrait, ItemRows } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
@@ -141,47 +141,15 @@ function Curated({ dosa, items, onOpen, place, wide }) {
   );
 }
 
-// 고민 고르기 (메인 '전체') — 탭 하나에 도사 한 명, 아래 한 칸만 바뀜 (2026-12-02 사용자 지시: 세로 스크롤이 너무 김)
-function ConcernPicker({ pick, setPick, onOpen }) {
-  const t = CONCERN_TABS.find((x) => x.dosa === pick) || CONCERN_TABS[0];
-  const d = dosaById(t.dosa);
-  return (
-    <section id={t.anchor} className="hsec hpick" aria-labelledby="sec-pick-h">
-      <div className="hsec-head">
-        <span className="hsec-seal" aria-hidden="true">選</span>
-        <span className="hsec-tt">
-          <h2 id="sec-pick-h" className="hsec-h">고민별로 골라 보기</h2>
-        </span>
-      </div>
-      <div className="hpick-tabs" role="tablist" aria-label="고민">
-        {CONCERN_TABS.map((x) => (
-          <button key={x.dosa} type="button" role="tab" aria-selected={x.dosa === t.dosa} className={x.dosa === t.dosa ? 'on' : ''} onClick={() => { setPick(x.dosa); trackEvent('concern_tab', { tab: x.dosa }); }}>
-            {x.label}
-          </button>
-        ))}
-      </div>
-      <div className="hpick-body" role="tabpanel" key={t.dosa}>
-        <p className="hpick-title">{t.title}</p>
-        <Link to={`/dosa/${d.id}`} className="hsec-by">
-          <DosaPortrait dosa={d} size="thumb" />
-          {d.name}{(d.name.charCodeAt(d.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 풀어요
-          <span className="hsec-by-hanja">{d.hanja}</span>
-          <span aria-hidden="true">›</span>
-        </Link>
-        <Curated dosa={d} items={d.items} onOpen={onOpen} place={`pick_${d.id}`} wide={t.wide} />
-      </div>
-    </section>
-  );
-}
-
 // 묶음 제목: 붉은 낙관 한자 + 제목 (+ 맡은 도사 한 줄)
-function Sec({ id, seal, title, dosa, children, anchor }) {
+function Sec({ id, seal, title, sub, dosa, children, anchor }) {
   return (
     <section id={anchor} className="hsec" aria-labelledby={`${id}-h`}>
       <div className="hsec-head">
         {seal && <span className="hsec-seal" aria-hidden="true">{seal}</span>}
         <span className="hsec-tt">
           <h2 id={`${id}-h`} className="hsec-h">{title}</h2>
+          {sub && <span className="hsec-sub">{sub}</span>}
           {dosa && (
             <Link to={`/dosa/${dosa.id}`} className="hsec-by">
               <DosaPortrait dosa={dosa} size="thumb" />
@@ -204,7 +172,6 @@ export default function Home() {
   const tab = MENU.some((m) => m.id === params.get('c')) ? params.get('c') : 'all';
   const [toast, setToast] = useState(null);
   const [talk, setTalk] = useState(null); // 대화 중인 도사
-  const [pick, setPick] = useState(CONCERN_TABS[0].dosa); // 고민 고르기 탭
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
@@ -217,13 +184,6 @@ export default function Home() {
   }, [tab]);
 
   // 예전 주소(#saju·#fortune·#luck·#card-match)로 들어오면 그 자리로
-  useEffect(() => {
-    if (!hash) return;
-    const id = decodeURIComponent(hash.slice(1));
-    const byAnchor = CONCERN_TABS.find((x) => x.anchor === id);
-    const byCard = id.startsWith('card-') && CONCERN_TABS.find((x) => dosaById(x.dosa).items.includes(id.slice(5)));
-    if (byAnchor || byCard) setPick((byAnchor || byCard).dosa);
-  }, [hash]);
   useEffect(() => {
     if (!hash) return;
     const go = () => {
@@ -266,46 +226,28 @@ export default function Home() {
 
       {all && (
         <>
-          <TodayIljin onOpen={() => openContent(contentById('today'), 'iljin')} />
+          {/* 2026-12-02 사용자 지시: 맨 위는 큰 도사 그림 배너, 그 아래부터 고민별 섹션 */}
           <Banner onOpen={openContent} />
+          <TodayIljin onOpen={() => openContent(contentById('today'), 'iljin')} />
 
-          <Sec id="sec-dosa" seal="問" title="오늘은 누구에게 물어볼까요">
+          {HOME_SECTIONS.map((s) => {
+            const d = s.dosa ? dosaById(s.dosa) : null;
+            return (
+              <Sec key={s.id} id={s.id} anchor={s.anchor} seal={s.seal} title={s.title} sub={s.sub} dosa={d}>
+                <ul className={`hrow${s.wide ? ' is-wide' : ''}`}>
+                  {s.items.map(contentById).filter(Boolean).map((c) => (
+                    <li key={c.id}>
+                      <DosaCard c={c} id={`card-${c.id}`} variant={s.wide ? 'wide' : 'card'} onOpen={(x) => openContent(x, s.id)} />
+                    </li>
+                  ))}
+                </ul>
+              </Sec>
+            );
+          })}
+
+          <Sec id="sec-dosa" seal="問" title="도사에게 직접 물어볼까요">
             <DosaRing onTalk={setTalk} />
           </Sec>
-
-          <Sec id="sec-story" seal="心" title="혹시, 지금 내 얘기?">
-            <ul className="hrow is-story">
-              {STORIES.map((st) => {
-                const c = contentById(st.item);
-                return (
-                  <li key={st.item}>
-                    <button type="button" className="story" onClick={() => openContent(c, 'story')}>
-                      <DosaArt c={c} dosa={dosaOfItem(st.item)} size="story" />
-                      <strong className="story-text">{st.text}</strong>
-                      <span className="story-sub">{c.title}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </Sec>
-
-          <Sec id="sec-first" seal="始" title="뭘 볼지 모르겠다면">
-            <ul className="hrow is-small">
-              {FIRST_ITEMS.map((id) => (
-                <li key={id}>
-                  <DosaCard c={contentById(id)} onOpen={(x) => openContent(x, 'first')} />
-                </li>
-              ))}
-            </ul>
-          </Sec>
-
-          <button type="button" className="hfree" onClick={() => openContent(contentById('free'), 'free_strip')}>
-            <span className="hfree-t">맛보기 풀이는 무료예요</span>
-            <span className="hfree-s">내 사주 핵심부터 연애·재물·가족·건강까지, 결제 전에 먼저 확인해요</span>
-            <span className="hfree-go">무료로 먼저 보기 <span aria-hidden="true">›</span></span>
-          </button>
-          <ConcernPicker pick={pick} setPick={setPick} onOpen={openContent} />
         </>
       )}
 
