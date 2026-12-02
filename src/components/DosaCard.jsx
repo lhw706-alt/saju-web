@@ -21,6 +21,14 @@ export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
     // 상품별 그림(띠에 상품 이름)이 있으면 그것, 없으면 도사 그림
     const card = productArtSrc(c?.id, 'card') || portraitSrc(dosa, 'card');
     const plate = productArtSrc(c?.id, 'plate') || portraitSrc(dosa, 'plate');
+    const wide = productArtSrc(c?.id, 'wide'); // 가로 배너 통그림이 있으면 그것 한 장
+    if (size === 'wide' && wide) {
+      return (
+        <span className="art is-wide has-img is-whole" style={style} aria-hidden="true">
+          <img src={wide} alt="" loading="lazy" decoding="async" />
+        </span>
+      );
+    }
     return size === 'wide' ? (
       <span className="art is-wide has-img" style={{ ...style, '--plate': `url(${plate})` }} aria-hidden="true">
         <img className="art-face" src={portraitSrc(dosa, 'face')} alt="" loading="lazy" decoding="async" />
@@ -28,7 +36,7 @@ export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
       </span>
     ) : (
       <span className={`art is-${size} has-img`} style={style} aria-hidden="true">
-        <img src={card} alt="" loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" />
+        <img src={size === 'hero' ? portraitSrc(dosa, 'hero') : card} alt="" loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" />
       </span>
     );
   }

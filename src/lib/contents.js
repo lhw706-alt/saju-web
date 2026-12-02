@@ -122,6 +122,8 @@ export const BANNERS = [ // 도사마다 한 장 (그림 속 이름 띠가 곧 �
   { item: 'spirit', kicker: '흑접 무녀의', title: '그림자 사주' },
   { item: 'newyear', kicker: '청명 선생의', title: '신년운세' },
   { item: 'month', kicker: '서린 천기의', title: '이달의 운세' },
+  { item: 'money', kicker: '만석 도령의', title: '재물운' },
+  { item: 'tarot', kicker: '별아기 서아의', title: '타로 한 장' },
 ];
 export const contentById = (id) => CONTENTS.find((c) => c.id === id) || null;
 

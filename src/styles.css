@@ -3237,3 +3237,13 @@ body:has(.classic) .app { max-width: 760px; }
 /* 가로 배너 이름 띠 뒤: 같은 띠 그림을 크게 흐리게 깔아 네모 경계가 안 보이게 (2026-12-02) */
 .art.is-wide.has-img::before { content: ''; position: absolute; inset: -20px; z-index: 0; background: var(--plate) center / cover no-repeat; filter: blur(18px) brightness(0.8); }
 .art.is-wide.has-img img { position: relative; z-index: 1; }
+
+/* 두 번째 그림 묶음 (2026-12-02): 세로 카드는 2:3, 큰 배너는 가로로 넓은 칸(6:5), 서린 천기 가로 배너는 통그림 */
+.art.has-img, .art.is-story.has-img { aspect-ratio: 2 / 3; }
+.art.is-hero.has-img { aspect-ratio: 6 / 5; }
+.art.is-hero.has-img img { object-position: 50% 50%; }
+.art.is-wide.has-img.is-whole { display: block; aspect-ratio: 2.1 / 1; }
+.art.is-wide.has-img.is-whole::before { display: none; }
+.art.is-wide.has-img.is-whole img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.art.is-hero.has-img { aspect-ratio: 1.1 / 1; }
+.art.is-hero.has-img img { object-position: 50% 100%; }

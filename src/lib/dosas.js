@@ -4,7 +4,8 @@
 // 도사 대사(line)는 도사마다 말투가 다름 — 화면 안내 문구(해요체)와 구분해서 대사 자리에만 씀.
 // look = 그림 의뢰용 외형 메모(사용자가 준 레퍼런스 이미지의 분위기 — 레퍼런스 그림 자체는 사이트에 쓰지 않음, 워터마크·저작권 있음).
 // items = 맡은 contents.js id. tone = 그림이 생기기 전 카드 자리 색 [위, 아래, 빛].
-// 그림 (사용자가 준 7인 그림을 칸마다 자름, 2026-12-02) — art: true 인 도사만. public/dosa/
+// 그림 (2026-12-02 사용자가 준 9인 세로 카드 시트·큰 배너 시트를 칸마다 자름 — scratchpad cut4.mjs)
+//   <id>-hero.webp = 메인 맨 위 큰 배너(가로로 넓은 칸) — art: true 인 도사만. public/dosa/
 //   <id>-card.webp = 이름 글씨·낙관·띠까지 있는 4:5 카드(카드·큰 배너 — 그림 위에 글자를 더 얹지 않음, 사용자 지시)
 //   <id>.webp = 글자 없는 얼굴 부분(가로 배너 왼쪽·작은 썸네일) · <id>-plate.webp = 이름 글씨 띠(가로 배너 오른쪽)
 //   흑접 무녀 띠 글자는 원본 '귀신 사주'를 '그림자 사주'로 바꿔 그림 (참고 사이트 상품명과 겹치지 않게).
@@ -96,7 +97,7 @@ export const DOSAS = [
     tone: ['#2d3f8a', '#0c1230', '#c9d4ff'],
   },
 
-  // 재물·타로 (그림 아직 없음). 예전 '금휘 도령'은 참고 사이트 '금휘'와 이름이 같아 2026-12-02 '만석 도령'으로 바꿈
+  // 재물·타로 (2026-12-02 두 번째 그림 묶음에서 그림 생김). 예전 '금휘 도령'은 참고 사이트 '금휘'와 이름이 같아 2026-12-02 '만석 도령'으로 바꿈
   {
     id: 'mansuk',
     name: '만석 도령',
@@ -106,6 +107,7 @@ export const DOSAS = [
     line: '버는 길과 모이는 길은 따로 있소.',
     look: '황토빛 도포 청년, 곳간 열쇠·엽전 꿰미, 볏섬',
     items: ['money', 'career'],
+    art: true,
     tone: ['#a07a2e', '#3a2a0e', '#ffe2a0'],
   },
   {
@@ -117,6 +119,7 @@ export const DOSAS = [
     line: '카드를 골라 봐요. 별이 대신 말해 줄 거예요.',
     look: '보랏빛 옷 소녀, 금테 타로 카드, 별가루',
     items: ['tarot'],
+    art: true,
     tone: ['#5b3fa0', '#1c1240', '#d4c2ff'],
   },
   {
@@ -136,6 +139,7 @@ export const dosaOfItem = (itemId) => DOSAS.find((d) => d.items.includes(itemId)
 // 초상 이미지 경로 (조연은 없음)
 // 상품별 그림 (2026-12-02): public/dosa/p/<상품id>-card.webp · -plate.webp — 지금은 도사 그림의 띠 글자만 상품 이름으로 바꾼 임시본
 //   (scratchpad cut3.mjs 방식). 상품마다 새 그림이 오면 같은 이름으로 덮어쓰면 됨. 요청서: docs/assets/dosa-image-request.md
-export const PRODUCT_ART = new Set(["child","date","family","free","health","iljoo","life","love","marriage","match","month","namematch","newyear","remarry","reunion","spirit","today","tomorrow","tti","year"]);
-export const productArtSrc = (itemId, kind = 'card') => (PRODUCT_ART.has(itemId) ? `/dosa/p/${itemId}-${kind}.webp` : null);
+export const PRODUCT_ART = new Set(["career","child","date","family","free","health","iljoo","life","love","marriage","match","money","month","namematch","newyear","remarry","reunion","spirit","tarot","today","tomorrow","tti","year"]);
+export const PRODUCT_WIDE = new Set(["date","today","tomorrow","tti"]); // 가로 배너 통그림 (인물 왼쪽·글자 오른쪽) — 서린 천기 4종
+export const productArtSrc = (itemId, kind = 'card') => ((kind === 'wide' ? PRODUCT_WIDE : PRODUCT_ART).has(itemId) ? `/dosa/p/${itemId}-${kind}.webp` : null);
 export const portraitSrc = (d, kind = 'card') => (d?.art ? `/dosa/${d.id}${kind === 'face' ? '' : `-${kind}`}.webp` : null);
