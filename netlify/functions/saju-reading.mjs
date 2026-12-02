@@ -130,8 +130,7 @@ export default async (req, context) => {
   // 풀이 전 추가 질문의 답 (2026-12-03, src/lib/asks.js — 고르기만 한 값, 저장 안 함)
   const asked = askLines(body?.input?.ask);
   const askBlock = asked.length ? `[손님이 고른 지금 상황 — 일반론 대신 이 상황에 맞춰, 사주 근거와 함께 풀이에 반영]
-${asked.join("
-")}
+${asked.join("\n")}
 
 ` : "";
   const userText = askBlock + (partner
