@@ -11,6 +11,7 @@ import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import { dosaArtSvg } from '../brand/dosaArt.js';
 import Markdown from '../components/Markdown.jsx';
+import NameAnalyze from '../components/NameAnalyze.jsx';
 import ResultShare from '../components/ShareRow.jsx';
 import LiquidMetalButton from '../components/LiquidMetalButton.jsx';
 import GlassIcon, { LineIcon } from '../components/GlassIcon.jsx';
@@ -197,6 +198,7 @@ export default function NameMatch() {
     return () => t.forEach(clearTimeout);
   }, [phase]);
   useEffect(() => {
+    if (true) return undefined; // 2026-12-03 NameAnalyze 가 결과로 넘김
     if (phase !== 'analyzing' || !minDone) return undefined;
     if (score == null && p1.status === 'loading') return undefined;
     setStep(3);
@@ -246,7 +248,14 @@ export default function NameMatch() {
   if (phase === 'intro' || phase === 'form') return <Navigate to="/story/namematch" replace />;
 
   return (
-    <article className="nm" ref={topRef}>
+    <article className={`nm${phase === 'analyzing' || phase === 'result' ? ' is-dark' : ''}`} ref={topRef}>
+      {(phase === 'analyzing' || phase === 'result') && (
+        <button type="button" className="dtalk-close nm-close" onClick={() => navigate('/')} aria-label="나가기">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
       {phase === 'intro' && (
         <section className="nm-intro">
           <p className="nm-kicker">이름 궁합</p>
@@ -320,26 +329,25 @@ export default function NameMatch() {
       )}
 
       {phase === 'analyzing' && sent && (
-        <section className="nm-analyze" aria-live="polite">
-          <Stage mode={step >= 3 ? 'done' : 'drawing'} small />
-          <p className="nm-step">{STEPS[step]}</p>
-          <div className="nm-sound-box">
-            <SoundRow name={sent.me} sound={soundA} lit={step >= 1 ? 99 : 0} />
-            <SoundRow name={sent.partner} sound={soundB} lit={step >= 1 ? 99 : 0} />
-          </div>
-          {step >= 2 && flow && <p className="nm-flow">{flow.text}</p>}
-          <span className="nm-dots" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-        </section>
+        <NameAnalyze
+          sent={sent}
+          soundA={soundA}
+          soundB={soundB}
+          flow={flow}
+          ready={score != null || p1.status !== 'loading'}
+          onDone={() => {
+            setPhase('result');
+            trackEvent('name_match_done', { relation: sent?.relation });
+            window.scrollTo(0, 0);
+          }}
+        />
       )}
 
       {phase === 'result' && sent && (
         <>
           <section className="nm-head">
-            <p className="nm-kicker">이름 궁합 결과</p>
+            <DosaFace id="hongseon" size="sm" className="nm-host" />
+            <p className="nm-kicker">홍선 도령이 읽은 이름 궁합</p>
             <h1 className="nm-pair" aria-label={`${sent.me}와 ${sent.partner}의 이름 궁합`}>
               <span className="nm-tag">
                 <small>나</small>
@@ -413,7 +421,7 @@ export default function NameMatch() {
               <Markdown text={s.text} />
             </section>
           ))}
-          {p1.status === 'loading' && !r1.sections.length && <p className="hint center">천둥도사가 풀이를 쓰고 있어요…</p>}
+          {p1.status === 'loading' && !r1.sections.length && <p className="hint center">홍선 도령이 풀이를 쓰고 있어요…</p>}
           <EndNote part={p1} id="name1" />
 
           <section className="nm-report">
@@ -446,7 +454,7 @@ export default function NameMatch() {
           <ResultShare
             title="이름 궁합 결과를 나눠 보세요"
             path="/name-match"
-            kakao={{ title: score != null ? `우리 이름 궁합 ${score}점!` : '천둥도사의 이름 궁합', description: '이름 두 개로 알아보는 우리 사이의 케미. 너도 해 볼래?', button: '이름 궁합 보기' }}
+            kakao={{ title: score != null ? `우리 이름 궁합 ${score}점!` : '홍선 도령의 이름 궁합', description: '이름 두 개로 알아보는 우리 사이의 케미. 너도 해 볼래?', button: '이름 궁합 보기' }}
           />
         </>
       )}

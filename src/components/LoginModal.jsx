@@ -163,9 +163,6 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
           <>
             {reason && (
               <div className="login-reason">
-                <span className="login-reason-face" aria-hidden="true">
-                  <span className="seal-mark" style={{ width: 44, height: 44, fontSize: 22 }} aria-hidden="true">天</span>
-                </span>
                 <p>{reason}</p>
               </div>
             )}

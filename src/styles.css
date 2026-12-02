@@ -4064,3 +4064,31 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .dtalk .dtalk-form .ask-choices { gap: 8px; }
 .dtalk .dtalk-form .ask-choices .step-choice { flex: 0 0 auto; height: 44px; min-height: 0; padding: 0 18px; border-radius: 999px; font-size: 15px; }
 .ask-choices .step-choice { border-radius: 999px; }
+
+/* 2026-12-03 이름 궁합 분석·결과 — 도사 대화창과 같은 다크 (사용자 지시) */
+body:has(.nm.is-dark) { background: #0d0c0b; }
+body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-dark) .bnav, body:has(.nm.is-dark) .footer { display: none; }
+.app:has(.nm.is-dark) { background: #0d0c0b; }
+.nm.is-dark {
+  --bg: #0d0c0b; --bg-2: #0d0c0b; --surface: rgba(255, 255, 255, 0.04); --surface-2: rgba(255, 255, 255, 0.08); --soft: rgba(255, 255, 255, 0.04);
+  --text: #ece6dc; --text-strong: #f5efe5; --text-2: rgba(236, 230, 220, 0.78); --muted: rgba(236, 230, 220, 0.56); --faint: rgba(236, 230, 220, 0.3);
+  --line: rgba(255, 255, 255, 0.12); --line-soft: rgba(255, 255, 255, 0.07); --track: rgba(255, 255, 255, 0.1);
+  --primary: #ece6dc; --primary-strong: #fff; --on-primary: #0d0c0b; --primary-soft: rgba(255, 255, 255, 0.05); --primary-line: rgba(255, 255, 255, 0.24);
+  --srep-text: #ece6dc; --srep-sub: rgba(236, 230, 220, 0.72); --acc: #e0607a;
+  position: relative; min-height: 100dvh; padding: 0 20px 60px; background: #0d0c0b; color: var(--text);
+}
+.nm.is-dark .card { background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: none; }
+.nm.is-dark .nm-sana { margin: 0 -20px; }
+.nm-close { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: max(14px, calc(50% - var(--col) / 2 + 14px)); z-index: 20; }
+.nm.is-dark .nm-head { padding-top: calc(40px + env(safe-area-inset-top)); }
+.nm-host.dface { width: 84px; height: 84px; margin: 0 auto 12px; }
+.nm.is-dark .nm-ring-track { stroke: rgba(255, 255, 255, 0.1); }
+.nm.is-dark .nm-ring-val { stroke: var(--acc); }
+.nm.is-dark .nm-bar { background: rgba(255, 255, 255, 0.08); }
+.nm.is-dark .nm-bar i { background: var(--acc); }
+.nm.is-dark .btn-primary { background: #ece6dc; color: #0d0c0b; }
+.nm.is-dark .btn-ghost { color: var(--text); border-color: rgba(255, 255, 255, 0.2); background: transparent; }
+
+/* 로그인 창 위 안내 — 도장·회색 상자 없이 은은한 한 줄 (2026-12-03 사용자 지시) */
+.login-reason { display: block; margin-top: 10px; padding: 12px 0 12px 14px; border: 0; border-left: 2px solid var(--seal); border-radius: 0; background: none; }
+.login-reason p { font-size: 14px; color: var(--text-2); }
