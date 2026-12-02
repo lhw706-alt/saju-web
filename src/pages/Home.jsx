@@ -46,8 +46,8 @@ function Banner({ onOpen }) {
           return (
             <li key={x.item} className={`hbf-slide${off === 0 ? ' is-on' : off < 0 ? ' is-prev' : ' is-next'}`}>
               <button type="button" className="hbf-card" onClick={() => (off === 0 ? onOpen(c, 'banner') : go(k))} aria-label={`${x.kicker} ${x.title}`} tabIndex={off === 0 ? 0 : -1}>
-                <span className="hbf-img" style={{ '--hero': `url(${portraitSrc(dd, 'hero')})` }}>
-                  <img src={portraitSrc(dd, 'hero')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" onLoad={fitArt} />
+                <span className="hbf-img is-card">
+                  <img src={productArtSrc(x.item, 'card') || portraitSrc(dd, 'card')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" onLoad={fitArt} />
                 </span>
               </button>
             </li>
@@ -186,7 +186,8 @@ function Sec({ id, seal, title, sub, dosa, children, anchor }) {
         <span className="hsec-tt">
           <h2 id={`${id}-h`} className="hsec-h">{title}</h2>
           {sub && <span className="hsec-sub">{sub}</span>}
-          {dosa && (
+          {/* 2026-12-03 사용자 지시: 어느 도사가 보는지보다 어떤 사주인지가 중요 — 도사 줄 숨김 */}
+          {false && dosa && (
             <Link to={`/dosa/${dosa.id}`} className="hsec-by">
               <DosaPortrait dosa={dosa} size="thumb" />
               {dosa.name}{(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 풀어요

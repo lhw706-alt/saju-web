@@ -3,7 +3,7 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { dosaById, DOSAS, portraitSrc } from '../lib/dosas.js';
 import { contentById, SOON_MESSAGE } from '../lib/contents.js';
-import { DosaPortrait, ItemRows } from '../components/DosaCard.jsx';
+import { DosaPortrait, ItemRows, fitArt } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import { showAlert } from '../components/ConfirmHost.jsx';
@@ -29,7 +29,7 @@ export default function DosaPage() {
     <article className="dosa-page" style={{ '--ring': d.tone[0], '--ring-2': d.tone[2], '--ring-deep': d.tone[1] }}>
       <header className="dp-hero">
         <div className="dp-art">
-          {d.art ? <img src={portraitSrc(d, 'hero')} alt="" decoding="async" /> : <DosaPortrait dosa={d} size="hero" />}
+          {d.art ? <img src={portraitSrc(d, 'hero')} alt="" decoding="async" onLoad={fitArt} /> : <DosaPortrait dosa={d} size="hero" />}
         </div>
         <div className="dp-id">
           <p className="dp-role">

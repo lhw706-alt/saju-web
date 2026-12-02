@@ -20,12 +20,11 @@ const toneOf = (c, d) => d?.tone || EL_TONE[c?.el] || EL_TONE.earth;
 export function fitArt(e) {
   const img = e.currentTarget;
   const box = img.parentElement;
-  if (!box || !img.naturalWidth || !box.clientHeight) return;
-  const diff = img.naturalWidth / img.naturalHeight / (box.clientWidth / box.clientHeight) - 1;
-  // 11% 안쪽이면 살짝 늘여(fill) 칸에 맞춤 — 잘라 내면 그림 테두리 장식이 끊겨 보여서 (2026-12-03 사용자 지시 '높이 안 맞음')
-  box.classList.toggle('is-fit', Math.abs(diff) <= 0.11);
-  // 더 많이 다르면(평생 사주·타로) 늘이면 얼굴이 찌그러져서 가장자리를 잘라 채움 — 빈 띠 없이. 새 그림은 docs/assets/dosa-fit-request.md
-  box.classList.toggle('is-crop', Math.abs(diff) > 0.11);
+  if (!box || !img.naturalWidth) return;
+  // 2026-12-03 사용자 지시 "비율 좀 신경써": 자르지도(cover) 늘이지도 않고 칸을 그림 비율 그대로 맞춤
+  box.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+  box.classList.add("is-fit");
+  box.classList.remove("is-crop");
 }
 
 export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
@@ -79,7 +78,7 @@ export function DosaPortrait({ dosa, size = 'card', className = '' }) {
 
 // 메인·도사 화면의 상품 카드: 그림(포스터 제목) → 상품명 → 한 줄 질문
 // variant: card(세로 3:4) · wide(가로 배너)
-// byline: 메인 카드 — 제목 = 도사 이름 + 풀이 이름, 아래 = 도사가 말 거는 한 줄(CARD_SAY) (2026-12-03 사용자 지시)
+// byline: 메인 카드 — 제목 = 풀이 이름, 아래 = 무엇을 알 수 있는지 한 줄(CARD_SAY) (2026-12-03 사용자 지시: 도사 이름은 빼고)
 export function DosaCard({ c, dosaId, onOpen, id, variant = 'card', byline = false }) {
   const d = dosaOfItem(c?.id) || dosaById(dosaId); // 상품마다 맡은 도사 그림 (묶음 도사는 맡은 도사가 없을 때만)
   const soon = c.status !== 'live';
@@ -88,7 +87,7 @@ export function DosaCard({ c, dosaId, onOpen, id, variant = 'card', byline = fal
       <DosaArt c={c} dosa={d} size={variant} kicker={variant === 'wide' ? (soon ? '준비중이에요' : c.hook || c.desc) : undefined} />
       {(variant !== 'wide' || d?.art) && (
         <>
-          <strong className="dcard-title">{byline && d ? <><span className="dcard-by">{d.name}</span> {c.title}</> : c.title}</strong>
+          <strong className="dcard-title">{c.title}</strong>
           <span className="dcard-hook">{soon ? '준비중이에요' : (byline && CARD_SAY[c.id]) || c.hook || c.desc}</span>
         </>
       )}
