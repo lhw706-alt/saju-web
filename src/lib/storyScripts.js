@@ -373,3 +373,24 @@ STORIES_BY_ITEM.namematch = {
   beats: () => [],
 };
 export const STORY_ITEMS = Object.keys(STORIES_BY_ITEM);
+
+// 천둥도사 풀이도 다른 도사처럼 '대화 → 창 안 입력'으로 (2026-12-03 사용자 지시) — 맛보기 레포트·풀이 책 없이 입력 뒤 원래 결과 화면(after)으로.
+// STORIES_BY_ITEM 과 따로 둠: 후기·풀이 기록·책 화면이 이야기 상품으로 오해하지 않게.
+export const INTRO_ONLY = {
+  free: {
+    dosa: 'cheondung',
+    topic: 'free',
+    title: '무료 사주',
+    startCta: '천둥도사에게 무료 사주 보기',
+    after: '/result?v=free',
+    intro: ['허허, 처음 온 얼굴이구먼.', '여덟 글자 중에 가장 굵은 획 몇 개만 먼저 짚어 주지. 길게 말 안 해도 큰 줄기는 보인다네.'],
+  },
+  life: {
+    dosa: 'cheondung',
+    topic: 'overall',
+    title: '평생 사주',
+    startCta: '천둥도사에게 평생 사주 보기',
+    after: '/result?v=life',
+    intro: ['왔는가. 오늘은 길게 보세.', '타고난 성향부터 재물·일·사람, 그리고 십 년마다 바뀌는 흐름까지 한 장씩 펼쳐 줄 테니.'],
+  },
+};

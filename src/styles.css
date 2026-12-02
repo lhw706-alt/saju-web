@@ -3975,3 +3975,22 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .footer-biz dd { margin: 0; color: rgba(244, 238, 228, 0.7); word-break: keep-all; }
 .footer-biz span { white-space: normal; }
 .footer-copy { margin: 20px 0 0; font-size: 13px; color: rgba(244, 238, 228, 0.4); letter-spacing: 0.02em; }
+/* 큰 배너 더 크게 (2026-12-03 사용자 지시) — 비율 그대로, 양옆 장은 조금만 보이게 */
+.hbf-track { padding-left: 6%; padding-right: 6%; gap: 10px; }
+.hbf-slide { flex-basis: 88%; }
+.hbf-slide.is-prev, .hbf-slide.is-next { transform: scale(0.9); opacity: 0.5; }
+.art.has-img.is-crop img { object-fit: cover; object-position: 50% 42%; }
+.art.has-img.is-crop::before { display: none; }
+/* 하루 운세 2×2 글자 칸 (2026-12-03) */
+.hday { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hday button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 0 12px 0 14px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--soft); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.hday button:hover { background: var(--surface); border-color: var(--line); }
+.hday button:active { transform: scale(0.98); }
+.hday-ic { flex: none; width: 22px; height: 22px; color: var(--seal); }
+.hday-t { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; word-break: keep-all; }
+.hday-go { color: var(--faint); font-size: 18px; }
+/* 큰 배너 높이 통일 (2026-12-03 사용자 지시 '비율이 안 맞아') — 칸은 1.13:1 하나, 그림이 11% 안쪽으로 다르면 살짝 늘여 맞추고(fill) 더 다르면 가장자리를 잘라 채움(cover). 새 그림은 docs/assets/dosa-fit-request.md */
+.hbf-img { aspect-ratio: 1.13 / 1; }
+.hbf-img.is-fit img { object-fit: fill; }
+.hbf-img.is-crop img { object-fit: cover; }
+.hbf-img.is-fit::before, .hbf-img.is-crop::before { display: none; }

@@ -24,6 +24,8 @@ export function fitArt(e) {
   const diff = img.naturalWidth / img.naturalHeight / (box.clientWidth / box.clientHeight) - 1;
   // 11% 안쪽이면 살짝 늘여(fill) 칸에 맞춤 — 잘라 내면 그림 테두리 장식이 끊겨 보여서 (2026-12-03 사용자 지시 '높이 안 맞음')
   box.classList.toggle('is-fit', Math.abs(diff) <= 0.11);
+  // 더 많이 다르면(평생 사주·타로) 늘이면 얼굴이 찌그러져서 가장자리를 잘라 채움 — 빈 띠 없이. 새 그림은 docs/assets/dosa-fit-request.md
+  box.classList.toggle('is-crop', Math.abs(diff) > 0.11);
 }
 
 export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {

@@ -8,7 +8,7 @@ import { rememberStory } from '../lib/recentStory.js';
 import { createPortal } from 'react-dom';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { dosaById, portraitSrc, portraitVideo } from '../lib/dosas.js';
-import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
+import { STORIES_BY_ITEM, INTRO_ONLY } from '../lib/storyScripts.js';
 import { computeSaju } from '../lib/saju.js';
 import { loadInput, saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
@@ -45,7 +45,7 @@ export default function Story() {
   const { auth, openLogin } = useOutletContext() || {};
   // 입력도 이 어두운 도사 화면 안에서 (2026-12-03 사용자 지시 — 흰 /start 화면으로 나가지 않음)
   const [asking, setAsking] = useState(false);
-  const st = STORIES_BY_ITEM[item];
+  const st = STORIES_BY_ITEM[item] || INTRO_ONLY[item];
   const dosa = st && dosaById(st.dosa);
   const input = params.get('s') === '1' ? loadInput() : null;
   const chart = useMemo(() => {
@@ -127,7 +127,7 @@ export default function Story() {
     saveInput(input);
     markFresh();
     setAsking(false);
-    navigate(`/story/${item}?s=1`);
+    navigate(st.after || `/story/${item}?s=1`); // 천둥도사 무료·평생 사주는 원래 결과 화면으로
   };
   const skip = () => {
     // 손님 답 자리는 건너뛰지 않음 — 그 앞 마지막 말까지

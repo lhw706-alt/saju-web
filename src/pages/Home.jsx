@@ -6,7 +6,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CONTENTS, MENU, SECTIONS, HOME_SECTIONS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
 import { DOSAS, dosaById, dosaOfItem, portraitSrc, productArtSrc } from '../lib/dosas.js';
-import { DosaArt, DosaCard, DosaPortrait, ItemRows } from '../components/DosaCard.jsx';
+import { DosaArt, DosaCard, DosaPortrait, ItemRows, fitArt } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
 import DosaTalk from '../components/DosaTalk.jsx';
 import ReviewStrip from '../components/ReviewStrip.jsx';
@@ -28,7 +28,7 @@ function Banner({ onOpen }) {
     const el = ref.current;
     if (!el) return;
     const n = (k + BANNERS.length) % BANNERS.length;
-    el.scrollTo({ left: n * (step(el) + 12), behavior: 'smooth' });
+    el.scrollTo({ left: n * (step(el) + 10), behavior: 'smooth' });
   };
   // 장마다 4.5초 뒤 다음 장 (손으로 넘기면 그 장부터 다시 셈)
   useEffect(() => {
@@ -38,7 +38,7 @@ function Banner({ onOpen }) {
   }, [i, paused]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="hbf">
-      <ul className="hbf-track" ref={ref} onScroll={(e) => setI(Math.min(BANNERS.length - 1, Math.max(0, Math.round(e.currentTarget.scrollLeft / (step(e.currentTarget) + 12)))))} aria-label="추천 풀이">
+      <ul className="hbf-track" ref={ref} onScroll={(e) => setI(Math.min(BANNERS.length - 1, Math.max(0, Math.round(e.currentTarget.scrollLeft / (step(e.currentTarget) + 10)))))} aria-label="추천 풀이">
         {BANNERS.map((x, k) => {
           const c = contentById(x.item);
           const dd = dosaOfItem(x.item);
@@ -47,7 +47,7 @@ function Banner({ onOpen }) {
             <li key={x.item} className={`hbf-slide${off === 0 ? ' is-on' : off < 0 ? ' is-prev' : ' is-next'}`}>
               <button type="button" className="hbf-card" onClick={() => (off === 0 ? onOpen(c, 'banner') : go(k))} aria-label={`${x.kicker} ${x.title}`} tabIndex={off === 0 ? 0 : -1}>
                 <span className="hbf-img" style={{ '--hero': `url(${portraitSrc(dd, 'hero')})` }}>
-                  <img src={portraitSrc(dd, 'hero')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" onLoad={(e) => { const m = e.currentTarget; if (m.naturalWidth) m.parentElement.style.aspectRatio = `${m.naturalWidth} / ${m.naturalHeight}`; }} />
+                  <img src={portraitSrc(dd, 'hero')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" onLoad={fitArt} />
                 </span>
               </button>
             </li>
@@ -319,13 +319,28 @@ export default function Home() {
               {/* 후기는 고민 섹션 두 개를 본 뒤 (실제 후기 3개 이상일 때만) */}
               {i === 2 && <ReviewStrip Sec={Sec} />}
               <Sec key={s.id} id={s.id} anchor={s.anchor} seal={s.seal} title={s.title} sub={s.sub} dosa={d}>
-                <ul className={`hrow${s.wide ? ' is-wide' : ''}${s.grid ? ' is-mini' : ''}`}>
+                {s.grid ? (
+                  // 하루 운세: 그림 4장 대신 선 아이콘 + 이름 2×2 칸 (2026-12-03 사용자 지시 '복잡해 보여, 다른 방법')
+                  <ul className="hday">
+                    {s.items.map(contentById).filter(Boolean).map((c) => (
+                      <li key={c.id}>
+                        <button type="button" id={`card-${c.id}`} onClick={() => openContent(c, s.id)}>
+                          <MenuIcon id={c.id} className="hday-ic" />
+                          <span className="hday-t">{c.title}</span>
+                          <span className="hday-go" aria-hidden="true">›</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                <ul className={`hrow${s.wide ? ' is-wide' : ''}`}>
                   {s.items.map(contentById).filter(Boolean).map((c) => (
                     <li key={c.id}>
                       <DosaCard c={c} id={`card-${c.id}`} variant={s.wide ? 'wide' : 'card'} byline onOpen={(x) => openContent(x, s.id)} />
                     </li>
                   ))}
                 </ul>
+                )}
               </Sec>
               </Fragment>
             );
