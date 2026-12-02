@@ -129,6 +129,12 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
                 ))}
               </ol>
             )}
+            {s.hidden && (
+              <>
+                <h3 className="srep-sub">{s.hiddenLabel}</h3>
+                <Blur toPay={hideTo}>{s.hidden}</Blur>
+              </>
+            )}
             {s.q && (
               <p className="srep-ask">
                 스스로에게 물어보세요.
@@ -176,7 +182,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
 
         <section className="srep-sec srep-chapters" aria-label="풀이 책 미리 보기">
           <p className="srep-tag">풀이 책 미리 보기</p>
-          <h2>{st.book.title}에 담긴 네 장</h2>
+          <h2>{st.book.title}에 담긴 {['', '한', '두', '세', '네', '다섯', '여섯'][rep.chapters.length] || rep.chapters.length} 장</h2>
           {rep.chapters.map((c) => (
             <div key={c.h} className="srep-ch">
               <h3>{c.h}</h3>
@@ -203,7 +209,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             {dosa.name}의 {st.book.title}
           </h2>
           <p className="srep-pay-lead">
-            여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 {dosa.name}이 여덟 글자 전체와 대운·세운을 함께 놓고, 위의 네 장을 당신의 사주에 맞춰 처음부터 새로 써 드려요.
+            여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 {dosa.name}이 여덟 글자 전체와 대운·세운을 함께 놓고, 위의 장들을 당신의 사주에 맞춰 처음부터 새로 써 드려요.
           </p>
           <p className="srep-pay-lead">듣기 편한 말만 담지는 않았어요. 그래도 알고 나면, 같은 장면 앞에서 다른 선택을 할 수 있어요.</p>
 

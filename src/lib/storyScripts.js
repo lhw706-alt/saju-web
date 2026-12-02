@@ -3,7 +3,7 @@
 // 대본 = 도사 말투(캐릭터라 해요체 규칙 예외). 공포 예언·재회 장담·상대 조종법은 쓰지 않음(AI 풀이 규칙과 같음).
 // 구조: intro(입력 전 맞이 대사) · beats(chart) → [{ say }, { ask: [{ label, reply }] }, …] — ask 는 손님 답, 고르면 reply 를 도사가 이어 말함.
 import { STEM_INFO, BRANCH_INFO } from './iljoo.js';
-import { CORE, PALACE, GROUP_OF, GROUP_NAME, topGroup, loveWarning, reunionWarning } from './storyLong.js';
+import { CORE, PALACE, GROUP_OF, GROUP_NAME, topGroup, loveWarning, reunionWarning, CHARM, AFFECTION } from './storyLong.js';
 import { ELEMENT_KO, STEMS, BRANCHES, STEM_ELEMENT, BRANCH_ELEMENT, STEM_YANG, BRANCH_YANG, tenGod } from './saju.js';
 
 const josa = (w, a, b) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b); // 받침 있으면 a
@@ -183,7 +183,7 @@ function base(f) {
 
 // 맛보기 레포트 묶음 (StoryReport 가 그림) — 2026-12-02 사용자 지시로 길고 깊게 (src/lib/storyLong.js)
 const CHAPTERS = {
-  love: ['1장. 내 연애의 결과 되풀이되는 패턴', '2장. 끌리는 사람, 곁에 두면 지치는 사람', '3장. 나와 잘 맞는 인연과 만나기 쉬운 때', '4장. 오래 가는 관계를 위해'],
+  love: ['1장. 내 연애의 결과 되풀이되는 패턴', '2장. 끌리는 사람, 곁에 두면 지치는 사람', '3장. 나와 잘 맞는 인연과 만나기 쉬운 때', '4장. 오래 가는 관계를 위해', '5장. 끌림과 애정 표현의 결'],
   reunion: ['1장. 내가 끌리고 멀어지는 패턴', '2장. 지난 관계에서 엇갈린 지점', '3장. 다시 이어지기 쉬운 기운과 시기', '4장. 다시 만난다면, 혹은 놓아준다면'],
 };
 export const BOOK_CHAPTERS = CHAPTERS;
@@ -215,11 +215,12 @@ function loveReport(f) {
     stories: [
       { tag: '첫 번째 이야기', h: core.h, ps: core.ps, steps: core.steps },
       { tag: '두 번째 이야기', h: pal.h, ps: pal.ps, q: pal.q },
+      { tag: '세 번째 이야기', h: '상대가 먼저 알아보는 당신의 매력', ps: [...CHARM[f.dm.element].ps, f.peach > 0 ? `사주에 도화의 기운이 ${f.peach}개 있어서, 이 매력이 처음 만난 자리에서부터 드러나요.` : '도화가 드러나 있지 않아 첫인상은 잔잔한 편이에요. 대신 두세 번 만났을 때 이 매력이 또렷해져요.'], hiddenLabel: '애정 표현과 스킨십의 결', hidden: AFFECTION[g] },
     ],
     warning: { tag: '조심할 것', ...loveWarning(f) },
     year: { h: `${f.seun.year}년의 연애 흐름`, ps: [f.seunLover ? `${f.seun.year}년은 ${f.seun.ko}년. 당신에게 인연의 별이 들어오는 해예요. 새로운 사람이 눈에 들어오기 쉽고, 곁에 있는 사람과의 관계도 한 단계 달라지기 쉬워요.` : f.seunExpress ? `${f.seun.year}년은 ${f.seun.ko}년. 표현하는 기운이 들어오는 해라 마음을 말로 꺼내기 좋아요. 기다리기보다 먼저 다가가는 쪽이 유리해요.` : `${f.seun.year}년은 ${f.seun.ko}년. 인연을 서두르기보다 나를 정리하기 좋은 해예요. 이때 다듬은 모습으로 다음 인연을 맞게 돼요.`] },
     summary: [
-      { h: '타고난 장점', items: [f.stem.good.replace(/요\.$/, '요'), ...core.good, ...(f.peach > 0 ? [`사람의 눈을 끄는 도화의 기운 ${f.peach}개`] : [])], lock: { label: '나와 잘 맞는 사람의 기질', value: matchText } },
+      { h: '타고난 장점', items: [f.stem.good.replace(/요\.$/, '요'), ...core.good, `매력 포인트: ${CHARM[f.dm.element].point}`, ...(f.peach > 0 ? [`사람의 눈을 끄는 도화의 기운 ${f.peach}개`] : [])], lock: { label: '나와 잘 맞는 사람의 기질', value: matchText } },
       { h: '연애에서 엇나가기 쉬운 것', items: core.bad, lock: { label: '앞으로 1년, 마음이 흔들리기 쉬운 달', value: shakeMonths } },
       { h: '풀이 책에서 여는 것', items: ch, lock: { label: '앞으로 1년, 인연의 별이 뜨는 달', value: loverMonths } },
     ],
@@ -228,6 +229,7 @@ function loveReport(f) {
       { h: ch[1], ps: [`당신이 유독 끌리는 사람의 기질과, 그 끌림이 좋은 인연으로 이어질 때와 지치는 관계로 흐를 때를 나눠서 봐요.`], hidden: `일지 ${f.day.branch}(${f.day.animal})와 부딪히는 ${clash}(${BRANCH_INFO[clash].animal})의 기운이 강한 사람은 처음엔 강하게 끌리지만 오래 곁에 두면 지치기 쉬워요. 그런 사람을 알아보는 신호와 만났을 때의 태도까지 담았어요.` },
       { h: ch[2], ps: ['당신의 여덟 글자와 가장 잘 어울리는 사람의 기질, 그리고 그 사람을 만나기 쉬운 때를 대운·세운으로 봐요.'], hidden: `가장 잘 맞는 사람은 ${matchText} 앞으로 1년 중 인연의 별이 뜨는 달 — ${loverMonths}.` },
       { h: ch[3], ps: ['인연을 만난 뒤 관계를 오래 지키는 법 — 다툼이 생길 때 당신에게 맞는 대화법과 결혼까지 생각할 때 볼 것을 담았어요.'], hidden: `당신에게 가장 필요한 한 가지는 “${EL_FIX[f.strong]}”예요. 이걸 지키는 구체적인 방법과 홍선 도령의 마지막 한마디까지 이어져요.` },
+      { h: ch[4], ps: ['상대가 먼저 알아보는 당신의 매력 포인트와, 가까워지는 속도·거리감이 어떤 결인지 봐요.'], hidden: `당신의 매력은 ${CHARM[f.dm.element].point}에서 가장 잘 드러나요. 그 매력을 살리는 작은 습관, 그리고 애정 표현과 스킨십에서 내가 편한 거리와 상대에게 맞추는 법까지 담았어요.` },
     ],
     after: ['같은 연애가 왜 되풀이됐는지, 내 사주의 말로 설명할 수 있게 돼요.', '끌리는 사람과 곁에 두면 지치는 사람을 미리 구별하는 기준이 생겨요.', '앞으로 1년 중 마음을 열어 볼 달과 한 박자 쉬어 갈 달을 알게 돼요.', '다음 연애에서 하나만 바꾼다면 무엇을 바꿀지 분명해져요.'],
     locked: [

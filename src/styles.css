@@ -3629,3 +3629,4 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .mybook-empty p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-2); word-break: keep-all; }
 .sbook-actions .btn-ghost { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .rec-book { display: inline-block; margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--text-strong); text-decoration: underline; text-underline-offset: 3px; }
+.srep-sub { margin: 22px 0 8px; font-size: 16px; font-weight: 600; color: #fff; }
