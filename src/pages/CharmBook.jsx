@@ -6,11 +6,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { FORTUNES, LUCKY, EL_HANJA, loadBook, streak, syncBook, collectedToday } from '../lib/fortunes.js';
-import { dosaArtSvg } from '../brand/dosaArt.js';
+import { dosaFaceHtml } from '../components/DosaFace.jsx';
 import MemberCta from '../components/MemberCta.jsx';
 import { trackEvent } from '../lib/analytics.js';
 
-const HERO_ART = dosaArtSvg('charm');
+const HERO_ART = dosaFaceHtml('seoa');
 const fmt = (d) => (d ? d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$2.$3') : '');
 const fmtFull = (d) => (d ? d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1.$2.$3') : '');
 const openFortune = () => {

@@ -4024,3 +4024,29 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .hbf-cap.is-min { margin-top: -14px; }
 .art.has-img.is-fit img, .hbf-img.is-fit img, .dp-art.is-fit img { object-fit: fill; object-position: 50% 50%; }
 .art.has-img.is-fit::before { display: none; }
+
+/* 2026-12-03 사용자 지시: 천동이 캐릭터를 모두 빼고 새 로딩 — 맡은 도사 얼굴 + 도는 고리 + 쉬운 말 + 가는 진행 막대 */
+.rload { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px); transition: opacity 0.3s; }
+.rload.is-out { opacity: 0; pointer-events: none; }
+.rload-face, .dface { position: relative; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; }
+.rload-face img, .dface img { position: relative; width: calc(100% - 12px); height: calc(100% - 12px); border-radius: 50%; object-fit: cover; background: var(--soft, #f7f6f3); }
+.rload-ring, .dface-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--ring, #b3261e), var(--ring-2, #e8c27a), transparent 70%, var(--ring, #b3261e)); -webkit-mask: radial-gradient(circle, transparent calc(50% - 3px), #000 calc(50% - 2px)); mask: radial-gradient(circle, transparent calc(50% - 3px), #000 calc(50% - 2px)); animation: rload-spin 1.6s linear infinite; }
+.rload-hanja, .dface-hanja { position: relative; font-family: var(--serif); font-size: 40px; color: var(--text); }
+.rload-who { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.rload-line { margin: 0; font-size: 17px; font-weight: 600; color: var(--text); animation: rload-in 0.4s ease both; }
+.rload-bar { position: relative; width: min(220px, 64vw); height: 3px; margin-top: 10px; border-radius: 3px; background: var(--line-soft, #eee); overflow: hidden; }
+.rload-bar i { position: absolute; inset: 0 auto 0 0; background: var(--text); border-radius: 3px; transition: width 0.4s ease; }
+.rload-pct { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@keyframes rload-spin { to { transform: rotate(360deg); } }
+@keyframes rload-in { from { opacity: 0; transform: translateY(4px); } }
+.dface { margin: 8px auto; width: 168px; height: 168px; }
+.dface .dface-ring { animation-duration: 6s; }
+.dface.is-busy .dface-ring { animation-duration: 0.8s; }
+.dface.is-busy img { animation: dface-pulse 0.8s ease-in-out infinite alternate; }
+@keyframes dface-pulse { to { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .rload-ring, .dface-ring, .dface.is-busy img { animation: none; } }
+.seal-mark { display: inline-grid; place-items: center; flex: none; border-radius: 22%; background: var(--seal, #b3261e); color: #fff; font-family: var(--serif); line-height: 1; }
+.member-cta-face, .login-reason-face, .my-avatar { background: none; border-radius: 0; overflow: visible; }
+.pair-art { width: 56px; height: 56px; margin: 2px 0 4px; }
+.pair-seal { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line); font-family: var(--serif); font-size: 26px; color: var(--text); }
+.book-hero, .intro-dosa, .day-dosa { display: block; width: 120px !important; height: 120px !important; margin-left: auto; margin-right: auto; border-radius: 50%; overflow: hidden; filter: none; }

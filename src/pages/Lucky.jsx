@@ -10,7 +10,7 @@ import LiquidMetalButton from '../components/LiquidMetalButton.jsx';
 import { trackEvent } from '../lib/analytics.js';
 
 // 3D 천동이 (메인과 같은 모델 + 로또 공, 2026-11-14 사용자 요청). 불러오는 동안·WebGL 이 없으면 2D 그림
-const Mascot3D = lazy(() => import('../components/Mascot3D.jsx'));
+import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 
 const SPIN_MS = 2800; // 고르는 연출 최소 시간
 const ballColor = (n) => (n <= 10 ? '#fbc400' : n <= 20 ? '#69c8f2' : n <= 30 ? '#ff7272' : n <= 40 ? '#aab0b6' : '#b0d840');
@@ -119,9 +119,7 @@ export default function Lucky() {
 
       <div className={`lucky-stage is-${phase}`}>
         <button type="button" className="lucky-dosa" onClick={draw} aria-label={phase === 'done' ? '오늘의 행운 번호 다시 보기' : '천둥도사를 눌러 행운의 번호 뽑기'} disabled={phase === 'loading'}>
-          <Suspense fallback={<div className="mascot3d mascot-wait" aria-hidden="true" />}>
-            <Mascot3D prop="lotto" mode={phase === 'drawing' ? 'drawing' : phase === 'done' ? 'done' : 'idle'} />
-          </Suspense>
+          <DosaFace id="mansuk" busy={(phase === 'drawing' ? 'drawing' : phase === 'done' ? 'done' : 'idle') === 'drawing'} />
         </button>
       </div>
 

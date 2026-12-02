@@ -16,7 +16,7 @@ import { createPortal } from 'react-dom';
 import { growAction } from '../lib/grow.js';
 
 // 3D 천동이 + 둘레를 도는 빛나는 별 (2026-11-14 사용자 지시). 불러오는 동안·WebGL 이 없으면 2D 그림
-const Mascot3D = lazy(() => import('../components/Mascot3D.jsx'));
+import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 
 // 소원 종류 → 행운의 부적 종류
 export const WISH_TO_TALISMAN = { love: 'love', money: 'money', career: 'career', health: 'health', study: 'study', etc: 'luck' };
@@ -312,9 +312,7 @@ export default function Wish() {
           {floating.length === 0 && [0, 1, 2, 3].map((i) => <span key={i} className={`wish-lantern l${i}`} />)}
         </div>
         <div className="wish-stage">
-          <Suspense fallback={<div className="mascot3d mascot-wait" aria-hidden="true" />}>
-            <Mascot3D prop="stars" mode={launch ? 'drawing' : 'idle'} />
-          </Suspense>
+          <DosaFace id="seoa" busy={(launch ? 'drawing' : 'idle') === 'drawing'} />
         </div>
         <div className="wish-hero-text">
           <p className="nm-kicker">소원빌기</p>

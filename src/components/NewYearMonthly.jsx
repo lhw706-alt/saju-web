@@ -93,7 +93,7 @@ export default function NewYearMonthly({ input, member, openLogin }) {
   const failed = PARTS.map((id) => parts[id]).find((p) => p?.status === 'error' || (p?.status === 'done' && p.end && p.end !== 'refusal'));
 
   const ready = (parts.newyear?.text || '').replace(/```json[\s\S]*?```/g, '').trim().length > 60 || months.length > 0 || Boolean(failed);
-  const loaderEl = loader ? <DosaLoader key={loaderKey} ready={ready} maxMs={50000} onDone={() => setLoader(false)} /> : null;
+  const loaderEl = loader ? <DosaLoader key={loaderKey} dosaId="cheongmyeong" ready={ready} maxMs={50000} onDone={() => setLoader(false)} /> : null;
 
   if (!open)
     return (

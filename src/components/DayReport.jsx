@@ -10,7 +10,7 @@ import { DAY_TOPICS, dayTopicDate, ymdOf, ttiYears } from '../lib/topics.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
 import { FreshLoader } from './LifeReport.jsx';
-import { dosaFaceSvg } from '../brand/dosaArt.js';
+import { dosaFaceHtml } from './DosaFace.jsx';
 import { computeSaju } from '../lib/saju.js';
 import { growAction } from '../lib/grow.js';
 import { zodiacSvg } from '../brand/zodiacArt.js';
@@ -310,7 +310,7 @@ export default function DayReport({ input, member = false, initial = 'today', pi
 
       {date && view === 'day' && (
         <>
-          <ScoreHead date={date} data={data} cur={cur} artOf={(sc) => dosaFaceSvg(faceOf(sc), topic)} />
+          <ScoreHead date={date} data={data} cur={cur} artOf={() => dosaFaceHtml('seorin')} />
           <section className="day-body">
             <h2 className="day-sub">분야별 운</h2>
             <Radar scores={data?.scores} />

@@ -147,7 +147,7 @@ export default function Iljoo() {
   return (
     <section className="ij">
       <p className="ij-eyebrow">일주 캐릭터</p>
-      <h1 className="start-title">나는 어떤 천동이일까요?</h1>
+      <h1 className="start-title">나는 어떤 일주일까요?</h1>
       <p className="start-lead">태어난 날의 기둥(일주)은 60가지예요. 내 일주와 친구 일주를 모아 보세요.</p>
 
       {shown ? (

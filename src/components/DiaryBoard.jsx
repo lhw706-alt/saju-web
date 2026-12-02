@@ -68,7 +68,7 @@ export default function DiaryBoard() {
     if (!r?.ok) return setMsg(d?.error || '저장하지 못했어요.');
     trackEvent('diary_save', { mood: form.mood });
     if (d.grow) window.dispatchEvent(new CustomEvent('saju:grow', { detail: d.grow }));
-    setMsg(d.grow?.gained ? `저장했어요. 천동이가 기운 ${d.grow.gained}을 받았어요.` : '저장했어요.');
+    setMsg('저장했어요.');
     setMonth(date.slice(0, 7));
     load(date.slice(0, 7), true);
   };

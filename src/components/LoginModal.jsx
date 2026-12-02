@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
-import { LogoSymbol } from './Logo.jsx';
 import PasswordInput from './PasswordInput.jsx';
 import { passwordOk } from '../lib/password.js';
 
@@ -165,7 +164,7 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
             {reason && (
               <div className="login-reason">
                 <span className="login-reason-face" aria-hidden="true">
-                  <LogoSymbol size={44} />
+                  <span className="seal-mark" style={{ width: 44, height: 44, fontSize: 22 }} aria-hidden="true">天</span>
                 </span>
                 <p>{reason}</p>
               </div>

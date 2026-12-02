@@ -9,11 +9,11 @@ import { peekFresh, clearFresh, loadPartnerName } from '../lib/storage.js';
 import { presetMain } from '../lib/presetText.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
-import { dosaGenderSvg } from '../brand/dosaArt.js';
+
 import { MATCH_PARTS } from '../lib/topics.js';
 import { FreshLoader } from './LifeReport.jsx';
 
-const GENDER_ART = { male: dosaGenderSvg('male'), female: dosaGenderSvg('female') };
+const GENDER_ART = { male: '<span class="pair-seal">男</span>', female: '<span class="pair-seal">女</span>' }; // 2026-12-03 천동이 그림 대신 도장
 const PART_IDS = MATCH_PARTS.map((p) => p.id);
 
 // 본문과 json(점수·키워드) 나누기 — json 은 첫 부분 맨 앞(예전 풀이는 맨 끝). 받는 중인 열린 코드블록은 숨김

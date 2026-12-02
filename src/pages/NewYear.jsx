@@ -9,7 +9,7 @@ import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import { dosaArtSvg } from '../brand/dosaArt.js';
 
-const Mascot3D = lazy(() => import('../components/Mascot3D.jsx'));
+import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 
 const STEMS = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
 const STEMS_H = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
@@ -67,12 +67,10 @@ export default function NewYear() {
           {y} {gz.ko}년({gz.han}年){info ? ` · ${info.nick}` : ''}
         </p>
         <h1 className="ny-title">{y} 신년운세</h1>
-        <p className="ny-lead">천둥도사가 내 사주와 {y}년의 기운을 맞춰 보고, 한 해의 흐름과 계절마다 운, 1월부터 12월까지 달마다의 흐름을 풀어 드려요.</p>
+        <p className="ny-lead">청명 선생이 내 사주와 {y}년의 기운을 맞춰 보고, 한 해의 흐름과 계절마다 운, 1월부터 12월까지 달마다의 흐름을 풀어 드려요.</p>
         {/* 3D 천동이 (2026-11-15 사용자 지시) — 불러오는 동안·WebGL 없으면 2D 그림 */}
         <div className="ny-stage">
-          <Suspense fallback={<div className="mascot3d mascot-wait" aria-hidden="true" />}>
-            <Mascot3D prop="stars" />
-          </Suspense>
+          <DosaFace id="cheongmyeong" />
         </div>
         <div className="ny-go">
           <LiquidMetalButton label={`내 ${y} 신년운세 보러 가기`} width={260} onClick={() => start('top')} />

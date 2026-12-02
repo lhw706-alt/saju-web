@@ -16,12 +16,10 @@ import LiquidMetalButton from '../components/LiquidMetalButton.jsx';
 import GlassIcon, { LineIcon } from '../components/GlassIcon.jsx';
 
 // 3D 천동이 + 둘레를 도는 이름 패(名)·하트 (행운의 번호와 같은 품질, 2026-11-14 사용자 지시). 불러오는 동안·WebGL 이 없으면 2D 그림
-const Mascot3D = lazy(() => import('../components/Mascot3D.jsx'));
+import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 const Stage = ({ mode = 'idle', small = false }) => (
   <div className={`nm-stage${small ? ' is-small' : ''}`}>
-    <Suspense fallback={<div className="mascot3d mascot-wait" aria-hidden="true" />}>
-      <Mascot3D prop="names" mode={mode} />
-    </Suspense>
+    <DosaFace id="hongseon" busy={(mode) === 'drawing'} />
   </div>
 );
 

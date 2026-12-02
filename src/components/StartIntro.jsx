@@ -2,7 +2,7 @@
 // 한지 두루마리가 펼쳐지며 항목이 하나씩 적히고 → 예시 풀이가 한 글자씩 써지고 → [시작] 버튼.
 // 내용은 src/lib/intros.js. 버튼을 누르면 Start.jsx 가 /start?go=1 로 넘어가 단계 입력을 보여 줌.
 import { useEffect, useRef, useState } from 'react';
-import { dosaArtSvg } from '../brand/dosaArt.js';
+import { dosaFaceHtml } from './DosaFace.jsx';
 import { DosaPortrait } from './DosaCard.jsx';
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -50,7 +50,7 @@ export default function StartIntro({ intro, dosa, onStart }) {
         </div>
       )}
       <div className="intro-scroll">
-        <span className="intro-dosa" aria-hidden="true" dangerouslySetInnerHTML={{ __html: dosaArtSvg(intro.art) }} />
+        <span className="intro-dosa" aria-hidden="true" dangerouslySetInnerHTML={{ __html: dosaFaceHtml(intro.dosa || 'cheondung') }} />
         <span className="intro-rod" aria-hidden="true" />
         <div className="intro-paper">
           <p className="intro-kicker">{intro.kicker}</p>

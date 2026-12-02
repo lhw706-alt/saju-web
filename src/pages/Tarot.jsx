@@ -14,7 +14,7 @@ import ResultShare from '../components/ShareRow.jsx';
 import { trackEvent } from '../lib/analytics.js';
 import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 
-const Mascot3D = lazy(() => import('../components/Mascot3D.jsx'));
+import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 const shuffle = (arr) => {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -152,16 +152,14 @@ export default function Tarot() {
     <article className="tarot" ref={top}>
       {(phase === 'setup' || phase === 'shuffle') && (
         <div className="tarot-stage">
-          <Suspense fallback={<div className="mascot3d mascot-wait" aria-hidden="true" />}>
-            <Mascot3D prop="tarot" mode={phase === 'shuffle' ? 'drawing' : 'idle'} />
-          </Suspense>
+          <DosaFace id="seoa" busy={(phase === 'shuffle' ? 'drawing' : 'idle') === 'drawing'} />
         </div>
       )}
 
       {phase === 'setup' && (
         <section className="tarot-setup">
           <p className="tarot-kicker">타로</p>
-          <h1 className="tarot-title">천둥도사가 카드를 읽어 드려요</h1>
+          <h1 className="tarot-title">별아기 서아가 카드를 읽어 드려요</h1>
           <p className="tarot-lead">마음을 가라앉히고, 궁금한 것을 떠올린 다음 카드를 골라 보세요.</p>
 
           <ol className="tarot-steps">

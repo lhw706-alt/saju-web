@@ -2,7 +2,6 @@
 // 내 프로필 · 기본 정보(이메일·비밀번호 변경·휴대폰 본인인증 자리(준비중)) · 내 사주 정보(계정에 저장) · 저장된 사주 정보(이 브라우저) · 로그아웃·탈퇴
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
-import { LogoSymbol } from '../components/Logo.jsx';
 import StepForm from '../components/StepForm.jsx';
 import CharmBook from './CharmBook.jsx';
 import BadgeBoard from '../components/BadgeBoard.jsx';
@@ -25,7 +24,7 @@ import SavedPresets from '../components/SavedPresets.jsx';
 // 마이페이지 탭 (주소 /my, /my/saju, /my/charms, /my/support). 풀이 내역 탭은 2026-11-13 사용자 지시로 뺌 (풀이 기억하기 기능은 유지). 세로로 길어지지 않게 기능별로 나눔 (2026-11-13)
 const MY_TABS = [
   { id: 'account', label: '계정 정보', to: '/my' },
-  { id: 'grow', label: '내 천동이', to: '/my/grow' }, // 2026-11-19 리텐션 ②
+  // { id: 'grow', label: '내 천동이', to: '/my/grow' }, // 2026-12-03 사용자 지시로 천동이 캐릭터를 빼며 숨김
   { id: 'diary', label: '운세 일기', to: '/my/diary' }, // 2026-11-19 리텐션 ③
   { id: 'saju', label: '내 사주 정보', to: '/my/saju' },
   { id: 'records', label: '풀이 기록', to: '/my/records' },
@@ -239,7 +238,7 @@ export default function My() {
           <span className="my-row-label">이미지</span>
           <span className="my-row-value">
             <span className="my-avatar" aria-hidden="true">
-              <LogoSymbol size={56} />
+              <span className="seal-mark" style={{ width: 56, height: 56, fontSize: 28 }} aria-hidden="true">天</span>
             </span>
           </span>
         </div>

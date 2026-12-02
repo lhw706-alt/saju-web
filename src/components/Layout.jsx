@@ -85,7 +85,7 @@ export default function Layout() {
   useEffect(() => {
     const on = (e) => {
       const d = e.detail;
-      if (d?.levelUp) showNotice(`천동이가 '${d.name}'(으)로 자랐어요!`);
+      // 단계 알림은 2026-12-03 천동이 캐릭터를 빼며 끔
     };
     window.addEventListener('saju:grow', on);
     return () => window.removeEventListener('saju:grow', on);

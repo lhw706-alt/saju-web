@@ -81,7 +81,7 @@ export default function Result() {
         >
           <MatchReport key={JSON.stringify([input, partner])} me={input} partner={partner} meChart={chart} partnerChart={partnerChart} member={member} onResult={setScore} />
         </PaidGate>
-        <MemberCta place="match" title="천둥도사의 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 천둥도사가 펼친 풀이를 계정에 고이 간직해 드려요." />
+        <MemberCta place="match" title="이 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 이 풀이를 계정에 고이 간직해 드려요." />
         <ResultShare
           title="궁합 결과를 나눠 보세요"
           path="/"
@@ -130,7 +130,7 @@ export default function Result() {
         <DosaHost dosa={dosaById('cheondong')} />
         <DayReport key={JSON.stringify([input, params.get('d')])} input={input} member={member} initial={params.get('t') || 'today'} pickedDate={params.get('d')} />
         <PollCard place="day" />
-        <MemberCta place="day" title="천둥도사의 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 천둥도사가 펼친 풀이를 계정에 고이 간직해 드려요." />
+        <MemberCta place="day" title="이 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 이 풀이를 계정에 고이 간직해 드려요." />
         <ResultShare kakao={{ title: '천둥도사가 본 나의 하루 운세', description: '오늘 일진과 내 사주로 본 하루 운세예요. 나도 볼까요?', button: '내 운세 보기' }} />
         <div className="report-bottom">
           <Link to="/start" className="btn-primary inline" onClick={() => saveTopic(params.get('t') || 'today')}>
@@ -149,7 +149,7 @@ export default function Result() {
         <FreshLoader />
         <DosaHost dosa={dosaById('cheondung')} />
         <FreeReport chart={chart} input={input} member={member} image={DAY_MASTER_IMAGE[fdm.stem]} />
-        <MemberCta place="free" title="천둥도사의 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 천둥도사가 펼친 풀이를 계정에 고이 간직해 드려요." />
+        <MemberCta place="free" title="이 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 이 풀이를 계정에 고이 간직해 드려요." />
         <ResultShare kakao={{ title: `나는 ${fdm.ko}${ELEMENT_KO[fdm.element]} 일간이래요`, description: `${DAY_MASTER_IMAGE[fdm.stem]}의 기운을 타고났대요. 나도 무료로 내 사주를 볼까요?`, button: '무료 사주 보기' }} />
       </GlossaryProvider>
     );
@@ -182,7 +182,7 @@ export default function Result() {
         <div className="report-top" />
         <DosaHost dosa={dosaById('cheondung')} />
         <LifeReport key={JSON.stringify(input)} chart={chart} input={input} member={member} openLogin={openLogin} />
-        <MemberCta place="life" title="천둥도사의 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 천둥도사가 펼친 풀이를 계정에 고이 간직해 드려요." />
+        <MemberCta place="life" title="이 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 이 풀이를 계정에 고이 간직해 드려요." />
         <ResultShare
           title="내 평생 사주를 나눠 보세요"
           kakao={{ title: '천둥도사가 풀어 준 내 평생 사주', description: '타고난 성향부터 10년마다 바뀌는 대운까지. 나도 내 사주를 볼까요?', button: '내 사주 보기' }}
@@ -265,7 +265,7 @@ export default function Result() {
         <h2 className="section-title">천둥도사의 사주 풀이</h2>
         <Reading input={inp} initialTopic={initialTopic} member={member} openLogin={openLogin} />
       </section>
-      <MemberCta place="topic" title="천둥도사의 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 천둥도사가 펼친 풀이를 계정에 고이 간직해 드려요." />
+      <MemberCta place="topic" title="이 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 이 풀이를 계정에 고이 간직해 드려요." />
       <ResultShare kakao={{ title: `나는 ${dm.ko}${ELEMENT_KO[dm.element]} 일간이래요`, description: `${DAY_MASTER_IMAGE[dm.stem]}의 기운을 타고났대요. 천둥도사에게 내 사주도 물어볼까요?`, button: '내 사주 보기' }} />
       {/* 맨 아래: 사주 다시 보기 */}
       <div className="report-bottom">

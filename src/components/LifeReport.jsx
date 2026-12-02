@@ -8,7 +8,7 @@ import { loadReport, saveReportPart, peekFresh, clearFresh } from '../lib/storag
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import { trackEvent } from '../lib/analytics.js';
 import { GOD_SHORT } from '../lib/glossary.js';
-import { dosaFaceSvg } from '../brand/dosaArt.js';
+import { dosaById, portraitSrc } from '../lib/dosas.js';
 import Markdown from './Markdown.jsx';
 import ChartTable from './ChartTable.jsx';
 import ElementChart from './ElementChart.jsx';
@@ -66,22 +66,15 @@ function splitPart(text) {
   return { chunks, data };
 }
 
-// ── 로딩: 눈 감고 사주를 보다가 번쩍 뜨며 "나왔다!" ──
-// 2026-11-14 사용자 요청: 정해진 2.8초가 아니라 실제로 풀이가 보이기 시작할 때(ready)까지 돌다가 끝남.
-// 최소 1.5초(그림이 깜빡이지 않게), 최대 25초(늦어도 화면은 보여 줌). 기다리는 동안 말이 바뀜.
-const LOADER_STEPS = [
-  { face: { eyes: 'closed', mouth: 'none' }, line: '흠… 네 여덟 글자를 펼쳐 보자꾸나' },
-  { face: { eyes: 'sleep', mouth: 'o' }, line: '하늘의 기운이 모여드는구나…' },
-  { face: { eyes: 'star', mouth: 'open', brows: 'raise' }, line: '보인다… 나왔다!' },
-];
-const WAIT_LINES = ['하늘의 기운이 모여드는구나…', '여덟 글자를 하나씩 짚어 보는 중이란다…', '기운의 흐름을 따라가 보자꾸나…', '거의 다 보이는구나…'];
-const LOADER_ART = LOADER_STEPS.map((s) => dosaFaceSvg(s.face, 'life'));
-// maxMs: 아무리 늦어도 이 시간이 지나면 닫음. 기다리는 동안 진행 막대(점점 차오름)·경과 초를 보여 줘 멈춘 게 아님을 알림 (2026-11-15)
-export function DosaLoader({ onDone, ready = true, maxMs = 25000 }) {
+// ── 로딩 (2026-12-03 사용자 지시: 예전 천동이 로딩을 지우고 새로) ──
+// 맡은 도사의 얼굴 그림 + 천천히 도는 고리 + 지금 하는 일을 쉬운 말로 + 가는 진행 막대.
+// 실제로 풀이가 보이기 시작할 때(ready)까지 돌고, 최소 1.5초·최대 maxMs.
+const WAIT_LINES = ['여덟 글자를 펼치고 있어요', '타고난 기운의 많고 적음을 세고 있어요', '기운이 흐르는 방향을 따라가고 있어요', '풀이를 글로 옮기고 있어요', '거의 다 됐어요'];
+export function DosaLoader({ onDone, ready = true, maxMs = 25000, dosaId = 'cheondung' }) {
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const k = reduce ? 0.4 : 1;
-  const [step, setStep] = useState(0);
-  const [wait, setWait] = useState(0); // 기다리는 동안 바뀌는 말
+  const dosa = dosaById(dosaId) || dosaById('cheondung');
+  const [wait, setWait] = useState(0);
   const [out, setOut] = useState(false);
   const [minDone, setMinDone] = useState(false);
   const [capped, setCapped] = useState(false);
@@ -89,16 +82,13 @@ export function DosaLoader({ onDone, ready = true, maxMs = 25000 }) {
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   useEffect(() => {
-    const timers = [setTimeout(() => setStep((s) => Math.max(s, 1)), 900 * k), setTimeout(() => setMinDone(true), 1500 * k), setTimeout(() => setCapped(true), maxMs)];
     const t0 = Date.now();
-    const tick = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 250);
-    timers.push(tick);
-    const iv = setInterval(() => setWait((w) => Math.min(w + 1, WAIT_LINES.length - 1)), 2600);
+    const timers = [setTimeout(() => setMinDone(true), 1500 * k), setTimeout(() => setCapped(true), maxMs)];
+    const tick = setInterval(() => setElapsed((Date.now() - t0) / 1000), 200);
+    const iv = setInterval(() => setWait((w) => Math.min(w + 1, WAIT_LINES.length - 2)), 2800);
     return () => {
-      timers.forEach((t) => {
-        clearTimeout(t);
-        clearInterval(t);
-      });
+      timers.forEach(clearTimeout);
+      clearInterval(tick);
       clearInterval(iv);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,31 +96,22 @@ export function DosaLoader({ onDone, ready = true, maxMs = 25000 }) {
   const finish = (ready && minDone) || capped;
   useEffect(() => {
     if (!finish) return undefined;
-    setStep(2);
-    const timers = [setTimeout(() => setOut(true), 700 * k), setTimeout(() => doneRef.current?.(), 1000 * k)];
+    const timers = [setTimeout(() => setOut(true), 500 * k), setTimeout(() => doneRef.current?.(), 800 * k)];
     return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finish]);
-  const line = step === 1 ? WAIT_LINES[wait] : LOADER_STEPS[step].line;
+  const pct = finish ? 100 : Math.min(94, Math.round(100 * (1 - Math.exp(-elapsed / 12))));
+  const line = finish ? WAIT_LINES[WAIT_LINES.length - 1] : WAIT_LINES[wait];
   return (
-    <div className={`dosa-loader${out ? ' is-out' : ''}`} role="status" aria-live="polite">
-      <div className={`dosa-loader-art step-${step}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: LOADER_ART[step] }} />
-      <p key={line} className="dosa-loader-line">
-        {line}
-      </p>
-      <span className="dosa-loader-dots" aria-hidden="true">
-        <i />
-        <i />
-        <i />
+    <div className={`rload${out ? ' is-out' : ''}`} role="status" aria-live="polite" style={{ '--ring': dosa.tone?.[0], '--ring-2': dosa.tone?.[2] }}>
+      <span className="rload-face" aria-hidden="true">
+        <span className="rload-ring" />
+        {dosa.art ? <img src={portraitSrc(dosa, 'face')} alt="" decoding="async" /> : <span className="rload-hanja">{dosa.hanja}</span>}
       </span>
-      {elapsed >= 2 && (
-        <div className="dosa-progress" aria-hidden="true">
-          <span className="dosa-progress-bar">
-            <i style={{ width: `${finish ? 100 : Math.min(94, Math.round(100 * (1 - Math.exp(-elapsed / 14))))}%` }} />
-          </span>
-          <span className="dosa-progress-txt">{finish ? '다 됐어요' : `천둥도사가 풀이를 쓰는 중 · ${elapsed}초`}</span>
-        </div>
-      )}
+      <p className="rload-who">{dosa.name}</p>
+      <p key={line} className="rload-line">{line}</p>
+      <span className="rload-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
+      <span className="rload-pct" aria-hidden="true">{pct}%</span>
     </div>
   );
 }

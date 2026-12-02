@@ -1,7 +1,6 @@
 // 비회원에게만 보이는 회원 혜택 카드 (결과 화면 끝 · 부적 도감) — 2026-11-13
 // 로그인하면 Layout 이 이 브라우저의 풀이·도감을 계정으로 옮김 (syncLocalToAccount · syncBook)
 import { useOutletContext } from 'react-router-dom';
-import { LogoSymbol } from './Logo.jsx';
 import { trackEvent } from '../lib/analytics.js';
 
 export default function MemberCta({ title, text, reason, place }) {
@@ -10,7 +9,7 @@ export default function MemberCta({ title, text, reason, place }) {
   return (
     <section className="member-cta">
       <span className="member-cta-face" aria-hidden="true">
-        <LogoSymbol size={48} />
+        <span className="seal-mark" style={{ width: 48, height: 48, fontSize: 24 }} aria-hidden="true">天</span>
       </span>
       <div className="member-cta-text">
         <b>{title}</b>
