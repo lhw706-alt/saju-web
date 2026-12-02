@@ -362,4 +362,14 @@ for (const [item, c] of Object.entries(STORY_DOMAINS)) {
   };
   CHAPTERS[item] = c.chapters.map((x) => x.h);
 }
+// 이름 궁합 (2026-12-03 사용자 지시: 연애·재회처럼 홍선 도령이 먼저 맞이) — 이름만 쓰는 풀이라 맞이 뒤 /name-match 입력으로 바로
+STORIES_BY_ITEM.namematch = {
+  dosa: 'hongseon',
+  topic: 'namematch',
+  title: '이름 궁합',
+  startCta: '홍선 도령에게 이름 궁합 보기',
+  startPath: '/name-match?go=1',
+  intro: ['오, 이름 두 개 들고 왔구나. 얼굴에 다 쓰여 있어요.', '생년월일 몰라도 돼요. 이름 소리만으로도 둘 사이 결이 꽤 보이거든요.', '당신 이름이랑 그 사람 이름, 부채 위에 올려 봐요.'],
+  beats: () => [],
+};
 export const STORY_ITEMS = Object.keys(STORIES_BY_ITEM);

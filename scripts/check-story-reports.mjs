@@ -8,6 +8,7 @@ for (let y = 1960; y < 2008; y += 3) for (const m of [1, 4, 7, 10]) for (const g
   const c = computeSaju({ year: y, month: m, day: (y % 27) + 1, hour: (y * m) % 24, minute: 0, timeKnown: true, gender, calendar: 'solar', city: 'seoul' });
   const f = storyFacts(c);
   for (const [item, st] of Object.entries(STORIES_BY_ITEM)) {
+    if (!st.report) continue; // 이름 궁합: 맞이만
     n++;
     try {
       const r = st.report(f);
@@ -16,7 +17,7 @@ for (let y = 1960; y < 2008; y += 3) for (const m of [1, 4, 7, 10]) for (const g
     } catch (e) { bad++; if (bad < 6) console.log(item, e.message); }
   }
 }
-for (const item of Object.keys(STORIES_BY_ITEM)) {
+for (const item of Object.keys(STORIES_BY_ITEM).filter((k) => STORIES_BY_ITEM[k].report)) {
   const ids = BOOK_PART_IDS[item];
   if (!ids || !PRODUCTS[item] || !PAID_ITEMS[item] || ids.some((id) => !topicById(id))) { bad++; console.log('wiring', item, ids); }
 }

@@ -7,6 +7,7 @@ import { GROUP_NAME, topGroup } from '../lib/storyLong.js';
 import { portraitSrc } from '../lib/dosas.js';
 import { myName } from '../lib/callName.js';
 import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
+import DosaStage from './DosaStage.jsx';
 
 const STEP_MS = 640;
 
@@ -98,9 +99,9 @@ export default function StoryAnalyze({ item, f, dosa, storeKey, onDone }) {
 
   return (
     <div className="sana" style={{ '--ring': dosa.tone[0] }} role="status" aria-live="polite">
+      <DosaStage dosa={dosa} className="sana-stage" />
       <div className="sana-in">
         <p className="sana-who">
-          <img src={portraitSrc(dosa, 'face')} alt="" decoding="async" />
           {dosa.name}{(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} {myName() ? `${myName()}님` : '당신'}의 사주를 읽고 있어요
         </p>
         <p className="sana-pct">

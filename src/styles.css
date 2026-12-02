@@ -3778,3 +3778,73 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .art.is-hero.has-img img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
 .hb-slide .art.is-hero img, .hb-slide.is-on .art.is-hero img { transform: none; }
 .hb-slide.is-on .art.is-hero::before { transform: scale(1.08); }
+
+/* ── 큰 배너: 커버플로 넘기기 + 그림 밖 캡션 (2026-12-03 사용자 지시 — 레퍼런스와 다른 타입) ── */
+.hbf { margin: 4px -16px 0; }
+.hbf-track { display: flex; gap: 12px; margin: 0; padding: 10px 13% 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; perspective: 1000px; }
+.hbf-track::-webkit-scrollbar { display: none; }
+.hbf-slide { flex: 0 0 74%; scroll-snap-align: center; transition: transform 0.5s var(--ease-out, ease), opacity 0.5s, filter 0.5s; }
+.hbf-slide.is-prev { transform: rotateY(14deg) scale(0.88); opacity: 0.55; filter: saturate(0.7); }
+.hbf-slide.is-next { transform: rotateY(-14deg) scale(0.88); opacity: 0.55; filter: saturate(0.7); }
+.hbf-card { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.hbf-img { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background: #1c1a24; box-shadow: 0 18px 36px -18px rgba(20, 16, 30, 0.55); }
+.hbf-img::before { content: ''; position: absolute; inset: -24px; background: var(--hero) center / cover no-repeat; filter: blur(22px) brightness(0.65); }
+.hbf-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hbf-slide.is-on .hbf-img::before { animation: hbf-drift 9s ease-in-out infinite alternate; }
+@keyframes hbf-drift { to { transform: scale(1.12) translateY(-8px); } }
+.hbf-cap { position: relative; margin: 14px 16px 0; padding: 0 0 14px; }
+.hbf-who { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.hbf-seal { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--seal); color: #fff; font-family: var(--serif); font-size: 14px; }
+.hbf-say { margin: 8px 0 12px; font-family: var(--serif); font-size: 21px; line-height: 1.45; color: var(--text); animation: hbf-in 0.5s var(--ease-out, ease) both; }
+@keyframes hbf-in { from { opacity: 0; transform: translateY(6px); } }
+.hbf-foot { display: flex; align-items: center; gap: 12px; }
+.hbf-go { padding: 0; border: 0; background: none; color: var(--text); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.hbf-num { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.hbf-num b { color: var(--text); font-weight: 600; }
+.hbf-pause { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text-2); cursor: pointer; }
+.hbf-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line-soft); overflow: hidden; }
+.hbf-line i { position: absolute; inset: 0; background: var(--seal); transform-origin: left; animation: hbf-progress 4.5s linear both; }
+.hbf-line i.is-paused { animation: none; transform: scaleX(0); }
+@keyframes hbf-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .hbf-slide, .hbf-say { transition: none; animation: none; } .hbf-slide.is-on .hbf-img::before, .hbf-line i { animation: none; } }
+
+/* 하루 운세 묶음 2×2 (2026-12-03 사용자 지시 — 가로 배너가 너무 커서) */
+.hrow.is-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin: 0; padding: 0; overflow: visible; }
+.hrow.is-grid > li { flex: none; }
+
+/* 카드 제목 앞 도사 이름 (2026-12-03) */
+.dcard-by { color: var(--muted); font-weight: 500; }
+
+/* PC 마우스로 끌어 넘기기 (2026-12-03) */
+@media (hover: hover) and (pointer: fine) {
+  .hrow, .hbf-track, .dring { cursor: grab; }
+}
+.hrow.is-dragging, .hbf-track.is-dragging, .dring.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.is-dragging img { pointer-events: none; }
+
+/* 카드 그림 잘림 수정 (2026-12-03 사용자 지시 — 만석 도령 등 세로로 긴 그림의 머리가 잘림):
+   그림 전체를 보여 주고(contain) 남는 자리는 같은 그림을 흐리게 깔아 채움 */
+.art.is-card.has-img, .art.is-story.has-img { aspect-ratio: 3 / 5; }
+.art.is-card.has-img::before, .art.is-story.has-img::before { content: ''; position: absolute; inset: -16px; z-index: 0; background: var(--img) center / cover no-repeat; filter: blur(16px) brightness(0.7); }
+.art.is-card.has-img img, .art.is-story.has-img img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
+.dcard:hover .art.is-card img { transform: none; }
+
+/* 이야기: 입력도 도사 화면 안에서 (2026-12-03 사용자 지시) — 도사 그림은 위에서 계속 움직이고, 아래 어두운 칸에 단계 입력 */
+.dtalk-box.is-form { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+.dtalk-line.is-static { cursor: default; }
+.dtalk.is-story:has(.dtalk-box.is-form) .dtalk-art { max-height: 34vh; aspect-ratio: 4 / 3; transition: max-height 0.5s var(--ease-out); }
+.dtalk-form { margin-top: 14px; }
+.dtalk-form .steps.card { --text: #f3ede3; --text-strong: #fff; --text-2: rgba(243, 237, 227, 0.8); --muted: rgba(243, 237, 227, 0.62); --faint: rgba(243, 237, 227, 0.45); --line: rgba(255, 255, 255, 0.16); --line-soft: rgba(255, 255, 255, 0.08); --surface: rgba(255, 255, 255, 0.05); --soft: rgba(255, 255, 255, 0.07); --primary: #f3ede3; --on-primary: #14110f; margin: 0; padding: 18px 16px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; background: rgba(255, 255, 255, 0.04); color: var(--text); box-shadow: none; }
+.dtalk-form .steps input, .dtalk-form .steps select, .dtalk-form .steps .sel-btn { background: rgba(255, 255, 255, 0.06); color: #f3ede3; border-color: rgba(255, 255, 255, 0.16); }
+.dtalk-form .steps input::placeholder { color: rgba(243, 237, 227, 0.4); }
+.dtalk-form .steps .btn-primary { background: #f3ede3; color: #14110f; }
+.dtalk-form .steps .step-choice { background: rgba(255, 255, 255, 0.05); color: #f3ede3; border-color: rgba(255, 255, 255, 0.14); }
+.dtalk-form .steps .step-choice[aria-pressed='true'], .dtalk-form .steps .step-choice.on { border-color: var(--ring); background: color-mix(in srgb, var(--ring) 22%, transparent); }
+
+/* 읽는 중 화면 위에도 움직이는 도사 (2026-12-03) */
+.sana { grid-template-rows: auto 1fr; place-items: start center; gap: 22px; padding-top: calc(16px + env(safe-area-inset-top)); }
+.sana-stage.dtalk-art { position: relative; top: auto; left: auto; width: min(100%, 380px); height: auto; aspect-ratio: 4 / 3; max-height: 38vh; margin: 0 auto; transform: none; border-radius: 22px; isolation: isolate; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 60px -10px var(--ring); }
+.sana-stage.dtalk-art::after { background: linear-gradient(to bottom, transparent 55%, rgba(13, 12, 11, 0.55)); border-radius: inherit; }
+.sana-stage img { animation: dtalk-art 1.6s var(--ease-out) both, sana-breathe 5s ease-in-out 1.6s infinite alternate; }
+@keyframes sana-breathe { to { transform: scale(1.05) translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .sana-stage img { animation: none; } }

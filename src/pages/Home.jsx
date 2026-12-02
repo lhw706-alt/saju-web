@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CONTENTS, MENU, SECTIONS, HOME_SECTIONS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
-import { DOSAS, dosaById, dosaOfItem, productArtSrc } from '../lib/dosas.js';
+import { DOSAS, dosaById, dosaOfItem, portraitSrc, productArtSrc } from '../lib/dosas.js';
 import { DosaArt, DosaCard, DosaPortrait, ItemRows } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
 import DosaTalk from '../components/DosaTalk.jsx';
@@ -17,47 +17,68 @@ import { trackEvent } from '../lib/analytics.js';
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+// 큰 배너 (2026-12-03 사용자 지시: 레퍼런스와 다른 타입의 트렌디한 UI)
+// 가운데 장이 크고 양옆 장이 살짝 기울어 작게 보이는 '커버플로' 넘기기 + 그림 밖 캡션(도사 이름·한마디·01/09 번호·멈춤)
 function Banner({ onOpen }) {
   const ref = useRef(null);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-  // 장마다 4.5초 뒤 다음 장 (손으로 넘기면 그 장부터 다시 셈 — 위쪽 진행 막대와 맞음, 멈춤 버튼)
+  const step = (el) => el.firstElementChild?.offsetWidth || el.clientWidth;
+  const go = (k) => {
+    const el = ref.current;
+    if (!el) return;
+    const n = (k + BANNERS.length) % BANNERS.length;
+    el.scrollTo({ left: n * (step(el) + 12), behavior: 'smooth' });
+  };
+  // 장마다 4.5초 뒤 다음 장 (손으로 넘기면 그 장부터 다시 셈)
   useEffect(() => {
     if (reduced() || paused) return;
-    const id = setTimeout(() => {
-      const el = ref.current;
-      if (!el) return;
-      el.scrollTo({ left: ((i + 1) % BANNERS.length) * el.clientWidth, behavior: 'smooth' });
-    }, 4500);
+    const id = setTimeout(() => go(i + 1), 4500);
     return () => clearTimeout(id);
-  }, [i, paused]);
+  }, [i, paused]); // eslint-disable-line react-hooks/exhaustive-deps
+  const b = BANNERS[i];
+  const d = dosaOfItem(b.item);
   return (
-    <div className="hb">
-      <ul className="hb-track" ref={ref} data-i={i} onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} aria-label="추천 풀이">
-        {BANNERS.map((b) => {
-          const c = contentById(b.item);
+    <div className="hbf">
+      <ul className="hbf-track" ref={ref} onScroll={(e) => setI(Math.min(BANNERS.length - 1, Math.max(0, Math.round(e.currentTarget.scrollLeft / (step(e.currentTarget) + 12)))))} aria-label="추천 풀이">
+        {BANNERS.map((x, k) => {
+          const c = contentById(x.item);
+          const dd = dosaOfItem(x.item);
+          const off = k - i;
           return (
-            <li key={b.item} className={`hb-slide${BANNERS[i] === b ? ' is-on' : ''}`}>
-              <button type="button" className="hb-card" onClick={() => onOpen(c, 'banner')} aria-label={`${b.kicker} ${b.title}`}>
-                <DosaArt c={c} dosa={dosaOfItem(b.item)} kicker={b.kicker} title={b.title} size="hero" />
+            <li key={x.item} className={`hbf-slide${off === 0 ? ' is-on' : off < 0 ? ' is-prev' : ' is-next'}`}>
+              <button type="button" className="hbf-card" onClick={() => (off === 0 ? onOpen(c, 'banner') : go(k))} aria-label={`${x.kicker} ${x.title}`} tabIndex={off === 0 ? 0 : -1}>
+                <span className="hbf-img" style={{ '--hero': `url(${portraitSrc(dd, 'hero')})` }}>
+                  <img src={portraitSrc(dd, 'hero')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" />
+                </span>
               </button>
             </li>
           );
         })}
       </ul>
-      <div className={`hb-bars${paused ? ' is-paused' : ''}`} aria-hidden="true">
-        {BANNERS.map((b, k) => (
-          <span key={b.item} className={k < i ? 'is-done' : k === i ? 'is-on' : ''}>
-            <i key={k === i ? `on-${i}` : 'off'} />
+      <div className="hbf-cap" aria-live="polite">
+        <span className="hbf-who">
+          <span className="hbf-seal" aria-hidden="true">{d?.hanja?.[0]}</span>
+          {b.kicker} {b.title}
+        </span>
+        <p key={b.item} className="hbf-say">“{b.say}”</p>
+        <div className="hbf-foot">
+          <button type="button" className="hbf-go" onClick={() => onOpen(contentById(b.item), 'banner')}>
+            {b.title} 보러 가기 <span aria-hidden="true">→</span>
+          </button>
+          <span className="hbf-num">
+            <b>{String(i + 1).padStart(2, '0')}</b> / {String(BANNERS.length).padStart(2, '0')}
           </span>
-        ))}
+          <button type="button" className="hbf-pause" onClick={() => setPaused((v) => !v)} aria-label={paused ? '배너 다시 넘기기' : '배너 멈추기'}>
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+              {paused ? <path d="M2 1l7 4-7 4z" fill="currentColor" /> : <path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" />}
+            </svg>
+          </button>
+        </div>
+        <span className="hbf-line" aria-hidden="true">
+          <i key={`${i}-${paused}`} className={paused ? 'is-paused' : ''} />
+        </span>
       </div>
-      <button type="button" className="hb-count" onClick={() => setPaused((p) => !p)} aria-label={paused ? '배너 다시 넘기기' : '배너 멈추기'}>
-        <span className="visually-hidden">{i + 1} / {BANNERS.length}</span>
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-          {paused ? <path d="M2 1l7 4-7 4z" fill="currentColor" /> : <path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" />}
-        </svg>
-      </button>
     </div>
   );
 }
@@ -192,7 +213,48 @@ function Sec({ id, seal, title, sub, dosa, children, anchor }) {
   );
 }
 
+// PC 에서 마우스로 끌어 가로 넘기기 (2026-12-03 사용자 지시 — 터치·트랙패드는 원래 됨)
+function useDragScroll() {
+  useEffect(() => {
+    let el = null, x0 = 0, s0 = 0, moved = false;
+    const down = (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      const t = e.target.closest('.hrow, .hbf-track, .dring');
+      if (!t || t.scrollWidth <= t.clientWidth) return;
+      el = t; x0 = e.clientX; s0 = t.scrollLeft; moved = false;
+    };
+    const move = (e) => {
+      if (!el) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) > 6) { moved = true; el.classList.add('is-dragging'); }
+      if (moved) { el.scrollLeft = s0 - dx; e.preventDefault(); }
+    };
+    const up = () => {
+      if (!el) return;
+      const t = el; el = null;
+      t.classList.remove('is-dragging');
+      if (moved) {
+        // 끌고 난 뒤의 클릭은 막음 (카드가 열리지 않게)
+        const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+        t.addEventListener('click', stop, { capture: true, once: true });
+        setTimeout(() => t.removeEventListener('click', stop, { capture: true }), 0);
+      }
+    };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('pointermove', move, { passive: false });
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+    return () => {
+      document.removeEventListener('pointerdown', down);
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+    };
+  }, []);
+}
+
 export default function Home() {
+  useDragScroll();
   const navigate = useNavigate();
   const { hash } = useLocation();
   const [params] = useSearchParams();
@@ -244,7 +306,7 @@ export default function Home() {
         else acc.push({ ...s, items: [...s.items] });
         return acc;
       }, []);
-  const showFun = all || tab === 'fun';
+  const showFun = false; // '잠깐 쉬어 가는 놀이'·준비 중 줄은 2026-12-03 사용자 지시로 잠시 숨김 (다시 보이려면 all || tab === 'fun')
   const soon = CONTENTS.filter((c) => c.status !== 'live');
 
   return (
@@ -255,6 +317,10 @@ export default function Home() {
         <>
           {/* 2026-12-02 사용자 지시: 맨 위는 큰 도사 그림 배너, 그 아래부터 고민별 섹션 */}
           <Banner onOpen={openContent} />
+          {/* 도사 동그라미는 배너 바로 아래 (2026-12-03 사용자 지시) */}
+          <Sec id="sec-dosa" seal="問" title="도사에게 직접 물어볼까요">
+            <DosaRing onTalk={setTalk} />
+          </Sec>
           {/* 오늘의 일진 띠(TodayIljin)는 2026-12-03 사용자 지시로 메인에서 뺌 — 함수는 남겨 둠 */}
           <RecentStories />
 
@@ -265,10 +331,10 @@ export default function Home() {
               {/* 후기는 고민 섹션 두 개를 본 뒤 (실제 후기 3개 이상일 때만) */}
               {i === 2 && <ReviewStrip Sec={Sec} />}
               <Sec key={s.id} id={s.id} anchor={s.anchor} seal={s.seal} title={s.title} sub={s.sub} dosa={d}>
-                <ul className={`hrow${s.wide ? ' is-wide' : ''}`}>
+                <ul className={`hrow${s.wide ? ' is-wide' : ''}${s.grid ? ' is-grid' : ''}`}>
                   {s.items.map(contentById).filter(Boolean).map((c) => (
                     <li key={c.id}>
-                      <DosaCard c={c} id={`card-${c.id}`} variant={s.wide ? 'wide' : 'card'} onOpen={(x) => openContent(x, s.id)} />
+                      <DosaCard c={c} id={`card-${c.id}`} variant={s.wide ? 'wide' : 'card'} byline onOpen={(x) => openContent(x, s.id)} />
                     </li>
                   ))}
                 </ul>
@@ -277,9 +343,6 @@ export default function Home() {
             );
           })}
 
-          <Sec id="sec-dosa" seal="問" title="도사에게 직접 물어볼까요">
-            <DosaRing onTalk={setTalk} />
-          </Sec>
         </>
       )}
 
@@ -324,7 +387,7 @@ export default function Home() {
         </Sec>
       )}
 
-      {all && soon.length > 0 && <p className="home-soon">준비 중 — {soon.map((c) => c.title).join(' · ')}</p>}
+      {showFun && all && soon.length > 0 && <p className="home-soon">준비 중 — {soon.map((c) => c.title).join(' · ')}</p>}
 
       {talk && <DosaTalk dosa={talk} onClose={() => setTalk(null)} onPick={(c) => openContent(c, `talk_${talk.id}`)} />}
 

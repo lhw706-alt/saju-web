@@ -3,6 +3,7 @@
 // 그림이 생기면 dosas.js 의 art: true → public/dosa/<id>@540.webp 를 같은 자리에 깔고 제목만 위에 얹음.
 import { dosaById, dosaOfItem, portraitSrc, productArtSrc } from '../lib/dosas.js';
 import MenuIcon from './MenuIcon.jsx';
+import { CARD_SAY } from '../lib/contents.js';
 
 // 도사가 없는 콘텐츠(부적·번호 등)는 오행 색으로
 const EL_TONE = {
@@ -36,7 +37,7 @@ export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
         <img className="art-plate" src={plate} alt="" loading="lazy" decoding="async" />
       </span>
     ) : (
-      <span className={`art is-${size} has-img`} style={size === 'hero' ? { ...style, '--hero': `url(${portraitSrc(dosa, 'hero')})` } : style} aria-hidden="true">
+      <span className={`art is-${size} has-img`} style={size === 'hero' ? { ...style, '--hero': `url(${portraitSrc(dosa, 'hero')})` } : { ...style, '--img': `url(${card})` }} aria-hidden="true">
         <img src={size === 'hero' ? portraitSrc(dosa, 'hero') : card} alt="" loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" />
       </span>
     );
@@ -65,7 +66,8 @@ export function DosaPortrait({ dosa, size = 'card', className = '' }) {
 
 // 메인·도사 화면의 상품 카드: 그림(포스터 제목) → 상품명 → 한 줄 질문
 // variant: card(세로 3:4) · wide(가로 배너)
-export function DosaCard({ c, dosaId, onOpen, id, variant = 'card' }) {
+// byline: 메인 카드 — 제목 = 도사 이름 + 풀이 이름, 아래 = 도사가 말 거는 한 줄(CARD_SAY) (2026-12-03 사용자 지시)
+export function DosaCard({ c, dosaId, onOpen, id, variant = 'card', byline = false }) {
   const d = dosaOfItem(c?.id) || dosaById(dosaId); // 상품마다 맡은 도사 그림 (묶음 도사는 맡은 도사가 없을 때만)
   const soon = c.status !== 'live';
   return (
@@ -73,8 +75,8 @@ export function DosaCard({ c, dosaId, onOpen, id, variant = 'card' }) {
       <DosaArt c={c} dosa={d} size={variant} kicker={variant === 'wide' ? (soon ? '준비중이에요' : c.hook || c.desc) : undefined} />
       {(variant !== 'wide' || d?.art) && (
         <>
-          <strong className="dcard-title">{c.title}</strong>
-          <span className="dcard-hook">{soon ? '준비중이에요' : c.hook || c.desc}</span>
+          <strong className="dcard-title">{byline && d ? <><span className="dcard-by">{d.name}</span> {c.title}</> : c.title}</strong>
+          <span className="dcard-hook">{soon ? '준비중이에요' : (byline && CARD_SAY[c.id]) || c.hook || c.desc}</span>
         </>
       )}
     </button>

@@ -107,7 +107,8 @@ function SoundRow({ name, sound, lit = 99 }) {
 export default function NameMatch() {
   const navigate = useNavigate();
   const { auth, openLogin } = useOutletContext();
-  const [phase, setPhase] = useState('intro'); // intro | form | analyzing | result
+  // ?go=1 = 홍선 도령 맞이(/story/namematch)를 지나 왔으면 소개 없이 바로 입력 (2026-12-03)
+  const [phase, setPhase] = useState(() => (new URLSearchParams(window.location.search).get('go') ? 'form' : 'intro')); // intro | form | analyzing | result
   const [me, setMe] = useState('');
   const [partner, setPartner] = useState('');
   const [relation, setRelation] = useState('');

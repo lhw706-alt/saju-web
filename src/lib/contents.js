@@ -115,14 +115,14 @@ export const CONCERN_TABS = [
 // 메인 '전체' 고민별 섹션 (2026-12-02 사용자 지시: 맨 위 큰 도사 배너 다음부터 사람들이 가장 많이 고민하는 순서로 섹션을 나눔 —
 //   나를 알아봐요 → 연애 → 결혼·궁합 → 돈과 일 → 가족 → 한 해 흐름 → 오늘 → 마음). sub = 이런 사람에게(고민 문장), dosa 가 없으면 도사 줄 없음.
 export const HOME_SECTIONS = [
-  { id: 'hs-me', anchor: 'saju', seal: '我', title: '나를 알아봐요', sub: '남들 말 말고, 내 기준이 궁금할 때', dosa: 'cheondung', items: ['free', 'life', 'iljoo', 'health'] },
-  { id: 'hs-love', anchor: 'love', seal: '戀', title: '연애가 궁금해요', sub: '좋아요 하나에도 마음이 흔들린다면', dosa: 'hongseon', items: ['love', 'reunion', 'namematch'] },
-  { id: 'hs-marriage', anchor: 'marriage', seal: '婚', title: '결혼·궁합이 궁금해요', sub: '평생 같이 걸을 사람을 찾고 있다면', dosa: 'wolha', items: ['marriage', 'match', 'remarry'] },
-  { id: 'hs-money', anchor: 'money', seal: '財', title: '돈과 일이 고민이에요', sub: '월급날이 지나면 통장이 금세 조용해진다면', dosa: 'mansuk', items: ['money', 'career'] },
-  { id: 'hs-family', anchor: 'family', seal: '家', title: '가족·자녀가 고민이에요', sub: '가족에게만은 말이 곱게 안 나간다면', dosa: 'jaun', items: ['child', 'family'] },
-  { id: 'hs-year', anchor: 'newyear', seal: '年', title: '한 해 흐름을 미리 봐요', sub: '달력 마지막 장 앞에서 한숨이 나온다면', dosa: 'cheongmyeong', items: ['newyear', 'year', 'month'] },
-  { id: 'hs-today', anchor: 'fortune', seal: '日', title: '오늘 하루를 미리 봐요', sub: '아침마다 한 장씩 넘기는 운세', dosa: 'seorin', items: ['today', 'tomorrow', 'tti', 'date'], wide: true },
-  { id: 'hs-mind', anchor: 'mind', seal: '影', title: '마음이 복잡한 밤이라면', sub: '생각이 많아지고 꿈이 생생해질 때', items: ['spirit', 'tarot'] },
+  { id: 'hs-me', anchor: 'saju', seal: '我', title: '남 말 말고, 진짜 나부터 알아봐요', sub: '남들 말 말고, 내 기준이 궁금할 때', dosa: 'cheondung', items: ['free', 'life', 'iljoo', 'health'] },
+  { id: 'hs-love', anchor: 'love', seal: '戀', title: '좋아하는 마음, 어디까지 왔을까요', sub: '좋아요 하나에도 마음이 흔들린다면', dosa: 'hongseon', items: ['love', 'reunion', 'namematch'] },
+  { id: 'hs-marriage', anchor: 'marriage', seal: '婚', title: '평생 함께할 사람, 미리 만나 볼까요', sub: '평생 같이 걸을 사람을 찾고 있다면', dosa: 'wolha', items: ['marriage', 'match', 'remarry'] },
+  { id: 'hs-money', anchor: 'money', seal: '財', title: '통장이 조용하다면 여기부터', sub: '월급날이 지나면 통장이 금세 조용해진다면', dosa: 'mansuk', items: ['money', 'career'] },
+  { id: 'hs-family', anchor: 'family', seal: '家', title: '가까워서 더 어려운 우리 집 이야기', sub: '가족에게만은 말이 곱게 안 나간다면', dosa: 'jaun', items: ['child', 'family'] },
+  { id: 'hs-year', anchor: 'newyear', seal: '年', title: '다가올 해, 미리 펼쳐 봐요', sub: '달력 마지막 장 앞에서 한숨이 나온다면', dosa: 'cheongmyeong', items: ['newyear', 'year', 'month'] },
+  { id: 'hs-today', anchor: 'fortune', seal: '日', title: '오늘 하루, 한 장씩 넘겨 봐요', sub: '출근길 1분이면 충분해요', dosa: 'seorin', items: ['today', 'tomorrow', 'tti', 'date'], grid: true },
+  { id: 'hs-mind', anchor: 'mind', seal: '影', title: '생각 많은 밤이라면 잠깐 들러요', sub: '생각이 많아지고 꿈이 생생해질 때', items: ['spirit', 'tarot'] },
 ];
 // '내 얘기 같다면' — 고민 문장 카드 (누르면 그 풀이로)
 export const STORIES = [
@@ -139,19 +139,45 @@ export const STORIES = [
 export const FIRST_ITEMS = ['free', 'today', 'month', 'life', 'newyear', 'match']; // 뭘 볼지 모르겠다면
 export const FUN_ITEMS = ['charm', 'number', 'wish', 'byeolmaru', 'diary', 'grow']; // 행운 — 잠깐 쉬어 가는 놀이 (anchor luck)
 // 맨 위 큰 배너 (넘기기)
-export const BANNERS = [ // 도사마다 한 장 (그림 속 이름 띠가 곧 제목, 2026-12-02)
-  { item: 'life', kicker: '천둥도사의', title: '평생 사주' },
-  { item: 'reunion', kicker: '홍선 도령의', title: '재회운' },
-  { item: 'marriage', kicker: '월하 아씨의', title: '결혼운' },
-  { item: 'child', kicker: '자운 할매의', title: '자녀운' },
-  { item: 'spirit', kicker: '흑접 무녀의', title: '그림자 사주' },
-  { item: 'newyear', kicker: '청명 선생의', title: '신년운세' },
-  { item: 'month', kicker: '서린 천기의', title: '이달의 운세' },
-  { item: 'money', kicker: '만석 도령의', title: '재물운' },
-  { item: 'tarot', kicker: '별아기 서아의', title: '타로 한 장' },
+export const BANNERS = [ // 도사마다 한 장 (2026-12-03: 아래 캡션에 도사 한마디 say)
+  { item: 'life', kicker: '천둥도사의', title: '평생 사주', say: '하늘이 새긴 여덟 글자, 내가 읽어 주마' },
+  { item: 'reunion', kicker: '홍선 도령의', title: '재회운', say: '끊어진 실도 다시 보면 매듭이 남아 있지요' },
+  { item: 'marriage', kicker: '월하 아씨의', title: '결혼운', say: '달빛 아래, 당신의 붉은 실을 따라가 볼게요' },
+  { item: 'child', kicker: '자운 할매의', title: '자녀운', say: '우리 아이 속마음, 할매가 들여다봐 줄게' },
+  { item: 'spirit', kicker: '흑접 무녀의', title: '그림자 사주', say: '밤의 나비가 당신 마음속 그림자를 비춰요' },
+  { item: 'newyear', kicker: '청명 선생의', title: '신년운세', say: '다가올 해의 흐름, 한 장씩 정리해 드릴게요' },
+  { item: 'month', kicker: '서린 천기의', title: '이달의 운세', say: '이번 달의 리듬, 별의 시계로 읽어요' },
+  { item: 'money', kicker: '만석 도령의', title: '재물운', say: '돈이 새는 구멍부터 막고 시작하죠' },
+  { item: 'tarot', kicker: '별아기 서아의', title: '타로 한 장', say: '카드 한 장에 지금 마음이 담겨 있어요' },
 ];
+// 카드 아래 한 줄: 도사가 직접 말 거는 문장 (2026-12-03 사용자 지시 '워딩 참고' — 문장은 새로 씀)
+export const CARD_SAY = {
+  free: '처음이라면 핵심부터 짚어 줄게요',
+  life: '태어날 때 받은 설계도를 펼쳐 볼까요',
+  iljoo: '당신이 태어난 날, 어떤 얼굴이었을까요',
+  health: '쉬어도 피곤한 이유, 몸의 리듬에 있어요',
+  love: '자꾸 마음이 가는 이유, 알려 줄게요',
+  reunion: '끊어진 줄 알았던 실, 아직 이어져 있을까요',
+  namematch: '이름 두 개만 주면 둘 사이를 읽어 볼게요',
+  marriage: '언제, 어떤 사람과 살게 될지 물어봐요',
+  match: '두 사람의 여덟 글자, 서로 맞물릴까요',
+  remarry: '다시 시작하는 마음, 조용히 같이 볼게요',
+  money: '돈이 새는 구멍부터 막아 볼까요',
+  career: '지금 일이 맞는지, 장부를 펼쳐 볼게요',
+  child: '우리 아이와 나, 어떤 인연일까요',
+  family: '가족이라 더 어려운 이유가 있어요',
+  newyear: '다가올 해의 바람, 미리 맞아 봐요',
+  year: '올해 남은 달, 어디에 힘을 실을까요',
+  month: '이번 달의 리듬을 먼저 알려 줄게요',
+  today: '오늘 하루, 어떤 바람이 불까요',
+  tomorrow: '내일을 미리 준비해 둘까요',
+  tti: '우리 띠 오늘 운세, 바로 봐요',
+  date: '중요한 그날, 기운을 미리 봐요',
+  spirit: '마음속 그림자를 조용히 비춰 볼게요',
+  tarot: '카드 한 장으로 지금 마음을 들여다봐요',
+};
 // 이야기 맛보기가 있는 풀이는 카드에서 바로 /story 로 (2026-12-02)
-for (const id of ['health', 'spirit', 'marriage', 'remarry', 'child', 'family', 'money', 'career', 'year', 'month']) {
+for (const id of ['health', 'spirit', 'marriage', 'remarry', 'child', 'family', 'money', 'career', 'year', 'month', 'namematch']) {
   const c = CONTENTS.find((x) => x.id === id);
   if (c) c.path = `/story/${id}`;
 }

@@ -13,6 +13,11 @@ import { computeSaju } from '../lib/saju.js';
 import { loadInput, saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import StoryReport from '../components/StoryReport.jsx';
+import DosaStage from '../components/DosaStage.jsx';
+import StepForm from '../components/StepForm.jsx';
+import { saveInput, markFresh } from '../lib/storage.js';
+import { guestCanView, markGuestView } from '../lib/history.js';
+import { useOutletContext } from 'react-router-dom';
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const STORY_KEY = 'saju:story'; // 입력을 마치면 이 이야기로 돌아옴 (Start.jsx 가 읽음)
@@ -31,32 +36,13 @@ function useTyping(line) {
 }
 
 // 도사 무대: 그림(또는 영상) + 움직임 + 꽃잎
-function Stage({ dosa }) {
-  const video = portraitVideo(dosa);
-  const petals = useMemo(() => Array.from({ length: 14 }, (_, i) => ({ left: (i * 37) % 100, delay: (i * 1.3) % 9, dur: 7 + (i % 5) * 1.6, size: 7 + (i % 4) * 3 })), []);
-  return (
-    <div className="dtalk-art dstage" aria-hidden="true">
-      {video ? (
-        <video src={video} poster={portraitSrc(dosa, 'face')} autoPlay muted loop playsInline />
-      ) : (
-        <img src={portraitSrc(dosa, 'face')} alt="" decoding="async" />
-      )}
-      <span className="dstage-light" />
-      {!reduced() && (
-        <span className="dstage-petals">
-          {petals.map((p, i) => (
-            <i key={i} style={{ left: `${p.left}%`, width: p.size, height: p.size, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s` }} />
-          ))}
-        </span>
-      )}
-    </div>
-  );
-}
-
 export default function Story() {
   const { item } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { auth, openLogin } = useOutletContext() || {};
+  // 입력도 이 어두운 도사 화면 안에서 (2026-12-03 사용자 지시 — 흰 /start 화면으로 나가지 않음)
+  const [asking, setAsking] = useState(false);
   const st = STORIES_BY_ITEM[item];
   const dosa = st && dosaById(st.dosa);
   const input = params.get('s') === '1' ? loadInput() : null;
@@ -97,6 +83,7 @@ export default function Story() {
 
   if (!st) return <Navigate to="/" replace />;
   if (params.get('s') === '1' && !chart) return <Navigate to={`/story/${item}`} replace />;
+  if (chart && !st.report) return <Navigate to={st.startPath || '/'} replace />;
   if (chart) return <StoryReport item={item} st={st} dosa={dosa} chart={chart} input={input} />;
 
   const next = () => {
@@ -115,11 +102,25 @@ export default function Story() {
   };
   const begin = () => {
     trackEvent('story_cta', { item });
+    if (st.startPath) return navigate(st.startPath); // 이름 궁합처럼 생년월일이 필요 없는 풀이
     saveTopic(st.topic);
-    try {
-      sessionStorage.setItem(STORY_KEY, item);
-    } catch {}
-    navigate('/start?go=1');
+    setAsking(true);
+  };
+  const submitIn = (input) => {
+    // 비회원은 서로 다른 사람 2명까지 (Start.jsx 와 같은 규칙)
+    if (!auth?.user) {
+      if (!guestCanView(input)) {
+        trackEvent('guest_limit');
+        openLogin?.(`${dosa.name}${(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 기운을 아끼는 중이에요. 로그인하면 계속 사주를 볼 수 있어요.`);
+        return;
+      }
+      markGuestView(input);
+    }
+    trackEvent('saju_submit', { time_known: input.timeKnown ? 'yes' : 'no', topic: item });
+    saveInput(input);
+    markFresh();
+    setAsking(false);
+    navigate(`/story/${item}?s=1`);
   };
   const skip = () => {
     // 손님 답 자리는 건너뛰지 않음 — 그 앞 마지막 말까지
@@ -131,12 +132,26 @@ export default function Story() {
 
   return createPortal(
     <div className="dtalk is-story" style={{ '--ring': dosa.tone[0], '--ring-deep': dosa.tone[1] }}>
-      <Stage dosa={dosa} />
+      <DosaStage dosa={dosa} />
       <button type="button" className="dtalk-close" onClick={() => navigate(-1)} aria-label="나가기">
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         </svg>
       </button>
+      {asking ? (
+        <div className="dtalk-box is-form">
+          <p className="dtalk-name">
+            {dosa.name} <span>{dosa.hanja}</span>
+          </p>
+          <p className="dtalk-line is-static">태어난 날을 알려 줘요. 나머진 내가 읽을게요.</p>
+          <div className="dtalk-form">
+            <StepForm preview askName onSubmit={submitIn} submitLabel={`${dosa.name}에게 보여 주기`} />
+          </div>
+          <button type="button" className="dtalk-skip" onClick={() => setAsking(false)}>
+            이야기로 돌아가기
+          </button>
+        </div>
+      ) : (
       <div className="dtalk-box" ref={boxRef}>
         <p className="dtalk-name">
           {dosa.name} <span>{dosa.hanja}</span>
@@ -177,6 +192,7 @@ export default function Story() {
           </button>
         )}
       </div>
+      )}
     </div>,
     document.body, // 머리 메뉴·아래 탭 위로 (main 안이면 가려짐)
   );
