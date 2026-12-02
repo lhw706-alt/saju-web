@@ -36,8 +36,6 @@ function Banner({ onOpen }) {
     const id = setTimeout(() => go(i + 1), 4500);
     return () => clearTimeout(id);
   }, [i, paused]); // eslint-disable-line react-hooks/exhaustive-deps
-  const b = BANNERS[i];
-  const d = dosaOfItem(b.item);
   return (
     <div className="hbf">
       <ul className="hbf-track" ref={ref} onScroll={(e) => setI(Math.min(BANNERS.length - 1, Math.max(0, Math.round(e.currentTarget.scrollLeft / (step(e.currentTarget) + 12)))))} aria-label="추천 풀이">
@@ -56,16 +54,9 @@ function Banner({ onOpen }) {
           );
         })}
       </ul>
-      <div className="hbf-cap" aria-live="polite">
-        <span className="hbf-who">
-          <span className="hbf-seal" aria-hidden="true">{d?.hanja?.[0]}</span>
-          {b.kicker} {b.title}
-        </span>
-        <p key={b.item} className="hbf-say">“{b.say}”</p>
+      {/* 2026-12-03 사용자 지시: 캡션 글·보러 가기·진행 막대 빼고 번호·멈춤만 */}
+      <div className="hbf-cap is-min" aria-live="polite">
         <div className="hbf-foot">
-          <button type="button" className="hbf-go" onClick={() => onOpen(contentById(b.item), 'banner')}>
-            {b.title} 보러 가기 <span aria-hidden="true">→</span>
-          </button>
           <span className="hbf-num">
             <b>{String(i + 1).padStart(2, '0')}</b> / {String(BANNERS.length).padStart(2, '0')}
           </span>
@@ -75,9 +66,6 @@ function Banner({ onOpen }) {
             </svg>
           </button>
         </div>
-        <span className="hbf-line" aria-hidden="true">
-          <i key={`${i}-${paused}`} className={paused ? 'is-paused' : ''} />
-        </span>
       </div>
     </div>
   );

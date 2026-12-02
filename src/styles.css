@@ -3848,3 +3848,4 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .sana-stage img { animation: dtalk-art 1.6s var(--ease-out) both, sana-breathe 5s ease-in-out 1.6s infinite alternate; }
 @keyframes sana-breathe { to { transform: scale(1.05) translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .sana-stage img { animation: none; } }
+.hbf-cap.is-min { margin-top: 10px; padding-bottom: 4px; }
