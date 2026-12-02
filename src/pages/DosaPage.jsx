@@ -1,9 +1,9 @@
 // 도사 소개 화면 /dosa/:id (2026-12-02 hanji-renewal) — 큰 초상 자리 · 이름 · 맡은 고민 · 도사 대사 · 맡은 풀이 목록
 // Design Ref: docs/02-design/features/hanji-renewal.design.md §5.2
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { dosaById, DOSAS } from '../lib/dosas.js';
+import { dosaById, DOSAS, portraitSrc } from '../lib/dosas.js';
 import { contentById, SOON_MESSAGE } from '../lib/contents.js';
-import { DosaCard, DosaPortrait } from '../components/DosaCard.jsx';
+import { DosaPortrait, ItemRows } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import { showAlert } from '../components/ConfirmHost.jsx';
@@ -26,42 +26,47 @@ export default function DosaPage() {
   const others = DOSAS.filter((x) => x.id !== d.id);
 
   return (
-    <article className="dosa-page">
-      <div className="dosa-page-hero">
-        <DosaPortrait dosa={d} size="hero" />
-        <div className="dosa-page-id">
-          <p className="dosa-page-role">{d.role}</p>
-          <h1>
-            {d.name} <span className="dosa-page-hanja">{d.hanja}</span>
-          </h1>
-          <p className="dosa-page-line">“{d.line}”</p>
+    <article className="dosa-page" style={{ '--ring': d.tone[0], '--ring-2': d.tone[2], '--ring-deep': d.tone[1] }}>
+      <header className="dp-hero">
+        <div className="dp-art">
+          {d.art ? <img src={portraitSrc(d, 'hero')} alt="" decoding="async" /> : <DosaPortrait dosa={d} size="hero" />}
         </div>
-      </div>
+        <div className="dp-id">
+          <p className="dp-role">
+            <span className="dp-seal" aria-hidden="true">{d.hanja}</span>
+            {d.role}
+          </p>
+          <h1>{d.name}</h1>
+          <p className="dp-line">{d.line}</p>
+        </div>
+      </header>
 
-      <section className="home-sec" aria-labelledby="dosa-items-h">
-        <div className="home-sec-head">
-          <h2 id="dosa-items-h">{d.name}에게 물어볼 수 있어요</h2>
+      <section className="hsec is-in" aria-labelledby="dosa-items-h">
+        <div className="hsec-head">
+          <span className="hsec-seal" aria-hidden="true">問</span>
+          <span className="hsec-tt">
+            <h2 id="dosa-items-h" className="hsec-h">{d.name}에게 물어볼 수 있어요</h2>
+          </span>
         </div>
-        <ul className="dosa-row is-wrap">
-          {items.map((c) => (
-            <li key={c.id}>
-              <DosaCard c={c} dosaId={d.id} onOpen={open} />
-            </li>
-          ))}
-        </ul>
+        <ItemRows dosa={d} list={items} onOpen={open} />
       </section>
 
-      <nav className="dosa-others" aria-label="다른 도사">
-        <h2>다른 도사</h2>
-        <ul>
-          {others.map((x) => (
+      <nav className="hsec is-in" aria-labelledby="dosa-others-h">
+        <div className="hsec-head">
+          <span className="hsec-seal" aria-hidden="true">師</span>
+          <span className="hsec-tt">
+            <h2 id="dosa-others-h" className="hsec-h">다른 도사</h2>
+          </span>
+        </div>
+        <ul className="dring">
+          {others.filter((x) => !x.supporting).map((x) => (
             <li key={x.id}>
-              <Link to={`/dosa/${x.id}`}>
-                <DosaPortrait dosa={x} size="thumb" />
-                <span>
-                  <strong>{x.name}</strong>
-                  <small>{x.role}</small>
+              <Link to={`/dosa/${x.id}`} className="dring-a" style={{ '--ring': x.tone[0], '--ring-2': x.tone[2] }}>
+                <span className="dring-ph">
+                  <DosaPortrait dosa={x} size="thumb" />
                 </span>
+                <strong>{x.name}</strong>
+                <small>{x.role}</small>
               </Link>
             </li>
           ))}

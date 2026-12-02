@@ -85,19 +85,19 @@ export const MENU = [
 export const CONCERNS = MENU; // 예전 이름
 // 고민 묶음 — 문장은 사주천문이 새로 쓴 것. menu = 어느 탭에서 보이는지, wide = 가로로 긴 배너 카드
 export const SECTIONS = [
-  { id: 'sec-love', menu: ['love'], emoji: '💌', dosa: 'hongseon', title: '읽씹 하나에 밤새 뒤척였다면', items: ['love', 'namematch', 'tarot'] },
-  { id: 'sec-reunion', menu: ['reunion', 'love'], emoji: '🌕', dosa: 'hongseon', title: '끝난 줄 알았는데, 자꾸 생각난다면', items: ['reunion', 'love'] },
-  { id: 'sec-marriage', menu: ['marriage', 'love'], emoji: '💍', dosa: 'wolha', title: '평생 같이 걸을 사람을 찾는다면', items: ['marriage', 'match', 'namematch'] },
-  { id: 'sec-remarry', menu: ['marriage'], emoji: '🌱', dosa: 'wolha', title: '두 번째 봄을 기다린다면', items: ['remarry', 'marriage'] },
-  { id: 'sec-family', menu: ['family'], emoji: '🏡', dosa: 'jaun', title: '가족인데 왜 이렇게 어려울까', items: ['child', 'family', 'iljoo'] },
-  { id: 'sec-me', menu: ['me'], emoji: '🔍', dosa: 'cheondung', title: '나도 나를 잘 모르겠다면', items: ['life', 'free', 'iljoo'], anchor: 'saju' },
-  { id: 'sec-money', menu: ['money', 'me'], emoji: '💰', dosa: 'mansuk', title: '통장이 늘 제자리라면', items: ['money', 'career'] },
-  { id: 'sec-health', menu: ['health'], emoji: '🌿', dosa: 'cheondung', title: '요즘 유난히 지치고 무겁다면', items: ['health', 'today'] },
-  { id: 'sec-year', menu: ['newyear'], emoji: '🎍', dosa: 'cheongmyeong', title: '다가올 해를 미리 그려 보고 싶다면', items: ['newyear', 'year'] },
-  { id: 'sec-month', menu: ['month', 'today'], emoji: '🗓️', dosa: 'seorin', title: '이번 달, 계획부터 세우고 싶다면', items: ['month', 'year'] },
-  { id: 'sec-spirit', menu: ['spirit'], emoji: '🦋', dosa: 'heukjeop', title: '밤만 되면 유난히 예민해진다면', items: ['spirit'] },
-  { id: 'sec-today', menu: ['today'], emoji: '🌙', dosa: 'seorin', title: '아침마다 한 장씩 넘기는 운세', items: ['today', 'tomorrow', 'tti', 'date'], wide: true, anchor: 'fortune' },
-  { id: 'sec-tarot', menu: ['tarot'], emoji: '🃏', dosa: 'seoa', title: '마음이 복잡한 밤엔 카드 한 장', items: ['tarot'] },
+  { id: 'sec-love', menu: ['love'], seal: '戀', dosa: 'hongseon', title: '읽씹 하나에 밤새 뒤척였다면', items: ['love', 'namematch', 'tarot'] },
+  { id: 'sec-reunion', menu: ['reunion', 'love'], seal: '緣', dosa: 'hongseon', title: '끝난 줄 알았는데, 자꾸 생각난다면', items: ['reunion', 'love'] },
+  { id: 'sec-marriage', menu: ['marriage', 'love'], seal: '婚', dosa: 'wolha', title: '평생 같이 걸을 사람을 찾는다면', items: ['marriage', 'match', 'namematch'] },
+  { id: 'sec-remarry', menu: ['marriage'], seal: '春', dosa: 'wolha', title: '두 번째 봄을 기다린다면', items: ['remarry', 'marriage'] },
+  { id: 'sec-family', menu: ['family'], seal: '家', dosa: 'jaun', title: '가족인데 왜 이렇게 어려울까', items: ['child', 'family', 'iljoo'] },
+  { id: 'sec-me', menu: ['me'], seal: '我', dosa: 'cheondung', title: '나도 나를 잘 모르겠다면', items: ['life', 'free', 'iljoo'], anchor: 'saju' },
+  { id: 'sec-money', menu: ['money', 'me'], seal: '財', dosa: 'mansuk', title: '통장이 늘 제자리라면', items: ['money', 'career'] },
+  { id: 'sec-health', menu: ['health'], seal: '康', dosa: 'cheondung', title: '요즘 유난히 지치고 무겁다면', items: ['health', 'today'] },
+  { id: 'sec-year', menu: ['newyear'], seal: '年', dosa: 'cheongmyeong', title: '다가올 해를 미리 그려 보고 싶다면', items: ['newyear', 'year'] },
+  { id: 'sec-month', menu: ['month', 'today'], seal: '月', dosa: 'seorin', title: '이번 달, 계획부터 세우고 싶다면', items: ['month', 'year'] },
+  { id: 'sec-spirit', menu: ['spirit'], seal: '影', dosa: 'heukjeop', title: '밤만 되면 유난히 예민해진다면', items: ['spirit'] },
+  { id: 'sec-today', menu: ['today'], seal: '日', dosa: 'seorin', title: '아침마다 한 장씩 넘기는 운세', items: ['today', 'tomorrow', 'tti', 'date'], wide: true, anchor: 'fortune' },
+  { id: 'sec-tarot', menu: ['tarot'], seal: '星', dosa: 'seoa', title: '마음이 복잡한 밤엔 카드 한 장', items: ['tarot'] },
 ];
 // '내 얘기 같다면' — 고민 문장 카드 (누르면 그 풀이로)
 export const STORIES = [

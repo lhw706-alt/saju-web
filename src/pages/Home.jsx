@@ -3,10 +3,10 @@
 // 위에서부터(전체): 큰 배너(넘기기) → 혹시 내 얘기? → 뭘 볼지 모르겠다면 → 맛보기 무료 → 고민 묶음들 → 하루 운세(가로 배너) → 놀이(가로 배너)
 // 문구·도사 이름은 참고 사이트(cheongimun.com)와 겹치지 않게 (2026-12-02 사용자 지시)
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CONTENTS, MENU, SECTIONS, STORIES, FIRST_ITEMS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
-import { dosaById, dosaOfItem } from '../lib/dosas.js';
-import { DosaArt, DosaCard } from '../components/DosaCard.jsx';
+import { DOSAS, dosaById, dosaOfItem } from '../lib/dosas.js';
+import { DosaArt, DosaCard, DosaPortrait, ItemRows } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 
@@ -16,24 +16,23 @@ function Banner({ onOpen }) {
   const ref = useRef(null);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-  // 4.5초마다 다음 장 (손으로 넘기면 그 자리부터, 멈춤 버튼)
+  // 장마다 4.5초 뒤 다음 장 (손으로 넘기면 그 장부터 다시 셈 — 위쪽 진행 막대와 맞음, 멈춤 버튼)
   useEffect(() => {
     if (reduced() || paused) return;
-    const id = setInterval(() => {
+    const id = setTimeout(() => {
       const el = ref.current;
-      if (!el || el.matches(':hover')) return;
-      const next = (Math.round(el.scrollLeft / el.clientWidth) + 1) % BANNERS.length;
-      el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
+      if (!el) return;
+      el.scrollTo({ left: ((i + 1) % BANNERS.length) * el.clientWidth, behavior: 'smooth' });
     }, 4500);
-    return () => clearInterval(id);
-  }, [paused]);
+    return () => clearTimeout(id);
+  }, [i, paused]);
   return (
     <div className="hb">
-      <ul className="hb-track" ref={ref} onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} aria-label="추천 풀이">
+      <ul className="hb-track" ref={ref} data-i={i} onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} aria-label="추천 풀이">
         {BANNERS.map((b) => {
           const c = contentById(b.item);
           return (
-            <li key={b.item} className="hb-slide">
+            <li key={b.item} className={`hb-slide${BANNERS[i] === b ? ' is-on' : ''}`}>
               <button type="button" className="hb-card" onClick={() => onOpen(c, 'banner')} aria-label={`${b.kicker} ${b.title}`}>
                 <DosaArt c={c} dosa={dosaOfItem(b.item)} kicker={b.kicker} title={b.title} size="hero" />
               </button>
@@ -41,8 +40,15 @@ function Banner({ onOpen }) {
           );
         })}
       </ul>
+      <div className={`hb-bars${paused ? ' is-paused' : ''}`} aria-hidden="true">
+        {BANNERS.map((b, k) => (
+          <span key={b.item} className={k < i ? 'is-done' : k === i ? 'is-on' : ''}>
+            <i key={k === i ? `on-${i}` : 'off'} />
+          </span>
+        ))}
+      </div>
       <button type="button" className="hb-count" onClick={() => setPaused((p) => !p)} aria-label={paused ? '배너 다시 넘기기' : '배너 멈추기'}>
-        {i + 1} / {BANNERS.length}
+        <span className="visually-hidden">{i + 1} / {BANNERS.length}</span>
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
           {paused ? <path d="M2 1l7 4-7 4z" fill="currentColor" /> : <path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" />}
         </svg>
@@ -51,13 +57,89 @@ function Banner({ onOpen }) {
   );
 }
 
-function Sec({ id, emoji, title, children, anchor }) {
+// 오늘의 일진 띠 — 오늘(KST) 일주를 한자·별명으로. lunar 계산은 따로 불러옴(메인 묶음을 가볍게)
+const EL_WORD = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' };
+function TodayIljin({ onOpen }) {
+  const [t, setT] = useState(null);
+  useEffect(() => {
+    let on = true;
+    import('../lib/todayIljin.js').then((m) => on && setT(m.todayIljin())).catch(() => {});
+    return () => { on = false; };
+  }, []);
+  return (
+    <button type="button" className={`iljin${t ? ' is-ready' : ''}`} onClick={onOpen} aria-label={t ? `오늘은 ${t.dayKo}일, ${t.nickname}의 날 — 내 오늘의 운세 보기` : '오늘의 운세 보기'}>
+      <span className="iljin-gz" aria-hidden="true">
+        <b className={`el-${t?.stemEl || 'earth'}`}>{t?.day[0] || '天'}</b>
+        <b className={`el-${t?.branchEl || 'earth'}`}>{t?.day[1] || '文'}</b>
+      </span>
+      <span className="iljin-body">
+        <span className="iljin-date">오늘의 일진{t ? ` · ${t.solar}` : ''}</span>
+        <strong className="iljin-title">{t ? t.nickname : '하늘을 읽는 중이에요'}</strong>
+        <span className="iljin-els">
+          {t && (
+            <>
+              <i className={`el-${t.stemEl}`}>{EL_WORD[t.stemEl]}</i>
+              <i className={`el-${t.branchEl}`}>{EL_WORD[t.branchEl]}</i>
+              <span>{t.dayKo}일 · {t.lunar}</span>
+            </>
+          )}
+        </span>
+      </span>
+      <span className="iljin-go">내 운세<span aria-hidden="true"> →</span></span>
+    </button>
+  );
+}
+
+// 도사 고르기 — 동그란 얼굴 + 맡은 고민 (누르면 도사 소개 /dosa/:id)
+function DosaRing() {
+  return (
+    <ul className="dring" aria-label="도사 고르기">
+      {DOSAS.filter((d) => !d.supporting).map((d) => (
+        <li key={d.id}>
+          <Link to={`/dosa/${d.id}`} className="dring-a" style={{ '--ring': d.tone[0], '--ring-2': d.tone[2] }}>
+            <span className="dring-ph">
+              <DosaPortrait dosa={d} size="thumb" />
+            </span>
+            <strong>{d.name}</strong>
+            <small>{d.role}</small>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// 도사 한 명이 맡은 묶음: 도사 표지 한 장 + 풀이 목록 (같은 그림이 줄지어 반복되지 않게, 2026-12-02 디자인 전면 수정)
+function Curated({ dosa, items, onOpen, place }) {
+  const list = items.map(contentById).filter(Boolean);
+  return (
+    <div className="hcur" style={{ '--ring': dosa.tone[0], '--ring-2': dosa.tone[2] }}>
+      <button type="button" className="hcur-cover" onClick={() => onOpen(list[0], place)} aria-label={`${list[0].title} 보기`}>
+        <DosaArt dosa={dosa} size="card" />
+      </button>
+      <ItemRows dosa={dosa} list={list} onOpen={(c) => onOpen(c, place)} />
+    </div>
+  );
+}
+
+// 묶음 제목: 붉은 낙관 한자 + 제목 (+ 맡은 도사 한 줄)
+function Sec({ id, seal, title, dosa, children, anchor }) {
   return (
     <section id={anchor} className="hsec" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="hsec-h">
-        {emoji && <span className="hsec-emoji" aria-hidden="true">{emoji}</span>}
-        {title}
-      </h2>
+      <div className="hsec-head">
+        {seal && <span className="hsec-seal" aria-hidden="true">{seal}</span>}
+        <span className="hsec-tt">
+          <h2 id={`${id}-h`} className="hsec-h">{title}</h2>
+          {dosa && (
+            <Link to={`/dosa/${dosa.id}`} className="hsec-by">
+              <DosaPortrait dosa={dosa} size="thumb" />
+              {dosa.name}{(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 풀어요
+              <span className="hsec-by-hanja">{dosa.hanja}</span>
+              <span aria-hidden="true">›</span>
+            </Link>
+          )}
+        </span>
+      </div>
       {children}
     </section>
   );
@@ -71,6 +153,14 @@ export default function Home() {
   const [toast, setToast] = useState(null);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (reduced() || typeof IntersectionObserver === 'undefined') return;
+    const els = [...document.querySelectorAll('.home .hsec, .home .hfree')];
+    els.forEach((el) => el.classList.add('will-in'));
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('is-in'), io.unobserve(e.target))), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [tab]);
 
   // 예전 주소(#saju·#fortune·#luck·#card-match)로 들어오면 그 자리로
   useEffect(() => {
@@ -107,9 +197,14 @@ export default function Home() {
 
       {all && (
         <>
+          <TodayIljin onOpen={() => openContent(contentById('today'), 'iljin')} />
           <Banner onOpen={openContent} />
 
-          <Sec id="sec-story" emoji="🫣" title="혹시, 지금 내 얘기?">
+          <Sec id="sec-dosa" seal="問" title="오늘은 누구에게 물어볼까요">
+            <DosaRing />
+          </Sec>
+
+          <Sec id="sec-story" seal="心" title="혹시, 지금 내 얘기?">
             <ul className="hrow is-story">
               {STORIES.map((st) => {
                 const c = contentById(st.item);
@@ -126,7 +221,7 @@ export default function Home() {
             </ul>
           </Sec>
 
-          <Sec id="sec-first" emoji="🧭" title="뭘 볼지 모르겠다면">
+          <Sec id="sec-first" seal="始" title="뭘 볼지 모르겠다면">
             <ul className="hrow is-small">
               {FIRST_ITEMS.map((id) => (
                 <li key={id}>
@@ -142,6 +237,7 @@ export default function Home() {
                 <DosaArt key={id} c={contentById(id)} dosa={dosaOfItem(id)} size="mini" />
               ))}
             </span>
+            <span className="hfree-seal" aria-hidden="true">無料</span>
             <span className="hfree-k">결제 전에</span>
             <strong className="hfree-t">맛보기 풀이는 무료예요</strong>
             <span className="hfree-s">내 사주 핵심부터 연애·재물·가족·건강까지, 돈 내기 전에 먼저 확인해요</span>
@@ -157,7 +253,10 @@ export default function Home() {
       {sections.map((s) => {
         const d = dosaById(s.dosa);
         return (
-          <Sec key={s.id} id={s.id} anchor={s.anchor} emoji={s.emoji} title={s.title}>
+          <Sec key={s.id} id={s.id} anchor={s.anchor} seal={s.seal} title={s.title} dosa={d}>
+            {!s.wide && d?.art ? (
+              <Curated dosa={d} items={s.items} onOpen={openContent} place={s.id} />
+            ) : (
             <ul className={`hrow${s.wide ? ' is-wide' : ''}`}>
               {s.items.map((id) => {
                 const c = contentById(id);
@@ -168,12 +267,13 @@ export default function Home() {
                 ) : null;
               })}
             </ul>
+            )}
           </Sec>
         );
       })}
 
       {showFun && (
-        <Sec id="sec-fun" anchor="luck" emoji="🎐" title="잠깐 쉬어 가는 놀이">
+        <Sec id="sec-fun" anchor="luck" seal="樂" title="잠깐 쉬어 가는 놀이">
           <ul className="hrow is-wide">
             {FUN_ITEMS.map((id) => (
               <li key={id}>
