@@ -86,9 +86,9 @@ export const CONCERNS = MENU; // 예전 이름
 // 고민 묶음 — 문장은 사주천문이 새로 쓴 것. menu = 어느 탭에서 보이는지, wide = 가로로 긴 배너 카드
 export const SECTIONS = [
   { id: 'sec-love', menu: ['love'], emoji: '💌', dosa: 'hongseon', title: '연락 하나에 하루가 오르내린다면', items: ['love', 'namematch', 'tarot'] },
-  { id: 'sec-reunion', menu: ['reunion', 'love'], emoji: '🌕', dosa: 'wolha', title: '끝난 줄 알았는데, 자꾸 생각난다면', items: ['reunion', 'love'] },
-  { id: 'sec-marriage', menu: ['marriage', 'love'], emoji: '💍', dosa: 'garyeon', title: '이 사람과 오래 갈 수 있을까', items: ['marriage', 'match', 'namematch'] },
-  { id: 'sec-remarry', menu: ['marriage'], emoji: '🌱', dosa: 'chunhee', title: '두 번째 봄을 기다린다면', items: ['remarry', 'marriage'] },
+  { id: 'sec-reunion', menu: ['reunion', 'love'], emoji: '🌕', dosa: 'hongseon', title: '끝난 줄 알았는데, 자꾸 생각난다면', items: ['reunion', 'love'] },
+  { id: 'sec-marriage', menu: ['marriage', 'love'], emoji: '💍', dosa: 'wolha', title: '이 사람과 오래 갈 수 있을까', items: ['marriage', 'match', 'namematch'] },
+  { id: 'sec-remarry', menu: ['marriage'], emoji: '🌱', dosa: 'wolha', title: '두 번째 봄을 기다린다면', items: ['remarry', 'marriage'] },
   { id: 'sec-family', menu: ['family'], emoji: '🏡', dosa: 'jaun', title: '가족인데 왜 이렇게 어려울까', items: ['child', 'family', 'iljoo'] },
   { id: 'sec-me', menu: ['me'], emoji: '🔍', dosa: 'cheondung', title: '나는 어떤 그릇일까, 문득 궁금해졌다면', items: ['life', 'free', 'iljoo'], anchor: 'saju' },
   { id: 'sec-money', menu: ['money', 'me'], emoji: '💰', dosa: 'geumhwi', title: '버는데 왜 남는 게 없을까 싶다면', items: ['money', 'career'] },
@@ -96,7 +96,7 @@ export const SECTIONS = [
   { id: 'sec-year', menu: ['newyear'], emoji: '🎍', dosa: 'cheongmyeong', title: '내년엔 좀 달라질까', items: ['newyear', 'year'] },
   { id: 'sec-month', menu: ['month', 'today'], emoji: '🗓️', dosa: 'seorin', title: '이번 달, 계획부터 세우고 싶다면', items: ['month', 'year'] },
   { id: 'sec-spirit', menu: ['spirit'], emoji: '🦋', dosa: 'heukjeop', title: '밤만 되면 유난히 예민해진다면', items: ['spirit'] },
-  { id: 'sec-today', menu: ['today'], emoji: '🌙', dosa: 'hyoseong', title: '하루에 하나씩 열어 보는 운세', items: ['today', 'tomorrow', 'tti', 'date'], wide: true, anchor: 'fortune' },
+  { id: 'sec-today', menu: ['today'], emoji: '🌙', dosa: 'seorin', title: '하루에 하나씩 열어 보는 운세', items: ['today', 'tomorrow', 'tti', 'date'], wide: true, anchor: 'fortune' },
   { id: 'sec-tarot', menu: ['tarot'], emoji: '🃏', dosa: 'seoa', title: '마음이 복잡한 밤엔 카드 한 장', items: ['tarot'] },
 ];
 // '내 얘기 같다면' — 고민 문장 카드 (누르면 그 풀이로)
@@ -116,12 +116,12 @@ export const FUN_ITEMS = ['charm', 'number', 'wish', 'byeolmaru', 'diary', 'grow
 // 맨 위 큰 배너 (넘기기)
 export const BANNERS = [
   { item: 'newyear', kicker: '청명 선생의', title: '신년운세' },
-  { item: 'reunion', kicker: '월하 아씨의', title: '재회운' },
+  { item: 'reunion', kicker: '홍선 도령의', title: '재회운' },
   { item: 'life', kicker: '천둥도사의', title: '평생 사주' },
   { item: 'love', kicker: '홍선 도령의', title: '연애 사주' },
   { item: 'spirit', kicker: '흑접 무녀의', title: '귀신 사주' },
   { item: 'month', kicker: '서린 천기의', title: '이달의 운세' },
-  { item: 'marriage', kicker: '가연 마님의', title: '결혼운' },
+  { item: 'marriage', kicker: '월하 아씨의', title: '결혼운' },
 ];
 export const contentById = (id) => CONTENTS.find((c) => c.id === id) || null;
 
