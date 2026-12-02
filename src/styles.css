@@ -4004,3 +4004,5 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .bnav .on, .bnav .on .bnav-ic, .bnav .on .bnav-label { color: #191715; }
 .bnav .on .bnav-label { font-weight: 600; animation: none; }
 .bnav-pill { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 20px; background: #f4f1ea; box-shadow: none; }
+/* 이야기 시작 버튼 위 솔직함 안내 (2026-12-03) */
+.dtalk-honest { margin: 14px 0 12px; padding-left: 12px; border-left: 2px solid var(--seal); font-size: 14px; line-height: 1.6; color: rgba(244, 238, 228, 0.82); word-break: keep-all; }

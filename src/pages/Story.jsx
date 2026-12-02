@@ -36,7 +36,8 @@ function useTyping(line) {
 }
 
 // 도사 무대: 그림(또는 영상) + 움직임 + 꽃잎
-const HONEST_LINE = '미리 말해 둘게요. 듣기 좋은 말만 골라 주진 않아요. 여덟 글자에 보이는 그대로, 아픈 데도 솔직하게 짚을게요.';
+// 솔직함 안내 — 도사 대사(말투가 도사마다 달라 어색함)가 아니라 시작 버튼 위 사이트 문구로 (2026-12-03 사용자 지시)
+const HONEST_NOTE = '듣기 좋은 말만 골라 드리지 않아요. 여덟 글자에 보이는 그대로, 약한 곳도 솔직하게 짚어 드려요.';
 
 export default function Story() {
   const { item } = useParams();
@@ -59,12 +60,7 @@ export default function Story() {
   }, [input && JSON.stringify(input)]);
 
   // 대사 목록: 입력 전 맞이 대사만 (입력 뒤엔 대화 대신 레포트 StoryReport — 2026-12-02 사용자 지시)
-  // 모든 이야기에서 마지막 대사 앞에 '솔직하게 말한다'는 다짐을 강조해서 넣음 (2026-12-03 사용자 지시)
-  const beats = useMemo(() => {
-    const list = (st?.intro || []).map((say) => ({ say }));
-    list.splice(Math.max(0, list.length - 1), 0, { say: HONEST_LINE, strong: true });
-    return list;
-  }, [st]);
+  const beats = useMemo(() => (st?.intro || []).map((say) => ({ say })), [st]);
   const [n, setN] = useState(0);
   const [reply, setReply] = useState(null); // 손님이 고른 답에 도사가 이어 하는 말
   const beat = beats[n] || {};
@@ -150,7 +146,6 @@ export default function Story() {
           <p className="dtalk-name">
             {dosa.name} <span>{dosa.hanja}</span>
           </p>
-          <p className="dtalk-line is-static">태어난 날을 알려 줘요. 나머진 내가 읽을게요.</p>
           <div className="dtalk-form">
             <StepForm preview askName onSubmit={submitIn} submitLabel={`${dosa.name}에게 보여 주기`} />
           </div>
@@ -188,6 +183,7 @@ export default function Story() {
 
         {done && (
           <div className="dtalk-asks">
+            <p className="dtalk-honest">{HONEST_NOTE}</p>
             <button type="button" className="dstory-cta" onClick={begin}>
               {st.startCta || st.cta}
             </button>
