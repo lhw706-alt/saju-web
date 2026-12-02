@@ -15,10 +15,23 @@ const toneOf = (c, d) => d?.tone || EL_TONE[c?.el] || EL_TONE.earth;
 
 export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
   const [top, bottom, glow] = toneOf(c, dosa);
-  const src = portraitSrc(dosa);
+  const style = { '--art-top': top, '--art-bottom': bottom, '--art-glow': glow };
+  // 도사 그림이 있으면 그림 속 이름 글씨·띠가 곧 제목 — 위에 글자를 얹지 않음 (2026-12-02 사용자 지시)
+  if (dosa?.art) {
+    return size === 'wide' ? (
+      <span className="art is-wide has-img" style={style} aria-hidden="true">
+        <img className="art-face" src={portraitSrc(dosa, 'face')} alt="" loading="lazy" decoding="async" />
+        <img className="art-plate" src={portraitSrc(dosa, 'plate')} alt="" loading="lazy" decoding="async" />
+      </span>
+    ) : (
+      <span className={`art is-${size} has-img`} style={style} aria-hidden="true">
+        <img src={portraitSrc(dosa, 'card')} alt="" loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" />
+      </span>
+    );
+  }
   return (
-    <span className={`art is-${size}${src ? ' has-img' : ''}`} style={{ '--art-top': top, '--art-bottom': bottom, '--art-glow': glow }} aria-hidden="true">
-      {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span className="art-mark">{c?.glyph || dosa?.hanja?.[0] || '天'}</span>}
+    <span className={`art is-${size}`} style={style} aria-hidden="true">
+      <span className="art-mark">{c?.glyph || dosa?.hanja?.[0] || '天'}</span>
       <span className="art-text">
         {kicker !== '' && <span className="art-kicker">{kicker ?? (dosa && !dosa.supporting ? `${dosa.name}의` : '')}</span>}
         <span className="art-title">{title ?? c?.title}</span>
@@ -29,7 +42,7 @@ export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
 
 // 예전 이름 (DosaPage·StartIntro·결과 화면에서 씀): 초상 자리
 export function DosaPortrait({ dosa, size = 'card', className = '' }) {
-  const src = portraitSrc(dosa);
+  const src = portraitSrc(dosa, size === 'thumb' ? 'face' : 'card');
   const [top, bottom, glow] = toneOf(null, dosa);
   return (
     <span className={`dosa-ph is-${size}${className ? ` ${className}` : ''}`} style={{ '--art-top': top, '--art-bottom': bottom, '--art-glow': glow }} aria-hidden="true">
@@ -46,7 +59,7 @@ export function DosaCard({ c, dosaId, onOpen, id, variant = 'card' }) {
   return (
     <button type="button" id={id} className={`dcard is-${variant}${soon ? ' is-soon' : ''}`} onClick={() => onOpen(c)}>
       <DosaArt c={c} dosa={d} size={variant} kicker={variant === 'wide' ? (soon ? '준비중이에요' : c.hook || c.desc) : undefined} />
-      {variant !== 'wide' && (
+      {(variant !== 'wide' || d?.art) && (
         <>
           <strong className="dcard-title">{c.title}</strong>
           <span className="dcard-hook">{soon ? '준비중이에요' : c.hook || c.desc}</span>

@@ -114,14 +114,14 @@ export const STORIES = [
 export const FIRST_ITEMS = ['free', 'today', 'month', 'life', 'newyear', 'match']; // 뭘 볼지 모르겠다면
 export const FUN_ITEMS = ['charm', 'number', 'wish', 'byeolmaru', 'diary', 'grow']; // 행운 — 잠깐 쉬어 가는 놀이 (anchor luck)
 // 맨 위 큰 배너 (넘기기)
-export const BANNERS = [
-  { item: 'newyear', kicker: '청명 선생의', title: '신년운세' },
-  { item: 'reunion', kicker: '홍선 도령의', title: '재회운' },
+export const BANNERS = [ // 도사마다 한 장 (그림 속 이름 띠가 곧 제목, 2026-12-02)
   { item: 'life', kicker: '천둥도사의', title: '평생 사주' },
-  { item: 'love', kicker: '홍선 도령의', title: '연애 사주' },
-  { item: 'spirit', kicker: '흑접 무녀의', title: '그림자 사주' },
-  { item: 'month', kicker: '서린 천기의', title: '이달의 운세' },
+  { item: 'reunion', kicker: '홍선 도령의', title: '재회운' },
   { item: 'marriage', kicker: '월하 아씨의', title: '결혼운' },
+  { item: 'child', kicker: '자운 할매의', title: '자녀운' },
+  { item: 'spirit', kicker: '흑접 무녀의', title: '그림자 사주' },
+  { item: 'newyear', kicker: '청명 선생의', title: '신년운세' },
+  { item: 'month', kicker: '서린 천기의', title: '이달의 운세' },
 ];
 export const contentById = (id) => CONTENTS.find((c) => c.id === id) || null;
 

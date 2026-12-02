@@ -4,7 +4,10 @@
 // 도사 대사(line)는 도사마다 말투가 다름 — 화면 안내 문구(해요체)와 구분해서 대사 자리에만 씀.
 // look = 그림 의뢰용 외형 메모(사용자가 준 레퍼런스 이미지의 분위기 — 레퍼런스 그림 자체는 사이트에 쓰지 않음, 워터마크·저작권 있음).
 // items = 맡은 contents.js id. tone = 그림이 생기기 전 카드 자리 색 [위, 아래, 빛].
-// 그림: public/dosa/<id>.webp (사용자가 준 7인 그림을 칸마다 잘라 이름·글자 띠 아래는 뺀 것, 2026-12-02) — art: true 인 도사만.
+// 그림 (사용자가 준 7인 그림을 칸마다 자름, 2026-12-02) — art: true 인 도사만. public/dosa/
+//   <id>-card.webp = 이름 글씨·낙관·띠까지 있는 4:5 카드(카드·큰 배너 — 그림 위에 글자를 더 얹지 않음, 사용자 지시)
+//   <id>.webp = 글자 없는 얼굴 부분(가로 배너 왼쪽·작은 썸네일) · <id>-plate.webp = 이름 글씨 띠(가로 배너 오른쪽)
+//   흑접 무녀 띠 글자는 원본 '귀신 사주'를 '그림자 사주'로 바꿔 그림 (참고 사이트 상품명과 겹치지 않게).
 // 참고 사이트(cheongimun.com: 이현·김귀순 할매·강윤·금휘·윤산·단아·삼신 루나·청월, 상품 귀신사주·연애보감 등)와 이름·상품명이 겹치지 않게 할 것.
 
 export const DOSAS = [
@@ -131,4 +134,4 @@ export const DOSAS = [
 export const dosaById = (id) => DOSAS.find((d) => d.id === id) || null;
 export const dosaOfItem = (itemId) => DOSAS.find((d) => d.items.includes(itemId)) || null;
 // 초상 이미지 경로 (조연은 없음)
-export const portraitSrc = (d) => (d?.art ? `/dosa/${d.id}.webp` : null);
+export const portraitSrc = (d, kind = 'card') => (d?.art ? `/dosa/${d.id}${kind === 'face' ? '' : `-${kind}`}.webp` : null);
