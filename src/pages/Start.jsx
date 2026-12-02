@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import AskStep from '../components/AskStep.jsx';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import StepForm from '../components/StepForm.jsx';
 import StartIntro from '../components/StartIntro.jsx';
@@ -29,6 +30,7 @@ export default function Start() {
   const { auth, openLogin, notify } = useOutletContext();
   const [mine, setMine] = useState(null);
   const [me, setMe] = useState(null); // 궁합: 먼저 입력한 내 정보
+  const [pending, setPending] = useState(null); // 추가 질문을 기다리는 입력 (2026-12-03)
   const [invite, setInvite] = useState(null); // 궁합 초대 링크 토큰 (상대가 직접 입력)
   const [inviting, setInviting] = useState(false);
   // 지정일 운세: 운세를 볼 날을 이 화면에서 고름 (2026-11-14 사용자 지시 — 결과 화면에서 고르지 않게)
@@ -72,16 +74,22 @@ export default function Start() {
     trackEvent('invite_create');
   };
 
-  const onSubmit = (input) => {
+  const askSet = isMatch ? 'match' : topic?.id === 'newyear' ? 'newyear' : null; // 풀이 전 추가 질문 (src/lib/asks.js)
+  const onSubmit = (input, ask) => {
     if (isMatch && !me) {
       setMe(input); // 다음은 상대 정보
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (askSet && ask === undefined) {
+      setPending(input);
       window.scrollTo(0, 0);
       return;
     }
     if (isMatch) {
       if (!guestOk(pairKey(me, input))) return;
       trackEvent('saju_submit', { time_known: me.timeKnown && input.timeKnown ? 'yes' : 'no', topic: 'match' });
-      saveInput(me);
+      saveInput(ask ? { ...me, ask } : me);
       savePartner(input);
       markFresh();
       navigate('/result?v=match');
@@ -95,7 +103,7 @@ export default function Start() {
     }
     if (!guestOk(input)) return;
     trackEvent('saju_submit', { time_known: input.timeKnown ? 'yes' : 'no' }); // 생년월일·성별은 보내지 않음
-    saveInput(input);
+    saveInput(ask ? { ...input, ask } : input);
     markFresh(); // 결과 화면에서 천둥도사 로딩을 한 번 보여 줌
     const t = peekTopic();
     // 이야기 맛보기에서 들어왔으면 그 이야기로 (2026-12-02 — Story.jsx)
@@ -121,6 +129,15 @@ export default function Start() {
             window.scrollTo(0, 0);
           }}
         />
+      </section>
+    );
+  }
+
+  if (pending) {
+    return (
+      <section className="start">
+        <h1 className="start-title">{topic ? (topic.id === 'overall' ? '평생 사주' : topic.label) : '내 사주 보기'}</h1>
+        <AskStep set={askSet} onDone={(ask) => { const p = pending; setPending(null); onSubmit(p, ask); }} />
       </section>
     );
   }

@@ -13,6 +13,7 @@ import { sessionOf } from '../lib/session.mjs';
 import { owned, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
 import { PAID_ITEMS } from '../../src/lib/products.js';
 import { STORIES_BY_ITEM, storyFacts } from '../../src/lib/storyScripts.js';
+import { askLines } from '../../src/lib/asks.js';
 
 const MODEL = process.env.SAJU_MODEL || 'claude-opus-5-5';
 // 연애·재회 풀이 책: 맛보기에서 흐리게 가린 계산값(잘 맞는 사람·달 목록 — 생년월일 아님)을 기록에 같이 둠 → 마이페이지 /my/book 에서 그대로
@@ -126,7 +127,14 @@ export default async (req, context) => {
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
   if (rateLimited(ip)) return json({ error: '요청이 많아요. 1분 뒤에 다시 시도해 주세요.', reason: 'rate_limited' }, 429);
 
-  const userText = partner
+  // 풀이 전 추가 질문의 답 (2026-12-03, src/lib/asks.js — 고르기만 한 값, 저장 안 함)
+  const asked = askLines(body?.input?.ask);
+  const askBlock = asked.length ? `[손님이 고른 지금 상황 — 일반론 대신 이 상황에 맞춰, 사주 근거와 함께 풀이에 반영]
+${asked.join("
+")}
+
+` : "";
+  const userText = askBlock + (partner
     ? `[나의 사주 원국 — 서버 계산 결과]
 ${chartSummary(chart)}
 
@@ -146,7 +154,7 @@ ${chartSummary(chart)}
 ${day ? `[보는 날 — 서버 계산 결과]
 ${dayLuckSummary(day)}${topic.id === 'tti' ? `\n같은 띠 출생 연도(나이별로 쓸 것, 이 순서대로): ${ttiYears(chart.animal, day.date).map((y) => `${String(y).slice(2)}년생`).join(', ')}` : ''}` :`기준 연도: ${topic.year === 'next' ? chart.nextSeun.year : chart.seun.year}년`}
 
-${topic.format || TOPIC_FORMAT}`;
+${topic.format || TOPIC_FORMAT}`);
 
   const client = new Anthropic({ apiKey, timeout: TIME_LIMIT_MS, maxRetries: 0 });
   const encoder = new TextEncoder();

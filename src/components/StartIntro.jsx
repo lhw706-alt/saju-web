@@ -50,7 +50,7 @@ export default function StartIntro({ intro, dosa, onStart }) {
         </div>
       )}
       <div className="intro-scroll">
-        <span className="intro-dosa" aria-hidden="true" dangerouslySetInnerHTML={{ __html: dosaFaceHtml(intro.dosa || 'cheondung') }} />
+        <span className="intro-dosa" aria-hidden="true" dangerouslySetInnerHTML={{ __html: dosaFaceHtml(dosa?.id || 'cheondung') }} />
         <span className="intro-rod" aria-hidden="true" />
         <div className="intro-paper">
           <p className="intro-kicker">{intro.kicker}</p>

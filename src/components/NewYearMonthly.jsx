@@ -14,7 +14,7 @@ import { clearFresh } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 
 const KEY = 'newyearMonth';
-const PARTS = ['newyear', 'nym1', 'nym2'];
+const PARTS = ['newyear', 'ny2', 'ny3', 'nym1', 'nym2']; // 2026-12-03: 9가지 항목(돌아보기·미리보기·재물·일학업·연애결혼·가족·귀인과 악연·월별·질문에 대한 답)
 const post = (url, body) =>
   fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
 
@@ -104,7 +104,7 @@ export default function NewYearMonthly({ input, member, openLogin }) {
           <div>
             <p className="nym-kicker">{won > 0 ? `${won.toLocaleString('ko-KR')}원` : '무료'}</p>
             <h2 id="nym-title">{NEXT_YEAR}년 신년운세</h2>
-            <p className="nym-desc">한 해의 큰 흐름과 계절마다 운, 그리고 1월부터 12월까지 달마다 바뀌는 기운이 내 사주와 어떻게 만나는지 천둥도사가 하나하나 짚어 드려요.</p>
+            <p className="nym-desc">{NEXT_YEAR - 1}년 돌아보기 · {NEXT_YEAR}년 미리보기 · 재물운 · 일·학업운 · 연애·결혼운 · 가족운 · 귀인과 악연 · 월별 운세 · 질문에 대한 답까지 한 번에 짚어 드려요.</p>
           </div>
           {state.owned ? (
             <button type="button" className="pay-cta nym-btn" onClick={load}>
@@ -131,8 +131,9 @@ export default function NewYearMonthly({ input, member, openLogin }) {
     <section className="nym is-open" aria-labelledby="nym-title" aria-live="polite">
       {loaderEl}
       <h2 id="nym-title" className="nym-title">{NEXT_YEAR}년 한 해의 흐름</h2>
-      {year?.text ? <Markdown text={year.text} /> : year?.status === 'loading' && <p className="hint">천둥도사가 한 해의 흐름을 읽고 있어요…</p>}
-      <h2 className="nym-title">{NEXT_YEAR}년 월별 상세</h2>
+      {year?.text ? <Markdown text={year.text} /> : year?.status === 'loading' && <p className="hint">청명 선생이 한 해의 흐름을 읽고 있어요…</p>}
+      {['ny2', 'ny3'].map((id) => (parts[id]?.text ? <Markdown key={id} text={parts[id].text} /> : parts[id]?.status === 'loading' ? <p key={id} className="hint">청명 선생이 쓰고 있어요…</p> : null))}
+      <h2 className="nym-title">{NEXT_YEAR}년 월별 운세</h2>
       <div className="nym-body">
         {months.map((m) => (
           <article key={m.title} className="nym-month">
@@ -140,7 +141,7 @@ export default function NewYearMonthly({ input, member, openLogin }) {
             <Markdown text={m.text} />
           </article>
         ))}
-        {loading && <p className="hint">천둥도사가 달마다 풀이를 쓰고 있어요…</p>}
+        {loading && <p className="hint">청명 선생이 달마다 풀이를 쓰고 있어요…</p>}
         {failed && (
           <div className="notice">
             <p>{failed.error || END_MESSAGES[failed.end] || END_MESSAGES.error}</p>

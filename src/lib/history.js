@@ -3,6 +3,7 @@
 // - 이 브라우저: localStorage 'saju:readings' (최근 12건)
 // - 로그인 회원: 서버 /api/history 에도 저장 → 다른 기기에서도 그대로, 마이페이지 '내역' 탭
 // 풀이 키에는 올해 연도를 넣음 (올해·신년 운세처럼 해마다 달라지는 풀이가 있어서)
+import { askSig } from './asks.js';
 const LOCAL_KEY = 'saju:readings';
 const MAX_LOCAL = 12;
 
@@ -10,7 +11,7 @@ const MAX_LOCAL = 12;
 export const personKey = (p) => [p.calendar, p.leap ? 1 : 0, p.year, p.month, p.day, p.timeKnown ? `${p.hour}:${p.minute || 0}` : '-', p.gender, p.city].join('|');
 // 주제 'life' = 평생 사주 리포트(네 부분), 'match@상대키' = 궁합, 그 밖엔 topics.js 의 주제 id
 export const matchTopic = (partner) => `match@${personKey(partner)}`;
-export const readingKey = (input, topic) => `${personKey(input)}#${topic}#${new Date().getFullYear()}${topic === 'month' ? `-${new Date().getMonth() + 1}` : ''}`; // 이달의 운세는 달마다 새로 (2026-12-02)
+export const readingKey = (input, topic) => `${personKey(input)}#${topic}${input?.ask ? `#${askSig(input.ask)}` : ''}#${new Date().getFullYear()}${topic === 'month' ? `-${new Date().getMonth() + 1}` : ''}`; // 이달의 운세는 달마다 새로 (2026-12-02)
 
 function loadAll() {
   try {

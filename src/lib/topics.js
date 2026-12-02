@@ -5,7 +5,14 @@ export const NEXT_YEAR = new Date().getFullYear() + 1;
 
 export const TOPICS = [
   { id: 'overall', label: '타고난 성향', desc: '일간과 오행 균형으로 본 기질과 강점', focus: '타고난 기질, 강점과 약점, 오행 균형이 성격에 주는 영향, 잘 맞는 생활 방식' },
-  { id: 'newyear', label: `${NEXT_YEAR} 신년운세`, desc: `${NEXT_YEAR}년 한 해의 흐름과 계절마다 운`, year: 'next', paid: 'newyearMonth', focus: `${NEXT_YEAR}년 세운과 그해의 대운이 원국과 어떻게 만나는지, 봄·여름·가을·겨울 계절별 흐름, 그해 힘을 쓰면 좋은 일과 조심할 일` },
+  { id: 'newyear', label: `${NEXT_YEAR} 신년운세`, desc: `${NEXT_YEAR}년 한 해의 흐름과 계절마다 운`, year: 'next', paid: 'newyearMonth', focus: `${NEXT_YEAR - 1}년을 돌아보고 ${NEXT_YEAR}년 세운과 그해의 대운이 원국과 어떻게 만나는지`, format: `아래 제목을 그대로, 이 순서대로 쓴다.
+## ${NEXT_YEAR - 1}년 돌아보기
+(${NEXT_YEAR - 1}년 세운이 원국과 만난 방식으로 올해 어떤 일이 많았을지·무엇을 배웠을지 4~5문장. '아마 이런 순간이 있었을 거예요'처럼 장면으로)
+## ${NEXT_YEAR}년 미리보기
+(${NEXT_YEAR}년 세운·대운이 원국과 만나는 방식으로 한 해의 큰 흐름, 봄·여름·가을·겨울 흐름, 힘을 쓸 일과 조심할 일 6~8문장)
+## 올해의 한 줄
+(1문장)
+전체 1,100~1,500자.` },
   { id: 'year', label: '올해 운세', desc: '올해 세운과 지금 대운의 흐름', focus: '올해 세운과 현재 대운이 원국과 어떻게 만나는지, 상반기·하반기 흐름, 올해 힘을 쓰면 좋은 일과 조심할 일' },
   { id: 'love', paid: 'love', label: '연애·관계', desc: '관계에서 드러나는 모습과 인연의 흐름', focus: '관계에서의 성향, 잘 맞는 사람의 기질, 관계에서 조심할 습관, 대운·세운으로 본 인연의 흐름' },
   { id: 'money', label: '재물', desc: '돈을 모으고 쓰는 방식', focus: '재성·식상 구조로 본 돈을 버는 방식과 쓰는 습관, 재물운이 강해지는 시기, 지출 관리에서 조심할 점' },
@@ -197,6 +204,8 @@ const monthFormat = (from, to) => `${NEXT_YEAR}년 ${from}월부터 ${to}월까�
 (그달의 월건이 원국과 만나는 흐름을 근거로 3~4문장: 일·돈·관계 가운데 그달에 힘을 쓰면 좋은 것과 조심할 것)
 그달마다 다르게, 겁주는 예언 없이. 전체 ${(to - from + 1) * 150}~${(to - from + 1) * 210}자.`;
 export const NEWYEAR_MONTH_PARTS = [
+  { id: 'ny2', label: `${NEXT_YEAR} 신년운세 · 재물·일·연애`, year: 'next', paid: 'newyearMonth', focus: `${NEXT_YEAR}년의 재물운, 일·학업운, 연애·결혼운`, format: `아래 제목을 그대로, 이 순서대로 쓴다. 각 제목 아래 4~6문장, 언제(몇 월·계절) 좋은지와 조심할 점을 함께. 투자 종목·매매 시점은 말하지 않는다.\n## 재물운\n## 일·학업운\n## 연애·결혼운\n전체 1,200~1,600자.` },
+  { id: 'ny3', label: `${NEXT_YEAR} 신년운세 · 가족·귀인·질문`, year: 'next', paid: 'newyearMonth', focus: `${NEXT_YEAR}년의 가족운, 도움을 주는 사람과 멀리할 관계, 손님이 고른 질문에 대한 답`, format: `아래 제목을 그대로, 이 순서대로 쓴다.\n## 가족운\n(4~5문장)\n## 귀인과 악연\n(${NEXT_YEAR}년에 도움이 되는 사람의 특징·만나기 쉬운 곳, 거리를 둘 관계의 특징 5~6문장. 특정 띠·성씨를 단정하지 말 것)\n## 질문에 대한 답\n(손님이 고른 지금 상황이 있으면 그 궁금한 것·이루고 싶은 것에 대해 ${NEXT_YEAR}년 흐름으로 직접 답한다. 없으면 '새해에 가장 많이 묻는 것 — 올해 무엇부터 시작하면 좋을까'에 답한다. 5~7문장, 해 볼 일 2가지를 '- '로)\n전체 1,100~1,500자.` },
   { id: 'nym1', label: `${NEXT_YEAR} 월별 상세 (1~6월)`, year: 'next', paid: 'newyearMonth', focus: `${NEXT_YEAR}년 1월~6월 달마다의 흐름`, format: monthFormat(1, 6) },
   { id: 'nym2', label: `${NEXT_YEAR} 월별 상세 (7~12월)`, year: 'next', paid: 'newyearMonth', focus: `${NEXT_YEAR}년 7월~12월 달마다의 흐름`, format: monthFormat(7, 12) },
 ];

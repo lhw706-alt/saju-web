@@ -15,6 +15,8 @@ import { trackEvent } from '../lib/analytics.js';
 import StoryReport from '../components/StoryReport.jsx';
 import DosaStage from '../components/DosaStage.jsx';
 import StepForm from '../components/StepForm.jsx';
+import AskStep from '../components/AskStep.jsx';
+import { ASKS } from '../lib/asks.js';
 import { saveInput, markFresh } from '../lib/storage.js';
 import { guestCanView, markGuestView } from '../lib/history.js';
 import { useOutletContext } from 'react-router-dom';
@@ -46,6 +48,7 @@ export default function Story() {
   const { auth, openLogin } = useOutletContext() || {};
   // 입력도 이 어두운 도사 화면 안에서 (2026-12-03 사용자 지시 — 흰 /start 화면으로 나가지 않음)
   const [asking, setAsking] = useState(false);
+  const [pending, setPending] = useState(null); // 생년월일까지 받고 추가 질문을 기다리는 입력 (2026-12-03)
   const st = STORIES_BY_ITEM[item] || INTRO_ONLY[item];
   const dosa = st && dosaById(st.dosa);
   const input = params.get('s') === '1' ? loadInput() : null;
@@ -119,6 +122,11 @@ export default function Story() {
       }
       markGuestView(input);
     }
+    if (ASKS[item]) return setPending(input); // 추가 질문 먼저
+    finishIn(input);
+  };
+  const finishIn = (input) => {
+    setPending(null);
     trackEvent('saju_submit', { time_known: input.timeKnown ? 'yes' : 'no', topic: item });
     saveInput(input);
     markFresh();
@@ -147,7 +155,11 @@ export default function Story() {
             {dosa.name} <span>{dosa.hanja}</span>
           </p>
           <div className="dtalk-form">
-            <StepForm preview askName onSubmit={submitIn} submitLabel={`${dosa.name}에게 보여 주기`} />
+            {pending ? (
+              <AskStep set={item} onDone={(ask) => finishIn(ask ? { ...pending, ask } : pending)} />
+            ) : (
+              <StepForm preview askName onSubmit={submitIn} submitLabel="다음" />
+            )}
           </div>
           <button type="button" className="dtalk-skip" onClick={() => setAsking(false)}>
             이야기로 돌아가기
