@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { LogoSymbol } from '../components/Logo.jsx';
 import { GROUPS, CONTENTS, SOON_MESSAGE } from '../lib/contents.js';
 import { dosaArtSvg } from '../brand/dosaArt.js';
-import { PRICE_WON, priceText } from '../lib/products.js';
+import { PRICE_WON } from '../lib/products.js';
 import { saveTopic } from '../lib/storage.js';
 import { TOPICS, NEXT_YEAR } from '../lib/topics.js';
 import { trackEvent } from '../lib/analytics.js';
@@ -100,7 +100,7 @@ export default function Classic() {
                     <button type="button" className={`content-card el-${c.el}${c.status === 'live' ? '' : ' is-soon'}`} onClick={() => openContent(c)}>
                       <span className="content-text">
                         <span className={`content-badge${c.status === 'live' ? (PRICE_WON[c.id] ? ' is-paid' : ' is-live') : ''}`}>
-                          {c.status !== 'live' ? '준비중' : PRICE_WON[c.id] ? priceText(PRICE_WON[c.id]) : '무료'}
+                          {c.status !== 'live' ? '준비중' : PRICE_WON[c.id] ? '유료' : '무료'}
                         </span>
                         <strong>{c.title}</strong>
                         <span>{c.desc}</span>

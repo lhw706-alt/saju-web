@@ -3395,3 +3395,61 @@ body:has(.classic) .app { max-width: 760px; }
 .dosa-page .hcur-list { border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
 .hb-bars { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)); }
 .hb-bars span { background: rgba(255, 255, 255, 0.45); }
+
+/* 2차 (2026-12-02 사용자 지시): 오늘의 일진·맛보기 무료는 'AI 티' 빼고 — 상자·검은 칸·알약·별가루·부채꼴 없이 위아래 얇은 줄 + 글자 계층 */
+.home::before { display: none; }
+.iljin { grid-template-columns: auto 1fr auto; gap: 16px; margin: 6px 0 16px; padding: 16px 2px; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none !important; transform: none !important; }
+.iljin-gz { display: block; padding: 0; border-radius: 0; background: none; box-shadow: none; writing-mode: vertical-rl; font-family: var(--serif); font-size: 24px; line-height: 1; letter-spacing: 0.08em; color: var(--text-strong); }
+.iljin-body { gap: 4px; }
+.iljin-date { font-size: 13px; }
+.iljin-title { font-size: 16px; }
+.iljin-go { padding: 0; border-radius: 0; background: none; color: var(--text); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+.hfree { display: grid; justify-items: start; gap: 6px; width: 100%; margin-top: 40px; padding: 18px 2px; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: inherit; text-align: left; cursor: pointer; overflow: visible; }
+.hfree-t { font-family: var(--sans); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong); }
+.hfree-s { color: var(--muted); font-size: 14px; line-height: 1.55; }
+.hfree-go { margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--text); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* 도사 묶음 한 영역: 풀이 하나(그림 + 도사 한마디 + 바로 가기) · 가로 배너 묶음(배너 한 장 + 목록) */
+.hcur.is-panel { padding: 14px; border-radius: 18px; background: var(--soft); }
+.hcur.is-wide { grid-template-columns: 1fr; gap: 6px; }
+.hcur.is-wide .hcur-list { padding: 0 2px; }
+.hcur.is-single { width: 100%; border: 0; color: inherit; text-align: left; cursor: pointer; align-items: center; -webkit-tap-highlight-color: transparent; }
+.hcur.is-single:hover .hcur-cover .art { transform: translateY(-3px) rotate(-0.6deg); }
+.hcur-one { display: grid; gap: 6px; min-width: 0; }
+.hcur-one strong { font-size: 17px; font-weight: 600; color: var(--text-strong); }
+.hcur-one-hook { font-size: 14px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
+.hcur-one-line { margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--ring); font-family: var(--serif); font-size: 15px; line-height: 1.6; color: var(--text-2); word-break: keep-all; }
+.hcur-one-go { margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--text); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* 도사 대화 화면 (DosaTalk) */
+html:has(.dtalk), body:has(.dtalk) { overflow: hidden; }
+.dtalk { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; align-items: center; background: #0d0c0b; color: #f3ede3; animation: dtalk-in 0.35s ease both; }
+.dtalk-art { position: absolute; top: 0; left: 50%; width: min(100%, var(--col)); height: 70%; transform: translateX(-50%); overflow: hidden; background: var(--ring-deep); }
+.dtalk-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; animation: dtalk-art 1.6s var(--ease-out) both; }
+.dtalk-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(13, 12, 11, 0.25), transparent 22%, transparent 45%, #0d0c0b 96%); }
+.dtalk-close { position: absolute; z-index: 2; top: calc(10px + env(safe-area-inset-top)); right: max(10px, calc(50% - var(--col) / 2 + 10px)); display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.35); color: #fff; cursor: pointer; }
+.dtalk-box { position: relative; z-index: 1; width: min(100%, var(--col)); margin-top: auto; padding: 0 18px calc(24px + env(safe-area-inset-bottom)); max-height: 72%; overflow-y: auto; overscroll-behavior: contain; }
+.dtalk-name { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px 2px; font-size: 15px; font-weight: 600; color: #fff; }
+.dtalk-name span { padding: 3px 5px; border-radius: 3px; background: var(--seal); color: #fff; font-family: var(--serif); font-size: 12px; font-weight: 400; line-height: 1.1; }
+.dtalk-line { position: relative; display: block; width: 100%; min-height: 128px; padding: 18px 18px 26px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; background: rgba(13, 12, 11, 0.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #f3ede3; font-family: var(--serif); font-size: 19px; line-height: 1.7; text-align: left; word-break: keep-all; cursor: pointer; }
+.dtalk-line:disabled { cursor: default; opacity: 1; }
+.dtalk-rest { visibility: hidden; }
+.dtalk-next { position: absolute; right: 16px; bottom: 8px; font-family: var(--sans); font-size: 14px; color: rgba(255, 255, 255, 0.6); animation: dtalk-bob 1s ease-in-out infinite; }
+.dtalk-skip { position: absolute; top: 0; right: 20px; padding: 2px 0; border: 0; background: none; color: rgba(255, 255, 255, 0.6); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dtalk-asks ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.dtalk-asks li { animation: dtalk-up 0.4s var(--ease-out) both; }
+.dtalk-asks li:nth-child(2) { animation-delay: 0.08s; } .dtalk-asks li:nth-child(3) { animation-delay: 0.16s; } .dtalk-asks li:nth-child(4) { animation-delay: 0.24s; } .dtalk-asks li:nth-child(5) { animation-delay: 0.32s; }
+.dtalk-asks li button { display: grid; gap: 3px; width: 100%; padding: 13px 4px; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); background: none; color: #fff; font-size: 16px; font-weight: 500; line-height: 1.45; text-align: left; word-break: keep-all; cursor: pointer; }
+.dtalk-asks li button:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.dtalk-asks li button small { font-size: 13px; font-weight: 400; color: rgba(255, 255, 255, 0.55); }
+.dtalk-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.dtalk-foot button { padding: 4px 2px; border: 0; background: none; color: rgba(255, 255, 255, 0.7); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@keyframes dtalk-in { from { opacity: 0; } }
+@keyframes dtalk-art { from { transform: scale(1.08); opacity: 0.4; } }
+@keyframes dtalk-up { from { opacity: 0; transform: translateY(10px); } }
+@keyframes dtalk-bob { 50% { transform: translateY(3px); } }
+.dring-a { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .dtalk, .dtalk-art img, .dtalk-asks li, .dtalk-next { animation: none; } }
+.dtalk-art { height: 66%; }
+.dtalk-art img { object-position: 50% 10%; }

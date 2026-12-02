@@ -5,7 +5,6 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { GROUPS, CONTENTS, SOON_MESSAGE } from '../lib/contents.js';
-import { PRICE_WON, priceText } from '../lib/products.js';
 import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import MenuIcon from './MenuIcon.jsx';
@@ -52,7 +51,6 @@ export default function AllMenu({ onClose, notify }) {
                     <button type="button" onClick={() => open(c)}>
                       <MenuIcon id={c.id} size={18} className="am-ic" />
                       <b>{c.title}</b>
-                      {PRICE_WON[c.id] && <span className="menu-price">{priceText(PRICE_WON[c.id])}</span>}
                     </button>
                   </li>
                 ))}

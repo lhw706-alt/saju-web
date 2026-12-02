@@ -7,7 +7,6 @@ import { ELEMENTS, ELEMENT_KO } from '../lib/saju.js';
 import { streamReading, END_MESSAGES } from '../lib/stream.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import { saveTopic } from '../lib/storage.js';
-import { PRICE_WON, priceText } from '../lib/products.js';
 import { NEXT_YEAR } from '../lib/topics.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
@@ -161,14 +160,14 @@ export default function FreeReport({ chart, input, member, image }) {
             <b>평생 사주 리포트</b>
             <small>성향·재물·직업·연애·건강과 10년마다 바뀌는 대운까지</small>
           </span>
-          <span className="free-price">{priceText(PRICE_WON.life)}</span>
+          <span className="free-price" aria-hidden="true">›</span>
         </button>
         <button type="button" className="free-next-row" onClick={() => go('newyear')}>
           <span>
             <b>{NEXT_YEAR} 신년운세</b>
             <small>한 해의 흐름과 1~12월 달마다의 운</small>
           </span>
-          <span className="free-price">{priceText(PRICE_WON.newyear)}</span>
+          <span className="free-price" aria-hidden="true">›</span>
         </button>
       </section>
     </article>

@@ -2,7 +2,6 @@
 // 그림 자리: 도사 그림이 아직 없어서(사용자 지시: 시안 대신 빈 자리) 도사 색 그라데이션 + 큰 한자 무늬 + 포스터 제목('○○의 / 제목')으로 채움.
 // 그림이 생기면 dosas.js 의 art: true → public/dosa/<id>@540.webp 를 같은 자리에 깔고 제목만 위에 얹음.
 import { dosaById, dosaOfItem, portraitSrc, productArtSrc } from '../lib/dosas.js';
-import { PRICE_WON, priceText } from '../lib/products.js';
 
 // 도사가 없는 콘텐츠(부적·번호 등)는 오행 색으로
 const EL_TONE = {
@@ -97,7 +96,7 @@ export function ItemRows({ dosa, list, onOpen }) {
                 <strong>{c.title}</strong>
                 <span>{soon ? '준비중이에요' : c.hook || c.desc}</span>
               </span>
-              {PRICE_WON[c.id] ? <em className="hcur-price">{priceText(PRICE_WON[c.id])}</em> : <span className="hcur-go" aria-hidden="true">›</span>}
+              <span className="hcur-go" aria-hidden="true">›</span>
             </button>
           </li>
         );
