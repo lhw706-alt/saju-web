@@ -255,7 +255,7 @@ export default function Home() {
         <>
           {/* 2026-12-02 사용자 지시: 맨 위는 큰 도사 그림 배너, 그 아래부터 고민별 섹션 */}
           <Banner onOpen={openContent} />
-          <TodayIljin onOpen={() => openContent(contentById('today'), 'iljin')} />
+          {/* 오늘의 일진 띠(TodayIljin)는 2026-12-03 사용자 지시로 메인에서 뺌 — 함수는 남겨 둠 */}
           <RecentStories />
 
           {HOME_SECTIONS.map((s, i) => {

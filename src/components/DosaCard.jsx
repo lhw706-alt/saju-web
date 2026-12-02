@@ -36,7 +36,7 @@ export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
         <img className="art-plate" src={plate} alt="" loading="lazy" decoding="async" />
       </span>
     ) : (
-      <span className={`art is-${size} has-img`} style={style} aria-hidden="true">
+      <span className={`art is-${size} has-img`} style={size === 'hero' ? { ...style, '--hero': `url(${portraitSrc(dosa, 'hero')})` } : style} aria-hidden="true">
         <img src={size === 'hero' ? portraitSrc(dosa, 'hero') : card} alt="" loading={size === 'hero' ? 'eager' : 'lazy'} decoding="async" />
       </span>
     );

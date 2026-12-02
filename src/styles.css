@@ -3770,3 +3770,11 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .hrecent a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 4px; border: 1px solid var(--line-soft); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; white-space: nowrap; text-decoration: none; }
 .hrecent a .dosa-ph { flex: none; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; }
 .hrecent a .dosa-ph img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 큰 배너 그림 잘림 수정 (2026-12-03 사용자 지시): 도사마다 그림 비율이 0.95~1.37 로 달라 칸에 맞춰 자르면 머리·띠가 잘림
+   → 그림 전체를 보여 주고(contain) 남는 자리는 같은 그림을 흐리게 깔아 채움, 확대 연출은 뒤 배경에만 */
+.art.is-hero.has-img { aspect-ratio: 1.1 / 1; }
+.art.is-hero.has-img::before { content: ''; position: absolute; inset: -24px; z-index: 0; background: var(--hero) center / cover no-repeat; filter: blur(22px) brightness(0.72) saturate(1.1); transition: transform 6s var(--ease-out); }
+.art.is-hero.has-img img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
+.hb-slide .art.is-hero img, .hb-slide.is-on .art.is-hero img { transform: none; }
+.hb-slide.is-on .art.is-hero::before { transform: scale(1.08); }

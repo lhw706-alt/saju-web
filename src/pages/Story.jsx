@@ -169,7 +169,6 @@ export default function Story() {
             <button type="button" className="dstory-cta" onClick={begin}>
               {st.startCta || st.cta}
             </button>
-            <p className="dstory-note">이야기 맛보기는 무료예요. 생년월일은 이 기기에만 잠깐 두고 저장하지 않아요.</p>
           </div>
         )}
         {!done && !(beat.ask && !reply) && (

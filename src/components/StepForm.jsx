@@ -156,7 +156,6 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
           <h2 className="step-q">어떻게 불러 드릴까요?</h2>
           <p className="step-name-sub">도사가 풀이 글에서 이 이름으로 불러 드려요.</p>
           <input className="step-name-in" type="text" value={f.name || ''} maxLength={10} autoComplete="given-name" autoFocus placeholder="김서연" aria-label="이름" onChange={(e) => setF((p) => ({ ...p, name: e.target.value }))} />
-          <p className="step-name-note">이름은 이 브라우저에만 두고 서버로 보내지 않아요.</p>
           {error && <p className="error" role="alert">{error}</p>}
         </div>
       ) : (
