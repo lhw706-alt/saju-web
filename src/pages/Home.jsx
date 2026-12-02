@@ -295,7 +295,7 @@ export default function Home() {
         return acc;
       }, []);
   const showFun = false; // '잠깐 쉬어 가는 놀이'·준비 중 줄은 2026-12-03 사용자 지시로 잠시 숨김 (다시 보이려면 all || tab === 'fun')
-  const soon = CONTENTS.filter((c) => c.status !== 'live');
+  const soon = CONTENTS.filter((c) => c.status !== 'live' && c.status !== 'off');
 
   return (
     <div className="home">

@@ -59,7 +59,7 @@ export default function AllMenu({ onClose, notify }) {
           );
         })}
         <p className="am-soon">
-          준비 중 — {CONTENTS.filter((c) => c.status !== 'live').map((c) => c.title).join(' · ')}
+          준비 중 — {CONTENTS.filter((c) => c.status !== 'live' && c.status !== 'off').map((c) => c.title).join(' · ')}
         </p>
       </div>
     </div>,

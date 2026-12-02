@@ -23,6 +23,7 @@ import Iljoo from './pages/Iljoo.jsx';
 import NameMatch from './pages/NameMatch.jsx';
 import Wish from './pages/Wish.jsx';
 import Byeolmaru from './pages/Byeolmaru.jsx';
+const BYEOLMARU_ON = false; // 별마루 임시 비활성화 (2026-12-03 사용자 지시)
 import Talisman from './pages/Talisman.jsx';
 import Tarot from './pages/Tarot.jsx';
 import DosaPage from './pages/DosaPage.jsx';
@@ -57,7 +58,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/iljoo" element={<Iljoo />} />
           <Route path="/name-match" element={<NameMatch />} />
           <Route path="/wish" element={<Wish />} />
-          <Route path="/byeolmaru" element={<Byeolmaru />} />
+          {/* 별마루 임시 비활성화 (2026-12-03 사용자 지시) — 다시 열려면 element 를 <Byeolmaru /> 로, contents.js status live */}
+          <Route path="/byeolmaru" element={BYEOLMARU_ON ? <Byeolmaru /> : <Navigate to="/" replace />} />
           <Route path="/talisman" element={<Talisman />} />
           <Route path="/tarot" element={<Tarot />} />
           <Route path="/dosa/:id" element={<DosaPage />} />

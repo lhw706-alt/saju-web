@@ -251,35 +251,39 @@ export default function Layout() {
         <Outlet context={{ auth, openLogin: (reason) => askLogin(typeof reason === 'string' ? reason : ''), notify: showNotice, openContact, inquiryVer, logout, withdraw, setNick: (nick) => setAuth((a) => ({ ...a, user: a.user ? { ...a.user, nick } : a.user })) }} />
       </main>
 
+      {/* 푸터 (2026-12-03 사용자 지시: 하단 탭과 같은 결로 더 아름답게, 약관 개정 공지 줄 뺌) — 로고·한 줄 소개 → 링크 알약 → 사업자 정보 두 칸 표 → © */}
       <footer className="footer">
-        {/* 약관 개정 공지 (2026-12-02 시행 — 사용자 지시로 바로 배포, 2주 동안 보임) */}
-        {Date.now() < Date.parse('2026-12-16T00:00:00+09:00') && (
-          <p className="footer-notice">
-            <Link to="/terms#refund">2026년 12월 2일부터 충전식 복채(금전) 대신 풀이마다 바로 결제해요 — 이용약관 개정 보기</Link>
-          </p>
-        )}
-        <p className="footer-links">
-          <span className="footer-menu">
-            <button type="button" className="footer-contact" aria-haspopup="dialog" onClick={openContact}>
-              문의하기
-            </button>
-            <Link to="/dict">사주 용어 사전</Link>
-            <Link to="/terms">이용약관</Link>
-            <Link to="/privacy">개인정보 처리방침</Link>
-          </span>
-          <span>© {new Date().getFullYear()} {SITE.name}</span>
-        </p>
+        <div className="footer-brand">
+          <Logo />
+          <p className="footer-tag">하늘이 새긴 여덟 글자를 읽어요</p>
+        </div>
+        <nav className="footer-nav" aria-label="사이트 안내">
+          <button type="button" className="footer-contact" aria-haspopup="dialog" onClick={openContact}>
+            문의하기
+          </button>
+          <Link to="/dict">사주 용어 사전</Link>
+          <Link to="/terms">이용약관</Link>
+          <Link to="/privacy" className="is-strong">개인정보 처리방침</Link>
+        </nav>
         {/* 사업자 정보 (2026-11-14) — src/site.js SITE.business */}
-        <p className="footer-biz">
-          <span>운영 {SITE.business.name}</span>
-          <span>대표 {SITE.business.ceo}</span>
-          <span>사업자등록번호 {SITE.business.regNo}</span>
-          <span>통신판매업 신고 {SITE.business.mailOrderNo}</span>
-          <span>주소 {SITE.business.address}</span>
-          <span>전화 {SITE.business.phone}</span>
-          <span>이메일 {SITE.business.email}</span>
-          <span>호스팅 제공자 {SITE.business.hosting}</span>
-        </p>
+        <dl className="footer-biz">
+          {[
+            ['운영', SITE.business.name],
+            ['대표', SITE.business.ceo],
+            ['사업자등록번호', SITE.business.regNo],
+            ['통신판매업 신고', SITE.business.mailOrderNo],
+            ['주소', SITE.business.address],
+            ['전화', SITE.business.phone],
+            ['이메일', SITE.business.email],
+            ['호스팅 제공자', SITE.business.hosting],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="footer-copy">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
       </footer>
       <ConfirmHost />
       <BottomNav member={auth.ready ? !!auth.user : null} onLogin={() => askLogin('')} onMore={() => setAllMenu(true)} />

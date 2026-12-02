@@ -46,7 +46,7 @@ export const CONTENTS = [
   { id: 'iljoo', group: 'saju', title: '일주 캐릭터', desc: '태어난 날로 보는 60가지 나의 천동이', glyph: '日', el: 'fire', status: 'live', path: '/iljoo', hook: '내가 태어난 날은 어떤 모습일까' }, // 2026-11-19 리텐션 ①
   { id: 'namematch', group: 'saju', title: '이름 궁합', desc: '이름 두 개로 알아보는 우리 사이의 케미', glyph: '緣', el: 'wood', status: 'live', path: '/name-match', hook: '이름으로 보는 우리 사이' },
 
-  { id: 'byeolmaru', group: 'luck', title: '별마루', desc: '밤하늘 마당을 걸으며 별을 헤아리고 쉬어 가기', glyph: '星', el: 'water', status: 'live', path: '/byeolmaru', feature: true, hook: '밤하늘 마당에서 쉬어 가기' },
+  { id: 'byeolmaru', group: 'luck', title: '별마루', desc: '밤하늘 마당을 걸으며 별을 헤아리고 쉬어 가기', glyph: '星', el: 'water', status: 'off', path: '/byeolmaru', feature: true, hook: '밤하늘 마당에서 쉬어 가기' },
   { id: 'number', group: 'luck', title: '행운의 번호', desc: '천둥도사가 하루 한 번 뽑아 주는 6개의 숫자', glyph: '數', el: 'water', status: 'live', path: '/lucky', hook: '오늘의 숫자 여섯 개' },
   { id: 'blessing', group: 'luck', title: '천생복덕운', desc: '타고난 복을 활용하는 방법', glyph: '福', el: 'earth', status: 'soon' },
   { id: 'moving', group: 'luck', title: '이사택일', desc: '한눈에 보는 이사하기 좋은 날', glyph: '移', el: 'wood', status: 'soon' },
@@ -137,7 +137,7 @@ export const STORIES = [
   { item: 'life', text: '남들 말 말고 내 기준이 궁금한 사람' },
 ];
 export const FIRST_ITEMS = ['free', 'today', 'month', 'life', 'newyear', 'match']; // 뭘 볼지 모르겠다면
-export const FUN_ITEMS = ['charm', 'number', 'wish', 'byeolmaru', 'diary', 'grow']; // 행운 — 잠깐 쉬어 가는 놀이 (anchor luck)
+export const FUN_ITEMS = ['charm', 'number', 'wish', 'diary', 'grow']; // 행운 — 잠깐 쉬어 가는 놀이 (anchor luck)
 // 맨 위 큰 배너 (넘기기)
 export const BANNERS = [ // 도사마다 한 장 (2026-12-03: 아래 캡션에 도사 한마디 say)
   { item: 'life', kicker: '천둥도사의', title: '평생 사주', say: '하늘이 새긴 여덟 글자, 내가 읽어 주마' },
