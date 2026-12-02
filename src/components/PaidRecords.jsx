@@ -47,6 +47,11 @@ function Body({ r }) {
   const cur = secs[Math.min(tab, secs.length - 1)];
   return (
     <div className="rec-body">
+      {(r.kind === 'love' || r.kind === 'reunion') && (
+        <Link to={`/my/book/${r.id}`} className="rec-book">
+          책으로 보기 · PDF 저장 ›
+        </Link>
+      )}
       <div className="rec-tabs" role="tablist" aria-label="풀이 항목">
         {secs.map((s, i) => (
           <button key={`${s.title}-${i}`} type="button" role="tab" aria-selected={i === tab} className={i === tab ? 'on' : ''} onClick={() => setTab(i)}>

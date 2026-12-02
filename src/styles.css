@@ -3620,3 +3620,12 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .sbook-ch { margin: 0 0 28px; }
 .sbook-ch .loading { padding: 18px 0; }
 @media print { .sbook-ch { break-before: page; } }
+
+/* 풀이 책 다시 보기 /my/book/:id (2026-12-02) */
+.mybook { padding-top: 12px; }
+.mybook-back { display: inline-block; margin: 0 0 6px; font-size: 14px; color: var(--muted); text-decoration: none; }
+.mybook-empty { display: grid; justify-items: center; gap: 12px; padding: 64px 8px; text-align: center; }
+.mybook-empty h1 { margin: 0; font-size: 21px; font-weight: 600; }
+.mybook-empty p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-2); word-break: keep-all; }
+.sbook-actions .btn-ghost { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.rec-book { display: inline-block; margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--text-strong); text-decoration: underline; text-underline-offset: 3px; }

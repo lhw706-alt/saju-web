@@ -12,8 +12,17 @@ import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { owned, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
 import { PAID_ITEMS } from '../../src/lib/products.js';
+import { STORIES_BY_ITEM, storyFacts } from '../../src/lib/storyScripts.js';
 
 const MODEL = process.env.SAJU_MODEL || 'claude-opus-5-5';
+// 연애·재회 풀이 책: 맛보기에서 흐리게 가린 계산값(잘 맞는 사람·달 목록 — 생년월일 아님)을 기록에 같이 둠 → 마이페이지 /my/book 에서 그대로
+const bookLocked = (item, chart) => {
+  try {
+    return STORIES_BY_ITEM[item].report(storyFacts(chart)).locked.map(({ label, value, note }) => ({ label, value, ...(note ? { note } : {}) }));
+  } catch {
+    return undefined;
+  }
+};
 const TIME_LIMIT_MS = 55_000;
 
 const SYSTEM = `당신은 한국어로 사주명리를 풀어 주는 해설가입니다. 사용자의 사주 원국은 서버가 만세력으로 이미 계산해 두었고, 당신은 그 계산 결과만 보고 해석합니다. 간지를 다시 계산하거나 바꾸지 마세요.
@@ -169,6 +178,7 @@ ${topic.format || TOPIC_FORMAT}`;
             who: paidRec.who,
             ...(paidRec.kind === 'newyear' ? { year: chart.nextSeun.year } : {}),
             at: prev.at || new Date().toISOString(),
+            ...(STORIES_BY_ITEM[topic.paid]?.report && !prev.locked ? { locked: bookLocked(topic.paid, chart) } : prev.locked ? { locked: prev.locked } : {}),
             parts: { ...(prev.parts || {}), [topic.id]: full },
           }).catch(() => {});
         }

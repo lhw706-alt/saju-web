@@ -7,6 +7,7 @@ import Classic from './pages/Classic.jsx';
 import Result from './pages/Result.jsx';
 import Start from './pages/Start.jsx';
 import Story from './pages/Story.jsx';
+import MyBook from './pages/MyBook.jsx';
 import CharmBook from './pages/CharmBook.jsx';
 import MatchInvite from './pages/MatchInvite.jsx';
 import Admin from './pages/Admin.jsx';
@@ -63,6 +64,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           {/* 2026-12-02 충전 화면을 없앰 → 결제 내역으로 */}
           <Route path="/wallet" element={<Navigate to="/my/payments" replace />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/my/book/:id" element={<MyBook />} /> {/* 풀이 책 다시 보기·PDF·카톡 (2026-12-02) */}
           <Route path="/my/:tab?" element={<My />} />
           <Route path="/reset" element={<Reset />} />
           <Route path="*" element={<NotFound />} />

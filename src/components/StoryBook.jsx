@@ -8,7 +8,45 @@ import { BOOK_PART_IDS } from '../lib/topics.js';
 import { ELEMENT_KO } from '../lib/saju.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import Markdown from './Markdown.jsx';
+import { Link, useLocation } from 'react-router-dom';
 import { trackEvent } from '../lib/analytics.js';
+import { sendKakao } from '../lib/share.js';
+import { showAlert } from './ConfirmHost.jsx';
+
+// 책 아래 버튼: PDF 저장 · 카카오톡으로 보내기(내게 보내기 등 — 링크는 마이페이지 책) · 마이페이지에서 보기
+export function BookActions({ item, link }) {
+  const loc = useLocation();
+  const st = STORIES_BY_ITEM[item];
+  const onMy = loc.pathname.startsWith('/my/book');
+  const save = () => {
+    trackEvent('book_pdf', { item });
+    window.print();
+  };
+  const kakao = async () => {
+    trackEvent('book_kakao', { item });
+    try {
+      await sendKakao({ title: `${st.book.title}이 나왔어요`, description: '사주천문 마이페이지에서 언제든 다시 보고 PDF로 저장할 수 있어요.', path: link, button: '풀이 책 보기' });
+    } catch {
+      showAlert({ title: '카카오톡 보내기는 준비 중이에요', message: '마이페이지 › 풀이 기록에서 언제든 다시 볼 수 있어요.' });
+    }
+  };
+  return (
+    <div className="sbook-actions no-print">
+      <button type="button" className="btn-primary" onClick={save}>
+        PDF 책으로 저장하기
+      </button>
+      <button type="button" className="btn-ghost" onClick={kakao}>
+        카카오톡으로 보내기
+      </button>
+      {!onMy && (
+        <Link to={link} className="btn-ghost">
+          마이페이지에서 보기
+        </Link>
+      )}
+      <p>{onMy ? '' : '네 장이 모두 나온 뒤에 저장해 주세요. '}저장 창이 뜨면 ‘PDF로 저장’을 고르면 돼요. 휴대폰은 공유 → 인쇄에서 PDF로 저장할 수 있어요. 카카오톡에서 ‘나와의 채팅’으로 보내 두면 링크를 눌러 언제든 다시 열 수 있어요(로그인 필요). 이 책은 마이페이지 › 풀이 기록에 계속 남아요.</p>
+    </div>
+  );
+}
 
 const END_RE = /\n*\[\[END:(\w+)\]\]\s*$/;
 
@@ -87,10 +125,6 @@ export default function StoryBook({ item, chart, member }) {
   const dm = chart.dayMaster;
   const locked = st.report ? st.report(storyFacts(chart)).locked : []; // 맛보기에서 흐리게 가려 둔 계산값 — 책에선 그대로
   const today = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
-  const save = () => {
-    trackEvent('book_pdf', { item });
-    window.print();
-  };
   return (
     <article className="sbook">
       <header className="sbook-cover">
@@ -128,12 +162,7 @@ export default function StoryBook({ item, chart, member }) {
       {(BOOK_PART_IDS[item] || []).map((id, i) => (
         <Chapter key={id} id={id} n={i + 1} input={inp} member={member} />
       ))}
-      <div className="sbook-actions no-print">
-        <button type="button" className="btn-primary" onClick={save}>
-          PDF 책으로 저장하기
-        </button>
-        <p>네 장이 모두 나온 뒤에 저장해 주세요. 저장 창이 뜨면 ‘PDF로 저장’을 고르면 돼요. 휴대폰은 공유 → 인쇄에서 PDF로 저장할 수 있어요. 이 풀이는 마이페이지 ‘풀이 기록’에도 남아요.</p>
-      </div>
+      <BookActions item={item} link={`/my/book/${item}`} />
     </article>
   );
 }
