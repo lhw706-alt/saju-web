@@ -3523,3 +3523,12 @@ html:has(.dtalk), body:has(.dtalk) { overflow: hidden; }
   .sbook h2, .sbook h3 { break-after: avoid; }
   .sbook p, .sbook li { orphans: 3; widows: 3; }
 }
+
+/* 대화·이야기 화면: 그림은 위쪽 둥근 카드, 대사는 바로 아래 (2026-12-02 사용자 지시 — 큰 화면에서 대사가 맨 아래로 떨어져 빈 칸이 생겼음) */
+.dtalk { justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; padding-top: calc(12px + env(safe-area-inset-top)); }
+.dtalk-art { position: relative; top: auto; left: auto; flex: none; width: min(calc(100% - 24px), calc(var(--col) - 24px)); height: auto; aspect-ratio: 3 / 4; max-height: 56vh; margin: 0 auto; transform: none; border-radius: 22px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 18px 40px -18px rgba(0, 0, 0, 0.8); isolation: isolate; }
+.dtalk-art::after { background: linear-gradient(to bottom, rgba(13, 12, 11, 0.3), transparent 18%, transparent 78%, rgba(13, 12, 11, 0.45)); border-radius: inherit; }
+.dtalk-box { margin-top: 16px; max-height: none; overflow: visible; }
+.dtalk-close { top: calc(20px + env(safe-area-inset-top)); right: max(20px, calc(50% - var(--col) / 2 + 20px)); }
+.dstory-dots { top: calc(24px + env(safe-area-inset-top)); left: max(26px, calc(50% - var(--col) / 2 + 26px)); right: max(72px, calc(50% - var(--col) / 2 + 72px)); }
+.dstage-petals { border-radius: inherit; }
