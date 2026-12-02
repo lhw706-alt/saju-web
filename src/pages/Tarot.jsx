@@ -1,9 +1,10 @@
 // 타로 (/tarot, 2026-11-14 사용자 요청) — 3D 천동이 앞 탁자 위 카드 → 무엇이 궁금한지·몇 장 볼지 고르기 → 섞기 → 엎어 둔 22장 중 직접 고르기
-// → 한 장씩 뒤집기 → 천둥도사의 풀이(스트리밍, /api/tarot). 카드 그림은 src/lib/tarot.js 창작 디자인. 질문은 저장하지 않음.
+// → 한 장씩 뒤집기(카드 이름·핵심어까지는 무료 맛보기) → 단건결제(한 장 2,000원·세 장 4,000원, 2026-12-02 hanji-renewal) → 천둥도사의 풀이(스트리밍, /api/tarot).
+// 결제창으로 떠날 때 뽑은 카드를 이 탭(sessionStorage saju:tarot-draft)에 두고, 돌아오면(/tarot?pay=success&o=주문번호) 그대로 이어서 풀이. 카드 그림은 src/lib/tarot.js 창작 디자인. 질문은 저장하지 않음.
 // 디자인: 반짝임·유리·이모지 없이 종이 카드와 얇은 선, 글자 계층(사용자 지시 'AI 티 없이').
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
-import { PRICES, fmtCredits } from '../lib/wallet.js';
+import { useOutletContext } from 'react-router-dom';
+import { PRODUCTS, fmtWon } from '../lib/products.js';
 import { TAROT, TAROT_TOPICS, TAROT_SPREADS, TAROT_Q_MAX, tarotById, tarotFaceSvg, TAROT_BACK } from '../lib/tarot.js';
 import { wishProblem } from '../lib/wish.js';
 import { streamTarot, END_MESSAGES } from '../lib/stream.js';
@@ -11,9 +12,7 @@ import { dosaArtSvg } from '../brand/dosaArt.js';
 import Markdown from '../components/Markdown.jsx';
 import ResultShare from '../components/ShareRow.jsx';
 import { trackEvent } from '../lib/analytics.js';
-import { announceBalance, PriceTag } from '../components/BokchaLink.jsx';
-import { askConfirm, showAlert } from '../components/ConfirmHost.jsx';
-import RefundNote from '../components/RefundNote.jsx';
+import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 
 const Mascot3D = lazy(() => import('../components/Mascot3D.jsx'));
 const shuffle = (arr) => {
@@ -37,8 +36,8 @@ const sectionsOf = (text) => {
 
 export default function Tarot() {
   const { auth, openLogin, notify } = useOutletContext();
-  const navigate = useNavigate();
-  const [paid, setPaid] = useState(false); // 이번 판에 복채를 쓰기로 했는지
+  const [ticket, setTicket] = useState(''); // 이번 판에 쓸 결제 주문번호(1회권)
+  const [tickets, setTickets] = useState([]); // 아직 안 쓴 이용권 [{orderId, item}]
   const [phase, setPhase] = useState('setup'); // setup | shuffle | pick | reveal
   const [topic, setTopic] = useState('today');
   const [count, setCount] = useState(1);
@@ -55,30 +54,46 @@ export default function Tarot() {
   const spread = TAROT_SPREADS[count];
   const picks = useMemo(() => chosen.map((k) => ({ ...deck[k], card: tarotById(deck[k].id) })), [chosen, deck]);
 
-  // 복채 (2026-11-15 사용자 지시: 처음부터 유료) — 한 장 10금전 · 세 장 20금전
-  const cost = count === 3 ? PRICES.tarot3.credits : PRICES.tarot1.credits;
-  const begin = async () => {
+  // 단건결제 (2026-12-02 hanji-renewal) — 섞기·고르기·카드 이름은 무료, 풀이는 결제한 1회권으로
+  const itemId = count === 3 ? 'tarot3' : 'tarot1';
+  const won = PRODUCTS[itemId].won;
+  const DRAFT = 'saju:tarot-draft';
+  useEffect(() => {
+    if (auth?.user) fetch('/api/pay/orders', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setTickets(d.tickets || [])).catch(() => {});
+  }, [auth?.user]);
+  const saveDraft = () => {
+    try {
+      sessionStorage.setItem(DRAFT, JSON.stringify({ topic, count, question, deck, chosen }));
+    } catch {}
+  };
+  // 결제창에서 돌아옴 → 뽑아 둔 카드로 바로 풀이
+  usePayReturn(({ ok, orderId }) => {
+    let d = null;
+    try {
+      d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null');
+    } catch {}
+    if (!d?.deck?.length || !d.chosen?.length) return;
+    setTopic(d.topic);
+    setCount(d.count);
+    setQuestion(d.question || '');
+    setDeck(d.deck);
+    setChosen(d.chosen);
+    setShown(d.chosen.length);
+    setPhase('reveal');
+    if (ok && orderId) {
+      sessionStorage.removeItem(DRAFT);
+      setTicket(orderId);
+      readWith(orderId, d);
+    }
+  });
+  const begin = () => {
     const q = question.trim();
     if (q && wishProblem(q) && q.length >= 2) return setQErr(wishProblem(q));
-    let usePay = false;
-    if (cost) {
-      if (!auth?.user) return openLogin('타로는 복채로 볼 수 있어요. 로그인해 주세요.');
-      const w = await fetch('/api/wallet', { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
-      const bal = w?.balance ?? 0;
-      if (bal < cost) {
-        trackEvent('tarot_need_credit', { cost });
-        if (await askConfirm({ title: '복채가 조금 모자라요', message: `${count === 3 ? '세 장 펼침' : '한 장'}에는 ${fmtCredits(cost)}이 필요해요. 지금 ${fmtCredits(bal)} 있어요.`, ok: '충전하러 가기', cancel: '다음에' })) navigate('/wallet');
-        return;
-      }
-      if (!(await askConfirm({ title: `${count === 3 ? '타로 세 장' : '타로 한 장'}을 펼칠까요?`, message: `${fmtCredits(cost)}을 쓰고 카드를 섞어요. 지금 ${fmtCredits(bal)} 있어요.`, ok: `${fmtCredits(cost)}으로 섞기`, cancel: '취소' }))) return;
-      usePay = true;
-      announceBalance(bal - cost); // GNB 숫자 (풀이를 못 만들면 서버가 돌려주고, 다음에 지갑을 열 때 맞춰짐)
-    }
-    setPaid(usePay);
-    start(usePay);
+    start();
   };
-  const start = (usePay) => {
-    trackEvent('tarot_start', { topic, count, paid: usePay ? 'yes' : 'no' });
+  const start = () => {
+    trackEvent('tarot_start', { topic, count });
+    setTicket('');
     setDeck(shuffle(TAROT.map((c) => ({ id: c.id, rev: Math.random() < 0.3 })))); // 30% 는 역방향
     setChosen([]);
     setShown(0);
@@ -99,13 +114,23 @@ export default function Tarot() {
     setPhase('reveal');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     ks.forEach((_, i) => setTimeout(() => setShown(i + 1), 500 + i * 650));
-    const cards = ks.map((k) => ({ id: deck[k].id, rev: deck[k].rev }));
     trackEvent('tarot_reveal', { topic, count });
+    setReading({ text: '', status: 'idle', error: '', end: null });
+    // 안 쓴 이용권이 있으면 바로 풀이, 없으면 카드 이름까지만(맛보기) + 결제 카드
+    const t = tickets.find((x) => x.item === itemId);
+    if (t) {
+      setTickets((a) => a.filter((x) => x.orderId !== t.orderId));
+      setTicket(t.orderId);
+      readWith(t.orderId, { topic, count, question, deck, chosen: ks });
+    }
+  };
+  const readWith = async (orderId, d) => {
+    const cards = d.chosen.map((k) => ({ id: d.deck[k].id, rev: d.deck[k].rev }));
     ctrl.current?.abort();
     ctrl.current = new AbortController();
     setReading({ text: '', status: 'loading', error: '', end: null });
     try {
-      const r = await streamTarot({ cards, spread: count, topic, question: question.trim(), pay: paid, signal: ctrl.current.signal, onText: (text) => setReading((x) => ({ ...x, text })) });
+      const r = await streamTarot({ cards, spread: d.count, topic: d.topic, question: String(d.question || '').trim(), order: orderId, signal: ctrl.current.signal, onText: (text) => setReading((x) => ({ ...x, text })) });
       setReading({ text: r.text, status: r.error ? 'error' : 'done', error: r.error || '', end: r.end });
     } catch (e) {
       if (e.name !== 'AbortError') setReading((x) => ({ ...x, status: 'error', error: '네트워크 연결을 확인하고 다시 시도해 주세요.' }));
@@ -168,7 +193,7 @@ export default function Tarot() {
                       <span className="tarot-count-txt">
                         <b>{TAROT_SPREADS[n].label}</b>
                         <span>{TAROT_SPREADS[n].desc}</span>
-                        <PriceTag n={n === 3 ? PRICES.tarot3.credits : PRICES.tarot1.credits} size={15} className="tarot-price" />
+                        <span className="tarot-price">{fmtWon(PRODUCTS[n === 3 ? 'tarot3' : 'tarot1'].won)}</span>
                       </span>
                     </button>
                   ))}
@@ -197,12 +222,9 @@ export default function Tarot() {
             </li>
           </ol>
           <button type="button" className="btn-primary tarot-go" onClick={begin}>
-            {cost ? `${fmtCredits(cost)}으로 카드 섞기` : '카드 섞기'}
+            카드 섞기
           </button>
-          {cost ? <RefundNote what="타로 풀이" /> : null}
-          <p className="tarot-left">
-            {!auth?.ready ? ' ' : auth?.user ? '다 본 풀이는 마이페이지 ‘풀이 기록’에 남아요.' : '타로는 회원만 복채로 볼 수 있어요.'}
-          </p>
+          <p className="tarot-left">카드를 고르고 이름까지는 무료로 볼 수 있어요. 천둥도사의 풀이는 {fmtWon(won)}이에요.</p>
         </section>
       )}
 
@@ -230,7 +252,7 @@ export default function Tarot() {
       {phase === 'reveal' && (
         <section className="tarot-reveal" aria-live="polite">
           <p className="tarot-kicker">{TAROT_TOPICS.find((t) => t.id === topic)?.label}</p>
-          <h1 className="tarot-title">{question.trim() ? `“${question.trim()}”` : '천둥도사가 카드를 읽고 있어요'}</h1>
+          <h1 className="tarot-title">{question.trim() ? `“${question.trim()}”` : ticket || reading.status !== 'idle' ? '천둥도사가 카드를 읽고 있어요' : '고른 카드가 펼쳐졌어요'}</h1>
           <ul className={`tarot-table n${count}`}>
             {picks.map((p, i) => (
               <li key={p.id}>
@@ -246,7 +268,31 @@ export default function Tarot() {
             ))}
           </ul>
 
-          {allShown && (
+          {allShown && !ticket && reading.status === 'idle' && (
+            <div className="tarot-paybox">
+              <ul className="tarot-keys">
+                {picks.map((p, i) => (
+                  <li key={p.id}>
+                    <b>{spread.pos[i]} · {p.card.ko}</b> {p.rev ? p.card.rev : p.card.up}
+                  </li>
+                ))}
+              </ul>
+              <PayButton
+                order={{ kind: 'tarot', item: itemId, returnTo: '/tarot' }}
+                won={won}
+                label={count === 3 ? '세 장 풀이 듣기' : '한 장 풀이 듣기'}
+                member={auth?.ready ? !!auth.user : null}
+                openLogin={openLogin}
+                loginReason="타로 풀이는 결제한 뒤 볼 수 있어요. 로그인해 주세요."
+                onBefore={saveDraft}
+                refundText="결제한 타로 풀이는 제공받은 후에는 청약철회(환불)가 어려워요. 풀이를 받지 못하면 이용권이 그대로 남아요."
+              />
+              <button type="button" className="tarot-again" onClick={again}>
+                카드 다시 섞기
+              </button>
+            </div>
+          )}
+          {allShown && (ticket || reading.status !== 'idle') && (
             <div className="tarot-reading">
               {sections.length === 0 && reading.status === 'loading' && <p className="tarot-status">천둥도사가 카드를 들여다보고 있어요…</p>}
               {sections.map((s) => (

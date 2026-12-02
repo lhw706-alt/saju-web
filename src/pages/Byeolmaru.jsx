@@ -6,8 +6,8 @@ import { trackEvent } from '../lib/analytics.js';
 import { saveTopic } from '../lib/storage.js';
 import { skyState } from '../lib/byeolmaruSky.js';
 import { copyText, sendKakao } from '../lib/share.js';
-import { COSMETICS, fmtCredits } from '../lib/wallet.js';
-import { PriceTag, announceBalance } from '../components/BokchaLink.jsx';
+import { COSMETICS, WISH_WON, LANTERN_WON, fmtWon } from '../lib/products.js';
+import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 import { WISH_MAX, wishProblem } from '../lib/wish.js';
 import { askConfirm } from '../components/ConfirmHost.jsx';
 import { computeSaju } from '../lib/saju.js';
@@ -290,7 +290,7 @@ export default function Byeolmaru() {
   const [hut, setHut] = useState(null); // null | { oracle, shaking }
   const [people, setPeople] = useState(null); // 지금 별마루에 있는 사람 수
   const [dress, setDress] = useState(false);
-  const [wardrobe, setWardrobe] = useState(null); // { owned, equipped, balance }
+  const [wardrobe, setWardrobe] = useState(null); // { owned(키우기 단계로 풀린 것), equipped, level }
   const setPref = (k, v) =>
     setPrefs((p) => {
       const n = { ...p, [k]: v };
@@ -392,24 +392,15 @@ export default function Byeolmaru() {
     if (!auth?.user) return notify?.('천동이 꾸미기는 로그인하면 할 수 있어요.');
     const own = wardrobe?.owned?.includes(item.id);
     const on = wardrobe?.equipped?.[item.slot] === item.id;
-    let url = '/api/cosmetics/equip';
-    let body = { slot: item.slot, id: on ? null : item.id };
-    if (!own) {
-      const bal = wardrobe?.balance ?? 0;
-      if (bal < item.credits) {
-        if (await askConfirm({ title: '금전이 조금 모자라요', message: `${item.label}에는 ${fmtCredits(item.credits)}이 필요해요. 지금 ${fmtCredits(bal)} 있어요.`, note: '충전 화면으로 가면 별마루에서 나가요.', ok: '충전하러 가기', cancel: '다음에' })) navigate('/wallet');
-        return;
-      }
-      if (!(await askConfirm({ title: `${item.label}를 살까요?`, message: `${fmtCredits(item.credits)}을 쓰면 바로 입혀 드려요. 한 번 사면 계속 쓸 수 있어요.`, ok: `${fmtCredits(item.credits)}으로 사기` }))) return;
-      url = '/api/cosmetics/buy';
-      body = { id: item.id };
-    }
+    // 2026-12-02 hanji-renewal: 꾸미기는 사지 않고 천동이 키우기 단계로 풀림
+    if (!own) return notify?.(`${item.label}는 천동이 키우기 ${item.unlock}단계가 되면 풀려요.`);
+    const url = '/api/cosmetics/equip';
+    const body = { slot: item.slot, id: on ? null : item.id };
     const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
     const d = await r?.json().catch(() => ({}));
     if (!r?.ok) return notify?.(d?.error || '바꾸지 못했어요.');
     setWardrobe(d);
     apiRef.current?.setLook?.(d.equipped);
-    if (!own) trackEvent('plaza_cosmetic_buy', { id: item.id });
   };
 
   // 하늘 소원 등불 응원
@@ -476,16 +467,30 @@ export default function Byeolmaru() {
   };
   // 등불에 소원 담기 (2026-11-15 사용자 지시: 소원빌기 화면으로 나가지 않고 별마루 안에서 — 쓰고 띄우면 내 자리에서 등불이 오르고 소원 목록에도 올라감)
   const [rising, setRising] = useState(null); // 등불이 오르는 동안 위쪽 문구 { nick, text, big }
-  const [compose, setCompose] = useState({ text: '', big: false, pub: true, busy: false, balance: null });
+  const [compose, setCompose] = useState({ text: '', big: false, pub: true, busy: false, won: LANTERN_WON }); // 큰 등불 = 정성(원) 단건결제 (2026-12-02)
   const openCompose = (big = false) => {
     setCompose((c) => ({ ...c, big, busy: false }));
     setCard({ kind: 'compose' });
-    if (auth?.user)
-      fetch('/api/wallet', { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => d && setCompose((c) => ({ ...c, balance: d.balance ?? 0 })))
-        .catch(() => {});
   };
+  // 등불이 오르는 연출 (무료·결제 공통)
+  const riseLantern = (wish, big) => {
+    setCard(null);
+    setRising({ nick: auth?.user?.nick, text: wish?.text || '', big });
+    setTimeout(() => setRising(null), 3700);
+    apiRef.current?.lantern({ wish, big });
+    setTimeout(() => setCard({ kind: 'sent', wish, big }), 3800); // 등불이 하늘에 닿을 즈음 알림 카드
+  };
+  // 큰 등불 결제를 마치고 돌아옴 → 서버가 만든 소원으로 등불 띄우기
+  usePayReturn(async ({ ok, orderId }) => {
+    if (!ok || !orderId) return;
+    const r = await fetch('/api/wish/paid', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orderId }) }).catch(() => null);
+    const d = r?.ok ? await r.json().catch(() => null) : null;
+    if (!d?.wish) return;
+    trackEvent('wish_post', { from: 'plaza', paid: 'yes' });
+    trackEvent('plaza_action', { type: 'wish_big' });
+    growAction('wish');
+    setTimeout(() => riseLantern(d.wish, true), 1200); // 장면이 뜬 뒤에
+  });
   const plainLantern = () => {
     setCard(null);
     apiRef.current?.lantern({ quiet: true });
@@ -495,32 +500,19 @@ export default function Byeolmaru() {
     const text = compose.text.trim();
     const bad = wishProblem(text);
     if (bad) return notify?.(bad);
-    const offer = compose.big ? 10 : 0;
-    if (offer && compose.balance != null && compose.balance < offer) {
-      if (await askConfirm({ title: '금전이 조금 모자라요', message: `큰 등불에는 ${fmtCredits(offer)}이 필요해요. 지금 ${fmtCredits(compose.balance)} 있어요.`, note: '충전 화면으로 가면 별마루에서 나가요.', ok: '충전하러 가기', cancel: '다음에' })) navigate('/wallet');
-      return;
-    }
+    if (compose.big) return; // 큰 등불은 아래 결제 버튼으로
     setCompose((c) => ({ ...c, busy: true }));
-    const r = await fetch('/api/wish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, cat: 'etc', pub: compose.pub, offer }) }).catch(() => null);
+    const r = await fetch('/api/wish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, cat: 'etc', pub: compose.pub }) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     if (!r || !r.ok) {
       setCompose((c) => ({ ...c, busy: false }));
-      if (d.reason === 'no_credit') {
-        if (await askConfirm({ title: '금전이 조금 모자라요', message: `큰 등불에는 ${fmtCredits(offer)}이 필요해요.`, note: '충전 화면으로 가면 별마루에서 나가요.', ok: '충전하러 가기', cancel: '다음에' })) navigate('/wallet');
-        return;
-      }
       return notify?.(d.error || '등불을 띄우지 못했어요. 잠시 뒤 다시 해 주세요.');
     }
-    trackEvent('wish_post', { from: 'plaza', offer });
-    trackEvent('plaza_action', { type: offer ? 'wish_big' : 'wish' });
-    setCard(null);
-    setCompose((c) => ({ ...c, text: '', busy: false, balance: c.balance != null ? c.balance - offer : c.balance }));
-    if (offer && compose.balance != null) announceBalance(compose.balance - offer);
-    setRising({ nick: auth.user.nick, text: d.wish?.text || text, big: offer >= 10 });
-    setTimeout(() => setRising(null), 3700);
-    apiRef.current?.lantern({ wish: d.wish, big: offer >= 10 });
-    // 등불이 하늘에 닿을 즈음 알림 카드
-    setTimeout(() => setCard({ kind: 'sent', wish: d.wish, big: offer >= 10 }), 3800);
+    trackEvent('wish_post', { from: 'plaza', paid: 'no' });
+    trackEvent('plaza_action', { type: 'wish' });
+    growAction('wish');
+    setCompose((c) => ({ ...c, text: '', busy: false }));
+    riseLantern(d.wish, false);
   };
   // 사진 찍기 → 카드 만들기
   const takePhoto = async () => {
@@ -695,9 +687,9 @@ export default function Byeolmaru() {
         <div className="contact-overlay bm-photo-overlay" onMouseDown={(e) => e.target === e.currentTarget && setDress(false)}>
           <div className="bm-settings" role="dialog" aria-modal="true" aria-labelledby="bm-dress-title">
             <h2 id="bm-dress-title" className="bm-set-title">
-              천동이 꾸미기 {wardrobe && <small>지금 {fmtCredits(wardrobe.balance)}</small>}
+              천동이 꾸미기 {wardrobe && <small>천동이 {wardrobe.level}단계</small>}
             </h2>
-            {!auth?.user && <p className="bm-hut-say">로그인하면 금전으로 천동이를 꾸밀 수 있어요. 산 아이템은 그 계정에서 계속 쓸 수 있어요.</p>}
+            {!auth?.user && <p className="bm-hut-say">로그인하고 천동이를 키우면 단계마다 꾸미기가 하나씩 풀려요.</p>}
             {[
               ['hat', '머리'],
               ['color', '옷 색'],
@@ -714,7 +706,7 @@ export default function Byeolmaru() {
                         <button type="button" className={`bm-dress-item${on ? ' is-on' : ''}`} onClick={() => wear(c)}>
                           <span className={`bm-dress-sw sw-${c.id}`} aria-hidden="true" style={c.color ? { background: c.color } : undefined} />
                           <b>{c.label}</b>
-                          <span className="bm-dress-state">{on ? '입는 중 · 벗기' : own ? '입기' : <PriceTag n={c.credits} size={14} />}</span>
+                          <span className="bm-dress-state">{on ? '입는 중 · 벗기' : own ? '입기' : `${c.unlock}단계에 풀려요`}</span>
                         </button>
                       </li>
                     );
@@ -722,7 +714,7 @@ export default function Byeolmaru() {
                 </ul>
               </div>
             ))}
-            <p className="bm-hut-note">금전으로 산 아이템은 바로 쓰는 디지털 콘텐츠라 환불이 어려워요.</p>
+            <p className="bm-hut-note">마이페이지 ‘내 천동이’에서 매일 할 일을 하면 천동이가 자라요.</p>
             <button type="button" className="bm-photo-close" onClick={() => setDress(false)}>
               닫기
             </button>
@@ -915,13 +907,21 @@ export default function Byeolmaru() {
                       등불 <small>무료</small>
                     </button>
                     <button type="button" role="radio" aria-checked={compose.big} className={compose.big ? 'on' : ''} onClick={() => setCompose((c) => ({ ...c, big: true }))}>
-                      큰 등불 <PriceTag n={10} size={13} />
+                      큰 등불 <small>{fmtWon(LANTERN_WON)}부터</small>
                     </button>
                   </div>
                   <p className="bm-wish-note">
-                    {compose.big ? '하늘에 더 크고 밝게 떠요. 넣은 금전은 돌려받을 수 없어요' : '하늘에 등불로 떠요'}
-                    {compose.balance != null && ` · 지금 ${fmtCredits(compose.balance)}`}
+                    {compose.big ? '하늘에 더 크고 밝게 떠요. 넣은 정성만큼 소원 옆에 보여요' : '하늘에 등불로 떠요'}
                   </p>
+                  {compose.big && (
+                    <div className="bm-wish-seg bm-wish-won" role="radiogroup" aria-label="정성 금액">
+                      {WISH_WON.filter((n) => n > 0).map((n) => (
+                        <button key={n} type="button" role="radio" aria-checked={compose.won === n} className={compose.won === n ? 'on' : ''} onClick={() => setCompose((c) => ({ ...c, won: n }))}>
+                          {fmtWon(n)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <label className="bm-wish-pub">
                     <input type="checkbox" checked={!compose.pub} onChange={(e) => setCompose((c) => ({ ...c, pub: !e.target.checked }))} /> 나만 보기 (다른 사람 하늘엔 안 떠요)
                   </label>
@@ -929,10 +929,24 @@ export default function Byeolmaru() {
                     <button type="button" className="bm-card-ghost" onClick={plainLantern}>
                       그냥 띄우기
                     </button>
-                    <button type="button" className="bm-card-main" onClick={sendWish} disabled={compose.busy || !compose.text.trim()}>
-                      {compose.busy ? '띄우는 중…' : compose.big ? '큰 등불 띄우기' : '등불 띄우기'}
-                    </button>
+                    {!compose.big && (
+                      <button type="button" className="bm-card-main" onClick={sendWish} disabled={compose.busy || !compose.text.trim()}>
+                        {compose.busy ? '띄우는 중…' : '등불 띄우기'}
+                      </button>
+                    )}
                   </div>
+                  {compose.big && (
+                    <PayButton
+                      className="bm-pay"
+                      order={{ kind: 'lantern', won: compose.won, draft: { text: compose.text.trim(), cat: 'etc', pub: compose.pub }, returnTo: '/byeolmaru' }}
+                      won={compose.won}
+                      label="큰 등불 띄우기"
+                      member={!!auth?.user}
+                      openLogin={openLogin}
+                      disabled={!!wishProblem(compose.text.trim())}
+                      refundText="넣은 정성은 등불을 띄운 뒤에는 돌려받을 수 없어요."
+                    />
+                  )}
                 </>
               ) : (
                 <>
@@ -971,7 +985,7 @@ export default function Byeolmaru() {
           {card.kind === 'wish' && (
             <>
               <p className="bm-card-kicker">
-                하늘에 떠 있는 소원{card.wish.offer > 0 ? ` · ${card.wish.offer}금전의 정성` : ''}
+                하늘에 떠 있는 소원{card.wish.won > 0 ? ` · ${fmtWon(card.wish.won)}의 정성` : ''}
               </p>
               <p id="bm-card-title" className="bm-card-text">
                 {card.wish.text}

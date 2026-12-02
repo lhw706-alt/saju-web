@@ -1,0 +1,106 @@
+/* 사주천문 디자인 토큰 — 한지·먹 라이트 (2026-12-02 hanji-renewal, 사용자 결정 '동양 한지·먹')
+ * Design Ref: docs/02-design/features/hanji-renewal.design.md §Design Anchor
+ * 색은 여기 변수로만. 새 코드에 hex 를 직접 쓰지 않기.
+ * .theme-night: 별마루·소원·타로처럼 밤 장면을 유지하는 화면이 쓰는 예전 다크 값. */
+:root {
+  /* 바탕 — 흰색 (2026-12-02 사용자 지시: 한지 베이지 대신 흰 바탕, 레퍼런스 구성) */
+  --bg: #ffffff;
+  --bg-2: #ffffff;
+  --surface: #ffffff;       /* 카드 */
+  --surface-2: #f4f4f3;     /* 막대 트랙·옅은 칸 */
+  --surface-on: #ebebea;    /* 세그먼트 선택 칸 */
+  --soft: #f7f6f3;          /* 무료 띠·푸터 같은 옅은 면 */
+  --track: rgba(25, 25, 25, 0.07);
+  --line: rgba(25, 25, 25, 0.12);
+  --line-soft: rgba(25, 25, 25, 0.07);
+  /* 글자 — 먹 */
+  --text: #191919;
+  --text-strong: #0d0d0d;
+  --text-2: rgba(25, 25, 25, 0.74);
+  --muted: rgba(25, 25, 25, 0.58);
+  --faint: rgba(25, 25, 25, 0.28);
+  /* 주 버튼 = 먹 바탕 + 한지 글자 */
+  --primary: #191919;
+  --primary-strong: #000000;
+  --on-primary: #ffffff;
+  --primary-soft: rgba(25, 25, 25, 0.05);
+  --primary-line: rgba(25, 25, 25, 0.3);
+  /* 강조 — 낙관 빨강·금박 */
+  --seal: #b3261e;
+  --seal-soft: rgba(179, 38, 30, 0.08);
+  --gold: #8a6420;          /* 한지 위에서 읽히는 짙은 금 */
+  --gold-2: #a37a2c;
+  --gold-soft: rgba(138, 100, 32, 0.1);
+  --danger: #c0392b;
+  --positive: #1e8e3e;
+  /* 그림자 — 먹빛으로 옅게 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --scrim: rgba(0, 0, 0, 0.45);
+  --col: 480px;             /* 앱 기둥 폭 — PC 에서도 가운데 휴대폰 폭 (레퍼런스) */
+
+  /* 오행 색 — 한지 위에서 읽히게 조금 짙게 */
+  --wood: #3f8f5e;
+  --fire: #c8503f;
+  --earth: #b0802f;
+  --metal: #8a8f9c;
+  --water: #3d6fb8;
+
+  /* radius */
+  --r: 16px;
+  --r-md: 12px;
+  --r-sm: 8px;
+
+  /* 글자 간격 */
+  --ls-body: 0.0096em;
+  --ls-label: 0.0145em;
+  --ls-caption: 0.0252em;
+
+  /* 서체 (그대로 — 사용자 결정: 로고·서체 유지) */
+  --title: var(--sans); /* 2026-12-02: 제목도 Pretendard (트렌디하게) — 나눔스퀘어라운드는 안 씀 */
+  --serif: 'ChosunSm', 'AppleMyungjo', 'Batang', 'Noto Serif KR', serif;
+  --sans: 'Pretendard JP Variable', 'Pretendard JP', 'Pretendard Variable', 'Pretendard', -apple-system,
+    BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+
+  /* 한지 결 — 아주 옅은 섬유 무늬 */
+  --hanji-tex: none; /* 2026-12-02 흰 바탕 — 한지 결 없앰 */
+}
+
+/* 밤 장면 — 별마루 전체, 소원 하늘 띠·도착 연출 (2026-12-02 M9: 타로·소원 페이지는 한지 라이트로) */
+.theme-night,
+.wish-sky,
+.wish-launch,
+body:has(.bm) {
+  --bg: #1b1c1e;
+  --bg-2: #212225;
+  --surface: #212225;
+  --surface-2: #2e2f33;
+  --surface-on: #46474c;
+  --track: rgba(112, 115, 124, 0.22);
+  --line: rgba(112, 115, 124, 0.32);
+  --line-soft: rgba(112, 115, 124, 0.22);
+  --text: #f7f7f8;
+  --text-strong: #ffffff;
+  --text-2: rgba(194, 196, 200, 0.88);
+  --muted: rgba(174, 176, 182, 0.61);
+  --faint: rgba(174, 176, 182, 0.28);
+  --primary: #e2c27a;
+  --primary-strong: #d3ae5f;
+  --on-primary: #1b1c1e;
+  --primary-soft: rgba(226, 194, 122, 0.12);
+  --primary-line: rgba(226, 194, 122, 0.43);
+  --gold: #d9b56c;
+  --gold-2: #f0d595;
+  --gold-soft: rgba(226, 194, 122, 0.12);
+  --danger: #ff6363;
+  --positive: #00bf40;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --wood: #6dbb8a;
+  --fire: #e8705f;
+  --earth: #d6a65a;
+  --metal: #d2d5df;
+  --water: #6b9be6;
+  color: var(--text);
+}
+
+

@@ -1,0 +1,63 @@
+// 단건결제 상품표 (2026-12-02 hanji-renewal, 사용자 결정: 충전식 '금전'을 없애고 상품마다 원화로 바로 결제)
+// 화면·서버가 같이 씀 — 서버는 주문 금액을 이 표로만 정함(화면이 보낸 금액은 믿지 않음). 가격을 바꾸면 여기만.
+// Design Ref: docs/02-design/features/hanji-renewal.design.md §3.3
+// 상품 id 는 예전 금전 상품과 같게 둠(산 상품 키 u/회원/상품/해시 가 그대로 이어지게).
+
+export const fmtWon = (n) => `${Number(n || 0).toLocaleString('ko-KR')}원`;
+
+// once: 사람(·해·두 사람)마다 한 번 사면 다시 볼 때 결제 없음 / ticket: 한 번 쓰는 이용권(타로)
+export const PRODUCTS = {
+  life: { won: 8000, label: '평생 사주 리포트', once: true },
+  newyearMonth: { won: 5000, label: '신년운세 (한 해 흐름 + 월별 상세)', short: '신년운세', once: true },
+  match: { won: 3000, label: '사주 궁합 리포트', short: '사주 궁합', once: true },
+  tarot1: { won: 2000, label: '타로 한 장', ticket: true },
+  tarot3: { won: 4000, label: '타로 세 장 펼침', ticket: true },
+};
+export const productById = (id) => (Object.hasOwn(PRODUCTS, id) ? PRODUCTS[id] : null);
+
+// 사람마다 한 번 사는 상품. perYear 면 해마다 따로(신년운세), pair 면 두 사람 조합마다(궁합)
+export const PAID_ITEMS = {
+  newyearMonth: { perYear: true, kind: 'newyear', prefix: 'ny' },
+  life: { perYear: false, kind: 'life', prefix: 'lf' },
+  match: { perYear: false, pair: true, kind: 'match', prefix: 'mt' },
+};
+
+// 메인 카드·메뉴에 적는 가격 (contents.js id → 원). from = '부터'
+export const PRICE_WON = {
+  tarot: { won: PRODUCTS.tarot1.won, from: true },
+  newyear: { won: PRODUCTS.newyearMonth.won },
+  life: { won: PRODUCTS.life.won },
+  match: { won: PRODUCTS.match.won },
+};
+export const priceText = (p) => (p ? `${fmtWon(p.won)}${p.from ? '부터' : ''}` : '');
+
+// 소원·별마루 큰 등불에 넣는 정성 (사용자 결정: 그때그때 원하는 금액을 단건결제). 0 = 안 넣기(무료로 바로 띄움)
+export const WISH_WON = [0, 1000, 3000, 5000, 10000];
+export const WISH_WON_MIN = 1000;
+export const WISH_WON_MAX = 100000;
+export const wishWonOk = (n) => Number.isInteger(n) && n >= WISH_WON_MIN && n <= WISH_WON_MAX && n % 1000 === 0;
+export const LANTERN_WON = 1000; // 큰 등불 최소 정성
+// 예전 소원 기록의 금전(offer) → 원. 새 소원은 offerWon
+export const wishWon = (w) => Number(w?.offerWon) || Number(w?.offer || 0) * 100;
+
+// 별마루 천동이 꾸미기 — 키우기 단계가 오르면 풀림(사용자 결정: 금전 없이 미션으로 자동 성장). Design Ref: §3.5
+export const COSMETICS = [
+  { id: 'sky', slot: 'color', label: '하늘빛 옷', unlock: 2, color: '#cfe0ff' },
+  { id: 'flower', slot: 'hat', label: '꽃비녀', unlock: 3 },
+  { id: 'blossom', slot: 'color', label: '분홍빛 옷', unlock: 4, color: '#ffd9e4' },
+  { id: 'gat', slot: 'hat', label: '갓', unlock: 5 },
+  { id: 'goldseat', slot: 'cushion', label: '금빛 방석', unlock: 6 },
+  { id: 'gold', slot: 'color', label: '금빛 옷', unlock: 7, color: '#f6dea0' },
+];
+export const cosmeticById = (id) => COSMETICS.find((c) => c.id === id) || null;
+export const cosmeticsAt = (level) => COSMETICS.filter((c) => level >= c.unlock).map((c) => c.id);
+
+// 주문 종류 · 결제 내역 화면 글자
+export const ORDER_KINDS = ['product', 'tarot', 'wish', 'lantern'];
+export const ORDER_STATUS = { ready: '결제 전', done: '결제 완료', failed: '결제 실패', mismatch: '확인 필요', refunded: '환불됨' };
+
+// returnTo — 같은 사이트 경로만 (열린 리다이렉트 막기). Design Ref: §7
+export const safeReturn = (p) => {
+  const s = String(p || '');
+  return s.startsWith('/') && !s.startsWith('//') && !s.includes('\\') && s.length <= 200 && !/[\s<>"']/.test(s) ? s : null;
+};

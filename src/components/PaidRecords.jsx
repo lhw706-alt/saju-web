@@ -1,4 +1,4 @@
-// 마이페이지 '풀이 기록' (2026-11-15 사용자 지시) — 복채로 본 타로·신년운세·평생 사주 풀이를 다시 봄. 서버 /api/records (회원 본인만, 탈퇴하면 지움).
+// 마이페이지 '풀이 기록' (2026-11-15 사용자 지시) — 결제한 타로·신년운세·평생 사주·궁합 풀이를 다시 봄. 서버 /api/records (회원 본인만, 탈퇴하면 지움).
 // 다른 사람 풀이도 함께 남고, 위쪽 드롭다운으로 '나'·'1990년생 · 여성' 같은 사람별·타로만 거를 수 있음.
 // 평생 사주·신년운세는 펼치면 항목 탭(1. 타고난 사주와 기본 성향, 재물운 …)으로 원하는 부분만 바로 봄.
 import { useEffect, useMemo, useState } from 'react';
@@ -7,7 +7,7 @@ import Markdown from './Markdown.jsx';
 import { GlossaryProvider } from './Glossary.jsx';
 import Select from './Select.jsx';
 import { splitSections } from './NewYearMonthly.jsx';
-import { fmtCredits } from '../lib/wallet.js';
+import { fmtWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
 import { askConfirm, showAlert } from './ConfirmHost.jsx';
 
@@ -153,7 +153,7 @@ export default function PaidRecords() {
                       <span className="rec-title">{title}</span>
                       <span className="rec-sub">
                         {sub}
-                        {r.credits ? ` · ${fmtCredits(r.credits)}` : ''}
+                        {r.won ? ` · ${fmtWon(r.won)}` : ''}
                       </span>
                     </span>
                     <span className="rec-arrow" aria-hidden="true">

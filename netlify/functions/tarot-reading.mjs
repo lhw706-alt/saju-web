@@ -6,8 +6,8 @@ import { wishProblem } from '../../src/lib/wish.js';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { getStore } from '@netlify/blobs';
-import { spend, refundSpend, putRecord, recordId } from '../lib/wallet.mjs';
-import { PRICES } from '../../src/lib/wallet.js';
+import { putRecord, recordId, ticketOf, setTicket } from '../lib/purchases.mjs';
+import { PRODUCTS } from '../../src/lib/products.js';
 
 // 2026-11-15 사용자 지시: 타로는 처음부터 유료(한 장 10금전·세 장 20금전, 회원만). 하루 횟수 제한은 없앴고,
 // 'tarot-count' 는 활동 배지(타로 본 횟수) 셈용으로만 남김.
@@ -37,7 +37,7 @@ export default async (req, context) => {
   const countKey = `${whoKey(req, context)}/${kstDay()}`;
   // 오늘 남은 횟수 (화면이 카드를 섞기 전에 물어봄)
   if (req.method === 'GET') {
-    return json({ prices: { one: PRICES.tarot1.credits, three: PRICES.tarot3.credits } });
+    return json({ prices: { one: PRODUCTS.tarot1.won, three: PRODUCTS.tarot3.won } });
   }
   if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
   if (!allowedOrigin(req)) return json({ error: '허용되지 않은 출처예요.' }, 403);
@@ -57,22 +57,24 @@ export default async (req, context) => {
   if (q.length > TAROT_Q_MAX) return json({ error: `질문은 ${TAROT_Q_MAX}자까지 적을 수 있어요.` }, 400);
   if (q && q.length >= 2 && wishProblem(q)) return json({ error: wishProblem(q) }, 400);
 
-  // 복채: 한 장 10금전 · 세 장 20금전, 회원만
+  // 단건결제 1회권 (2026-12-02 hanji-renewal): body.order = 결제한 주문번호. 안 쓴 이용권이어야 하고, 풀이를 못 만들면 되살림. 회원만
   const used = Number(await store.get(countKey).catch(() => 0)) || 0;
   const three = spread.pos.length === 3;
-  const price = three ? PRICES.tarot3 : PRICES.tarot1;
+  const itemId = three ? 'tarot3' : 'tarot1';
+  const price = PRODUCTS[itemId];
   const member = sessionOf(req);
-  if (!member) return json({ error: '타로는 복채로 볼 수 있어요. 로그인해 주세요.', reason: 'login', login: true, need: price.credits }, 401);
-  if (body?.pay !== true) return json({ error: `${price.label}에 ${price.credits}금전이 들어요.`, reason: 'pay_required', need: price.credits }, 402);
+  if (!member) return json({ error: '타로는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', reason: 'login', login: true, won: price.won }, 401);
+  const orderId = String(body?.order || '');
+  const ticket = /^SC[a-z0-9]{6,40}$/.test(orderId) ? await ticketOf(member.sub, orderId) : null;
+  if (!ticket || ticket.used || ticket.item !== itemId) return json({ error: `${price.label}는 ${price.won.toLocaleString('ko-KR')}원이에요. 결제한 뒤 볼 수 있어요.`, reason: 'pay_required', won: price.won }, 402);
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return json({ error: '풀이가 아직 준비되지 않았어요.', reason: 'disabled' }, 503);
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
   if (rateLimited(ip)) return json({ error: '요청이 많아요. 1분 뒤에 다시 시도해 주세요.', reason: 'rate_limited' }, 429);
 
-  const paidRef = `tarot-${Date.now().toString(36)}`;
-  const sp = await spend(member.sub, price.credits, price.label, paidRef);
-  if (!sp.ok) return json({ error: '복채가 모자라요. 충전한 뒤 다시 시도해 주세요.', reason: 'no_credit', need: price.credits, balance: sp.balance }, 402);
+  await setTicket(member.sub, orderId, { ...ticket, used: true, usedAt: new Date().toISOString() });
+  const giveBack = () => setTicket(member.sub, orderId, { ...ticket, used: false }).catch(() => {}); // 풀이를 못 만들면 이용권을 되살림
   await store.set(countKey, String(used + 1)); // 배지용 셈
 
   const lines = picked.map((p, i) => `- ${spread.pos[i]}: ${p.card.ko}(${p.card.en}) ${p.rev ? '역방향' : '정방향'} — 핵심어: ${p.rev ? p.card.rev : p.card.up}`).join('\n');
@@ -124,18 +126,18 @@ ${one ? '' : '## 세 장을 이어 보면\n(3~4문장. 흐름이 어떻게 이�
             cards: picked.map((p, i) => ({ id: p.card.id, rev: p.rev, name: p.card.ko, pos: spread.pos[i] })),
             question: q,
             text: full,
-            credits: price.credits,
+            won: price.won,
           }).catch(() => {});
         }
         if (final.stop_reason === 'refusal') {
-          if (paidRef) await refundSpend(member.sub, price.credits, `${price.label} 돌려받음`, paidRef).catch(() => {});
+          await giveBack();
           send('\n\n[[END:refusal]]');
         }
         else if (final.stop_reason === 'max_tokens') send('\n\n[[END:truncated]]');
       } catch (error) {
         const timeout = abort.signal.aborted || error instanceof Anthropic.APIUserAbortError || error instanceof Anthropic.APIConnectionTimeoutError;
         console.error('tarot failed:', timeout ? 'timeout' : error?.status || 'unknown');
-        if (paidRef) await refundSpend(member.sub, price.credits, `${price.label} 돌려받음`, paidRef).catch(() => {}); // 풀이를 못 만들면 복채 돌려줌
+        await giveBack(); // 풀이를 못 만들면 이용권 되살림
         send(`\n\n[[END:${timeout ? 'timeout' : 'error'}]]`);
       } finally {
         clearTimeout(timer);

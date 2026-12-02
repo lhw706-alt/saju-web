@@ -9,6 +9,9 @@ export const TOPICS = [
   { id: 'love', label: '연애·관계', desc: '관계에서 드러나는 모습과 인연의 흐름', focus: '관계에서의 성향, 잘 맞는 사람의 기질, 관계에서 조심할 습관, 대운·세운으로 본 인연의 흐름' },
   { id: 'money', label: '재물', desc: '돈을 모으고 쓰는 방식', focus: '재성·식상 구조로 본 돈을 버는 방식과 쓰는 습관, 재물운이 강해지는 시기, 지출 관리에서 조심할 점' },
   { id: 'career', label: '직업·적성', desc: '일하는 방식과 어울리는 분야', focus: '관성·인성·식상 구조로 본 일하는 방식, 어울리는 직무와 환경, 커리어 전환에 유리한 시기' },
+  // 2026-12-02 사용자 지시(메뉴를 연애·결혼·가족·건강·신년운세·나처럼 직관적으로): 가족·건강 풀이 추가
+  { id: 'family', label: '가족 관계', desc: '부모·형제·자녀와 나의 거리', focus: '인성·비겁·식상 구조로 본 가족 안에서의 내 자리와 역할, 부모·형제·자녀와 잘 지내는 말과 태도, 가족 일로 마음 쓰일 때의 대처, 대운으로 본 가족 관계가 달라지는 시기' },
+  { id: 'health', label: '건강·컨디션', desc: '타고난 체질 경향과 생활 리듬', focus: '오행 균형으로 본 체질 경향(넘치는 기운·모자란 기운), 무리하기 쉬운 생활 습관, 컨디션을 지키는 계절·시간대·운동·쉼, 대운·세운으로 본 체력 관리가 필요한 시기. 질병 이름·진단·수명은 말하지 않고 생활 습관 조언으로만 쓴다' },
 ];
 
 // 하루 운세 (오늘·내일·지정일, 2026-11-13): day 가 있으면 화면이 보는 날짜(YYYY-MM-DD)를 함께 보내고,
@@ -213,5 +216,27 @@ ${'`'.repeat(3)}
 전체 600~750자. 표·이모지·인사말 없이.`,
 };
 
+// 무료 맛보기 (2026-12-02 hanji-renewal, 사용자 결정: 상품마다 무료 맛보기). 짧게(서버 maxTokens 300), json 만 — Design Ref: §3.3
+export const PEEK_TOPICS = [
+  {
+    id: 'peek-match',
+    label: '궁합 맛보기',
+    pair: true,
+    maxTokens: 300,
+    focus: MATCH_TOPIC.focus,
+    format: `json 코드블록(세 개의 백틱 + json) 하나만 쓴다. 설명·제목·다른 글은 쓰지 않는다.
+{"score":두 사람의 조화 점수 40~95 정수,"keywords":["네 글자 이내 키워드","…","…"],"line":"두 사람 사이를 한 문장(40자 안팎)으로, 근거 글자 없이 따뜻하게"}`,
+  },
+  {
+    id: 'peek-newyear',
+    label: '신년운세 맛보기',
+    year: 'next',
+    maxTokens: 300,
+    focus: `${NEXT_YEAR}년 세운이 원국과 만나는 한 해의 큰 흐름`,
+    format: `json 코드블록(세 개의 백틱 + json) 하나만 쓴다. 설명·제목·다른 글은 쓰지 않는다.
+{"keyword":"${NEXT_YEAR}년을 한마디로(12자 안팎)","line":"한 해의 큰 흐름을 한 문장(50자 안팎)으로, 겁주는 말 없이"}`,
+  },
+];
+
 export const topicById = (id) =>
-  TOPICS.find((t) => t.id === id) || DAY_TOPICS.find((t) => t.id === id) || REPORT_PARTS.find((t) => t.id === id) || MATCH_PARTS.find((t) => t.id === id) || NEWYEAR_MONTH_PARTS.find((t) => t.id === id) || (id === 'match' ? MATCH_TOPIC : id === 'tti' ? TTI_TOPIC : id === 'free' ? FREE_TOPIC : null);
+  TOPICS.find((t) => t.id === id) || DAY_TOPICS.find((t) => t.id === id) || REPORT_PARTS.find((t) => t.id === id) || MATCH_PARTS.find((t) => t.id === id) || NEWYEAR_MONTH_PARTS.find((t) => t.id === id) || PEEK_TOPICS.find((t) => t.id === id) || (id === 'match' ? MATCH_TOPIC : id === 'tti' ? TTI_TOPIC : id === 'free' ? FREE_TOPIC : null);

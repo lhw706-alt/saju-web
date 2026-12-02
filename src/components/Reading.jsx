@@ -4,8 +4,7 @@ import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import NewYearMonthly from './NewYearMonthly.jsx';
-import { PRICE_COIN } from '../lib/wallet.js';
-import { PriceTag } from './BokchaLink.jsx';
+import { PRICE_WON, priceText } from '../lib/products.js';
 
 const END_MESSAGES = {
   refusal: '이 주제는 풀이를 만들지 못했어요. 다른 주제를 골라 주세요.',
@@ -41,7 +40,7 @@ export default function Reading({ input, initialTopic = null, member = false, op
   const keyOf = (id, date) => (isDayTopic(id) ? (date ? `${id}@${date}` : null) : id);
   const run = async (id, pickDate = null) => {
     setTopic(id);
-    if (id === 'newyear') return; // 신년운세는 유료(복채) — NewYearMonthly 가 결제 확인 뒤 직접 받음 (2026-11-15)
+    if (id === 'newyear') return; // 신년운세는 유료(단건결제) — NewYearMonthly 가 결제 확인 뒤 직접 받음 (2026-11-15)
     const date = isDayTopic(id) ? dayTopicDate(id, pickDate) : null;
     if (isDayTopic(id) && !date) return; // 지정일 운세: 날짜부터 고르기
     const rk = keyOf(id, date);
@@ -134,7 +133,7 @@ export default function Reading({ input, initialTopic = null, member = false, op
             onClick={() => run(t.id)}
           >
             <strong>{t.label}</strong>
-            {t.paid && <PriceTag {...PRICE_COIN.newyear} size={15} className="topic-price" />}
+            {t.paid && <span className="topic-price">{priceText(PRICE_WON.newyear)}</span>}
             <span>{t.desc}</span>
           </button>
         ))}

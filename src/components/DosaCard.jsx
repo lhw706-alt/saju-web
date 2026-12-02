@@ -1,0 +1,73 @@
+// 도사 상품 카드 (2026-12-02 hanji-renewal → 같은 날 사용자 지시로 흰 바탕·레퍼런스 구성)
+// 그림 자리: 도사 그림이 아직 없어서(사용자 지시: 시안 대신 빈 자리) 도사 색 그라데이션 + 큰 한자 무늬 + 포스터 제목('○○의 / 제목')으로 채움.
+// 그림이 생기면 dosas.js 의 art: true → public/dosa/<id>@540.webp 를 같은 자리에 깔고 제목만 위에 얹음.
+import { dosaById, dosaOfItem, portraitSrc } from '../lib/dosas.js';
+
+// 도사가 없는 콘텐츠(부적·번호 등)는 오행 색으로
+const EL_TONE = {
+  wood: ['#3f7a5a', '#12291d', '#bff0cf'],
+  fire: ['#b8455b', '#4a1222', '#ffc2cc'],
+  earth: ['#a07a2e', '#3a2a0e', '#ffe2a0'],
+  metal: ['#5d6470', '#1b1e24', '#e3e7ef'],
+  water: ['#2f4f7a', '#0e1a2c', '#b7d3ff'],
+};
+const toneOf = (c, d) => d?.tone || EL_TONE[c?.el] || EL_TONE.earth;
+
+export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
+  const [top, bottom, glow] = toneOf(c, dosa);
+  const src = dosa?.art ? portraitSrc(dosa, size === 'hero' ? 1080 : 540) : null;
+  return (
+    <span className={`art is-${size}`} style={{ '--art-top': top, '--art-bottom': bottom, '--art-glow': glow }} aria-hidden="true">
+      {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span className="art-mark">{c?.glyph || dosa?.hanja?.[0] || '天'}</span>}
+      <span className="art-text">
+        {kicker !== '' && <span className="art-kicker">{kicker ?? (dosa && !dosa.supporting ? `${dosa.name}의` : '')}</span>}
+        <span className="art-title">{title ?? c?.title}</span>
+      </span>
+    </span>
+  );
+}
+
+// 예전 이름 (DosaPage·StartIntro·결과 화면에서 씀): 초상 자리
+export function DosaPortrait({ dosa, size = 'card', className = '' }) {
+  const src = dosa?.art ? portraitSrc(dosa, size === 'hero' ? 1080 : 540) : null;
+  const [top, bottom, glow] = toneOf(null, dosa);
+  return (
+    <span className={`dosa-ph is-${size}${className ? ` ${className}` : ''}`} style={{ '--art-top': top, '--art-bottom': bottom, '--art-glow': glow }} aria-hidden="true">
+      {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span className="dosa-ph-seal">{dosa?.hanja || '天文'}</span>}
+    </span>
+  );
+}
+
+// 메인·도사 화면의 상품 카드: 그림(포스터 제목) → 상품명 → 한 줄 질문
+// variant: card(세로 3:4) · wide(가로 배너)
+export function DosaCard({ c, dosaId, onOpen, id, variant = 'card' }) {
+  const d = dosaById(dosaId) || dosaOfItem(c?.id);
+  const soon = c.status !== 'live';
+  return (
+    <button type="button" id={id} className={`dcard is-${variant}${soon ? ' is-soon' : ''}`} onClick={() => onOpen(c)}>
+      <DosaArt c={c} dosa={d} size={variant} kicker={variant === 'wide' ? (soon ? '준비중이에요' : c.hook || c.desc) : undefined} />
+      {variant !== 'wide' && (
+        <>
+          <strong className="dcard-title">{c.title}</strong>
+          <span className="dcard-hook">{soon ? '준비중이에요' : c.hook || c.desc}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
+// 결과 화면 맨 위 도사 머리줄: 작은 초상 + 이름 + 대사 (M4)
+export function DosaHost({ dosa }) {
+  if (!dosa) return null;
+  return (
+    <div className="dosa-host">
+      <DosaPortrait dosa={dosa} size="thumb" />
+      <span className="dosa-host-text">
+        <strong>
+          {dosa.name} <span className="dosa-host-hanja">{dosa.hanja}</span>
+        </strong>
+        <span>{dosa.line}</span>
+      </span>
+    </div>
+  );
+}

@@ -2,12 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { SITE } from '../site.js';
 import Logo from './Logo.jsx';
-import { GROUPS } from '../lib/contents.js';
+import { MENU } from '../lib/contents.js';
 import FortuneFab from './FortuneFab.jsx';
 import ContactModal from './ContactModal.jsx';
 import LoginModal from './LoginModal.jsx';
 import UserMenu from './UserMenu.jsx';
-import BokchaLink from './BokchaLink.jsx';
 import AllMenu from './AllMenu.jsx';
 import BottomNav from './BottomNav.jsx';
 import { growAction } from '../lib/grow.js';
@@ -25,15 +24,6 @@ function setHeadTag(selector, create, update) {
   }
   update(el);
 }
-
-// PC 상단 메뉴 (1281px 이상, 압축 전 원래 버전)
-const PC_NAV = [
-  { label: '사주', to: 'saju' },
-  { label: '운세', to: 'fortune' },
-  { label: '궁합', to: 'card-match' },
-  { label: '행운', to: 'luck' },
-  { label: '풀이', to: 'card-tarot' },
-];
 
 export default function Layout() {
   const { pathname, search } = useLocation();
@@ -96,7 +86,7 @@ export default function Layout() {
   useEffect(() => {
     const on = (e) => {
       const d = e.detail;
-      if (d?.levelUp) showNotice(`천동이가 '${d.name}'(으)로 자랐어요!${d.reward ? ` ${d.reward}금전을 넣어 드렸어요.` : ''}`);
+      if (d?.levelUp) showNotice(`천동이가 '${d.name}'(으)로 자랐어요!${d.unlocks?.length ? ` 별마루 꾸미기 ‘${d.unlocks.join('·')}’를 입을 수 있어요.` : ''}`);
     };
     window.addEventListener('saju:grow', on);
     return () => window.removeEventListener('saju:grow', on);
@@ -190,18 +180,8 @@ export default function Layout() {
   }, [auth.user?.ageOk]);
   // 회원 탈퇴: 저장된 회원 정보(회원번호·닉네임·가입일 등)를 지우고 로그아웃 → 성공하면 true
   const withdraw = async () => {
-    // 남은 금전이 있으면 먼저 알림 (2026-11-17 — 탈퇴 전 환불 요청 기회를 줌, 이용약관 제7조의3)
-    const bal = await fetch('/api/wallet', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const left = Number(bal?.balance) || 0;
-    // 남은 금전이 있으면 이 창 하나로 묻고, 없으면 평소 탈퇴 확인 (2026-11-17 사용자 지시 문구)
-    const sure = left > 0
-      ? await askConfirm({
-          title: `남은 금전 ${left.toLocaleString('ko-KR')}금전이 있어요`,
-          message: '탈퇴하면 남은 금전이 사라져요. 정말로 탈퇴할까요?',
-          ok: '그래도 탈퇴하기',
-          cancel: '돌아가기',
-        })
-      : await askConfirm('탈퇴하면 저장된 회원 정보가 지워져요. 탈퇴할까요?');
+    // 2026-12-02 hanji-renewal: 충전식 금전을 없애서 남은 금전 안내는 뺌 (결제 기록은 법정 보관 기간 동안 남음)
+    const sure = await askConfirm('탈퇴하면 저장된 회원 정보가 지워져요. 탈퇴할까요?');
     if (!sure) return false;
     const r = await fetch('/api/auth/delete', { method: 'POST' }).catch(() => null);
     const ok = !!r?.ok;
@@ -224,76 +204,49 @@ export default function Layout() {
       el.content = pathname.startsWith('/result') || pathname.startsWith('/admin') || pathname.startsWith('/my') || pathname.startsWith('/reset') || pathname.startsWith('/match/') ? 'noindex,nofollow' : 'index,follow';
     });
   }, [pathname]);
+  // 메인 상단 메뉴(?c=)를 바꾸면 맨 위로
+  useEffect(() => {
+    if (pathname === '/') window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
 
   return (
     <div className="app">
-      <div className="sky" aria-hidden="true" />
-      <header className="header">
-        <Link to="/" className="brand" aria-label={`${SITE.name} 처음으로`}>
-          <Logo size={34} />
-        </Link>
-        {/* GNB: 메인 카드 분류로 이동 (모바일은 헤더 아래 한 줄) */}
-        <nav className="nav" aria-label="주요 메뉴">
-          {/* PC(1281px 이상)는 원래 메뉴 5개 (2026-11-15 사용자 지시) — 궁합·풀이는 메인의 그 카드로 */}
-          {PC_NAV.map((n) => (
-            <Link
-              key={n.to}
-              className="nav-pc"
-              to={`/#${n.to}`}
-              onClick={() => {
-                if (pathname === '/') document.getElementById(n.to)?.scrollIntoView({ behavior: 'smooth', block: n.to.startsWith('card-') ? 'center' : 'start' });
-              }}
-            >
-              {n.label}
-            </Link>
-          ))}
-          {GROUPS.map((g) => (
-            <Link
-              key={g.id}
-              className="nav-m"
-              to={`/#${g.id}`}
-              onClick={() => {
-                if (pathname === '/') document.getElementById(g.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-            >
-              {g.nav || g.label}
-            </Link>
-          ))}
-          {/* 별마루 (2026-11-15 사용자 지시: GNB 진입, 조금 특별하게 — 반짝이는 별 + 금빛 글자) */}
-          <Link to="/byeolmaru" className={`nav-bm${pathname === '/byeolmaru' ? ' on' : ''}`} aria-label="별마루 — 밤하늘 마당에 들어가기">
-            <svg className="nav-bm-star" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 1.5l2.2 7.3 7.3 2.2-7.3 2.2L12 22.5l-2.2-9.3L2.5 11l7.3-2.2z" fill="currentColor" />
-            </svg>
-            <span>별마루</span>
+      {/* 머리 + 상단 메뉴 (2026-12-02 사용자 지시: 아래로 내려도 위에 붙어 있게, 메뉴는 연애·결혼·가족·건강·신년운세·나처럼) */}
+      <div className="topbar">
+        <header className="header">
+          <Link to="/" className="brand" aria-label={`${SITE.name} 처음으로`}>
+            <Logo size={30} />
           </Link>
-          {/* 전체 메뉴: 모든 콘텐츠를 묶음별로 한눈에 (2026-11-15 GNB 압축) */}
-          <button type="button" className="nav-all" onClick={() => setAllMenu(true)} aria-haspopup="dialog" aria-label="전체 메뉴 열기">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-            </svg>
-            <span className="nav-all-text">전체</span>
-          </button>
+          <div className="header-actions">
+            {!auth.ready ? (
+              <span className="header-auth-wait" aria-hidden="true" />
+            ) : auth.user ? (
+              <UserMenu nick={auth.user.nick} onLogout={() => logout().then(() => pathname.startsWith('/my') && navigate('/'))} />
+            ) : (
+              <button type="button" className="header-contact" aria-haspopup="dialog" onClick={() => setLogin(true)}>
+                로그인
+              </button>
+            )}
+          </div>
+        </header>
+        <nav className="gnb" aria-label="고민별 메뉴">
+          {MENU.map((m) => {
+            const on = pathname === '/' && (new URLSearchParams(search).get('c') || 'all') === m.id;
+            return (
+              <Link
+                key={m.id}
+                to={m.id === 'all' ? '/' : `/?c=${m.id}`}
+                className={on ? 'on' : ''}
+                aria-current={on ? 'page' : undefined}
+                onClick={() => trackEvent('concern_tab', { concern: m.id })}
+              >
+                {m.label}
+              </Link>
+            );
+          })}
         </nav>
-        {/* 복채(복주머니) + 로그인 (로그인하면 닉네임 → 누르면 마이페이지) */}
-        <div className="header-actions">
-        <BokchaLink member={Boolean(auth.user)} />
-        {!auth.ready ? (
-          <span className="header-auth-wait" aria-hidden="true" />
-        ) : auth.user ? (
-          <UserMenu nick={auth.user.nick} onLogout={() => logout().then(() => pathname.startsWith('/my') && navigate('/'))} />
-        ) : (
-          <button type="button" className="header-contact" aria-haspopup="dialog" onClick={() => setLogin(true)}>
-            로그인
-          </button>
-        )}
-        {/* 휴대폰: 전체 메뉴는 오른쪽 위 (2026-11-19 사용자 지시, 하단 메뉴엔 마이) */}
-        <button type="button" className="header-menu" onClick={() => setAllMenu(true)} aria-haspopup="dialog" aria-label="전체 메뉴 열기">
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-          </svg>
-        </button>
-        </div>
-      </header>
+      </div>
 
       <main className="main">
         <Outlet context={{ auth, openLogin: (reason) => askLogin(typeof reason === 'string' ? reason : ''), notify: showNotice, openContact, inquiryVer, logout, withdraw, setNick: (nick) => setAuth((a) => ({ ...a, user: a.user ? { ...a.user, nick } : a.user })) }} />
@@ -305,6 +258,12 @@ export default function Layout() {
       />
 
       <footer className="footer">
+        {/* 약관 개정 공지 (2026-12-02 시행 — 사용자 지시로 바로 배포, 2주 동안 보임) */}
+        {Date.now() < Date.parse('2026-12-16T00:00:00+09:00') && (
+          <p className="footer-notice">
+            <Link to="/terms#refund">2026년 12월 2일부터 충전식 복채(금전) 대신 풀이마다 바로 결제해요 — 이용약관 개정 보기</Link>
+          </p>
+        )}
         <p className="footer-links">
           <span className="footer-menu">
             <button type="button" className="footer-contact" aria-haspopup="dialog" onClick={openContact}>
@@ -329,7 +288,7 @@ export default function Layout() {
         </p>
       </footer>
       <ConfirmHost />
-      <BottomNav member={auth.ready ? !!auth.user : null} onLogin={() => askLogin('마이페이지는 로그인하면 볼 수 있어요.')} />
+      <BottomNav member={auth.ready ? !!auth.user : null} onLogin={() => askLogin('마이페이지는 로그인하면 볼 수 있어요.')} onMore={() => setAllMenu(true)} />
       {allMenu && <AllMenu onClose={() => setAllMenu(false)} notify={showNotice} />}
       <ContactModal
         open={contact}

@@ -31,10 +31,12 @@ import { passwordOk } from '../../src/lib/password.js';
 import { WISH_DAILY, WISH_HIDE_REPORTS, wishCat, wishProblem } from '../../src/lib/wish.js';
 import { pollOf, kstDate } from '../../src/lib/poll.js';
 import { BADGES } from '../../src/lib/badges.js';
-import { PACKAGES, packageById, PRICES, PAID_ITEMS, wishOfferOk, cosmeticById } from '../../src/lib/wallet.js';
+import { productById, PAID_ITEMS, cosmeticById, cosmeticsAt, wishWon, ORDER_STATUS } from '../../src/lib/products.js';
+import { levelOf } from '../../src/lib/grow.js';
 import { smartroEnv, ediDate, encryptData } from '../lib/smartro.mjs';
 import { smsEnv, sendSms } from '../lib/sms.mjs';
-import { walletOf, credit, grant, spend, deduct, refundPlan, itemKey, owned, markOwned, listRecords, deleteRecord, deleteAllRecords } from '../lib/wallet.mjs';
+import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets } from '../lib/purchases.mjs';
+import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId } from '../lib/checkout.mjs';
 
 const SESSION = 'sc_session';
 const STATE = 'sc_oauth';
@@ -723,37 +725,29 @@ export default async (req, context) => {
     return json({ error: '잘못된 요청이에요.' }, 405);
   }
 
-  // ── 별마루 천동이 꾸미기 (2026-11-15) ── GET /api/cosmetics → { owned, equipped, balance }
-  //   POST /api/cosmetics/buy {id} (금전 차감, 이미 있으면 그대로) · POST /api/cosmetics/equip {slot, id|null}
+  // ── 별마루 천동이 꾸미기 (2026-11-15, 2026-12-02 hanji-renewal: 금전으로 사지 않고 천동이 키우기 단계로 풀림 — Design Ref: §3.5)
+  //   GET /api/cosmetics → { owned(키우기 단계로 계산, 저장 안 함), equipped, level } · POST /api/cosmetics/equip {slot, id|null}
   if (path === '/api/cosmetics' || path.startsWith('/api/cosmetics/')) {
     const s = secret ? verify(cookies(req)[SESSION], secret) : null;
     if (!s) return json({ error: '로그인이 필요해요.', login: true }, 401);
     if (historyLimited(s.sub)) return json({ error: '요청이 많아요. 잠시 뒤 다시 시도해 주세요.' }, 429);
+    if (path === '/api/cosmetics/buy') return json({ error: '꾸미기는 천동이 키우기 단계가 오르면 풀려요.' }, 410);
     const cst = getStore({ name: 'cosmetics', consistency: 'strong' });
-    const mine = (await cst.get(s.sub, { type: 'json' }).catch(() => null)) || { owned: [], equipped: {} };
-    if (req.method === 'GET') return json({ ...mine, balance: (await walletOf(s.sub)).balance || 0 });
-    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    const saved = (await cst.get(s.sub, { type: 'json' }).catch(() => null)) || {};
+    const g = (await getStore({ name: 'grow', consistency: 'strong' }).get(s.sub, { type: 'json' }).catch(() => null)) || { xp: 0 };
+    const level = levelOf(g.xp || 0).level;
+    const ownedIds = cosmeticsAt(level);
+    const equipped = Object.fromEntries(Object.entries(saved.equipped || {}).filter(([, id]) => id && ownedIds.includes(id)));
+    if (req.method === 'GET') return json({ owned: ownedIds, equipped, level });
+    if (req.method !== 'POST' || path !== '/api/cosmetics/equip') return json({ error: '잘못된 요청이에요.' }, 405);
     const body = await readJson();
-    if (path === '/api/cosmetics/buy') {
-      const item = cosmeticById(String(body?.id || ''));
-      if (!item) return json({ error: '없는 아이템이에요.' }, 400);
-      if (mine.owned.includes(item.id)) return json({ ...mine, balance: (await walletOf(s.sub)).balance || 0, already: true });
-      const r = await spend(s.sub, item.credits, `별마루 꾸미기 · ${item.label}`, `cos-${item.id}`);
-      if (!r.ok) return json({ error: '금전이 모자라요. 충전한 뒤 다시 시도해 주세요.', need: item.credits, balance: r.balance }, 402);
-      const next = { owned: [...mine.owned, item.id], equipped: { ...mine.equipped, [item.slot]: item.id } };
-      await cst.setJSON(s.sub, next);
-      return json({ ...next, balance: r.balance });
-    }
-    if (path === '/api/cosmetics/equip') {
-      const slot = String(body?.slot || '');
-      if (!['hat', 'color', 'cushion'].includes(slot)) return json({ error: '잘못된 요청이에요.' }, 400);
-      const id = body?.id ? String(body.id) : null;
-      if (id && (!mine.owned.includes(id) || cosmeticById(id)?.slot !== slot)) return json({ error: '가지고 있지 않은 아이템이에요.' }, 400);
-      const next = { ...mine, equipped: { ...mine.equipped, [slot]: id } };
-      await cst.setJSON(s.sub, next);
-      return json({ ...next, balance: (await walletOf(s.sub)).balance || 0 });
-    }
-    return json({ error: '잘못된 요청이에요.' }, 404);
+    const slot = String(body?.slot || '');
+    if (!['hat', 'color', 'cushion'].includes(slot)) return json({ error: '잘못된 요청이에요.' }, 400);
+    const id = body?.id ? String(body.id) : null;
+    if (id && (!ownedIds.includes(id) || cosmeticById(id)?.slot !== slot)) return json({ error: '아직 풀리지 않은 꾸미기예요.' }, 400);
+    const next = { equipped: { ...equipped, [slot]: id } };
+    await cst.setJSON(s.sub, next);
+    return json({ owned: ownedIds, ...next, level });
   }
 
   if (path === '/api/wallet' || path.startsWith('/api/pay/') || path.startsWith('/api/wallet/')) {
@@ -767,10 +761,14 @@ export default async (req, context) => {
     const smsOn = smsEnv().ready;
     const maskTel = (t) => (t ? `${t.slice(0, 3)}-****-${t.slice(-4)}` : null);
     const TEL_RE = /^01[016789][0-9]{7,8}$/;
-    if (req.method === 'GET' && path === '/api/wallet') {
-      const w = await walletOf(s.sub);
+    // 2026-12-02 hanji-renewal: 충전식 금전을 없앰 → 예전 지갑 주소는 410
+    if (path === '/api/wallet' || path === '/api/wallet/buy') return json({ error: '금전 충전은 끝났어요. 이제 풀이마다 바로 결제해요.', gone: true }, 410);
+    // GET /api/pay/orders → { enabled, mode, smsOn, phone(가린 번호), orders(내 결제 내역 최근 50), tickets(안 쓴 타로 이용권) }
+    if (req.method === 'GET' && path === '/api/pay/orders') {
       const me = (await users().get(s.sub, { type: 'json' }).catch(() => null)) || {};
-      return json({ enabled: payOn, mode: sm.mode, smsOn, phone: maskTel(me.phone),  balance: w.balance || 0, ledger: (w.ledger || []).slice(0, 50), packages: PACKAGES });
+      if (url.searchParams.get('brief')) return json({ enabled: payOn, mode: sm.mode, smsOn, phone: maskTel(me.phone) }); // 결제 버튼용
+      const [list, tickets] = await Promise.all([ordersOf(s.sub), unusedTickets(s.sub)]);
+      return json({ enabled: payOn, mode: sm.mode, smsOn, phone: maskTel(me.phone), orders: list, tickets: tickets.map((t) => ({ orderId: t.orderId, item: t.item })) });
     }
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
     const body = await readJson();
@@ -812,27 +810,29 @@ export default async (req, context) => {
       return json({ ok: true, phone: maskTel(cur.tel) });
     }
     if (path === '/api/pay/order') {
-      // 스마트로 결제창에 넣을 값 (netlify/lib/smartro.mjs). 주문번호(Moid)는 특수문자 없이
+      // 단건결제 주문 (2026-12-02 hanji-renewal) — {kind: product|tarot|wish|lantern, item?, input?, won?, draft?, returnTo}
+      // 금액·상품명은 서버 상품표(products.js)로만. Design Ref: §4.2. 스마트로 결제창 값은 예전과 같음(주문번호 Moid 는 특수문자 없이)
       if (!payOn) return json({ error: '결제가 아직 준비되지 않았어요.' }, 503);
-      const pkg = packageById(body?.pkg);
-      if (!pkg) return json({ error: '충전 금액을 다시 골라 주세요.' }, 400);
+      const built = await buildOrder(s.sub, body);
+      if (built.error) return json({ error: built.error, ...(built.owned ? { owned: true } : {}) }, built.status || 400);
       // 구매자 휴대폰 번호 — 스마트로 필수 값(BuyerTel). 문자 인증이 켜져 있으면 인증한 번호(회원 기록 phone)만, 아니면 입력값
       const me = (await users().get(s.sub, { type: 'json' }).catch(() => null)) || {};
       const tel = smsOn ? me.phone || '' : String(body?.tel || '').replace(/[^0-9]/g, '');
       if (smsOn && !TEL_RE.test(tel)) return json({ error: '처음 결제할 때 휴대폰 인증이 필요해요.', needPhone: true }, 403);
-      if (!TEL_RE.test(tel)) return json({ error: '휴대폰 번호를 확인해 주세요.', field: 'tel' }, 400);
-      const orderId = `SC${Date.now().toString(36)}${randomBytes(6).toString('hex')}`;
-      await orders.setJSON(orderId, { uid: s.sub, pkg: pkg.id, won: pkg.won, credits: pkg.credits, status: 'ready', pg: 'smartro', createdAt: new Date().toISOString() });
+      if (!TEL_RE.test(tel)) return json({ error: '휴대폰 번호를 확인해 주세요.', field: 'tel', needTel: true }, 400);
+      const orderId = newOrderId();
+      const order = built.order;
+      await saveOrder(orderId, order);
       const u = me;
       const edi = ediDate();
-      const amt = String(pkg.won);
+      const amt = String(order.won);
       return json({
         mode: sm.mode,
         orderId,
         fields: {
           PayMethod: 'CARD',
           GoodsCnt: '1',
-          GoodsName: `사주천문 복채 ${pkg.credits}금전`,
+          GoodsName: `사주천문 ${built.goods}`.slice(0, 40),
           Amt: amt,
           Moid: orderId,
           Mid: sm.mid,
@@ -846,29 +846,25 @@ export default async (req, context) => {
           EdiDate: edi,
           EncryptData: encryptData(edi, sm.mid, amt, sm.key),
           // 스마트로 MID 기본값은 '부가세 직접계산' — Amt = TaxAmt + VatAmt + TaxFreeAmt 가 맞아야 함(빈 값이면 [1614] 거래금액 합계오류, 2026-11-19)
-          // 복채(디지털 콘텐츠)는 과세: 부가세 = 결제 금액의 1/11 반올림
-          VatAmt: String(Math.round(pkg.won / 11)),
-          TaxAmt: String(pkg.won - Math.round(pkg.won / 11)),
+          // 디지털 콘텐츠는 과세: 부가세 = 결제 금액의 1/11 반올림
+          VatAmt: String(Math.round(order.won / 11)),
+          TaxAmt: String(order.won - Math.round(order.won / 11)),
           TaxFreeAmt: '0',
         },
       });
     }
-    if (path === '/api/wallet/owned' || path === '/api/wallet/buy') {
+    // POST /api/wallet/owned {item, input} → { owned, won } — 이름은 화면 호환으로 유지 (Design Ref: §4.1)
+    if (path === '/api/wallet/owned') {
       const item = String(body?.item || '');
-      const price = PRICES[item];
-      if (!price || !PAID_ITEMS[item]) return json({ error: '잘못된 상품이에요.' }, 400);
+      const p = productById(item);
+      if (!p || !PAID_ITEMS[item]) return json({ error: '잘못된 상품이에요.' }, 400);
       let key;
       try {
         key = itemKey(s.sub, item, body?.input);
       } catch {
         return json({ error: '생년월일 정보를 다시 확인해 주세요.' }, 400);
       }
-      if (await owned(key)) return json({ owned: true, balance: (await walletOf(s.sub)).balance });
-      if (path === '/api/wallet/owned') return json({ owned: false, price: price.credits, balance: (await walletOf(s.sub)).balance });
-      const r2 = await spend(s.sub, price.credits, price.label, key.split('/').pop());
-      if (!r2.ok) return json({ error: '복채가 모자라요. 충전한 뒤 다시 시도해 주세요.', need: price.credits, balance: r2.balance }, 402);
-      await markOwned(key, { item, credits: price.credits });
-      return json({ owned: true, balance: r2.balance });
+      return json({ owned: await owned(key), won: p.won, enabled: payOn });
     }
     return json({ error: '잘못된 요청이에요.' }, 404);
   }
@@ -953,7 +949,7 @@ export default async (req, context) => {
     const ws = getStore({ name: 'wishes', consistency: 'strong' });
     const s = secret ? verify(cookies(req)[SESSION], secret) : null;
     const kstDay = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
-    const pub = (w) => ({ id: w.id, text: w.text, cat: w.cat, createdAt: w.createdAt, cheers: w.cheers || 0, offer: w.offer || 0, done: !!w.done, mine: !!s && w.uid === s.sub });
+    const pub = (w) => ({ id: w.id, text: w.text, cat: w.cat, createdAt: w.createdAt, cheers: w.cheers || 0, offer: Math.round(wishWon(w) / 100), won: wishWon(w), big: !!w.big || wishWon(w) >= 1000, done: !!w.done, mine: !!s && w.uid === s.sub });
     const loadAll = async () => {
       const { blobs } = await ws.list({ prefix: 'w/' });
       const keys = blobs.map((b) => b.key).sort().slice(0, 400); // id 가 시간 역순이라 키 순 = 최신순
@@ -985,12 +981,12 @@ export default async (req, context) => {
       const cat = url.searchParams.get('cat');
       let list = all.filter((w) => w.pub && !w.hidden && (!cat || w.cat === cat));
       if (url.searchParams.get('sort') === 'hot') list = list.sort((a, b) => (b.cheers || 0) - (a.cheers || 0) || b.createdAt.localeCompare(a.createdAt));
-      if (url.searchParams.get('sort') === 'offer') list = list.sort((a, b) => (b.offer || 0) - (a.offer || 0) || b.createdAt.localeCompare(a.createdAt)); // 복채순
+      if (url.searchParams.get('sort') === 'offer') list = list.sort((a, b) => wishWon(b) - wishWon(a) || b.createdAt.localeCompare(a.createdAt)); // 복채순
       // 내가 응원한 소원 표시
       const ids = list.slice(0, 120).map((w) => w.id);
       const cheered = s ? new Set((await Promise.all(ids.map(async (id) => ((await ws.get(`c/${id}/${s.sub}`)) ? id : null)))).filter(Boolean)) : new Set();
       // 맨 위 강조 3개 (2026-11-15 사용자 지시): 금전 많이 넣은 순, 금전이 없으면 최신순 — 종류 거르기와 상관없이 전체에서
-      const pinned = all.filter((w) => w.pub && !w.hidden).sort((a, b) => (b.offer || 0) - (a.offer || 0) || b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+      const pinned = all.filter((w) => w.pub && !w.hidden).sort((a, b) => wishWon(b) - wishWon(a) || b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
       const pinCheer = s ? new Set((await Promise.all(pinned.map(async (w) => ((await ws.get(`c/${w.id}/${s.sub}`)) ? w.id : null)))).filter(Boolean)) : new Set();
       return json({ stats, week, pinned: pinned.map((w) => ({ ...pub(w), cheered: pinCheer.has(w.id) })), top: top.map((w) => ({ ...pub(w), cheered: cheered.has(w.id) })), wishes: list.slice(0, 120).map((w) => ({ ...pub(w), cheered: cheered.has(w.id) })) });
     }
@@ -1000,26 +996,23 @@ export default async (req, context) => {
     const getWish = async (id) => (/^[a-z0-9]{6,20}$/.test(String(id || '')) ? ws.get(`w/${id}`, { type: 'json' }) : null);
 
     if (req.method === 'POST' && path === '/api/wish') {
-      const text = String(body?.text || '').trim().replace(/\s+/g, ' ');
-      const bad = wishProblem(text);
-      if (bad) return json({ error: bad }, 400);
+      // 무료 소원 (정성을 넣는 소원·큰 등불은 /api/pay/order kind wish|lantern 로 결제 뒤 만들어짐 — 2026-12-02 hanji-renewal)
+      if (Number(body?.offer || 0) > 0 || Number(body?.won || 0) > 0) return json({ error: '정성을 넣는 소원은 결제로 띄워요.', pay: true }, 400);
+      const c = cleanDraft({ text: body?.text, cat: body?.cat, pub: body?.pub });
+      if (c.error) return json({ error: c.error }, 400);
       if (!wishCat(body?.cat)) return json({ error: '소원의 종류를 골라 주세요.' }, 400);
-      const offer = Number(body?.offer || 0);
-      if (!wishOfferOk(offer)) return json({ error: '넣을 금전은 0~1,000 사이 숫자로 적어 주세요.' }, 400);
-      const { blobs: mineKeys } = await ws.list({ prefix: `u/${s.sub}/` });
-      const today = kstDay();
-      const mine = (await Promise.all(mineKeys.map((b) => ws.get(`w/${b.key.split('/')[2]}`, { type: 'json' })))).filter(Boolean);
-      if (mine.filter((w) => kstDay(Date.parse(w.createdAt)) === today).length >= WISH_DAILY) return json({ error: `소원은 하루에 ${WISH_DAILY}개까지 빌 수 있어요. 내일 다시 띄워 주세요.` }, 429);
-      const id = (9999999999999 - Date.now()).toString(36) + randomBytes(3).toString('hex');
-      // 소원에 금전 넣기 (2026-11-15) — 먼저 금전을 쓰고, 모자라면 띄우지 않음
-      if (offer > 0) {
-        const sp = await spend(s.sub, offer, '소원에 넣은 금전', `wish-${id}`);
-        if (!sp.ok) return json({ error: '금전이 모자라요. 충전한 뒤 다시 띄워 주세요.', reason: 'no_credit', need: offer, balance: sp.balance }, 402);
-      }
-      const w = { id, uid: s.sub, text, cat: body.cat, pub: body?.pub !== false, offer, createdAt: new Date().toISOString(), cheers: 0, reports: 0, hidden: false, done: false };
-      await ws.setJSON(`w/${id}`, w);
-      await ws.set(`u/${s.sub}/${id}`, '1');
+      if ((await wishesToday(s.sub)) >= WISH_DAILY) return json({ error: `소원은 하루에 ${WISH_DAILY}개까지 빌 수 있어요. 내일 다시 띄워 주세요.` }, 429);
+      const w = await createWish(s.sub, newWishId(), c.draft);
       return json({ ok: true, wish: { ...pub(w), pub: w.pub } });
+    }
+    // 결제로 띄운 소원 찾기 (돌아왔을 때 도착 연출) — GET 은 위에서 처리하므로 POST {orderId}
+    if (req.method === 'POST' && path === '/api/wish/paid') {
+      const orderId = String(body?.orderId || '');
+      if (!/^SC[a-z0-9]{6,40}$/.test(orderId)) return json({ error: '잘못된 요청이에요.' }, 400);
+      const o = await ordersStore().get(orderId, { type: 'json' }).catch(() => null);
+      if (!o || o.uid !== s.sub || !o.wishId) return json({ error: '주문을 찾지 못했어요.' }, 404);
+      const w = await ws.get(`w/${o.wishId}`, { type: 'json' }).catch(() => null);
+      return json({ status: o.status, wish: w ? { ...pub(w), pub: w.pub } : null, kind: o.kind });
     }
     if (req.method === 'POST' && path === '/api/wish/cheer') {
       const w = await getWish(body?.id);
@@ -1226,66 +1219,55 @@ export default async (req, context) => {
     const lucky = (await Promise.all(lkb.filter((b) => b.key.endsWith(`/${today}`)).map(async (b) => ({ userId: b.key.split('/')[1], ...(await lk.get(b.key, { type: 'json' })) }))))
       .map((x) => ({ ...x, nick: nickOf[x.userId] || '-' }))
       .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-    // 회원별 남은 금전 (관리자 '금전' 탭)
-    await Promise.all(list.map(async (u) => (u.balance = (await walletOf(u.id)).balance || 0)));
     return json({ total: list.length, users: list, inquiries: inqs, lucky, luckyDate: today });
   }
 
-  // 관리자: 회원에게 금전 넣어 주기 (2026-11-15 사용자 지시) — POST {userId, amount(1~100,000), memo}
-  if (path === '/api/admin/credit') {
-    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
-    const admin = process.env.ADMIN_PASSWORD;
-    const given = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-    if (!admin) return json({ error: '관리자 비밀번호가 설정되지 않았어요.' }, 503);
-    if (adminLimited(ip)) return json({ error: '시도가 너무 많아요. 10분 뒤 다시 해 주세요.' }, 429);
-    if (!sameSecret(given, admin)) return json({ error: '비밀번호가 맞지 않아요.' }, 401);
-    const body = await readJson();
-    const userId = String(body?.userId || '');
-    const amount = Number(body?.amount);
-    if (!/^[A-Za-z0-9_-]{1,80}$/.test(userId) || !(await users().get(userId))) return json({ error: '회원을 찾지 못했어요.' }, 404);
-    if (!Number.isInteger(amount) || amount < 1 || amount > 100000) return json({ error: '1~100,000 사이 숫자로 적어 주세요.' }, 400);
-    const memo = String(body?.memo || '').trim().slice(0, 30);
-    const r = await grant(userId, amount, memo ? `운영자 지급 · ${memo}` : '운영자 지급');
-    return json({ ok: true, balance: r.balance });
-  }
-
-  // 관리자: 회원 복채 내역·환불 계산 / 환불 처리 / 금전 빼기 (2026-11-17 사용자 지시)
-  //   POST /api/admin/wallet {userId} → { balance, used, free, charges[{orderId, at, won, credits, used, left, within7, refundable, refunded…}], ledger }
-  //   POST /api/admin/wallet/refund {userId, orderId} → 그 충전의 남은 금전을 빼고 주문 기록에 환불 표시 (결제 취소는 스마트로 관리자에서 — 취소 API 연동 전)
-  //   POST /api/admin/wallet/debit {userId, amount, memo} → 금전 빼기 (도용 회수 등)
-  if (path === '/api/admin/wallet' || path === '/api/admin/wallet/refund' || path === '/api/admin/wallet/debit') {
+  // 관리자: 주문 (2026-12-02 hanji-renewal — 예전 금전 탭·지급·회수 대신). Design Ref: §5.4 관리자
+  //   POST /api/admin/orders {status?, days?} → { orders[{id, at, uid, nick, kind, goods, won, status, tid, method}] } (최근 순, 최대 300)
+  //   POST /api/admin/orders/refund {orderId, won?} → 주문에 '환불됨' 표시 + 산 상품 거둠(결제 취소는 스마트로 관리자에서 직접)
+  if (path === '/api/admin/credit' || path.startsWith('/api/admin/wallet')) return json({ error: '금전 기능은 없어졌어요. 주문 탭을 써 주세요.' }, 410);
+  if (path === '/api/admin/orders' || path === '/api/admin/orders/refund') {
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
     const bad = adminAuth(req, ip);
     if (bad) return json({ error: bad.error }, bad.status);
     const body = await readJson();
-    const userId = String(body?.userId || '');
-    if (!/^[A-Za-z0-9_-]{1,80}$/.test(userId) || !(await users().get(userId))) return json({ error: '회원을 찾지 못했어요.' }, 404);
-    const orders = getStore({ name: 'orders', consistency: 'strong' });
-    const planOf = async () => {
-      const w = await walletOf(userId);
-      const refs = [...new Set((w.ledger || []).filter((e) => e.type === 'charge' && e.ref).map((e) => e.ref))];
-      const orderOf = Object.fromEntries(await Promise.all(refs.map(async (r) => [r, (await orders.get(r, { type: 'json' }).catch(() => null)) || {}])));
-      return { ...refundPlan(w, orderOf), ledger: (w.ledger || []).slice(0, 200) };
-    };
-    if (path === '/api/admin/wallet/refund') {
+    const st = ordersStore();
+    if (path === '/api/admin/orders/refund') {
       const orderId = String(body?.orderId || '');
-      const plan = await planOf();
-      const c = plan.charges.find((x) => x.orderId === orderId);
-      if (!c) return json({ error: '그 충전 기록을 찾지 못했어요.' }, 404);
-      if (c.refunded) return json({ error: '이미 환불 처리한 충전이에요.' }, 409);
-      const r = await deduct(userId, c.left, 'refund', `환불 · ${c.won.toLocaleString('ko-KR')}원 충전`, orderId);
-      const o = (await orders.get(orderId, { type: 'json' }).catch(() => null)) || { uid: userId, won: c.won, credits: c.credits };
-      await orders.setJSON(orderId, { ...o, refundedAt: new Date().toISOString(), refundWon: c.refundable, refundUsed: c.used, refundCredits: r.taken });
-      return json({ ok: true, refundWon: c.refundable, taken: r.taken, ...(await planOf()) });
+      const o = /^SC[a-z0-9]{6,40}$/.test(orderId) ? await st.get(orderId, { type: 'json' }).catch(() => null) : null;
+      if (!o) return json({ error: '주문을 찾지 못했어요.' }, 404);
+      if (o.refundedAt) return json({ error: '이미 환불로 표시한 주문이에요.' }, 409);
+      if (o.status !== 'done' && o.status !== 'mismatch') return json({ error: '결제가 끝난 주문만 환불로 표시할 수 있어요.' }, 400);
+      const won = body?.won === undefined || body?.won === '' ? o.won : Number(body.won);
+      if (!Number.isInteger(won) || won < 0 || won > o.won) return json({ error: `0~${o.won.toLocaleString('ko-KR')}원 사이로 적어 주세요.` }, 400);
+      // 산 상품 거두기 — 상품: purchases 키 삭제, 타로: 이용권 사용 처리, 소원: 숨김
+      const pst = getStore({ name: 'purchases', consistency: 'strong' });
+      if (o.kind === 'product' && o.pkey) await pst.delete(o.pkey).catch(() => {});
+      if (o.kind === 'tarot') await pst.setJSON(`t/${o.uid}/${orderId}`, { item: o.item, used: true, refunded: true }).catch(() => {});
+      if ((o.kind === 'wish' || o.kind === 'lantern') && o.wishId) {
+        const wst = getStore({ name: 'wishes', consistency: 'strong' });
+        const w = await wst.get(`w/${o.wishId}`, { type: 'json' }).catch(() => null);
+        if (w) await wst.setJSON(`w/${o.wishId}`, { ...w, offerWon: 0, big: false });
+      }
+      await st.setJSON(orderId, { ...o, refundedAt: new Date().toISOString(), refundWon: won });
+      return json({ ok: true });
     }
-    if (path === '/api/admin/wallet/debit') {
-      const amount = Number(body?.amount);
-      if (!Number.isInteger(amount) || amount < 1 || amount > 100000) return json({ error: '1~100,000 사이 숫자로 적어 주세요.' }, 400);
-      const memo = String(body?.memo || '').trim().slice(0, 30);
-      const r = await deduct(userId, amount, 'debit', memo ? `운영자 회수 · ${memo}` : '운영자 회수', `debit-${Date.now().toString(36)}`);
-      return json({ ok: true, taken: r.taken, ...(await planOf()) });
-    }
-    return json(await planOf());
+    const days = Math.min(Math.max(Number(body?.days) || 30, 1), 3650);
+    const since = new Date(Date.now() - days * 86400e3).toISOString();
+    const { blobs } = await st.list();
+    const ids = blobs.map((b) => b.key).filter((k) => k.startsWith('SC'));
+    const all = (await Promise.all(ids.map(async (id) => ({ id, ...((await st.get(id, { type: 'json' }).catch(() => null)) || {}) })))).filter((o) => o.createdAt >= since);
+    const want = String(body?.status || '');
+    const shown = all
+      .map((o) => ({ ...o, status: o.refundedAt ? 'refunded' : o.status }))
+      .filter((o) => (want ? o.status === want : o.status !== 'ready'))
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+      .slice(0, 300);
+    const nicks = Object.fromEntries(await Promise.all([...new Set(shown.map((o) => o.uid))].map(async (uid) => [uid, ((await users().get(uid, { type: 'json' }).catch(() => null)) || {}).displayNick || '(탈퇴)'])));
+    return json({
+      statusLabels: ORDER_STATUS,
+      orders: shown.map((o) => ({ id: o.id, at: o.approvedAt || o.createdAt, uid: o.uid, nick: nicks[o.uid], kind: o.kind || 'charge', goods: o.goods || (o.pkg ? `복채 충전 ${o.credits}금전` : ''), won: o.won, status: o.status, tid: o.tid || null, method: o.method || null, refundWon: o.refundWon ?? null, failMsg: o.failMsg || null })),
+    });
   }
 
   // 관리자: 결제 휴대폰 직접 등록 (2026-11-19 사용자 지시 — 솔라피 070 발신번호 승인 기다리는 동안 테스트용, 문자 인증 없이)
@@ -1310,7 +1292,7 @@ export default async (req, context) => {
   }
 
   // 관리자: 테스트 계정 만들기 (2026-11-17 사용자 지시 — PG·앱 심사 담당자용 시험 계정)
-  // POST {email, password, nick?, coins?} → 메일 인증 없이 이메일 회원을 바로 만듦. 회원 기록에 test: true.
+  // POST {email, password, nick?, tel?} → 메일 인증 없이 이메일 회원을 바로 만듦. 회원 기록에 test: true.
   // 지울 때는 그 계정으로 로그인해 마이페이지 > 회원 탈퇴 (일반 회원과 같은 정리).
   if (path === '/api/admin/test-account') {
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
@@ -1321,8 +1303,6 @@ export default async (req, context) => {
     if (!EMAIL_RE.test(email) || email.length > 100) return json({ error: '아이디는 이메일 모양으로 적어 주세요. 예: review1@sajucheonmun.com', field: 'email' }, 400);
     const pwErr = passwordError(body?.password);
     if (pwErr) return json({ error: pwErr, field: 'password' }, 400);
-    const coins = body?.coins === undefined || body?.coins === '' ? 0 : Number(body.coins);
-    if (!Number.isInteger(coins) || coins < 0 || coins > 100000) return json({ error: '금전은 0~100,000 사이 숫자로 적어 주세요.', field: 'coins' }, 400);
     let nick = body?.nick ? cleanNick(body.nick) : { nick: await freeRandomNick() };
     if (nick.error) return json({ error: nick.error, field: 'nick' }, 400);
     nick = nick.nick;
@@ -1334,9 +1314,7 @@ export default async (req, context) => {
     const now = new Date().toISOString();
     await users().setJSON(id, { id, provider: 'email', email, passHash: hashPassword(body.password), displayNick: nick, joinedAt: now, lastLoginAt: now, loginCount: 0, age14At: now, test: true, ...(tTel ? { phone: tTel, phoneAt: now, phoneBy: 'admin' } : {}) });
     await emails().set(emailKey(email), id);
-    let balance = 0;
-    if (coins > 0) balance = (await grant(id, coins, '운영자 지급 · 테스트 계정')).balance;
-    return json({ ok: true, user: { id, email, displayNick: nick, provider: 'email', joinedAt: now, lastLoginAt: now, loginCount: 0, test: true, balance, phone: tTel ? `${tTel.slice(0, 3)}-****-${tTel.slice(-4)}` : undefined } });
+    return json({ ok: true, user: { id, email, displayNick: nick, provider: 'email', joinedAt: now, lastLoginAt: now, loginCount: 0, test: true, phone: tTel ? `${tTel.slice(0, 3)}-****-${tTel.slice(-4)}` : undefined } });
   }
 
   // 관리자: 회원의 오늘 행운의 번호 지우기 (다시 뽑을 수 있게) — POST {userId}
@@ -1419,4 +1397,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/lucky', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };

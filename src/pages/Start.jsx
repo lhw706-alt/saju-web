@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import StepForm from '../components/StepForm.jsx';
 import StartIntro from '../components/StartIntro.jsx';
+import { CONTENTS } from '../lib/contents.js';
+import { dosaOfItem } from '../lib/dosas.js';
 import { introOf } from '../lib/intros.js';
 import { saveInput, savePartner, peekTopic, markFresh } from '../lib/storage.js';
 import { topicById } from '../lib/topics.js';
@@ -105,6 +107,7 @@ export default function Start() {
       <section className="start start-intro">
         <StartIntro
           intro={intro}
+          dosa={dosaOfItem(CONTENTS.find((c) => c.topic === topic.id)?.id)}
           onStart={() => {
             trackEvent('intro_start', { topic: topic.id });
             navigate('/start?go=1');

@@ -1,19 +1,17 @@
-// 신년운세 (유료 — 30금전, 2026-11-15 사용자 지시로 처음부터 유료). 사주 결과 화면의 '신년운세' 주제를 고르면 Reading 안에 나옴.
-// 회원이 이 사람·이 해 상품을 사면(/api/wallet/buy) 한 해 흐름(newyear)·1~6월(nym1)·7~12월(nym2)을 동시에 받아 보여 줌.
-// 한 번 산 건 다시 볼 때 복채가 들지 않음(서버 purchases). 받은 풀이는 풀이 기억하기 + 서버가 마이페이지 '풀이 기록'에 남김.
+// 신년운세 (유료, 2026-11-15 사용자 지시로 처음부터 유료 — 2026-12-02 hanji-renewal: 단건결제 5,000원 + 무료 맛보기 peek-newyear).
+// 회원이 이 사람·이 해 상품을 결제하면(PayButton → 서버 승인) 한 해 흐름(newyear)·1~6월(nym1)·7~12월(nym2)을 동시에 받아 보여 줌.
+// 한 번 산 건 다시 볼 때 결제가 들지 않음(서버 purchases). 받은 풀이는 풀이 기억하기 + 서버가 마이페이지 '풀이 기록'에 남김.
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { NEXT_YEAR } from '../lib/topics.js';
-import { PRICES, fmtCredits } from '../lib/wallet.js';
+import { PRODUCTS } from '../lib/products.js';
 import { streamReading, END_MESSAGES } from '../lib/stream.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import Markdown from './Markdown.jsx';
-import { announceBalance, PriceTag } from './BokchaLink.jsx';
+import PayButton, { usePayReturn } from './PayButton.jsx';
+import { PeekPreview } from './Preview.jsx';
 import { DosaLoader } from './LifeReport.jsx';
 import { clearFresh } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
-import { askConfirm, showAlert } from './ConfirmHost.jsx';
-import RefundNote from './RefundNote.jsx';
 
 const KEY = 'newyearMonth';
 const PARTS = ['newyear', 'nym1', 'nym2'];
@@ -28,11 +26,9 @@ export const splitSections = (t = '') => {
 };
 
 export default function NewYearMonthly({ input, member, openLogin }) {
-  const navigate = useNavigate();
-  const price = PRICES.newyearMonth.credits;
-  const [state, setState] = useState({ owned: null, balance: 0 });
+  const won = PRODUCTS.newyearMonth.won;
+  const [state, setState] = useState({ owned: null });
   const [parts, setParts] = useState({});
-  const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   // 천둥도사 로딩 (2026-11-15 사용자 지시): 입력을 막 마치고 들어왔을 때, 그리고 결제·열기 뒤 실제 풀이가 보일 때까지
   const [loader, setLoader] = useState(false); // 결제 카드 앞에서는 안 나옴 — load() 가 켬
@@ -71,33 +67,24 @@ export default function NewYearMonthly({ input, member, openLogin }) {
   // 산 적 있으면 바로 펼침
   useEffect(() => {
     if (member === null || member === undefined) return; // 로그인 확인 전 (새로고침 깜빡임 방지)
-    if (!member) return setState({ owned: false, balance: 0 });
-    post('/api/wallet/owned', { item: KEY, input }).then((r) => {
-      if (!r.ok) return setState({ owned: false, balance: 0 });
-      setState({ owned: !!r.data.owned, balance: r.data.balance || 0 });
-      if (r.data.owned) load();
-    });
+    if (!member) return setState({ owned: false });
+    check();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member]);
-
-  const buy = async () => {
-    if (!member) return openLogin?.(`${NEXT_YEAR} 신년운세는 복채로 볼 수 있어요. 로그인해 주세요.`);
-    if (state.owned) return load();
-    if (state.balance < price) {
-      trackEvent('nym_need_credit');
-      if (await askConfirm({ title: '복채가 조금 모자라요', message: `신년운세에는 ${fmtCredits(price)}이 필요해요. 지금 ${fmtCredits(state.balance)} 있어요.`, ok: '충전하러 가기', cancel: '다음에' })) navigate('/wallet');
-      return;
+  const check = () =>
+    post('/api/wallet/owned', { item: KEY, input }).then((r) => {
+      const owned = r.ok && !!r.data.owned;
+      setState({ owned });
+      if (owned) load();
+      return owned;
+    });
+  // 결제창에서 돌아옴 → 산 기록 확인 → 바로 풀이
+  usePayReturn(({ ok }) => {
+    if (ok) {
+      trackEvent('nym_buy');
+      check();
     }
-    if (!(await askConfirm({ title: `${NEXT_YEAR} 신년운세를 열까요?`, message: `${fmtCredits(price)}을 쓰면 한 해 흐름과 월별 상세 풀이가 시작돼요. 지금 ${fmtCredits(state.balance)} 있어요.`, note: '같은 사람의 신년운세는 다시 볼 때 금전이 들지 않아요.', ok: `${fmtCredits(price)}으로 열기`, cancel: '취소' }))) return;
-    setBusy(true);
-    const r = await post('/api/wallet/buy', { item: KEY, input });
-    setBusy(false);
-    if (!r.ok) return showAlert(r.data.error || '열지 못했어요. 잠시 뒤 다시 시도해 주세요.');
-    trackEvent('nym_buy');
-    setState({ owned: true, balance: r.data.balance });
-    announceBalance(r.data.balance);
-    load();
-  };
+  });
 
   // 월 제목은 연도 없이 '1월'처럼 (2026-11-15 사용자 지시)
   const months = useMemo(() => ['nym1', 'nym2'].flatMap((id) => splitSections(parts[id]?.text)).map((m) => ({ ...m, title: m.title.replace(/^\d{4}년\s*/, '') })), [parts]);
@@ -112,21 +99,30 @@ export default function NewYearMonthly({ input, member, openLogin }) {
     return (
       <section className="nym" aria-labelledby="nym-title">
         {loaderEl}
+        {!state.owned && member !== null && <PeekPreview topic="peek-newyear" input={input} year={NEXT_YEAR} />}
         <div className="nym-head">
           <div>
-            <p className="nym-kicker">{fmtCredits(price)}</p>
+            <p className="nym-kicker">{won.toLocaleString('ko-KR')}원</p>
             <h2 id="nym-title">{NEXT_YEAR}년 신년운세</h2>
             <p className="nym-desc">한 해의 큰 흐름과 계절마다 운, 그리고 1월부터 12월까지 달마다 바뀌는 기운이 내 사주와 어떻게 만나는지 천둥도사가 하나하나 짚어 드려요.</p>
           </div>
-          <button type="button" className="pay-cta nym-btn" onClick={buy} disabled={busy || state.owned === null}>
-            <span>{state.owned ? '신년운세 보기' : '신년운세 열어 보기'}</span>
-            {!state.owned && (
-              <span className="pay-cta-price">
-                <PriceTag n={price} size={18} />
-              </span>
-            )}
-          </button>
-          {!state.owned && <RefundNote what="신년운세" />}
+          {state.owned ? (
+            <button type="button" className="pay-cta nym-btn" onClick={load}>
+              <span>신년운세 보기</span>
+            </button>
+          ) : (
+            <PayButton
+              className="nym-btn"
+              order={{ kind: 'product', item: KEY, input }}
+              won={won}
+              label="신년운세 열어 보기"
+              member={member}
+              openLogin={openLogin}
+              loginReason={`${NEXT_YEAR} 신년운세는 결제한 뒤 볼 수 있어요. 로그인해 주세요.`}
+              onOwned={check}
+              disabled={state.owned === null && !!member}
+            />
+          )}
         </div>
       </section>
     );

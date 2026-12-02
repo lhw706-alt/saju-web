@@ -14,6 +14,7 @@ import ChartTable from './ChartTable.jsx';
 import ElementChart from './ElementChart.jsx';
 import { Help, TermButton } from './Glossary.jsx';
 import PaidGate from './PaidGate.jsx';
+import { LifePreview } from './Preview.jsx';
 
 // 섹션 자리: [부분 id, 그 부분 안에서 몇 번째 '## ' 덩어리인지]
 const SLOTS = {
@@ -192,13 +193,13 @@ function LifeTimeline({ chart, data }) {
       <svg width={W} height={HGT} viewBox={`0 0 ${W} ${HGT}`} role="img" aria-label={ready ? `대운별 흐름: ${daeun.map((d, i) => `${d.startAge}세 ${scores[i]}점`).join(', ')}` : '대운 흐름 그래프를 그리는 중'}>
         <defs>
           <linearGradient id="tl-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#e2c27a" stopOpacity="0.35" />
-            <stop offset="1" stopColor="#e2c27a" stopOpacity="0" />
+            <stop offset="0" stopColor="#8a6420" stopOpacity="0.22" />
+            <stop offset="1" stopColor="#8a6420" stopOpacity="0" />
           </linearGradient>
         </defs>
         {bands.map((b, i) => (
           <g key={b.label}>
-            <rect x={b.x1} y={top - 22} width={Math.max(0, b.x2 - b.x1)} height={bottom - top + 22} fill={i % 2 ? 'rgba(255,255,255,0.025)' : 'transparent'} />
+            <rect x={b.x1} y={top - 22} width={Math.max(0, b.x2 - b.x1)} height={bottom - top + 22} fill={i % 2 ? 'rgba(31,27,22,0.03)' : 'transparent'} />
             {b.x2 - b.x1 > 30 && (
               <text x={(b.x1 + b.x2) / 2} y={top - 10} textAnchor="middle" className="tl-band">
                 {b.label}
@@ -276,9 +277,9 @@ function Skeleton() {
 }
 
 // member: 로그인 회원이면 풀이를 계정 내역에도 저장하고, 전에 본 풀이를 서버에서 찾아 씀
-// 평생 사주는 2026-11-15 사용자 지시로 처음부터 유료(50금전) — 산 회원만 LifeReportBody 를 봄
+// 평생 사주는 2026-11-15 사용자 지시로 처음부터 유료 — 2026-12-02 단건결제 8,000원, 결제 카드 위에 무료 맛보기(원국·오행). 산 회원만 LifeReportBody 를 봄
 export default function LifeReport({ chart, input, member = false, openLogin }) {
-  // 천둥도사 로딩 (2026-11-15 사용자 지시): 유료라서 들어올 때(결제 카드 앞)는 안 나오고, 금전을 내고 열 때 한 번만 — 첫 내용이 보일 때까지.
+  // 천둥도사 로딩 (2026-11-15 사용자 지시): 유료라서 들어올 때(결제 카드 앞)는 안 나오고, 결제하고 열 때 한 번만 — 첫 내용이 보일 때까지.
   // 이미 산 사람이 막 입력을 마치고 들어오면 풀이를 받는 동안 한 번.
   const [fresh] = useState(peekFresh);
   const [bought, setBought] = useState(false);
@@ -292,6 +293,7 @@ export default function LifeReport({ chart, input, member = false, openLogin }) 
       member={member}
       openLogin={openLogin}
       title="평생 사주 리포트"
+      preview={<LifePreview chart={chart} />}
       desc={`${chart.dayMaster.ko}${ELEMENT_KO[chart.dayMaster.element]} 일간으로 태어난 내 사주를, 천둥도사가 처음부터 끝까지 한 편의 리포트로 풀어 드려요.`}
       points={['한눈에 보는 내 사주 요약', '타고난 성향과 기질', '재물·직업·연애·건강', '10년마다 바뀌는 대운 흐름 그래프']}
     >

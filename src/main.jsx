@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Result from './pages/Result.jsx';
@@ -22,10 +22,11 @@ import Wish from './pages/Wish.jsx';
 import Byeolmaru from './pages/Byeolmaru.jsx';
 import Talisman from './pages/Talisman.jsx';
 import Tarot from './pages/Tarot.jsx';
-import Wallet from './pages/Wallet.jsx';
+import DosaPage from './pages/DosaPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { initAnalytics } from './lib/analytics.js';
 import { loadFonts } from './lib/fonts.js';
+import './styles/tokens.css';
 import './styles.css';
 
 loadFonts();
@@ -54,7 +55,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/byeolmaru" element={<Byeolmaru />} />
           <Route path="/talisman" element={<Talisman />} />
           <Route path="/tarot" element={<Tarot />} />
-          <Route path="/wallet" element={<Wallet />} />
+          <Route path="/dosa/:id" element={<DosaPage />} />
+          {/* 2026-12-02 충전 화면을 없앰 → 결제 내역으로 */}
+          <Route path="/wallet" element={<Navigate to="/my/payments" replace />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/my/:tab?" element={<My />} />
           <Route path="/reset" element={<Reset />} />

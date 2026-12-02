@@ -15,38 +15,97 @@ export const GROUPS = [
 ];
 
 export const CONTENTS = [
-  { id: 'free', group: 'saju', title: '무료 사주', desc: '내 사주의 핵심만 가볍게, 무료로', glyph: '福', el: 'wood', status: 'live', topic: 'free' },
-  { id: 'life', group: 'saju', title: '평생 사주', desc: '타고난 성향부터 10년마다 바뀌는 대운까지', glyph: '命', el: 'earth', status: 'live', topic: 'overall' },
-  { id: 'newyear', group: 'saju', title: `${NEXT_YEAR} 신년운세`, desc: '한 해의 흐름과 계절마다 운', glyph: '新', el: 'fire', status: 'live', topic: 'newyear', path: '/newyear', bubble: '새해를 준비할 때예요' },
+  { id: 'free', group: 'saju', title: '무료 사주', desc: '내 사주의 핵심만 가볍게, 무료로', glyph: '福', el: 'wood', status: 'live', topic: 'free', hook: '내 사주, 핵심만 먼저 볼까' },
+  { id: 'life', group: 'saju', title: '평생 사주', desc: '타고난 성향부터 10년마다 바뀌는 대운까지', glyph: '命', el: 'earth', status: 'live', topic: 'overall', hook: '나는 어떤 그릇일까' },
+  { id: 'newyear', group: 'saju', title: `${NEXT_YEAR} 신년운세`, desc: '한 해의 흐름과 계절마다 운', glyph: '新', el: 'fire', status: 'live', topic: 'newyear', path: '/newyear', bubble: '새해를 준비할 때예요', hook: '내년엔 좀 풀릴까' },
+  // 2026-12-02 한지 리뉴얼: 결과 화면 주제 칩이던 연애·재물·직업·올해 운세를 도사 묶음 카드로도 올림 (무료 풀이)
+  { id: 'love', group: 'saju', title: '연애·관계', desc: '관계에서 드러나는 나와 인연의 흐름', glyph: '戀', el: 'fire', status: 'live', topic: 'love', hook: '왜 늘 비슷한 사람에게 끌릴까' },
+  { id: 'money', group: 'saju', title: '재물운', desc: '돈을 버는 길과 모이는 길', glyph: '財', el: 'metal', status: 'live', topic: 'money', hook: '버는데 왜 남는 게 없을까' },
+  { id: 'career', group: 'saju', title: '직업·적성', desc: '일하는 방식과 어울리는 분야', glyph: '業', el: 'wood', status: 'live', topic: 'career', hook: '나한테 맞는 일은 뭘까' },
+  { id: 'family', group: 'saju', title: '가족 사주', desc: '부모·형제·자녀와 나의 거리', glyph: '家', el: 'earth', status: 'live', topic: 'family', hook: '가족인데 왜 이렇게 어려울까' }, // 2026-12-02
+  { id: 'health', group: 'saju', title: '건강 사주', desc: '타고난 체질 경향과 생활 리듬', glyph: '康', el: 'water', status: 'live', topic: 'health', hook: '요즘 왜 이렇게 지칠까' }, // 2026-12-02
   { id: 'tojeong', group: 'saju', title: '토정비결', desc: '144괘로 보는 한 해와 달마다 운', glyph: '卦', el: 'earth', status: 'soon' },
 
-  { id: 'today', group: 'fortune', title: '오늘의 운세', desc: '오늘 일진과 내 원국이 만나는 하루', glyph: '今', el: 'wood', status: 'live', topic: 'today' },
-  { id: 'tomorrow', group: 'fortune', title: '내일의 운세', desc: '내일을 미리 준비하는 조언', glyph: '明', el: 'fire', status: 'live', topic: 'tomorrow' },
-  { id: 'date', group: 'fortune', title: '지정일 운세', desc: '중요한 날, 그날의 기운 미리 보기', glyph: '日', el: 'metal', status: 'live', topic: 'date' },
+  { id: 'today', group: 'fortune', title: '오늘의 운세', desc: '오늘 일진과 내 원국이 만나는 하루', glyph: '今', el: 'wood', status: 'live', topic: 'today', hook: '오늘 하루는 어떨까' },
+  { id: 'tomorrow', group: 'fortune', title: '내일의 운세', desc: '내일을 미리 준비하는 조언', glyph: '明', el: 'fire', status: 'live', topic: 'tomorrow', hook: '내일을 미리 준비하려면' },
+  { id: 'date', group: 'fortune', title: '지정일 운세', desc: '중요한 날, 그날의 기운 미리 보기', glyph: '日', el: 'metal', status: 'live', topic: 'date', hook: '그날, 잘 치를 수 있을까' },
 
-  { id: 'diary', group: 'fortune', title: '운세 일기', desc: '하루를 한 줄로 남기고 나에게 맞는 일진 찾기', glyph: '記', el: 'wood', status: 'live', path: '/my/diary' }, // 2026-11-19 리텐션 ③
-  { id: 'tti', group: 'fortune', title: '오늘의 띠별 운세', desc: '입력 없이 바로 보는 12띠 오늘 운세', glyph: '支', el: 'earth', status: 'live', path: '/tti' },
+  { id: 'year', group: 'fortune', title: '올해 운세', desc: '올해 세운과 지금 대운의 흐름', glyph: '歲', el: 'earth', status: 'live', topic: 'year', hook: '올해 남은 흐름은' },
 
-  { id: 'match', group: 'saju', title: '궁합', desc: '두 사람의 사주가 얼마나 잘 맞는지', glyph: '合', el: 'fire', status: 'live', topic: 'match' },
-  { id: 'iljoo', group: 'saju', title: '일주 캐릭터', desc: '태어난 날로 보는 60가지 나의 천동이', glyph: '日', el: 'fire', status: 'live', path: '/iljoo' }, // 2026-11-19 리텐션 ①
-  { id: 'namematch', group: 'saju', title: '이름 궁합', desc: '이름 두 개로 알아보는 우리 사이의 케미', glyph: '緣', el: 'wood', status: 'live', path: '/name-match' },
+  { id: 'diary', group: 'fortune', title: '운세 일기', desc: '하루를 한 줄로 남기고 나에게 맞는 일진 찾기', glyph: '記', el: 'wood', status: 'live', path: '/my/diary', hook: '오늘을 한 줄로 남기기' }, // 2026-11-19 리텐션 ③
+  { id: 'tti', group: 'fortune', title: '오늘의 띠별 운세', desc: '입력 없이 바로 보는 12띠 오늘 운세', glyph: '支', el: 'earth', status: 'live', path: '/tti', hook: '우리 띠 오늘 운세는' },
 
-  { id: 'byeolmaru', group: 'luck', title: '별마루', desc: '밤하늘 마당을 걸으며 별을 헤아리고 쉬어 가기', glyph: '星', el: 'water', status: 'live', path: '/byeolmaru', feature: true },
-  { id: 'number', group: 'luck', title: '행운의 번호', desc: '천둥도사가 하루 한 번 뽑아 주는 6개의 숫자', glyph: '數', el: 'water', status: 'live', path: '/lucky' },
+  { id: 'match', group: 'saju', title: '궁합', desc: '두 사람의 사주가 얼마나 잘 맞는지', glyph: '合', el: 'fire', status: 'live', topic: 'match', hook: '우리 둘, 잘 맞을까' },
+  { id: 'iljoo', group: 'saju', title: '일주 캐릭터', desc: '태어난 날로 보는 60가지 나의 천동이', glyph: '日', el: 'fire', status: 'live', path: '/iljoo', hook: '내가 태어난 날은 어떤 모습일까' }, // 2026-11-19 리텐션 ①
+  { id: 'namematch', group: 'saju', title: '이름 궁합', desc: '이름 두 개로 알아보는 우리 사이의 케미', glyph: '緣', el: 'wood', status: 'live', path: '/name-match', hook: '이름으로 보는 우리 사이' },
+
+  { id: 'byeolmaru', group: 'luck', title: '별마루', desc: '밤하늘 마당을 걸으며 별을 헤아리고 쉬어 가기', glyph: '星', el: 'water', status: 'live', path: '/byeolmaru', feature: true, hook: '밤하늘 마당에서 쉬어 가기' },
+  { id: 'number', group: 'luck', title: '행운의 번호', desc: '천둥도사가 하루 한 번 뽑아 주는 6개의 숫자', glyph: '數', el: 'water', status: 'live', path: '/lucky', hook: '오늘의 숫자 여섯 개' },
   { id: 'blessing', group: 'luck', title: '천생복덕운', desc: '타고난 복을 활용하는 방법', glyph: '福', el: 'earth', status: 'soon' },
   { id: 'moving', group: 'luck', title: '이사택일', desc: '한눈에 보는 이사하기 좋은 날', glyph: '移', el: 'wood', status: 'soon' },
-  { id: 'grow', group: 'luck', title: '천동이 키우기', desc: '매일 할 일로 기운을 모아 천동이를 깨워요', glyph: '育', el: 'earth', status: 'live', path: '/my/grow' }, // 2026-11-19 리텐션 ②
-  { id: 'wish', group: 'luck', title: '소원 빌기', desc: '소원을 하늘에 띄우고 서로 응원하기', glyph: '願', el: 'water', status: 'live', path: '/wish' },
-  { id: 'charm', group: 'luck', title: '행운의 부적', desc: '지금 나에게 필요한 행운을 펼치기', glyph: '符', el: 'fire', status: 'live', path: '/talisman' },
+  { id: 'grow', group: 'luck', title: '천동이 키우기', desc: '매일 할 일로 기운을 모아 천동이를 깨워요', glyph: '育', el: 'earth', status: 'live', path: '/my/grow', hook: '천동이를 깨워 볼까' }, // 2026-11-19 리텐션 ②
+  { id: 'wish', group: 'luck', title: '소원 빌기', desc: '소원을 하늘에 띄우고 서로 응원하기', glyph: '願', el: 'water', status: 'live', path: '/wish', hook: '하늘에 띄우는 내 소원' },
+  { id: 'charm', group: 'luck', title: '행운의 부적', desc: '지금 나에게 필요한 행운을 펼치기', glyph: '符', el: 'fire', status: 'live', path: '/talisman', hook: '지금 필요한 행운은' },
   { id: 'sal', group: 'luck', title: '살풀이', desc: '원국의 살(煞), 겁내지 않고 이해하기', glyph: '解', el: 'metal', status: 'hold' },
 
   { id: 'ask', group: 'fortune', title: '천둥도사에게 묻기', desc: '내 사주로 궁금한 걸 물어봐요', glyph: '問', el: 'water', status: 'soon' },
   { id: 'dream', group: 'fortune', title: '꿈해몽', desc: '해몽 풀이에 내 사주를 더해서', glyph: '夢', el: 'water', status: 'soon' },
-  { id: 'tarot', group: 'fortune', title: '타로', desc: '카드를 골라 천둥도사에게 묻기', glyph: '牌', el: 'metal', status: 'live', path: '/tarot' },
+  { id: 'tarot', group: 'fortune', title: '타로', desc: '카드를 골라 천둥도사에게 묻기', glyph: '牌', el: 'metal', status: 'live', path: '/tarot', hook: '지금 내 마음은 어디로' },
   { id: 'psych', group: 'fortune', title: '심리풀이', desc: '몇 가지 질문으로 보는 지금 내 마음', glyph: '心', el: 'fire', status: 'soon' },
   { id: 'name', group: 'fortune', title: '이름풀이', desc: '내 이름에 담긴 뜻과 기운', glyph: '名', el: 'wood', status: 'hold' },
   { id: 'face', group: 'fortune', title: '관상', desc: '얼굴에 적힌 운명 알아보기', glyph: '相', el: 'earth', status: 'hold' },
 ];
+
+// ── 메인 큐레이션 + 상단 메뉴 (2026-12-02 사용자 지시: '사주·운세·궁합·풀이' 대신 연애·결혼·가족·건강·신년운세·나처럼 직관적인 메뉴,
+//    레퍼런스 사이트 구성 — 상단 고정 탭 → 큰 배너 → 내 얘기 같은 고민 → 처음이라면 → 무료 띠 → 고민별 묶음 → 하루 운세 → 가볍게)
+// MENU 는 Layout 의 상단 고정 탭(GNB). 메인(/?c=id)에서 그 묶음만 보여 줌.
+export const MENU = [
+  { id: 'all', label: '전체' },
+  { id: 'love', label: '연애' },
+  { id: 'marriage', label: '결혼' },
+  { id: 'family', label: '가족' },
+  { id: 'me', label: '나' },
+  { id: 'money', label: '재물' },
+  { id: 'health', label: '건강' },
+  { id: 'newyear', label: '신년운세' },
+  { id: 'today', label: '오늘 운세' },
+  { id: 'tarot', label: '타로' },
+  { id: 'fun', label: '행운' },
+];
+export const CONCERNS = MENU; // 예전 이름
+// 고민 묶음 — 문장은 사주천문이 새로 쓴 것. menu = 어느 탭에서 보이는지, wide = 가로로 긴 배너 카드
+export const SECTIONS = [
+  { id: 'sec-love', menu: ['love'], emoji: '💌', dosa: 'yeonhwa', title: '연락 하나에 하루가 오르내린다면', items: ['love', 'namematch', 'tarot'] },
+  { id: 'sec-marriage', menu: ['marriage', 'love'], emoji: '💍', dosa: 'yeonhwa', title: '이 사람과 오래 갈 수 있을까', items: ['match', 'namematch'] },
+  { id: 'sec-family', menu: ['family'], emoji: '🏡', dosa: 'yeonhwa', title: '가족인데 왜 이렇게 어려울까', items: ['family', 'match', 'iljoo'] },
+  { id: 'sec-me', menu: ['me'], emoji: '🔍', dosa: 'cheondung', title: '나는 어떤 그릇일까, 문득 궁금해졌다면', items: ['life', 'free', 'iljoo'], anchor: 'saju' },
+  { id: 'sec-money', menu: ['money', 'me'], emoji: '💰', dosa: 'geumhwi', title: '버는데 왜 남는 게 없을까 싶다면', items: ['money', 'career'] },
+  { id: 'sec-health', menu: ['health'], emoji: '🌿', dosa: 'cheondung', title: '요즘 유난히 지치고 무겁다면', items: ['health', 'today'] },
+  { id: 'sec-year', menu: ['newyear'], emoji: '🎍', dosa: 'cheongmyeong', title: '내년엔 좀 달라질까', items: ['newyear', 'year'] },
+  { id: 'sec-today', menu: ['today'], emoji: '🌙', dosa: 'cheondong', title: '하루에 하나씩 열어 보는 운세', items: ['today', 'tomorrow', 'tti', 'date'], wide: true, anchor: 'fortune' },
+  { id: 'sec-tarot', menu: ['tarot'], emoji: '🃏', dosa: 'seoa', title: '마음이 복잡한 밤엔 카드 한 장', items: ['tarot'] },
+];
+// '내 얘기 같다면' — 고민 문장 카드 (누르면 그 풀이로)
+export const STORIES = [
+  { item: 'love', text: '답장이 늦으면 하루 종일 마음이 쓰이는 사람' },
+  { item: 'match', text: '좋은 사람인데 결혼은 아직 망설여지는 사람' },
+  { item: 'family', text: '가족에게만은 말이 곱게 안 나가는 사람' },
+  { item: 'money', text: '열심히 버는데 통장은 늘 제자리인 사람' },
+  { item: 'health', text: '쉬어도 쉰 것 같지 않은 요즘인 사람' },
+  { item: 'newyear', text: '새해가 설렘보다 걱정이 먼저인 사람' },
+  { item: 'life', text: '나도 나를 잘 모르겠는 사람' },
+];
+export const FIRST_ITEMS = ['free', 'today', 'life', 'newyear', 'match']; // 처음이라면 여기부터
+export const FUN_ITEMS = ['charm', 'number', 'wish', 'byeolmaru', 'diary', 'grow']; // 행운 — 가볍게 하나 해 볼까요 (anchor luck)
+// 맨 위 큰 배너 (넘기기)
+export const BANNERS = [
+  { item: 'newyear', kicker: '청명 선생의', title: '신년운세' },
+  { item: 'life', kicker: '천둥도사의', title: '평생 사주' },
+  { item: 'match', kicker: '연화 아씨의', title: '사주 궁합' },
+  { item: 'money', kicker: '금휘 도령의', title: '재물운 사주' },
+  { item: 'tarot', kicker: '별아기 서아의', title: '타로 한 장' },
+];
+export const contentById = (id) => CONTENTS.find((c) => c.id === id) || null;
 
 export const SOON_MESSAGE = {
   soon: '준비중이에요. 곧 열려요!',

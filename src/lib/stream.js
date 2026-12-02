@@ -20,8 +20,8 @@ export function streamNameMatch({ me, partner, relation, part, signal, onText })
 }
 
 // 타로 (/api/tarot): 뽑은 카드·장수·분야·질문
-export function streamTarot({ cards, spread, topic, question, pay = false, signal, onText }) {
-  return streamPost('/api/tarot', { cards, spread, topic, question, pay }, signal, onText);
+export function streamTarot({ cards, spread, topic, question, order = '', signal, onText }) {
+  return streamPost('/api/tarot', { cards, spread, topic, question, order }, signal, onText); // order = 결제한 1회권 주문번호 (2026-12-02)
 }
 
 async function streamPost(url, body, signal, onText) {

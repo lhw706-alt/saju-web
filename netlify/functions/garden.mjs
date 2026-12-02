@@ -1,6 +1,6 @@
 // 천동이 키우기 + 운세 일기 (2026-11-19 사용자 지시 — 리텐션 기능 ②③). 회원만.
 //  GET  /api/grow            → { xp, level…, today:[할 일], streak, asleep }
-//  POST /api/grow {action}   → 그날 처음이면 기운 +xp, 정해진 단계에 처음 닿으면 무상 금전(grant) → { …, gained, levelUp, reward }
+//  POST /api/grow {action}   → 그날 처음이면 기운 +xp, 단계가 오르면 → { …, gained, levelUp, unlocks(새로 풀린 꾸미기) } (2026-12-02 금전 보상 없앰)
 //  GET  /api/diary?month=YYYY-MM → { entries:[{date, mood, hit, memo, ganzhi}] }
 //  POST /api/diary {date, mood 1~5, hit 0~3, memo ≤100} → 오늘·어제(KST)만 쓰기/고치기. 처음 쓰면 천동이 기운(diary)
 //  DELETE /api/diary {date}
@@ -8,8 +8,7 @@
 import { getStore } from '@netlify/blobs';
 import { Solar } from 'lunar-javascript';
 import { sessionOf } from '../lib/session.mjs';
-import { grant } from '../lib/wallet.mjs';
-import { ACTIONS, LEVELS, levelOf, SLEEP_DAYS, kstDate } from '../../src/lib/grow.js';
+import { ACTIONS, levelOf, unlocksAt, SLEEP_DAYS, kstDate } from '../../src/lib/grow.js';
 
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -44,17 +43,10 @@ async function award(uid, action) {
   g.xp = (g.xp || 0) + ACTIONS[action].xp;
   g.days = Object.fromEntries(Object.entries({ ...(g.days || {}), [today]: [...done, action] }).sort().slice(-14)); // 최근 14일만
   const after = levelOf(g.xp).level;
-  let reward = 0;
-  for (let lv = before + 1; lv <= after; lv++) {
-    const r = LEVELS[lv - 1]?.reward;
-    if (r && !(g.rewarded || []).includes(lv)) {
-      reward += r;
-      g.rewarded = [...(g.rewarded || []), lv];
-    }
-  }
+  const unlocks = [];
+  for (let lv = before + 1; lv <= after; lv++) unlocks.push(...unlocksAt(lv));
   await growStore().setJSON(uid, g);
-  if (reward) await grant(uid, reward, `천동이 키우기 · ${LEVELS[after - 1].name}`).catch(() => {});
-  return { ...view(g), gained: ACTIONS[action].xp, levelUp: after > before, reward };
+  return { ...view(g), gained: ACTIONS[action].xp, levelUp: after > before, unlocks };
 }
 
 const diaryStore = () => getStore({ name: 'diary', consistency: 'strong' });

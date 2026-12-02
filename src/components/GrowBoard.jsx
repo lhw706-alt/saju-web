@@ -24,7 +24,7 @@ export default function GrowBoard() {
     fetch('/api/grow', { cache: 'no-store' })
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.error || '불러오지 못했어요.');
+        if (!r.ok || typeof d.xp !== 'number') throw new Error(d.error || '천동이 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.');
         setG(d);
       })
       .catch((e) => setG({ error: e.message }));
@@ -62,7 +62,7 @@ export default function GrowBoard() {
       </ol>
       <p className="grow-meta">
         기운 {g.xp.toLocaleString('ko-KR')}
-        {nextLv ? ` · ${nextLv.name}까지 ${(g.next - g.xp).toLocaleString('ko-KR')}${nextLv.reward ? `, 닿으면 ${nextLv.reward}금전` : ''}` : ' · 가장 높은 단계'}
+        {nextLv ? ` · ${nextLv.name}까지 ${(g.next - g.xp).toLocaleString('ko-KR')}${g.nextUnlocks?.length ? `, 닿으면 ${g.nextUnlocks.join('·')} 풀림` : ''}` : ' · 가장 높은 단계'}
         {g.streak > 1 ? ` · ${g.streak}일째` : ''}
       </p>
 
@@ -91,7 +91,7 @@ export default function GrowBoard() {
           );
         })}
       </ul>
-      <p className="grow-note">도장은 하루에 한 번씩 찍혀요. 안 찍힌 도장을 누르면 하러 갈 수 있어요. 단계 보상은 무상 금전이에요.</p>
+      <p className="grow-note">도장은 하루에 한 번씩 찍혀요. 안 찍힌 도장을 누르면 하러 갈 수 있어요. 단계가 오르면 별마루 꾸미기가 하나씩 풀려요.</p>
     </section>
   );
 }

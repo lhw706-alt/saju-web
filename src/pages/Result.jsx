@@ -11,6 +11,7 @@ import { GOD_SHORT } from '../lib/glossary.js';
 import LifeReport, { FreshLoader } from '../components/LifeReport.jsx';
 import MatchReport from '../components/MatchReport.jsx';
 import PaidGate from '../components/PaidGate.jsx';
+import { PeekPreview } from '../components/Preview.jsx';
 import DayReport from '../components/DayReport.jsx';
 import PollCard from '../components/PollCard.jsx';
 import ResultShare from '../components/ShareRow.jsx';
@@ -18,6 +19,12 @@ import MemberCta from '../components/MemberCta.jsx';
 import NewYearMonthly from '../components/NewYearMonthly.jsx';
 import { NEXT_YEAR } from '../lib/topics.js';
 import FreeReport from '../components/FreeReport.jsx';
+import { DosaHost } from '../components/DosaCard.jsx';
+import { dosaById, dosaOfItem } from '../lib/dosas.js';
+import { CONTENTS } from '../lib/contents.js';
+
+// 결과 화면 맨 위 도사 (hanji-renewal M4): 주제 → 메인 카드 → 맡은 도사, 없으면 천둥도사
+const hostOfTopic = (topic) => dosaOfItem(CONTENTS.find((c) => c.topic === topic)?.id) || dosaById('cheondung');
 
 const DAY_MASTER_IMAGE = {
   甲: '곧게 자라는 큰 나무', 乙: '덩굴과 풀꽃', 丙: '하늘의 태양', 丁: '밤을 밝히는 등불', 戊: '넓은 산과 대지',
@@ -58,12 +65,14 @@ export default function Result() {
   if (match) {
     return (
       <GlossaryProvider>
+        <DosaHost dosa={dosaById('yeonhwa')} />
         <PaidGate
           item="match"
           input={{ ...input, partner }}
           member={member}
           openLogin={openLogin}
           title="궁합 리포트"
+          preview={<PeekPreview topic="peek-match" input={input} partner={partner} />}
           same="같은 두 사람의"
           desc="두 사람의 사주를 나란히 놓고, 천둥도사가 타고난 기질과 오행의 조화, 잘 맞는 점과 조심할 점을 풀어 드려요."
           points={['한눈에 보는 궁합 점수와 키워드', '두 사람의 타고난 기질', '오행으로 본 조화와 일간·지지의 관계', '잘 맞는 점·조심할 점·함께하면 좋은 시기']}
@@ -93,6 +102,7 @@ export default function Result() {
   if (params.get('v') === 'day') {
     return (
       <GlossaryProvider>
+        <DosaHost dosa={dosaById('cheondong')} />
         <DayReport key={JSON.stringify([input, params.get('d')])} input={input} member={member} initial={params.get('t') || 'today'} pickedDate={params.get('d')} />
         <PollCard place="day" />
         <MemberCta place="day" title="천둥도사의 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 천둥도사가 펼친 풀이를 계정에 고이 간직해 드려요." />
@@ -112,6 +122,7 @@ export default function Result() {
     return (
       <GlossaryProvider>
         <FreshLoader />
+        <DosaHost dosa={dosaById('cheondung')} />
         <FreeReport chart={chart} input={input} member={member} image={DAY_MASTER_IMAGE[fdm.stem]} />
         <MemberCta place="free" title="천둥도사의 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 천둥도사가 펼친 풀이를 계정에 고이 간직해 드려요." />
         <ResultShare kakao={{ title: `나는 ${fdm.ko}${ELEMENT_KO[fdm.element]} 일간이래요`, description: `${DAY_MASTER_IMAGE[fdm.stem]}의 기운을 타고났대요. 나도 무료로 내 사주를 볼까요?`, button: '무료 사주 보기' }} />
@@ -124,6 +135,7 @@ export default function Result() {
     const dm = chart.dayMaster;
     return (
       <GlossaryProvider>
+        <DosaHost dosa={dosaById('cheongmyeong')} />
         <section className="ny-result">
           <p className="eyebrow">{NEXT_YEAR} 신년운세</p>
           <h1 className="ny-result-title">
@@ -143,6 +155,7 @@ export default function Result() {
     return (
       <GlossaryProvider>
         <div className="report-top" />
+        <DosaHost dosa={dosaById('cheondung')} />
         <LifeReport key={JSON.stringify(input)} chart={chart} input={input} member={member} openLogin={openLogin} />
         <MemberCta place="life" title="천둥도사의 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 천둥도사가 펼친 풀이를 계정에 고이 간직해 드려요." />
         <ResultShare
@@ -161,6 +174,7 @@ export default function Result() {
   return (
     <GlossaryProvider>
       <FreshLoader />
+      <DosaHost dosa={hostOfTopic(initialTopic)} />
       <section className="result-head">
         <p className="eyebrow">나의 사주</p>
         {/* 제목 줄: 왼쪽 일간 제목, 오른쪽 끝 '사주 다시 보기' */}

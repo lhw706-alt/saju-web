@@ -7,9 +7,10 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { CONTENTS, GROUPS } from '../src/lib/contents.js';
 import { SITE } from '../src/site.js';
+import { DOSAS } from '../src/lib/dosas.js';
 import { NEXT_YEAR } from '../src/lib/topics.js';
 import { GLOSSARY, DICT_SLUG, dictShort } from '../src/lib/glossary.js';
-import { PRICES, PACKAGES, UNIT } from '../src/lib/wallet.js';
+import { PRODUCTS, fmtWon } from '../src/lib/products.js';
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
@@ -22,10 +23,9 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const B = SITE.business;
 const FOOTER = `<footer><p><a href="/terms">이용약관</a> · <a href="/privacy">개인정보 처리방침</a> · <a href="/terms#refund">환불 정책</a></p>
 <p>운영 ${esc(B.name)} · 대표 ${esc(B.ceo)} · 사업자등록번호 ${esc(B.regNo)} · 통신판매업 신고 ${esc(B.mailOrderNo)} · 주소 ${esc(B.address)} · 전화 ${esc(B.phone)} · 이메일 ${esc(B.email)} · 호스팅 제공자 ${esc(B.hosting)}</p></footer>`;
-const PRICE_HTML = `<h2>유료 콘텐츠 가격</h2><p>유료 콘텐츠는 충전식 단위 '${UNIT}'(1${UNIT} = 100원)으로 열어요. 그 밖의 풀이는 무료예요.</p>
-<ul>${Object.values(PRICES).map((x) => `<li>${esc(x.label)}: ${x.credits}${UNIT} (${(x.credits * 100).toLocaleString('ko-KR')}원)</li>`).join('')}</ul>
-<h2>${UNIT} 충전 금액</h2><ul>${PACKAGES.map((k) => `<li>${k.label} 결제 → ${k.credits}${UNIT}${k.extra ? ` (${k.base}${UNIT} + ${k.extra}${UNIT} 더)` : ''}</li>`).join('')}</ul>
-<p>결제는 신용카드·간편결제로 해요. 청약철회와 환불은 <a href="/terms#refund">이용약관 제7조의3(환불 정책)</a>을 따라요: 쓰지 않은 ${UNIT}은 결제일부터 7일 안에 청약철회할 수 있고, 7일이 지난 뒤에도 남은 ${UNIT}은 10%를 빼고 환불을 요청할 수 있어요.</p>`;
+const PRICE_HTML = `<h2>유료 콘텐츠 가격</h2><p>유료 풀이는 볼 때마다 그 풀이만 바로 결제해요(충전 없음). 그 밖의 풀이는 무료예요.</p>
+<ul>${Object.values(PRODUCTS).map((x) => `<li>${esc(x.label)}: ${fmtWon(x.won)}</li>`).join('')}</ul>
+<p>소원·별마루 큰 등불의 정성은 1,000원부터 원하는 금액을 넣을 수 있어요. 결제는 신용카드·간편결제로 해요. 청약철회와 환불은 <a href="/terms#refund">이용약관 제7조의3(환불 정책)</a>을 따라요: 풀이를 받기 전에는 결제일부터 7일 안에 청약철회할 수 있고, 풀이를 받은 뒤에는 디지털 콘텐츠 특성상 청약철회가 제한돼요.</p>`;
 
 // 약관·처리방침 전문: 화면 컴포넌트를 빌드 때 HTML 로 그림 (문구를 두 곳에 따로 두지 않게)
 // esbuild 로 컴포넌트만 묶고(react·라우터는 밖에 둠) node_modules/.cache 에 써서 같은 React 한 벌로 그린다.
@@ -191,9 +191,20 @@ const ROUTES = [
   // 개인 결과·계정 화면: 검색에 올리지 않음 (robots.txt 와 함께)
   { path: '/result', title: `사주 풀이 결과 | ${SITE.name}`, noindex: true },
   { path: '/my', title: `마이페이지 | ${SITE.name}`, noindex: true },
-  { path: '/wallet', title: `복채 충전 | ${SITE.name}`, noindex: true, body: `<h1>복채 충전</h1>${PRICE_HTML}` },
   { path: '/admin', title: `관리자 | ${SITE.name}`, noindex: true },
   { path: '/reset', title: `비밀번호 재설정 | ${SITE.name}`, noindex: true },
+  // 도사 소개 (2026-12-02 한지 리뉴얼) — 맡은 고민·풀이 목록
+  ...DOSAS.map((d) => {
+    const items = d.items.map((id) => CONTENTS.find((c) => c.id === id)).filter(Boolean);
+    return {
+      path: `/dosa/${d.id}`,
+      title: `${d.name} — ${d.role} 풀이 | ${SITE.name}`,
+      desc: `${d.role}이 궁금할 때 ${d.name}에게 물어봐요. ${items.map((c) => c.title).join('·')}을 볼 수 있어요.`,
+      body: `<h1>${d.name} (${d.hanja}) — ${d.role}</h1>
+<p>${d.line}</p>
+<ul>${items.map((c) => `<li>${c.title} — ${c.desc}</li>`).join('')}</ul>`,
+    };
+  }),
 ];
 
 const DEFAULT_DESC = '생년월일시로 사주 원국·오행·대운을 계산하고, 영험한 천둥도사가 근거와 함께 풀어 드려요.';

@@ -9,7 +9,7 @@ import { SKY_COLORS } from '../lib/byeolmaruSky.js';
 import { zodiacSvg } from '../brand/zodiacArt.js';
 import { MANSIONS, GROUPS as MANSION_GROUPS, mansionShape } from '../lib/byeolmaruCollect.js';
 import { cheondongBustSvg } from '../brand/cheondong.js';
-import { cosmeticById } from '../lib/wallet.js';
+import { cosmeticById } from '../lib/products.js';
 
 const WORLD_R = 24; // 걸을 수 있는 반지름
 const SPEED = 4.4;
@@ -748,7 +748,7 @@ export default function Byeolmaru3D({ nick = '별빛의 손님', joyRef, apiRef,
       wishLanterns.forEach((l) => scene.remove(l));
       wishLanterns.length = 0;
       (list || []).slice(0, 40).forEach((w, i) => {
-        const big = (w.offer || 0) >= 10;
+        const big = !!w.big || (w.offer || 0) >= 10; // 정성 1,000원 이상 = 큰 등불 (서버 offer = 원 ÷ 100)
         const l = new THREE.Group();
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.55, 10, 1, true), lanternMat);
         const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: wishTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));

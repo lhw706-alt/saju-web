@@ -10,8 +10,8 @@ import { getStore } from '@netlify/blobs';
 import { topicById, TOPIC_FORMAT, ttiYears } from '../../src/lib/topics.js';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
-import { owned, getRecord, putRecord, itemKey, itemRecordId } from '../lib/wallet.mjs';
-import { PAID_ITEMS } from '../../src/lib/wallet.js';
+import { owned, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
+import { PAID_ITEMS } from '../../src/lib/products.js';
 
 const MODEL = process.env.SAJU_MODEL || 'claude-opus-5-5';
 const TIME_LIMIT_MS = 55_000;
@@ -83,9 +83,9 @@ export default async (req, context) => {
   let paidRec = null;
   if (topic.paid) {
     const s = sessionOf(req);
-    if (!s) return json({ error: '이 풀이는 복채로 볼 수 있어요. 로그인해 주세요.', login: true }, 401);
+    if (!s) return json({ error: '이 풀이는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', login: true }, 401);
     const pkey = itemKey(s.sub, topic.paid, topic.pair ? { ...body?.input, partner: body?.partner } : body?.input);
-    if (!(await owned(pkey))) return json({ error: '먼저 복채로 열어 주세요.', reason: 'not_owned' }, 402);
+    if (!(await owned(pkey))) return json({ error: '먼저 결제해 열어 주세요.', reason: 'not_owned' }, 402);
     // 풀이 기록에서 사람별로 거를 수 있게 (2026-11-15 사용자 지시) — 생년월일 대신 '나' 또는 '1990년생 · 여성'만
     const n = normalizeInput(body?.input);
     const same = (a, b) => ['calendar', 'year', 'month', 'day', 'gender', 'city'].every((k) => String(a?.[k]) === String(b?.[k])) && Boolean(a?.leap) === Boolean(b?.leap) && (a?.timeKnown ? `${a.hour}:${a.minute}` : '-') === (b?.timeKnown ? `${b.hour}:${b.minute}` : '-');

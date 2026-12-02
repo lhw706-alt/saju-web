@@ -161,6 +161,21 @@ function devFakeLogin() {
           birth = { ...(body.input || {}), savedAt: new Date().toISOString() };
           return send(res, 200, { ok: true, birth });
         }
+        // 단건결제 미리보기 (2026-12-02 hanji-renewal) — 결제 버튼·결제 내역 화면 확인용 예시 데이터. 실제 결제창은 안 열림(enabled false)
+        if (path === '/api/pay/orders') {
+          if (!loggedIn) return send(res, 401, { error: '로그인이 필요해요.' });
+          if (url.searchParams.get('brief')) return send(res, 200, { enabled: false, mode: 'DEV', smsOn: false, phone: null });
+          const at = (d) => new Date(Date.now() - d * 86400e3).toISOString();
+          return send(res, 200, {
+            enabled: false,
+            orders: [
+              { id: 'SCDEV3', kind: 'product', item: 'life', goods: '평생 사주 리포트', won: 8000, status: 'done', at: at(0) },
+              { id: 'SCDEV2', kind: 'wish', goods: '소원 정성', won: 3000, status: 'done', at: at(2) },
+              { id: 'SCDEV1', kind: 'tarot', item: 'tarot1', goods: '타로 한 장', won: 2000, status: 'refunded', at: at(5) },
+            ],
+            tickets: [{ orderId: 'SCDEV0', item: 'tarot3' }],
+          });
+        }
         next();
       });
     },

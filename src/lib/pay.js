@@ -2,7 +2,7 @@
 // 흐름: 서버에 주문 만들기(/api/pay/order → 결제창 값 + EncryptData) → 스마트로 결제창
 //   PC: 결제창이 Callback 으로 Tid·TrAuthKey 를 줌 → approvalForm 을 ReturnUrl 로 제출
 //   모바일: 결제창이 페이지를 이동하고, 끝나면 스마트로가 ReturnUrl 로 바로 POST
-//   → 서버(/api/pay/smartro/return)가 승인·검증·적립 → /wallet?pay=success&c=금전 (중단하면 /wallet?pay=fail)
+//   → 서버(/api/pay/smartro/return)가 승인·검증 → 상품을 열고 주문의 returnTo?pay=success&o=주문번호 (중단하면 ?pay=fail&message=)
 const DOMAINS = {
   STG: { pc: 'https://tpay.smartropay.co.kr', mobile: 'https://tmpay.smartropay.co.kr' },
   REAL: { pc: 'https://pay.smartropay.co.kr', mobile: 'https://mpay.smartropay.co.kr' },
@@ -42,10 +42,19 @@ function makeForm(id, action, fields) {
   return f;
 }
 
-export async function startCharge(pkg, tel) {
-  const r = await fetch('/api/pay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pkg, tel }) });
+// 단건결제 (2026-12-02 hanji-renewal) — order = { kind, item?, input?, won?, draft?, returnTo, tel? }
+// 409(이미 산 상품) → { owned: true } 를 돌려줌. 403 needPhone → err.needPhone. 그 밖은 Error(문구)
+export async function startPayment(order) {
+  const r = await fetch('/api/pay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(order) });
   const o = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(o.error || '주문을 만들지 못했어요.');
+  if (r.status === 409 && o.owned) return { owned: true };
+  if (!r.ok) {
+    const e = new Error(o.error || '주문을 만들지 못했어요.');
+    e.needPhone = !!o.needPhone;
+    e.needTel = !!o.needTel;
+    e.login = r.status === 401;
+    throw e;
+  }
   const mobile = isMobile();
   const domain = DOMAINS[o.mode === 'REAL' ? 'REAL' : 'STG'][mobile ? 'mobile' : 'pc'];
   const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -58,7 +67,7 @@ export async function startCharge(pkg, tel) {
   window.smartropay.init({ mode: o.mode === 'REAL' ? 'REAL' : 'STG' });
   if (mobile) {
     window.smartropay.payment({ FormId: 'tranMgr' });
-    return;
+    return { redirect: true };
   }
   window.smartropay.payment({
     FormId: 'tranMgr',
@@ -67,4 +76,5 @@ export async function startCharge(pkg, tel) {
       f.submit();
     },
   });
+  return { opened: true };
 }

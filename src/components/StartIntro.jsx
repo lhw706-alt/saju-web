@@ -3,6 +3,7 @@
 // 내용은 src/lib/intros.js. 버튼을 누르면 Start.jsx 가 /start?go=1 로 넘어가 단계 입력을 보여 줌.
 import { useEffect, useRef, useState } from 'react';
 import { dosaArtSvg } from '../brand/dosaArt.js';
+import { DosaPortrait } from './DosaCard.jsx';
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -35,9 +36,19 @@ function SampleText({ text }) {
   );
 }
 
-export default function StartIntro({ intro, onStart }) {
+// dosa = 이 풀이를 맡은 도사 (2026-12-02 한지 리뉴얼 — 판매 화면 맨 위에 초상·이름·대사)
+export default function StartIntro({ intro, dosa, onStart }) {
   return (
     <div className="intro">
+      {dosa && (
+        <div className="intro-host">
+          <DosaPortrait dosa={dosa} size="intro" />
+          <p className="intro-host-name">
+            {dosa.name} <span>{dosa.hanja}</span>
+          </p>
+          <p className="intro-host-line">“{dosa.line}”</p>
+        </div>
+      )}
       <div className="intro-scroll">
         <span className="intro-dosa" aria-hidden="true" dangerouslySetInnerHTML={{ __html: dosaArtSvg(intro.art) }} />
         <span className="intro-rod" aria-hidden="true" />

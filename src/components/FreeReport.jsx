@@ -1,18 +1,17 @@
 // 무료 사주 (2026-11-15 사용자 지시) — 풀이 비용을 아주 적게 쓰는 기본 사주. 다시 찾아오게(리텐션) 만드는 맛보기.
 // 화면에서 계산한 값(일간·오행)은 바로 보여 주고, 천둥도사 풀이는 짧은 한 편(topics.js FREE_TOPIC, 서버 max_tokens 900)만 받음.
-// 받은 풀이는 풀이 기억하기로 다시 부르지 않음. 끝에 무료로 매일 볼 수 있는 오늘의 운세와 복채 콘텐츠(평생 사주·신년운세)로 이어 줌.
+// 받은 풀이는 풀이 기억하기로 다시 부르지 않음. 끝에 무료로 매일 볼 수 있는 오늘의 운세와 유료 풀이(평생 사주·신년운세)로 이어 줌.
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ELEMENTS, ELEMENT_KO } from '../lib/saju.js';
 import { streamReading, END_MESSAGES } from '../lib/stream.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import { saveTopic } from '../lib/storage.js';
-import { PRICE_COIN, PRICES } from '../lib/wallet.js';
+import { PRICE_WON, priceText } from '../lib/products.js';
 import { NEXT_YEAR } from '../lib/topics.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
 import ElementChart from './ElementChart.jsx';
-import { PriceTag } from './BokchaLink.jsx';
 import { Help } from './Glossary.jsx';
 
 const KEY = 'free';
@@ -162,14 +161,14 @@ export default function FreeReport({ chart, input, member, image }) {
             <b>평생 사주 리포트</b>
             <small>성향·재물·직업·연애·건강과 10년마다 바뀌는 대운까지</small>
           </span>
-          <PriceTag n={PRICES.life.credits} size={16} />
+          <span className="free-price">{priceText(PRICE_WON.life)}</span>
         </button>
         <button type="button" className="free-next-row" onClick={() => go('newyear')}>
           <span>
             <b>{NEXT_YEAR} 신년운세</b>
             <small>한 해의 흐름과 1~12월 달마다의 운</small>
           </span>
-          <PriceTag {...PRICE_COIN.newyear} size={16} />
+          <span className="free-price">{priceText(PRICE_WON.newyear)}</span>
         </button>
       </section>
     </article>

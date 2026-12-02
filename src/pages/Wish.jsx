@@ -9,8 +9,8 @@ import LiquidMetalButton from '../components/LiquidMetalButton.jsx';
 import { trackEvent } from '../lib/analytics.js';
 import { dosaArtSvg } from '../brand/dosaArt.js';
 import Select from '../components/Select.jsx';
-import { PriceTag, CoinIcon, announceBalance } from '../components/BokchaLink.jsx';
-import { WISH_OFFERS, WISH_OFFER_MAX, fmtCredits } from '../lib/wallet.js';
+import { WISH_WON, WISH_WON_MAX, wishWonOk, fmtWon } from '../lib/products.js';
+import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 import { askConfirm, showAlert } from '../components/ConfirmHost.jsx';
 import { createPortal } from 'react-dom';
 import { growAction } from '../lib/grow.js';
@@ -39,7 +39,7 @@ const api = async (url, opts = {}) => {
   return { ok: !!r?.ok, status: r?.status || 0, data: d || {} };
 };
 
-// 하늘에 떠 있는 소원 카드 (2026-11-15 사용자 지시): 누르면 말줄임 없이 길게 펼쳐지고, 5.5초 뒤나 다시 누르면 원래대로. 넣은 금전도 표시
+// 하늘에 떠 있는 소원 카드 (2026-11-15 사용자 지시): 누르면 말줄임 없이 길게 펼쳐지고, 5.5초 뒤나 다시 누르면 원래대로. 넣은 정성(원)도 표시 — 2026-12-02 금전 → 단건결제
 function SkyWish({ w, i }) {
   const [open, setOpen] = useState(false);
   const timer = useRef(null);
@@ -52,7 +52,7 @@ function SkyWish({ w, i }) {
   };
   return (
     <button type="button" className={`wish-float f${i}${open ? ' is-open' : ''}`} onClick={toggle} aria-expanded={open} aria-label={`소원: ${w.text}`}>
-      {w.offer > 0 && <PriceTag n={w.offer} size={13} className="wish-float-offer" />}
+      {w.won > 0 && <span className="wish-float-offer">{fmtWon(w.won)}</span>}
       <span className="wish-float-text">{w.text}</span>
     </button>
   );
@@ -99,7 +99,7 @@ function WishCard({ w, member, onCheer, onReport, rank = 0 }) {
           {w.mine && <em> · 나의 소원</em>}
           {w.done && <em className="is-done"> · 이루어졌어요</em>}
         </span>
-        {w.offer > 0 && <PriceTag n={w.offer} size={15} className="wish-offer" />}
+        {w.won > 0 && <span className="wish-offer">정성 {fmtWon(w.won)}</span>}
         <button type="button" className={`wish-row-cheer${w.cheered ? ' on' : ''}`} onClick={press} aria-pressed={!!w.cheered}>
           {w.cheered ? '응원했어요' : '응원하기'} <b>{w.cheers}</b>
         </button>
@@ -124,7 +124,7 @@ export default function Wish() {
   const [stats, setStats] = useState({ total: 0, today: 0 });
   const [top, setTop] = useState([]); // 이번 주 응원 많이 받은 소원 TOP 5
   const [pinned, setPinned] = useState([]); // 맨 위 강조 3개 (금전 많이 넣은 순, 없으면 최신순)
-  const [customOffer, setCustomOffer] = useState(''); // 금전 직접 입력
+  const [customOffer, setCustomOffer] = useState(''); // 정성 직접 입력(원)
   const [week, setWeek] = useState(null);
   const [openTop, setOpenTop] = useState(null);
   const [mine, setMine] = useState(null);
@@ -134,8 +134,7 @@ export default function Wish() {
   const [text, setText] = useState('');
   const [wcat, setWcat] = useState('');
   const [pub, setPub] = useState(true);
-  const [offer, setOffer] = useState(0); // 소원에 넣을 금전 (2026-11-15)
-  const [bal, setBal] = useState(null); // 쓰기 창을 열 때 내 금전
+  const [offer, setOffer] = useState(0); // 소원에 넣을 정성(원) — 0 이면 무료로 바로, 아니면 그 금액을 단건결제 (2026-12-02 사용자 결정)
   const [err, setErr] = useState('');
   const [sending, setSending] = useState(false);
   const [launch, setLaunch] = useState(null); // 방금 띄운 소원 (하늘로 올라가는 연출)
@@ -147,10 +146,10 @@ export default function Wish() {
     if (asked.current || !params.get('write') || !auth?.ready || (auth.user && mine === null)) return; // 회원이면 오늘 남은 수를 받은 뒤
     asked.current = true;
     const c = wishCat(params.get('cat'))?.id || '';
-    const off = Number(params.get('offer') || 0); // 별마루 '큰 등불로 띄우기' → 10금전 미리 고름
-    if (off > 0 && off <= WISH_OFFER_MAX) {
+    const off = Number(params.get('won') || 0); // 별마루 '큰 등불로 띄우기' → 1,000원 미리 고름
+    if (wishWonOk(off)) {
       setOffer(off);
-      if (!WISH_OFFERS.includes(off)) setCustomOffer(String(off));
+      if (!WISH_WON.includes(off)) setCustomOffer(String(off));
     }
     setParams({}, { replace: true });
     if (!auth.user) {
@@ -222,30 +221,42 @@ export default function Wish() {
     return () => window.removeEventListener('keydown', onKey);
   }, [compose]);
 
-  useEffect(() => {
-    if (!compose || !member) return;
-    api('/api/wallet').then((r) => r.ok && setBal(r.data.balance ?? 0));
-  }, [compose, member]);
+  // 정성을 넣은 소원: 결제창에서 돌아오면 서버가 만든 소원을 찾아 도착 연출 (2026-12-02)
+  usePayReturn(async ({ ok, orderId }) => {
+    if (!ok || !orderId) return;
+    const r = await api('/api/wish/paid', { method: 'POST', body: JSON.stringify({ orderId }) });
+    if (r.ok && r.data.wish) {
+      trackEvent('wish_post', { paid: 'yes' });
+      growAction('wish');
+      setLaunch(r.data.wish);
+    }
+    loadFeed();
+    loadMine();
+  });
+  const offerOk = offer === 0 || wishWonOk(offer);
+  const resetCompose = () => {
+    setText('');
+    setWcat('');
+    setPub(true);
+    setOffer(0);
+    setCustomOffer('');
+  };
 
   const submit = async (e) => {
     e.preventDefault();
     const t = text.trim();
     const bad = wishProblem(t); // 종류 고르기는 사용자 지시로 뺌 — 부적에서 넘어오면 그 종류, 아니면 기타
     if (bad) return setErr(bad);
+    if (offer > 0) return; // 정성을 넣으면 아래 결제 버튼으로
     setSending(true);
-    if (offer > 0 && bal !== null && bal < offer) return setErr(`금전이 ${fmtCredits(offer - bal)} 모자라요. 충전한 뒤 넣어 주세요.`);
-    const r = await api('/api/wish', { method: 'POST', body: JSON.stringify({ text: t, cat: wcat || 'etc', pub, offer }) });
+    const r = await api('/api/wish', { method: 'POST', body: JSON.stringify({ text: t, cat: wcat || 'etc', pub }) });
     setSending(false);
     if (!r.ok) return setErr(r.data.error || '소원을 띄우지 못했어요. 잠시 뒤 다시 시도해 주세요.');
-    trackEvent('wish_post', { cat: wcat || 'etc', pub: pub ? 'yes' : 'no', offer });
-    if (offer > 0 && bal !== null) announceBalance(bal - offer);
+    trackEvent('wish_post', { cat: wcat || 'etc', pub: pub ? 'yes' : 'no', paid: 'no' });
+    growAction('wish');
     setCompose(false);
     setLaunch(r.data.wish);
-    setText('');
-    setWcat('');
-    setPub(true);
-    setOffer(0);
-    setCustomOffer('');
+    resetCompose();
     loadFeed();
     loadMine();
   };
@@ -394,7 +405,7 @@ export default function Wish() {
                   options={[
                     { value: 'new', label: '최신순' },
                     { value: 'hot', label: '인기순' },
-                    { value: 'offer', label: '복채순' },
+                    { value: 'offer', label: '정성순' },
                   ]}
                 />
               </span>
@@ -471,7 +482,7 @@ export default function Wish() {
                         {wishCat(w.cat)?.label} · {ymd(w.createdAt)}
                         {w.done && w.doneAt ? ` · ${ymd(w.doneAt)} 이루어짐` : ''}
                       </span>
-                      {w.offer > 0 && <PriceTag n={w.offer} size={15} className="wish-offer" />}
+                      {w.won > 0 && <span className="wish-offer">정성 {fmtWon(w.won)}</span>}
                       <button type="button" className={`wish-row-cheer${w.cheered ? ' on' : ''}`} onClick={() => cheer(w)} aria-pressed={!!w.cheered} disabled={!!w.cheered || w.hidden}>
                         {w.cheered ? '응원했어요' : '응원하기'} <b>{w.cheers}</b>
                       </button>
@@ -539,47 +550,53 @@ export default function Wish() {
               </button>
             </div>
             <p className="wish-seg-desc">{pub ? '다른 사람도 볼 수 있어요. 이름 없이 익명으로 보여요.' : '나만 볼 수 있어요. 다른 사람에게는 보이지 않아요.'}</p>
-            {/* 소원에 금전 넣기 (2026-11-15 사용자 지시) — 넣은 금전은 소원 옆에 보이고, 복채순으로 정렬됨 */}
-            <p className="nm-label">금전 넣기 <small>선택</small></p>
-            <div className="wish-offer-pick" role="radiogroup" aria-label="넣을 금전">
-              {WISH_OFFERS.map((n) => (
+            {/* 정성 넣기 (2026-12-02 사용자 결정: 그때그때 원하는 금액을 단건결제) — 넣은 정성은 소원 옆에 보이고, 정성순으로 정렬됨 */}
+            <p className="nm-label">정성 넣기 <small>선택</small></p>
+            <div className="wish-offer-pick" role="radiogroup" aria-label="넣을 정성">
+              {WISH_WON.map((n) => (
                 <button key={n} type="button" role="radio" aria-checked={customOffer === '' && offer === n} className={customOffer === '' && offer === n ? 'on' : ''} onClick={() => { setCustomOffer(''); setOffer(n); }}>
-                  {n === 0 ? '안 넣기' : (
-                    <>
-                      <CoinIcon size={16} />
-                      {n}
-                    </>
-                  )}
+                  {n === 0 ? '안 넣기' : fmtWon(n)}
                 </button>
               ))}
               <label className={`wish-offer-custom${customOffer !== '' ? ' on' : ''}`}>
-                <CoinIcon size={16} />
                 <input
                   inputMode="numeric"
-                  placeholder="직접 입력"
-                  aria-label="넣을 금전 직접 입력"
+                  placeholder="직접 입력(원)"
+                  aria-label="넣을 정성 직접 입력(원)"
                   value={customOffer}
-                  maxLength={4}
+                  maxLength={6}
                   onChange={(e) => {
-                    const v = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
+                    const v = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
                     setCustomOffer(v);
-                    setOffer(Math.min(WISH_OFFER_MAX, Number(v || 0)));
+                    setOffer(Math.min(WISH_WON_MAX, Number(v || 0)));
                   }}
                 />
               </label>
             </div>
             <p className="wish-seg-desc">
-              {offer > 0 ? `정성을 담아 ${fmtCredits(offer)}을 넣어요. 소원 옆에 넣은 금전이 보이고, 넣은 금전은 돌려받을 수 없어요.` : '금전을 넣으면 소원 옆에 정성이 보이고, 복채순으로 위에 떠요.'}
-              {bal !== null && <> (지금 {fmtCredits(bal)})</>}
+              {offer > 0 && !offerOk ? '1,000원 단위로 1,000원~100,000원 사이에서 적어 주세요.' : offer > 0 ? `정성을 담아 ${fmtWon(offer)}을 넣어요. 결제가 끝나면 소원이 하늘에 떠요.` : '정성을 넣으면 소원 옆에 정성이 보이고, 정성순으로 위에 떠요.'}
             </p>
             {err && (
               <p className="nm-err" role="alert">
                 {err}
               </p>
             )}
-            <button type="submit" className="btn-primary wish-submit" disabled={sending || left <= 0}>
-              {sending ? '띄우는 중…' : offer > 0 ? `${fmtCredits(offer)} 넣고 소원 띄우기` : '하늘에 소원 띄우기'}
-            </button>
+            {offer > 0 ? (
+              <PayButton
+                order={{ kind: 'wish', won: offer, draft: { text: text.trim(), cat: wcat || 'etc', pub }, returnTo: '/wish' }}
+                won={offer || 0}
+                label="정성 넣고 소원 띄우기"
+                member={member}
+                openLogin={openLogin}
+                disabled={!offerOk || !!wishProblem(text.trim()) || left <= 0}
+                onBefore={() => setCompose(false)}
+                refundText="넣은 정성은 소원을 띄운 뒤에는 돌려받을 수 없어요."
+              />
+            ) : (
+              <button type="submit" className="btn-primary wish-submit" disabled={sending || left <= 0}>
+                {sending ? '띄우는 중…' : '하늘에 소원 띄우기'}
+              </button>
+            )}
           </form>
         </div>
       , document.body)}

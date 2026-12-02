@@ -71,7 +71,7 @@ function TimeRings({ times, current, onPick }) {
         return (
           <button key={t} type="button" className={`day-ring${current === t ? ' on' : ''}`} onClick={() => onPick(t)} aria-label={v != null ? `${t} ${v}점, 글 보기` : `${t} 글 보기`}>
             <svg viewBox="0 0 76 76" aria-hidden="true">
-              <circle cx="38" cy="38" r={R} fill="none" stroke="rgba(194,196,200,0.16)" strokeWidth="6" />
+              <circle cx="38" cy="38" r={R} fill="none" stroke="rgba(31,27,22,0.1)" strokeWidth="6" />
               {v != null && (
                 <circle cx="38" cy="38" r={R} fill="none" stroke="var(--primary)" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(C * v) / 100} ${C}`} transform="rotate(-90 38 38)" />
               )}
@@ -99,17 +99,17 @@ function Radar({ scores }) {
   return (
     <svg className="day-radar" viewBox="0 0 320 300" role="img" aria-label={`분야별 운: ${AXES.map((a) => `${a} ${clamp(scores?.[a], 0, 100)}점`).join(', ')}`}>
       {[0.25, 0.5, 0.75, 1].map((k) => (
-        <polygon key={k} points={ring(k)} fill={k === 1 ? 'rgba(255,255,255,0.03)' : 'none'} stroke="rgba(194,196,200,0.18)" strokeDasharray={k === 1 ? '' : '3 4'} />
+        <polygon key={k} points={ring(k)} fill={k === 1 ? 'rgba(31,27,22,0.03)' : 'none'} stroke="rgba(31,27,22,0.16)" strokeDasharray={k === 1 ? '' : '3 4'} />
       ))}
       {AXES.map((_, i) => {
         const [x, y] = pt(i, R);
-        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(194,196,200,0.18)" strokeDasharray="3 4" />;
+        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(31,27,22,0.16)" strokeDasharray="3 4" />;
       })}
-      {scores && <polygon className="day-radar-shape" points={shape} fill="rgba(226,194,122,0.28)" stroke="var(--primary)" strokeOpacity="0.75" strokeWidth="1.25" strokeLinejoin="round" />}
+      {scores && <polygon className="day-radar-shape" points={shape} fill="rgba(138,100,32,0.18)" stroke="var(--gold)" strokeOpacity="0.75" strokeWidth="1.25" strokeLinejoin="round" />}
       {AXES.map((a, i) => {
         const [x, y] = pt(i, R + 26);
         return (
-          <text key={a} x={x} y={y + 5} textAnchor="middle" fill="rgba(226,228,232,0.92)" fontSize="14">
+          <text key={a} x={x} y={y + 5} textAnchor="middle" fill="rgba(31,27,22,0.85)" fontSize="14">
             {a}
           </text>
         );
@@ -434,19 +434,19 @@ export function LuckyPoints({ lucky }) {
         {dir && (
           <li>
             <svg className="lucky-compass" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="32" cy="32" r="29" fill="#26272b" stroke="rgba(226,194,122,0.55)" strokeWidth="1.5" />
-              <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(194,196,200,0.18)" strokeDasharray="2 3" />
-              <text x="32" y="12.5" textAnchor="middle" fontSize="8" fill="#e8e9ec">북</text>
-              <text x="54" y="35" textAnchor="middle" fontSize="8" fill="#a9abb0">동</text>
-              <text x="32" y="58" textAnchor="middle" fontSize="8" fill="#a9abb0">남</text>
-              <text x="10" y="35" textAnchor="middle" fontSize="8" fill="#a9abb0">서</text>
+              <circle cx="32" cy="32" r="29" fill="#fbf8f1" stroke="rgba(138,100,32,0.55)" strokeWidth="1.5" />
+              <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(31,27,22,0.16)" strokeDasharray="2 3" />
+              <text x="32" y="12.5" textAnchor="middle" fontSize="8" fill="#1f1b16">북</text>
+              <text x="54" y="35" textAnchor="middle" fontSize="8" fill="#6b6258">동</text>
+              <text x="32" y="58" textAnchor="middle" fontSize="8" fill="#6b6258">남</text>
+              <text x="10" y="35" textAnchor="middle" fontSize="8" fill="#6b6258">서</text>
               {ang != null && (
                 <g transform={`rotate(${ang} 32 32)`}>
-                  <path d="M32 15 L36 32 L32 30 L28 32z" fill="var(--primary)" />
-                  <path d="M32 49 L36 32 L32 34 L28 32z" fill="rgba(194,196,200,0.35)" />
+                  <path d="M32 15 L36 32 L32 30 L28 32z" fill="var(--seal)" />
+                  <path d="M32 49 L36 32 L32 34 L28 32z" fill="rgba(31,27,22,0.28)" />
                 </g>
               )}
-              <circle cx="32" cy="32" r="2.6" fill="#1b1c1e" stroke="var(--primary)" strokeWidth="1.2" />
+              <circle cx="32" cy="32" r="2.6" fill="#fbf8f1" stroke="var(--gold)" strokeWidth="1.2" />
             </svg>
             <span className="lucky-k">행운의 방향</span>
             <b>{dir}</b>
