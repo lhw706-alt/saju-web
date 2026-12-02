@@ -282,7 +282,7 @@ export default function Layout() {
         </p>
       </footer>
       <ConfirmHost />
-      <BottomNav member={auth.ready ? !!auth.user : null} onLogin={() => askLogin('마이페이지는 로그인하면 볼 수 있어요.')} onMore={() => setAllMenu(true)} />
+      <BottomNav member={auth.ready ? !!auth.user : null} onLogin={() => askLogin('')} onMore={() => setAllMenu(true)} />
       {allMenu && <AllMenu onClose={() => setAllMenu(false)} notify={showNotice} />}
       <ContactModal
         open={contact}

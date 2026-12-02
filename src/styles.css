@@ -838,7 +838,7 @@ legend.contact-label { margin-bottom: 12px; }
 .login-keep { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); cursor: pointer; user-select: none; }
 .login-keep input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .login-keep-box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--line); background: var(--bg); transition: background 0.15s ease, border-color 0.15s ease; }
-.login-keep input:checked + .login-keep-box { border-color: var(--primary); background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%231B1C1E' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.login-keep input:checked + .login-keep-box { border-color: var(--primary); background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
 .login-keep input:focus-visible + .login-keep-box { outline: 2px solid var(--primary); outline-offset: 2px; }
 .login-find { padding: 4px 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; transition: color 0.15s ease; }
 .login-find:hover { color: var(--text); }
