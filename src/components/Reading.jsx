@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { TOPICS, isDayTopic, dayTopicDate, ymdOf } from '../lib/topics.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
@@ -13,7 +14,8 @@ const END_MESSAGES = {
 };
 
 // member: 로그인 회원이면 풀이를 계정 내역에도 저장. 같은 정보·주제로 본 적 있으면 새로 만들지 않고 그대로 보여 줌
-export default function Reading({ input, initialTopic = null, member = false, openLogin }) {
+// only: 그 주제 하나만(주제 칩 없이 — 풀이 책 화면), paidOk: 결제 확인이 끝난 유료 주제(연애·재회 책)
+export default function Reading({ input, initialTopic = null, member = false, openLogin, only = null, paidOk = false }) {
   const [topic, setTopic] = useState(null);
   const [results, setResults] = useState({}); // 풀이 키(주제 id, 하루 운세는 '주제@날짜') -> { text, status, end, error }
   const [picked, setPicked] = useState(''); // 지정일 운세: 입력칸의 날짜
@@ -39,6 +41,7 @@ export default function Reading({ input, initialTopic = null, member = false, op
   const keyOf = (id, date) => (isDayTopic(id) ? (date ? `${id}@${date}` : null) : id);
   const run = async (id, pickDate = null) => {
     setTopic(id);
+    if (TOPICS.find((t) => t.id === id)?.paid && id !== 'newyear' && !paidOk) return; // 연애·재회는 이야기 맛보기 → 풀이 책(결제) 화면에서 (2026-12-02)
     if (id === 'newyear') return; // 신년운세는 유료(단건결제) — NewYearMonthly 가 결제 확인 뒤 직접 받음 (2026-11-15)
     const date = isDayTopic(id) ? dayTopicDate(id, pickDate) : null;
     if (isDayTopic(id) && !date) return; // 지정일 운세: 날짜부터 고르기
@@ -122,6 +125,7 @@ export default function Reading({ input, initialTopic = null, member = false, op
 
   return (
     <section className="reading" ref={rootRef}>
+      {!only && (
       <div className="topics" role="tablist" aria-label="풀이 주제">
         {TOPICS.map((t) => (
           <button
@@ -136,6 +140,14 @@ export default function Reading({ input, initialTopic = null, member = false, op
           </button>
         ))}
       </div>
+      )}
+
+      {TOPICS.find((t) => t.id === topic)?.paid && topic !== 'newyear' && !paidOk && (
+        <div className="notice reading-story">
+          <p>이 풀이는 홍선 도령의 이야기 맛보기를 먼저 듣고, 결제한 뒤 책으로 받아 볼 수 있어요.</p>
+          <Link to={`/story/${topic}`} className="btn-primary inline">이야기로 맛보기</Link>
+        </div>
+      )}
 
       {!topic && <p className="hint center">궁금한 주제를 고르면 천둥도사가 풀이를 시작해요.</p>}
 

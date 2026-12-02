@@ -98,6 +98,13 @@ export default function Start() {
     saveInput(input);
     markFresh(); // 결과 화면에서 천둥도사 로딩을 한 번 보여 줌
     const t = peekTopic();
+    // 이야기 맛보기에서 들어왔으면 그 이야기로 (2026-12-02 — Story.jsx)
+    let story = null;
+    try {
+      story = sessionStorage.getItem('saju:story');
+      sessionStorage.removeItem('saju:story');
+    } catch {}
+    if (story) return navigate(`/story/${story}?s=1`);
     // 평생 사주는 리포트 화면, 오늘·내일·지정일 운세는 하루 운세 화면
     navigate(t === 'overall' ? '/result?v=life' : t === 'newyear' ? '/result?v=newyear' : t === 'free' ? '/result?v=free' : isDayTopic(t) ? `/result?v=day&t=${t}${isPick ? `&d=${day}` : ''}` : '/result');
   };

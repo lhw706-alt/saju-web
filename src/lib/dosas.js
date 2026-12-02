@@ -142,4 +142,6 @@ export const dosaOfItem = (itemId) => DOSAS.find((d) => d.items.includes(itemId)
 export const PRODUCT_ART = new Set(["career","child","date","family","free","health","iljoo","life","love","marriage","match","money","month","namematch","newyear","remarry","reunion","spirit","tarot","today","tomorrow","tti","year"]);
 export const PRODUCT_WIDE = new Set(["date","today","tomorrow","tti"]); // 가로 배너 통그림 (인물 왼쪽·글자 오른쪽) — 서린 천기 4종
 export const productArtSrc = (itemId, kind = 'card') => ((kind === 'wide' ? PRODUCT_WIDE : PRODUCT_ART).has(itemId) ? `/dosa/p/${itemId}-${kind}.webp` : null);
+// 도사 움직이는 영상 (나중에): dosa.video: true 면 public/dosa/v/<id>.mp4 (3~5초 반복, 소리 없음) — 이야기 화면 Story.jsx
+export const portraitVideo = (d) => (d?.video ? `/dosa/v/${d.id}.mp4` : null);
 export const portraitSrc = (d, kind = 'card') => (d?.art ? `/dosa/${d.id}${kind === 'face' ? '' : `-${kind}`}.webp` : null);

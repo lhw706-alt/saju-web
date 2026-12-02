@@ -64,3 +64,19 @@
 - 도사 그림: `public/dosa/<도사id>-card.webp`, `<도사id>.webp`(얼굴)
 - 상품 id: life, free, iljoo, health, love, reunion, namematch, marriage, match, remarry, child, family, spirit, newyear, year, month, today, tomorrow, date, tti, money, career, tarot
 - 도사 id: cheondung, hongseon, wolha, jaun, heukjeop, cheongmyeong, seorin, mansuk, seoa
+
+## 6. 움직이는 도사 영상 (이야기 맛보기 화면, 2026-12-02 추가)
+
+이야기 맛보기(/story/love 등)에서 도사가 화면 위쪽을 가득 채워요. 지금은 그림을 천천히 움직이는 연출이고, 영상을 받으면 같은 자리에 바꿔 넣어요.
+
+| 항목 | 규격 |
+|---|---|
+| 파일 | MP4 (H.264), 소리 없음, 3~5초, 처음과 끝이 자연스럽게 이어지는 반복 |
+| 크기 | 세로 1080 × 1440 (3:4) 이상, 파일 3MB 이하 |
+| 구성 | 글씨·이름 띠 없이 얼굴·상반신만. 아래 40%는 대사 상자에 가려지니 얼굴은 위쪽 절반에 |
+| 움직임 | 눈 깜빡임, 머리카락·옷자락 흔들림, 소품(부채·꽃잎 등) 살짝 — 크게 움직이지 않게 |
+| 먼저 | 홍선 도령 (연애·재회 시범) |
+
+같은 규격의 **글자 없는 얼굴 그림(1080 × 1440)** 도 도사마다 한 장씩 필요해요. 도사 대화 화면·이야기 화면 배경으로 써서, 지금 칸을 잘라 쓴 얼굴은 크게 보면 흐려요.
+
+넣는 곳: `public/dosa/v/<도사id>.mp4` + `dosas.js` 그 도사에 `video: true`.

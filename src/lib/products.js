@@ -10,6 +10,9 @@ export const PRODUCTS = {
   life: { won: 8000, label: '평생 사주 리포트', once: true },
   newyearMonth: { won: 5000, label: '신년운세 (한 해 흐름 + 월별 상세)', short: '신년운세', once: true },
   match: { won: 3000, label: '사주 궁합 리포트', short: '사주 궁합', once: true },
+  // 이야기 맛보기 뒤 전체 풀이 책 (2026-12-02 사용자 결정: 맛보기만 무료, 가격은 임시 — 휴대폰 화면 + PDF 책)
+  love: { won: 3000, label: '연애 사주 풀이 책', short: '연애 사주', once: true },
+  reunion: { won: 3000, label: '재회 사주 풀이 책', short: '재회 사주', once: true },
   tarot1: { won: 2000, label: '타로 한 장', ticket: true },
   tarot3: { won: 4000, label: '타로 세 장 펼침', ticket: true },
 };
@@ -20,6 +23,8 @@ export const PAID_ITEMS = {
   newyearMonth: { perYear: true, kind: 'newyear', prefix: 'ny' },
   life: { perYear: false, kind: 'life', prefix: 'lf' },
   match: { perYear: false, pair: true, kind: 'match', prefix: 'mt' },
+  love: { perYear: false, kind: 'love', prefix: 'lv' },
+  reunion: { perYear: false, kind: 'reunion', prefix: 'rn' },
 };
 
 // 메인 카드·메뉴에 적는 가격 (contents.js id → 원). from = '부터'

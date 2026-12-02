@@ -22,6 +22,8 @@ import FreeReport from '../components/FreeReport.jsx';
 import { DosaHost } from '../components/DosaCard.jsx';
 import { dosaById, dosaOfItem } from '../lib/dosas.js';
 import { CONTENTS } from '../lib/contents.js';
+import StoryBook from '../components/StoryBook.jsx';
+import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
 
 // 결과 화면 맨 위 도사 (hanji-renewal M4): 주제 → 메인 카드 → 맡은 도사, 없으면 천둥도사
 const hostOfTopic = (topic) => dosaOfItem(CONTENTS.find((c) => c.topic === topic)?.id) || dosaById('cheondung');
@@ -65,7 +67,7 @@ export default function Result() {
   if (match) {
     return (
       <GlossaryProvider>
-        <DosaHost dosa={dosaById('yeonhwa')} />
+        <DosaHost dosa={dosaById('wolha')} />
         <PaidGate
           item="match"
           input={{ ...input, partner }}
@@ -99,6 +101,34 @@ export default function Result() {
   }
 
   // 오늘·내일·지정일 운세: 하루 운세 화면만 (원국표·다른 주제 없이)
+  // 풀이 책 (이야기 맛보기 뒤 결제 — 2026-12-02)
+  if (params.get('v') === 'book') {
+    const t = params.get('t');
+    const st = STORIES_BY_ITEM[t];
+    if (!st) return <Navigate to="/" replace />;
+    return (
+      <GlossaryProvider>
+        <DosaHost dosa={dosaById(st.dosa)} />
+        <PaidGate
+          item={t}
+          input={input}
+          member={member}
+          openLogin={openLogin}
+          title={st.book.title}
+          desc={`${dosaById(st.dosa).name}${(dosaById(st.dosa).name.charCodeAt(dosaById(st.dosa).name.length - 1) - 0xac00) % 28 ? "이" : "가"} 맛보기에서 다 못 한 이야기를 끝까지 풀어 드려요. 휴대폰으로 보고 PDF 책으로도 저장할 수 있어요.`}
+          points={st.book.points}
+        >
+          <StoryBook key={JSON.stringify(input)} item={t} chart={chart} input={input} member={member} openLogin={openLogin} />
+        </PaidGate>
+        <div className="report-bottom no-print">
+          <Link to={`/story/${t}?s=1`} className="btn-ghost inline">
+            이야기 다시 듣기
+          </Link>
+        </div>
+      </GlossaryProvider>
+    );
+  }
+
   if (params.get('v') === 'day') {
     return (
       <GlossaryProvider>

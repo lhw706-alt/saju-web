@@ -19,13 +19,13 @@ export const CONTENTS = [
   { id: 'life', group: 'saju', title: '평생 사주', desc: '타고난 성향부터 10년마다 바뀌는 대운까지', glyph: '命', el: 'earth', status: 'live', topic: 'overall', hook: '나라는 사람의 설계도' },
   { id: 'newyear', group: 'saju', title: `${NEXT_YEAR} 신년운세`, desc: '한 해의 흐름과 계절마다 운', glyph: '新', el: 'fire', status: 'live', topic: 'newyear', path: '/newyear', bubble: '새해를 준비할 때예요', hook: '다가올 해, 어떤 바람이 불까' },
   // 2026-12-02 한지 리뉴얼: 결과 화면 주제 칩이던 연애·재물·직업·올해 운세를 도사 묶음 카드로도 올림 (무료 풀이)
-  { id: 'love', group: 'saju', title: '연애·관계', desc: '관계에서 드러나는 나와 인연의 흐름', glyph: '戀', el: 'fire', status: 'live', topic: 'love', hook: '자꾸 끌리는 그 사람의 정체' },
+  { id: 'love', group: 'saju', title: '연애·관계', desc: '관계에서 드러나는 나와 인연의 흐름', glyph: '戀', el: 'fire', status: 'live', topic: 'love', path: '/story/love', hook: '자꾸 끌리는 그 사람의 정체' },
   { id: 'money', group: 'saju', title: '재물운', desc: '돈을 버는 길과 모이는 길', glyph: '財', el: 'metal', status: 'live', topic: 'money', hook: '돈이 새는 구멍, 쌓이는 길' },
   { id: 'career', group: 'saju', title: '직업·적성', desc: '일하는 방식과 어울리는 분야', glyph: '業', el: 'wood', status: 'live', topic: 'career', hook: '나한테 맞는 일은 뭘까' },
   { id: 'family', group: 'saju', title: '가족 사주', desc: '부모·형제·자녀와 나의 거리', glyph: '家', el: 'earth', status: 'live', topic: 'family', hook: '가족인데 왜 이렇게 어려울까' }, // 2026-12-02
   { id: 'health', group: 'saju', title: '건강 사주', desc: '타고난 체질 경향과 생활 리듬', glyph: '康', el: 'water', status: 'live', topic: 'health', hook: '요즘 왜 이렇게 지칠까' }, // 2026-12-02
   // 2026-12-02 사용자 지시: 도사 10명 — 재회·결혼·자녀·재혼·이달의 운세·그림자 사주
-  { id: 'reunion', group: 'saju', title: '재회운', desc: '다시 이어질 인연인지, 연락이 닿을 때', glyph: '再', el: 'fire', status: 'live', topic: 'reunion', hook: '끊어진 인연, 다시 이어질까' },
+  { id: 'reunion', group: 'saju', title: '재회운', desc: '다시 이어질 인연인지, 연락이 닿을 때', glyph: '再', el: 'fire', status: 'live', topic: 'reunion', path: '/story/reunion', hook: '끊어진 인연, 다시 이어질까' },
   { id: 'marriage', group: 'saju', title: '결혼운', desc: '결혼 시기와 배우자 자리', glyph: '婚', el: 'fire', status: 'live', topic: 'marriage', hook: '나는 언제, 어떤 사람과' },
   { id: 'child', group: 'saju', title: '자녀운', desc: '자녀 인연과 우리 아이와의 관계', glyph: '子', el: 'water', status: 'live', topic: 'child', hook: '우리 아이와 나는 어떤 사이' },
   { id: 'remarry', group: 'saju', title: '재혼·새 출발', desc: '두 번째 인연과 새로 시작할 때', glyph: '春', el: 'wood', status: 'live', topic: 'remarry', hook: '다시 시작해도 괜찮을까' },

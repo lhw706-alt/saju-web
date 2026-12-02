@@ -3479,3 +3479,47 @@ html:has(.dtalk), body:has(.dtalk) { overflow: hidden; }
 .hpick-body > .hsec-by { margin-bottom: 14px; }
 @keyframes hpick-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .hpick-body { animation: none; } }
+
+/* 이야기 맛보기 /story/:item (2026-12-02) — .dtalk 화면을 같이 씀. 그림은 천천히 다가오고 숨쉬듯 흔들림 + 꽃잎 + 빛 */
+.dtalk.is-story { z-index: 120; }
+.dstage img, .dstage video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; animation: dstage-in 1.6s var(--ease-out) both, dstage-breathe 9s ease-in-out 1.6s infinite alternate; transform-origin: 50% 30%; }
+@keyframes dstage-in { from { transform: scale(1.12); opacity: 0.3; } }
+@keyframes dstage-breathe { from { transform: scale(1) translate3d(0, 0, 0) rotate(0deg); } 50% { transform: scale(1.035) translate3d(-0.6%, -0.8%, 0) rotate(-0.3deg); } to { transform: scale(1.05) translate3d(0.6%, -1.2%, 0) rotate(0.25deg); } }
+.dstage-light { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 236, 220, 0.16) 45%, transparent 60%); background-size: 260% 100%; animation: dstage-light 7s ease-in-out infinite; mix-blend-mode: screen; }
+@keyframes dstage-light { 0% { background-position: 120% 0; } 60%, 100% { background-position: -40% 0; } }
+.dstage-petals { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.dstage-petals i { position: absolute; top: -20px; border-radius: 70% 0 70% 0; background: color-mix(in srgb, var(--ring) 35%, #ffd6df); opacity: 0.8; animation-name: dstage-fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes dstage-fall { 0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; } 10% { opacity: 0.85; } 100% { transform: translate3d(-60px, 110vh, 0) rotate(540deg); opacity: 0.2; } }
+.dstory-dots { position: absolute; z-index: 2; top: calc(14px + env(safe-area-inset-top)); left: max(16px, calc(50% - var(--col) / 2 + 16px)); right: max(64px, calc(50% - var(--col) / 2 + 64px)); display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dstory-dots li { flex: 1; height: 2.5px; border-radius: 2px; background: rgba(255, 255, 255, 0.28); transition: background 0.3s ease; }
+.dstory-dots li.is-done, .dstory-dots li.is-on { background: rgba(255, 255, 255, 0.9); }
+.dstory-cta { display: block; width: 100%; height: 54px; margin-top: 16px; border: 0; border-radius: 14px; background: #f3ede3; color: #1a1714; font-size: 16px; font-weight: 600; cursor: pointer; animation: dtalk-up 0.4s var(--ease-out) both; }
+.dstory-cta:active { transform: scale(0.99); }
+.dstory-note { margin: 10px 2px 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.6); word-break: keep-all; }
+.dstory-points { margin: 14px 0 4px; padding: 0 0 0 18px; color: rgba(255, 255, 255, 0.75); font-size: 14px; line-height: 1.7; }
+.dtalk.is-story .dtalk-asks > .dtalk-foot { margin-top: 12px; }
+.reading-story { display: grid; gap: 10px; justify-items: start; }
+@media (prefers-reduced-motion: reduce) { .dstage img, .dstage video, .dstage-light { animation: none; } }
+
+/* 풀이 책 (결제 뒤) */
+.sbook-cover { display: grid; justify-items: center; gap: 8px; margin: 8px 0 18px; padding: 34px 20px 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; }
+.sbook-by { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.sbook-by span { padding: 2px 5px; border-radius: 3px; background: var(--seal); color: #fff; font-family: var(--serif); font-size: 12px; font-weight: 400; }
+.sbook-cover h1 { margin: 6px 0 0; font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -0.01em; color: var(--text-strong); }
+.sbook-who { margin: 0; font-size: 15px; color: var(--text-2); }
+.sbook-date { margin: 0; font-size: 13px; color: var(--muted); }
+.sbook-toc { margin: 0 0 20px; padding: 0 0 0 20px; font-size: 15px; line-height: 1.8; color: var(--text-2); }
+.sbook .reading-body { border: 0; padding: 0; background: none; box-shadow: none; }
+.sbook-actions { display: grid; gap: 10px; margin: 26px 0 0; }
+.sbook-actions p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+@media print {
+  @page { margin: 18mm 16mm; }
+  body * { visibility: hidden !important; }
+  .sbook, .sbook * { visibility: visible !important; }
+  .sbook { position: absolute; left: 0; top: 0; width: 100%; color: #000; }
+  .sbook .no-print, .sbook .cursor { display: none !important; }
+  .sbook-cover { min-height: 85vh; align-content: center; border: 0; break-after: page; }
+  .sbook-cover h1 { font-size: 34pt; }
+  .sbook h2, .sbook h3 { break-after: avoid; }
+  .sbook p, .sbook li { orphans: 3; widows: 3; }
+}
