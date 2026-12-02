@@ -10,7 +10,7 @@ const MAX_LOCAL = 12;
 export const personKey = (p) => [p.calendar, p.leap ? 1 : 0, p.year, p.month, p.day, p.timeKnown ? `${p.hour}:${p.minute || 0}` : '-', p.gender, p.city].join('|');
 // 주제 'life' = 평생 사주 리포트(네 부분), 'match@상대키' = 궁합, 그 밖엔 topics.js 의 주제 id
 export const matchTopic = (partner) => `match@${personKey(partner)}`;
-export const readingKey = (input, topic) => `${personKey(input)}#${topic}#${new Date().getFullYear()}`;
+export const readingKey = (input, topic) => `${personKey(input)}#${topic}#${new Date().getFullYear()}${topic === 'month' ? `-${new Date().getMonth() + 1}` : ''}`; // 이달의 운세는 달마다 새로 (2026-12-02)
 
 function loadAll() {
   try {

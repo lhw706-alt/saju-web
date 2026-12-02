@@ -163,6 +163,10 @@ export default function Admin() {
             <button type="button" className="btn-ghost" onClick={openDesignSystem} disabled={dsLoading}>
               {dsLoading ? '여는 중…' : '디자인 시스템 ↗'}
             </button>
+            {/* 예전 메인(천둥도사·3D 천동이) — 2026-12-02 사용자 지시로 보관, 메뉴엔 없음 */}
+            <a className="btn-ghost" href="/classic" target="_blank" rel="noopener">
+              예전 메인 ↗
+            </a>
           </div>
           <div className="admin-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={tab === 'users'} className={tab === 'users' ? 'on' : ''} onClick={() => setTab('users')}>

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
+import Classic from './pages/Classic.jsx';
 import Result from './pages/Result.jsx';
 import Start from './pages/Start.jsx';
 import CharmBook from './pages/CharmBook.jsx';
@@ -39,6 +40,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/fortune" element={<Home />} />
+          <Route path="/classic" element={<Classic />} /> {/* 예전 메인 — 관리자 보관용 (2026-12-02) */}
           <Route path="/charms" element={<CharmBook />} />
           <Route path="/match/:token" element={<MatchInvite />} />
           <Route path="/start" element={<Start />} />

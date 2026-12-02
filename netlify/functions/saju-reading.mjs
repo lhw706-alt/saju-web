@@ -77,6 +77,9 @@ export default async (req, context) => {
       return json({ error: '운세를 볼 날짜를 다시 골라 주세요. 오늘부터 1년 안의 날만 볼 수 있어요.' }, 400);
     }
     day = dayLuck(chart, ymd);
+  } else if (topic.month) {
+    // 이달의 운세 (2026-12-02): 오늘(KST)의 월건 — 날짜는 서버가 정함
+    day = dayLuck(chart, new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10));
   }
 
   // 유료 주제(신년운세 한 해 흐름·월별 상세, 평생 사주 — 2026-11-15 처음부터 유료): 이 회원이 이 사람(·이 해) 상품을 샀는지 확인

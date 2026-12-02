@@ -192,6 +192,7 @@ const ROUTES = [
   { path: '/result', title: `사주 풀이 결과 | ${SITE.name}`, noindex: true },
   { path: '/my', title: `마이페이지 | ${SITE.name}`, noindex: true },
   { path: '/admin', title: `관리자 | ${SITE.name}`, noindex: true },
+  { path: '/classic', title: `예전 메인 | ${SITE.name}`, noindex: true },
   { path: '/reset', title: `비밀번호 재설정 | ${SITE.name}`, noindex: true },
   // 도사 소개 (2026-12-02 한지 리뉴얼) — 맡은 고민·풀이 목록
   ...DOSAS.map((d) => {

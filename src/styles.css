@@ -3209,3 +3209,8 @@ body:has(.bm) .topbar { display: none !important; }
 /* 푸터 — 옅은 면 */
 .footer { margin-top: 24px; padding-top: 28px; border-top: 0; background: var(--soft); }
 .footer-links { flex-wrap: wrap; gap: 8px 14px; }
+
+/* 예전 메인 /classic (2026-12-02 관리자 보관용) — 예전 다크 값, 예전 폭 760px */
+body:has(.classic) .app { max-width: 760px; }
+.classic { margin: 0 -16px -40px; padding: 8px 20px 48px; min-height: 100vh; background: var(--bg); color: var(--text); }
+.classic-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 32px 0 0; font-size: 13px; color: var(--muted); }
