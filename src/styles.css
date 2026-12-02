@@ -3633,3 +3633,8 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 
 /* 메인 고민별 섹션 — 제목 아래 고민 문장 (2026-12-02) */
 .hsec-sub { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); letter-spacing: -0.01em; }
+
+/* 풀이 책 구성 — 글자 수 (2026-12-02) */
+.srep-pkg-total { margin-left: auto; font-size: 13px; font-weight: 500; color: #7a756e; }
+.srep-pkg-tx { flex: 1; min-width: 0; }
+.srep-pkg-len { flex: none; margin-top: 2px; font-size: 13px; color: #8f8a83; white-space: nowrap; }

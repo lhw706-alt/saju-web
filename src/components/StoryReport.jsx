@@ -217,18 +217,22 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             <p className="srep-pkg-head">
               <Book />
               {st.book.title}
+              <span className="srep-pkg-total">
+                {['', '한', '두', '세', '네', '다섯', '여섯'][st.book.points.length]} 장 · 약 {(st.book.points.length * 1500).toLocaleString('ko-KR')}~{(st.book.points.length * 2000).toLocaleString('ko-KR')}자
+              </span>
             </p>
             <ul>
-              {[...st.book.points, '맛보기에서 흐리게 가려 둔 내용 전부', '휴대폰으로 보고 PDF 책으로 저장'].map((p) => (
+              {[...st.book.points, '맛보기에서 흐리게 가려 둔 내용 전부', '휴대폰으로 보고 PDF 책으로 저장'].map((p, i) => (
                 <li key={p}>
                   <Check />
-                  {p}
+                  <span className="srep-pkg-tx">{p}</span>
+                  {i < st.book.points.length && <span className="srep-pkg-len">약 1,500~2,000자</span>}
                 </li>
               ))}
             </ul>
             <p className="srep-pkg-price">
               <span>결제 금액</span>
-              <strong>{fmtWon(won)}</strong>
+              <strong>{won > 0 ? fmtWon(won) : '무료'}</strong>
             </p>
           </div>
 
