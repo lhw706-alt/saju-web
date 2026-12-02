@@ -4092,3 +4092,5 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 /* 로그인 창 위 안내 — 도장·회색 상자 없이 은은한 한 줄 (2026-12-03 사용자 지시) */
 .login-reason { display: block; margin-top: 10px; padding: 12px 0 12px 14px; border: 0; border-left: 2px solid var(--seal); border-radius: 0; background: none; }
 .login-reason p { font-size: 14px; color: var(--text-2); }
+/* 2026-12-03 사용자 지시: 로그인 안내는 띠 없이 글자만 */
+.login-reason { padding: 0; border-left: 0; margin-top: 8px; }
