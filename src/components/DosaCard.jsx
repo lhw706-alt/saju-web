@@ -25,6 +25,12 @@ export function fitArt(e) {
   box.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
   box.classList.add("is-fit");
   box.classList.remove("is-crop");
+  // 가로로 넘기는 카드 줄: 그림마다 비율이 조금씩 달라 높이가 들쭉날쭉 → 높이는 기본 3:5 카드에 맞추고 폭을 그림 비율대로 (2026-12-03 사용자 지시 '높이가 안 맞아')
+  const li = box.closest('.hrow:not(.is-mini):not(.is-story):not(.is-wide):not(.rvs) > li');
+  if (li) {
+    if (!li.dataset.base) li.dataset.base = String(parseFloat(getComputedStyle(li).flexBasis) || li.offsetWidth);
+    li.style.flexBasis = `${Math.round((Number(li.dataset.base) / 0.6) * (img.naturalWidth / img.naturalHeight))}px`;
+  }
 }
 
 export function DosaArt({ c, dosa, kicker, title, size = 'card' }) {
