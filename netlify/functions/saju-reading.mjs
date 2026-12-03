@@ -219,6 +219,7 @@ ${topic.format || TOPIC_FORMAT}`);
   }, signal ? { signal } : undefined);
   const halves = topic.split ? splitFormat(fmt) : null;
   // onText 로 글을 흘려 보내고, 끝난 이유(stop_reason)를 돌려줌 — 둘 중 하나라도 end_turn 이 아니면 그 이유
+  const gen = { frontDone: false }; // 나눠 쓰기에서 앞 글이 끝까지 왔는지 (시간 초과 때 깔끔히 맺을 수 있는지)
   async function generate(onText, signal) {
     const drain = async (ms, on) => {
       for await (const ev of ms) if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') on(ev.delta.text);
@@ -234,6 +235,7 @@ ${topic.format || TOPIC_FORMAT}`);
     let sa;
     try { sa = await drain(a, onText); } catch (e) { try { b.abort(); } catch {} throw e; }
     if (sa !== 'end_turn') { try { b.abort(); } catch {} return sa; }
+    gen.frontDone = true;
     onText('\n\n' + buf);
     buf = '';
     live = true;
@@ -296,11 +298,31 @@ ${topic.format || TOPIC_FORMAT}`);
     async start(controller) {
       let full = '';
       const send = (t) => { full += t; try { controller.enqueue(encoder.encode(t)); } catch { /* 방문자가 연결을 끊음 */ } };
+      // 2026-12-03 사용자 지시 '작성하다 잘린 느낌은 절대 안 돼': 나눠 쓰는 유료 풀이는 문단이 끝난 글만 내보냄
+      // (끝나지 않은 문단·본문 없는 제목·닫히지 않은 코드블록은 붙잡아 둠) → 시간이 넘어도 늘 완성된 문단에서 끝남
+      let pending = '';
+      const HEAD_ONLY = /^#{2,4} [^\n]*$/;
+      const flush = () => {
+        let cut = pending.lastIndexOf('\n\n');
+        while (cut > 0) {
+          const part = pending.slice(0, cut);
+          const blocks = part.trimEnd().split(/\n\n+/);
+          const openFence = ((full + part).match(/```/g) || []).length % 2 === 1;
+          if (!openFence && !HEAD_ONLY.test(blocks[blocks.length - 1].trim())) break;
+          cut = pending.lastIndexOf('\n\n', cut - 1);
+        }
+        if (cut > 0) {
+          send(pending.slice(0, cut));
+          pending = pending.slice(cut);
+        }
+      };
+      const out = halves ? (t) => { pending += t; flush(); } : send;
       const abort = new AbortController();
       const timer = setTimeout(() => abort.abort(), TIME_LIMIT_MS);
       req.signal?.addEventListener('abort', () => abort.abort()); // 방문자가 창을 닫으면 생성도 멈춤
       try {
-        const stop = await generate(send, abort.signal);
+        const stop = await generate(out, abort.signal);
+        if (pending) { send(pending); pending = ''; }
         if (paidRec && stop === 'end_turn' && full.trim()) {
           // 마이페이지 '풀이 기록': 같은 상품 한 건에 부분(신년운세 newyear·nym1·nym2 / 평생 사주 life1~4)을 모음
           const prev = (await getRecord(paidRec.uid, paidRec.id)) || {};
@@ -324,6 +346,9 @@ ${topic.format || TOPIC_FORMAT}`);
           : error instanceof Anthropic.APIError ? `api_${error.status}`
           : 'unknown';
         console.error('saju-reading failed:', kind);
+        // 나눠 쓰기에서 앞 글을 다 보낸 뒤 뒤 글이 시간에 걸리면: 붙잡아 둔 끝나지 않은 문단은 버리고 완성된 문단에서 조용히 맺음
+        // (끊김 표시 없음 — 서버 기록엔 저장하지 않아 다음에 다시 받으면 온전한 글)
+        if (halves && gen.frontDone && kind === 'timeout' && full.trim()) return;
         send(`\n\n[[END:${kind === 'timeout' ? 'timeout' : 'error'}]]`);
       } finally {
         clearTimeout(timer);

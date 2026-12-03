@@ -574,7 +574,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
         {!open && (
           <BookPreview
             title="평생 사주 풀이 책"
-            chapters={SECTIONS.slice(1).map(([k, t], i) => ({ h: `${i + 2}장. ${t}`, line: `${LIFE_HOOKS[k][0]} ${LIFE_HOOKS[k][1]}까지 짚어 드려요.`, hidden: call(blurText(t)), more: `이 장 전체 약 1,700자 · 풀이 ${LIFE_HOOKS[k].length + 1}개` }))}
+            chapters={SECTIONS.slice(1).map(([k, t], i) => ({ h: `${i + 2}장. ${t}`, line: `${LIFE_HOOKS[k][0]} ${LIFE_HOOKS[k][1]}까지 짚어 드려요.`, hidden: call(blurText(t)), more: `이 장 전체 약 1,500자 · 풀이 ${LIFE_HOOKS[k].length + 1}개` }))}
             after={['내가 왜 같은 자리에서 자꾸 지치는지 이유가 보여요.', '돈·일·사랑에서 힘을 쓸 때와 아낄 때를 알게 돼요.', '지금 서 있는 10년이 어떤 때인지, 다음 전환점이 언제인지 알 수 있어요.', 'PDF 책으로 저장해 두고 큰 결정 앞에서 다시 꺼내 볼 수 있어요.']}
           />
         )}
@@ -585,7 +585,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
             title="천둥도사의 평생 사주 풀이 책"
             lead={`여기까지는 맛보기예요. 풀이 책에서는 천둥도사가 여덟 글자 전체와 10년마다 바뀌는 흐름을 함께 놓고, 아래 장들을 ${who}의 사주에 맞춰 끝까지 써 드려요.`}
             chapters={SECTIONS.map(([, t]) => t)}
-            perChar={1650}
+            perChar={1450}
             won={won}
             cta="내 평생의 흐름 끝까지 읽기"
             onPay={openAll}

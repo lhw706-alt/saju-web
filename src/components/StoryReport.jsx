@@ -266,7 +266,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
               {c.ps.map((p) => (
                 <p key={p}>{p}</p>
               ))}
-              <Blur toPay={hideTo} more={`이 장 전체 약 3,400자 · 소제목 ${(topicById(BOOK_PART_IDS[item]?.[i])?.format.match(/^### /gm) || []).length || 5}개`}>{c.hidden}</Blur>
+              <Blur toPay={hideTo} more={`이 장 전체 약 2,900자 · 소제목 ${(topicById(BOOK_PART_IDS[item]?.[i])?.format.match(/^### /gm) || []).length || 5}개`}>{c.hidden}</Blur>
             </div>
           ))}
         </section>
@@ -300,7 +300,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
                 <p className="srep-pkg-title">{st.book.title}</p>
                 <p className="srep-pkg-stats">
                   <span>{st.book.points.length}장</span>
-                  <span>약 {(Math.round((st.book.points.length * 3400) / 500) * 500).toLocaleString()}자</span>
+                  <span>약 {(Math.round((st.book.points.length * 2900) / 500) * 500).toLocaleString()}자</span>
                   <span>PDF 저장</span>
                 </p>
               </div>
