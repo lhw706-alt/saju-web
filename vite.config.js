@@ -177,12 +177,8 @@ function devFakeLogin() {
           const at = (d) => new Date(Date.now() - d * 86400e3).toISOString();
           return send(res, 200, {
             enabled: false,
-            orders: [
-              { id: 'SCDEV3', kind: 'product', item: 'life', goods: '평생 사주 리포트', won: 8000, status: 'done', at: at(0) },
-              { id: 'SCDEV2', kind: 'wish', goods: '소원 정성', won: 3000, status: 'done', at: at(2) },
-              { id: 'SCDEV1', kind: 'tarot', item: 'tarot1', goods: '타로 한 장', won: 2000, status: 'refunded', at: at(5) },
-            ],
-            tickets: [{ orderId: 'SCDEV0', item: 'tarot3' }],
+            orders: [], // 2026-12-03: 결제(PG) 전이라 예시 주문·타로 이용권을 보여 주지 않음
+            tickets: [],
           });
         }
         next();

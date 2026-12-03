@@ -292,6 +292,14 @@ export function SummaryBox({ title, groups, open }) {
 export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900, won, cta, onPay, member, button, note }) {
   const payRef = useRef(null);
   const [seen, setSeen] = useState(false);
+  // 2026-12-03 QA: 첫 화면부터 아래 고정 버튼이 떠 있으면 밀어붙이는 느낌 → 화면 두 장쯤 읽은 뒤에만
+  const [far, setFar] = useState(false);
+  useEffect(() => {
+    const on = () => setFar(window.scrollY > window.innerHeight * 2);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   useEffect(() => {
     const el = payRef.current;
     if (!el || !('IntersectionObserver' in window)) return undefined;
@@ -351,7 +359,7 @@ export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900
           </button>
         </div>)}
       </section>
-      <div className={`srep-sticky${seen ? ' is-hidden' : ''}`}>
+      <div className={`srep-sticky${seen || !far ? ' is-hidden' : ''}`} style={{ '--t0': dosa.tone[0], '--t1': dosa.tone[1], '--t2': dosa.tone[2] }}>
         <button type="button" onClick={() => payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
           {cta}
         </button>

@@ -15,7 +15,7 @@ export const FREE_ALL = true;
 // once: 사람(·해·두 사람)마다 한 번 사면 다시 볼 때 결제 없음 / ticket: 한 번 쓰는 이용권(타로)
 // 2026-12-03 사용자 지시: 풀이를 만드는 데 드는 토큰 양에 비례해 가격, 가장 큰 풀이(신년운세) 14,900원 이하.
 // 한 번 결제 = 한 사람(궁합은 두 사람, 신년은 그 해). 다른 사람을 보면 같은 도사·같은 풀이라도 다시 결제(서버 itemKey 가 입력 해시로 나눔).
-// 어림 비용(Opus 5.5 입력 $4·출력 $20 / 1M, 더 묻고 싶은 고민 3번 포함): 신년 약 1,050원 · 책 5장 약 960원 · 책 4장 약 780원 · 평생 약 760원 · 궁합 약 430원 · 타로 50~70원
+// 어림 비용(Opus 5.5 입력 $4·출력 $20 / 1M, 더 묻고 싶은 고민 3번 포함): 신년 약 1,050원 · 책 5장 약 960원 · 책 4장 약 780원 · 평생 약 760원 · 궁합 약 430원 · 타로 50~70원(한 장 1,900 · 세 장 3,900원)
 export const BOOK_WON = (chapters) => (chapters >= 5 ? 13900 : 11900);
 export const PRODUCTS = {
   life: { won: 10900, label: '평생 사주 리포트', once: true },
@@ -27,7 +27,7 @@ export const PRODUCTS = {
   ...Object.fromEntries(Object.entries(STORY_DOMAINS).map(([id, c]) => [id, { won: BOOK_WON(c.chapters?.length || 5), label: `${c.title} 풀이 책`, short: c.title, once: true }])),
   // 타로는 토큰이 아주 적어 비례값(700~1,000원)보다 결제 수수료·최소 금액을 생각해 바닥값
   tarot1: { won: 1900, label: '타로 한 장', ticket: true },
-  tarot3: { won: 2900, label: '타로 세 장 펼침', ticket: true },
+  tarot3: { won: 3900, label: '타로 세 장 펼침', ticket: true },
 };
 if (FREE_ALL) for (const p of Object.values(PRODUCTS)) {
   p.listWon = p.won;
