@@ -18,6 +18,7 @@ import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { myName, withName } from '../lib/callName.js';
 import PhoneVerifyModal from './PhoneVerifyModal.jsx';
+import { ChapterHead, LockBox, TypeHero, GodsBoard, WealthFlow, HealthFlow } from './LifeVisuals.jsx';
 import { forServer } from '../lib/callName.js';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 
@@ -495,13 +496,20 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
     );
   }
 
-  const Sec = ({ k, title }) => {
+  const openAll = () => { prefetch(); onUnlock(); };
+  const Visual = ({ k }) =>
+    k === 's1' ? <GodsBoard chart={chart} /> : k === 's2' ? <WealthFlow chart={chart} open={open} onOpen={openAll} /> : k === 's5' ? <HealthFlow chart={chart} open={open} onOpen={openAll} /> : k === 's7' && open && split.life4?.data?.daeun?.length ? <LifeTimeline chart={chart} data={split.life4.data} /> : null;
+  const Sec = ({ k }) => {
     const s = slot(k);
     return (
-      <section id={k} className="srep-sec">
-        <h2>{title}</h2>
+      <section id={k} className="srep-sec lfv-sec">
+        <ChapterHead k={k} />
+        <Visual k={k} />
         {s.text ? (
-          <Markdown text={call(s.text)} terms={false} />
+          <div className={k === 's1' ? 'lfv-card' : 'lfv-text'}>
+            {k === 's1' && <p className="lfv-card-title"><span>天性 · 本性</span>나의 타고난 성향</p>}
+            <Markdown text={call(s.text)} terms={false} />
+          </div>
         ) : s.status === 'error' ? (
           <div className="notice">
             <p>{s.error}</p>
@@ -519,11 +527,15 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   const blurText = (title) =>
     `${who}의 ${title}은 ${DM_IMAGE[dm.stem]}의 기운에서 시작해요. ${strong.map((e) => PLAIN[e]).join('·') || '다섯'} 기운이 많은 사주라 이 부분에서 힘을 받는 때와 조심할 때가 분명히 나뉘어요. 어느 시기에 어떻게 움직이면 좋은지 천둥도사가 짚어 드려요.`;
   const LockSec = ({ k, title }) => (
-    <section id={k} className="srep-sec lfp-lock">
-      <h2>{title}</h2>
-      <p className="srep-blur" aria-hidden="true">
-        {call(blurText(title))}
-      </p>
+    <section id={k} className="srep-sec lfv-sec">
+      <ChapterHead k={k} />
+      <Visual k={k} />
+      <div className="lfv-peek">
+        <p className="srep-blur" aria-hidden="true">
+          {call(blurText(title))}
+        </p>
+        <LockBox k={k} onOpen={openAll} />
+      </div>
     </section>
   );
   const won = PRODUCTS.life.won;
@@ -559,6 +571,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
         ) : (
           <p className="srep-wait">천둥도사가 여덟 글자를 읽고 있어요…</p>
         )}
+        <TypeHero chart={chart} who={who} />
         <blockquote className="srep-quote">
           {dm.ko}{ELEMENT_KO[dm.element]}, {DM_IMAGE[dm.stem]}
         </blockquote>
@@ -598,7 +611,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
                 </li>
               ))}
             </ol>
-            <button type="button" className="nm-rep-main" onClick={() => { prefetch(); onUnlock(); }}>
+            <button type="button" className="nm-rep-main" onClick={openAll}>
               {won > 0 ? `평생 사주 전체 보기 · ${fmtWon(won)}` : '평생 사주 전체 보기'}
             </button>
             <p className="srep-pay-note">{member ? '처음 한 번만 휴대폰 인증을 하면 바로 열려요.' : '로그인(계정이 없으면 가입)하고, 처음 한 번 휴대폰 인증을 하면 바로 열려요.'}</p>

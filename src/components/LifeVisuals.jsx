@@ -1,0 +1,239 @@
+// 평생 사주 화면의 그림 구역 (2026-12-03 사용자 지시 — 참고 이미지처럼 섹션을 나누고 디자인을 심되 그대로 따라 하지 않기)
+// 모두 여덟 글자 계산값으로만 그림 (풀이 비용 0원, 지어낸 숫자 없음). 글 풀이는 LifeReport 가 넣음.
+// · 성향 머리(일주 별명 + 소개 + 60가지 중 하나)  · 성향 다섯 가지 막대(십성 무리별 개수)
+// · 장 머리(제N장 · 풀이 목록 · 천둥도사 한마디)  · 잠긴 장 상자  · 10년 재물 흐름  · 10년 몸 컨디션 흐름
+import { seunOf } from '../lib/saju.js';
+import { iljooInfo } from '../lib/iljoo.js';
+import DosaFace from './DosaFace.jsx';
+
+// ── 장 구성 (topics.js REPORT_PARTS 의 ### 제목과 같은 순서) ──
+export const CHAPTERS = {
+  s1: { no: 1, title: '타고난 사주와 기본 성향', items: ['사주팔자의 구성', '오행의 균형', '음양의 구성', '일간으로 본 기질', '십성으로 본 재능과 사회성', '용신과 희신'], say: '바탕부터 보자. 나머지 장은 모두 여기서 갈라져 나온다.' },
+  s2: { no: 2, title: '재물운', items: ['타고난 재물복', '돈을 버는 방식', '사업운과 직장운', '재산을 모으는 성향', '소비와 지출 습관', '재물운이 강해지는 시기'], say: '돈이 들어오는 길과 새는 구멍, 둘 다 짚어 주마.' },
+  s3: { no: 3, title: '직업운', items: ['타고난 직업 적성', '조직형인가 독립형인가', '사업가와 직장인 중 어울리는 길', '일에서의 강점과 약점', '이직과 커리어 변화의 흐름', '일에서 주목할 시기'], say: '어떤 자리에 앉아야 네가 가장 빛나는지 보자.' },
+  s4: { no: 4, title: '연애운과 결혼운', items: ['타고난 연애 성향', '끌리는 배우자 유형', '연애에서의 장점과 단점', '결혼에 대한 생각', '배우자복', '결혼생활에서 신경 쓸 점'], say: '누구에게 끌리고, 누구와 오래 가는지는 따로 있다.' },
+  s5: { no: 5, title: '건강운', items: ['오행으로 본 몸의 균형', '타고난 체력과 생활 습관', '스트레스를 다루는 방식', '건강관리에 신경 쓸 시기'], say: '몸은 기운을 담는 그릇이다. 어디를 아껴 써야 하는지 보자.' },
+  s6: { no: 6, title: '가족운과 대인관계', items: ['부모와의 관계', '형제자매와의 관계', '자녀운', '주변 사람과의 관계', '귀인운', '관계에서의 강점과 주의점'], say: '곁의 사람은 힘이 되기도, 짐이 되기도 하지.' },
+  s7: { no: 7, title: '인생의 전반적인 흐름', items: ['초년운', '중년운', '말년운', '인생의 주요 전환점', '운이 오르는 시기와 조심할 시기'], say: '십 년마다 바람이 바뀐다. 언제 돛을 올릴지 보자.' },
+};
+
+// 잠긴 장 상자에 넣는 '궁금해지는 물음' (장 목차와 겹치지 않게)
+const HOOKS = {"s2":["타고난 재물 그릇은 얼마나 클까?","나도 모르게 돈이 새는 습관","돈이 붙는 나만의 버는 방식","재물이 크게 움직이는 나이"],"s3":["회사에 맞는 사람일까, 내 일을 할 사람일까?","오래 버티는 자리와 금방 지치는 자리","일에서 자꾸 반복하는 실수","자리를 옮기기 좋은 때"],"s4":["상대가 먼저 알아보는 나의 매력","연애를 어긋나게 하는 내 버릇","오래 함께 갈 사람의 결","결혼 이야기가 무르익기 쉬운 때"],"s5":["내 몸에서 먼저 챙겨야 할 곳","스트레스가 쌓이면 나타나는 신호","나에게 맞는 쉬는 법","무리하지 말아야 할 해"],"s6":["부모님과 나 사이의 거리","나를 끌어 주는 귀인의 모습","멀리해야 할 사람의 신호","관계에서 내가 자주 지치는 이유"],"s7":["지금까지 걸어온 흐름의 의미","지금 서 있는 10년은 어떤 때일까","인생이 크게 바뀌는 전환점","운이 오를 때 꼭 잡아야 할 것"]};
+
+export function ChapterHead({ k }) {
+  const c = CHAPTERS[k];
+  return (
+    <header className="lfv-ch">
+      <span className="lfv-ch-no">제 {c.no}장</span>
+      <h2>{c.title}</h2>
+      <ol>
+        {c.items.map((x, i) => (
+          <li key={x}>
+            <b>풀이 {i + 1}</b>
+            {x}
+          </li>
+        ))}
+      </ol>
+      <div className="lfv-say">
+        <DosaFace id="cheondung" size="sm" />
+        <p>{c.say}</p>
+      </div>
+    </header>
+  );
+}
+
+// 잠긴 장: 자물쇠 + 이 장에서 풀어 드리는 것 + 전체 보기
+export function LockBox({ k, onOpen }) {
+  const c = CHAPTERS[k];
+  return (
+    <div className="lfv-lock">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+        <rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" />
+        <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="2" />
+        <circle cx="12" cy="15.2" r="1.5" fill="#0d0c0b" />
+      </svg>
+      <p className="lfv-lock-title">이런 이야기를 더 풀어 드려요</p>
+      <ul>
+        {(HOOKS[k] || c.items).map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+      <button type="button" onClick={onOpen}>
+        {c.title} 펼쳐 보기
+      </button>
+    </div>
+  );
+}
+
+// ── 성향 머리: 일주 별명 ──
+export function TypeHero({ chart, who }) {
+  const gz = chart.pillars.day.stem + chart.pillars.day.branch;
+  const info = iljooInfo(gz);
+  return (
+    <section className="lfv-hero">
+      <p className="lfv-eyebrow">天性 · {info.ko} 일주</p>
+      <h2 className="lfv-brush">{info.nickname}</h2>
+      <p className="lfv-hero-intro">{info.intro}</p>
+      <p className="lfv-rare">
+        {who}이 태어난 날의 바탕 <b>{info.ko}</b>은 60가지 일주 가운데 하나,
+        <br />
+        사람으로 치면 <b>약 1.7%</b>만 같은 바탕을 타고나요.
+      </p>
+    </section>
+  );
+}
+
+// ── 성향 다섯 가지 (십성 무리별 개수 — 천간 + 지지 본기, 일간 제외) ──
+const GROUPS = [
+  { key: 'self', hanja: '比', name: '나다움', sub: '주체성 · 자기 기준', gods: ['비견', '겁재'], color: '#6fa58c',
+    lines: ['남의 말에 쉽게 흔들릴 수 있어 내 기준을 먼저 세워 두면 좋아요.', '필요할 땐 내 목소리를 내지만 크게 고집하진 않아요.', '내 생각을 지키면서도 남과 손발을 맞출 줄 알아요.', '내 방식이 분명해서 맡기기보다 직접 하는 쪽이 편해요.'] },
+  { key: 'give', hanja: '食', name: '표현', sub: '말솜씨 · 재능', gods: ['식신', '상관'], color: '#d07a6a',
+    lines: ['생각을 말로 꺼내기보다 속으로 정리하는 편이에요.', '꼭 필요할 때만 솜씨를 꺼내는 편이에요.', '말과 손재주로 사람을 즐겁게 할 줄 알아요.', '하고 싶은 말과 생각이 넘쳐서 드러낼 곳이 있어야 숨통이 트여요.'] },
+  { key: 'wealth', hanja: '財', name: '현실 감각', sub: '돈 · 실속', gods: ['편재', '정재'], color: '#c9a24c',
+    lines: ['돈보다 의미를 먼저 보는 편이라 계산은 따로 챙겨야 해요.', '꼭 필요한 곳엔 쓰고 나머지는 무던한 편이에요.', '숫자와 실속을 놓치지 않는 눈이 있어요.', '기회를 보는 눈이 빨라 벌이도 씀씀이도 큰 편이에요.'] },
+  { key: 'power', hanja: '官', name: '책임감', sub: '약속 · 명예', gods: ['편관', '정관'], color: '#7f94b8',
+    lines: ['정해진 틀보다 스스로 정한 규칙이 더 잘 맞아요.', '맡은 일은 끝까지 해내는 책임감이 있어요.', '약속과 체면을 소중히 여겨서 믿음을 얻어요.', '기대와 책임을 많이 짊어지는 편이라 내려놓는 연습이 필요해요.'] },
+  { key: 'mind', hanja: '印', name: '생각', sub: '배움 · 깊이', gods: ['편인', '정인'], color: '#a184b8',
+    lines: ['머리로 따지기보다 몸으로 부딪쳐 배우는 쪽이에요.', '필요한 건 빨리 익혀서 바로 써먹어요.', '한 번 더 생각하고 움직이는 신중함이 있어요.', '생각이 깊고 많아서 결정을 미루다 때를 놓치지 않게 조심해요.'] },
+];
+const LEVEL = ['없음', '조금', '보통', '많음'];
+
+export function GodsBoard({ chart }) {
+  const g = chart.gods || {};
+  return (
+    <section className="lfv-gods">
+      <p className="lfv-eyebrow">十星 · 성향 다섯 가지</p>
+      <h3 className="lfv-sub">여덟 글자에 담긴 다섯 가지 힘</h3>
+      <ul>
+        {GROUPS.map((x) => {
+          const n = x.gods.reduce((s, k) => s + (g[k] || 0), 0);
+          const lv = Math.min(n, 3);
+          return (
+            <li key={x.key} style={{ '--c': x.color }}>
+              <span className="lfv-medal">{x.hanja}</span>
+              <div>
+                <p className="lfv-gname">
+                  <b>{x.name}</b>
+                  <small>{x.sub}</small>
+                  <em>
+                    {n}개 · {LEVEL[lv]}
+                  </em>
+                </p>
+                <span className="lfv-bar">
+                  <i style={{ width: `${Math.max(6, (Math.min(n, 4) / 4) * 100)}%` }} />
+                </span>
+                <p className="lfv-gline">{x.lines[lv]}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="lfv-note">일간을 뺀 일곱 글자(시각을 모르면 다섯 글자)를 세었어요.</p>
+    </section>
+  );
+}
+
+// ── 앞으로 10년: 그해의 기운(세운)이 내 일간과 어떤 사이인지로 계산 ──
+const yearsAhead = (chart, n = 10) => {
+  const y0 = new Date().getFullYear() + 1;
+  return Array.from({ length: n }, (_, i) => seunOf(chart.dayMaster.stem, y0 + i));
+};
+const W_PT = { 편재: 2, 정재: 2, 식신: 1, 상관: 1, 비견: -1, 겁재: -2 };
+const WEALTH = {
+  up: { label: '기회', line: '들어오는 돈의 길이 넓어지는 해' },
+  mid: { label: '보통', line: '지키는 만큼 남는 해' },
+  down: { label: '주의', line: '나가는 돈을 단단히 묶어야 하는 해' },
+};
+
+export function WealthFlow({ chart, open, onOpen }) {
+  const ys = yearsAhead(chart).map((s) => {
+    const pt = (W_PT[s.stemGod] || 0) + (W_PT[s.branchGod] || 0);
+    const kind = pt >= 2 ? 'up' : pt <= -1 ? 'down' : 'mid';
+    return { ...s, pt, kind, h: Math.max(18, Math.min(100, 50 + pt * 16)) };
+  });
+  const SHOW = open ? ys.length : 4;
+  const keyYears = [ys.find((y) => y.kind === 'down'), ys.find((y) => y.kind === 'up')].filter(Boolean).sort((a, b) => a.year - b.year);
+  return (
+    <section className="lfv-flow">
+      <p className="lfv-eyebrow">財運 · 돈이 들어오고 새는 때</p>
+      <h3 className="lfv-sub">앞으로 10년 재물 흐름</h3>
+      <div className="lfv-bars" role="img" aria-label="앞으로 10년 재물 흐름 막대">
+        {ys.map((y, i) => (
+          <div key={y.year} className={`lfv-col is-${y.kind}${i >= SHOW ? ' is-hidden' : ''}`}>
+            {y.kind === 'down' && i < SHOW && <span className="lfv-tag">주의</span>}
+            <i style={{ height: `${y.h}%` }} />
+            <span className="lfv-yr">’{String(y.year).slice(2)}</span>
+          </div>
+        ))}
+      </div>
+      <p className="lfv-legend">
+        <span className="is-up">기회</span>
+        <span className="is-mid">보통</span>
+        <span className="is-down">주의</span>
+      </p>
+      <h4 className="lfv-mini">꼭 기억해 둘 해</h4>
+      <ul className="lfv-keys">
+        {keyYears.map((y, i) => (
+          <li key={y.year} className={!open && i > 0 ? 'is-blur' : ''} aria-hidden={!open && i > 0}>
+            <p>
+              <b>{y.year}년</b>
+              <em className={`is-${y.kind}`}>{WEALTH[y.kind].label}</em>
+              <span>{WEALTH[y.kind].line}</span>
+            </p>
+            <small>
+              그해의 기운 {y.ko}({y.ganzhi}) — {y.stemGod}·{y.branchGod}의 해
+            </small>
+          </li>
+        ))}
+      </ul>
+      {!open && (
+        <button type="button" className="lfv-more" onClick={onOpen}>
+          나머지 6년 흐름 보기
+        </button>
+      )}
+      <p className="lfv-note">그해의 간지가 내 일간과 어떤 사이인지(돈의 별·표현의 별은 기회, 경쟁의 별은 주의)로 계산했어요.</p>
+    </section>
+  );
+}
+
+// ── 앞으로 10년 몸 컨디션: 그해 지지가 내 일지와 부딪치면(충) 무리 주의, 나를 누르는 기운(관성)이면 쉼이 필요 ──
+const CLASH = { 子: '午', 午: '子', 丑: '未', 未: '丑', 寅: '申', 申: '寅', 卯: '酉', 酉: '卯', 辰: '戌', 戌: '辰', 巳: '亥', 亥: '巳' };
+const HEALTH = {
+  good: { label: '컨디션 좋음', icon: '♥' },
+  rest: { label: '쉼이 필요', icon: '☾' },
+  care: { label: '무리 주의', icon: '!' },
+};
+export function HealthFlow({ chart, open, onOpen }) {
+  const dayBr = chart.pillars.day.branch;
+  const ys = yearsAhead(chart).map((s) => {
+    const br = s.ganzhi[1];
+    const kind = CLASH[dayBr] === br ? 'care' : ['편관', '정관'].includes(s.branchGod) ? 'rest' : 'good';
+    return { ...s, kind };
+  });
+  const SHOW = open ? ys.length : 5;
+  return (
+    <section className="lfv-flow">
+      <p className="lfv-eyebrow">康 · 미리 살피는 몸 관리</p>
+      <h3 className="lfv-sub">앞으로 10년 컨디션 흐름</h3>
+      <ol className="lfv-dots">
+        {ys.map((y, i) => (
+          <li key={y.year} className={`is-${y.kind}${i >= SHOW ? ' is-hidden' : ''}`}>
+            <span>{i < SHOW ? HEALTH[y.kind].icon : ''}</span>
+            <small>{y.year}</small>
+          </li>
+        ))}
+      </ol>
+      <p className="lfv-legend">
+        <span className="is-good">컨디션 좋음</span>
+        <span className="is-rest">쉼이 필요</span>
+        <span className="is-care">무리 주의</span>
+      </p>
+      {!open && (
+        <button type="button" className="lfv-more" onClick={onOpen}>
+          나머지 5년 보기
+        </button>
+      )}
+      <p className="lfv-note">그해의 기운이 태어난 날의 글자와 부딪치는지, 나를 누르는 기운인지로 본 생활 리듬이에요. 병을 진단하거나 예측하지 않아요.</p>
+    </section>
+  );
+}

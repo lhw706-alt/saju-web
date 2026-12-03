@@ -258,7 +258,7 @@ export function computeSaju(rawInput, { now = new Date() } = {}) {
 }
 
 // 세운(그해의 간지): 입춘 이후 기준이라 그해 7월 1일의 연주로 정한다
-function seunOf(dayStem, year) {
+export function seunOf(dayStem, year) {
   const gz = Solar.fromYmd(year, 7, 1).getLunar().getYearInGanZhiExact();
   return { year, ganzhi: gz, ko: ganzhiKo(gz), stemGod: tenGod(dayStem, STEM_ELEMENT[gz[0]], STEM_YANG(gz[0])), branchGod: tenGod(dayStem, BRANCH_ELEMENT[gz[1]], BRANCH_YANG[gz[1]]) };
 }
