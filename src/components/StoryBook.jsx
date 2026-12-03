@@ -10,8 +10,9 @@ import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import Markdown from './Markdown.jsx';
 import { Link, useLocation } from 'react-router-dom';
 import { trackEvent } from '../lib/analytics.js';
+import { streamReading } from '../lib/stream.js';
 import { sendKakao } from '../lib/share.js';
-import { forServer, myName, nameDeep, withName } from '../lib/callName.js';
+import { myName, nameDeep, withName } from '../lib/callName.js';
 import { showAlert } from './ConfirmHost.jsx';
 import ReviewForm from './ReviewForm.jsx';
 import AskMore from './AskMore.jsx';
@@ -76,7 +77,6 @@ export function BookActions({ item, link }) {
   );
 }
 
-const END_RE = /\n*\[\[END:(\w+)\]\]\s*$/;
 
 // 장 하나: 기억한 글 → 없으면 서버에서 받아 흘려 보여 줌
 function Chapter({ id, input, member, n, title }) {
@@ -95,25 +95,11 @@ function Chapter({ id, input, member, n, title }) {
       }
       if (memo) return set({ text: memo, status: 'done' });
       try {
-        const res = await fetch('/api/reading', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: forServer(input), topic: id }), signal: ctrl.signal });
-        if (!res.ok || !res.body) {
-          const d = await res.json().catch(() => ({}));
-          return set({ status: 'error', error: d.error || '이 장을 불러오지 못했어요.' });
-        }
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
-        let text = '';
-        for (;;) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          text += dec.decode(value, { stream: true });
-          set({ text: text.replace(END_RE, '') });
-        }
-        const m = text.match(END_RE);
-        const clean = text.replace(END_RE, '');
-        if (m && !clean.trim()) return set({ status: 'error', error: '이 장을 다 받지 못했어요.' });
-        set({ text: clean, status: m ? 'cut' : 'done' });
-        if (!m) rememberPart(input, id, id, clean, { member });
+        // 2026-12-04: 책 장은 백그라운드 작업(stream.js runJob)으로 끝까지 쓴 뒤 한 번에 받음 — 그동안 'N장을 쓰고 있어요'
+        const r = await streamReading({ input, topic: id, signal: ctrl.signal });
+        if (r.error && !r.text) return alive && set({ status: 'error', error: r.error || '이 장을 불러오지 못했어요.' });
+        set({ text: r.text, status: r.end && r.end !== 'refusal' ? 'cut' : 'done' });
+        if (!r.end) rememberPart(input, id, id, r.text, { member });
       } catch (e) {
         if (e.name !== 'AbortError') set({ status: 'error', error: '네트워크 연결을 확인하고 다시 시도해 주세요.' });
       }

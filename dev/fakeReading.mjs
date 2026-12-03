@@ -82,6 +82,7 @@ const send = (res, status, body) => {
 };
 
 const SHARES = new Map();
+const JOBS = new Map();
 export function devFakeReading() {
   return {
     name: 'dev-fake-reading',
@@ -102,6 +103,30 @@ export function devFakeReading() {
           if (path.startsWith('/api/share/')) {
             const sh = SHARES.get(path.slice(11));
             return sh ? send(res, 200, { ok: true, share: sh }) : send(res, 404, { error: '공유된 풀이를 찾지 못했어요.' });
+          }
+          // 백그라운드 작업 흉내 (2026-12-04): 시작하면 202, 6초 뒤 다 쓴 글 — FAKE_JOB=error 면 오류, FAKE_JOB=lost 면 기록이 안 생김
+          if (path === '/.netlify/functions/reading-job-background' && req.method === 'POST') {
+            const body = await readBody(req);
+            res.statusCode = 202;
+            res.end();
+            if (body.prefetch || process.env.FAKE_JOB === 'lost') return;
+            const { topicById } = await load('/src/lib/topics.js');
+            const t = topicById(body.topic);
+            JOBS.set(body.job, { state: 'running' });
+            setTimeout(() => {
+              if (process.env.FAKE_JOB === 'error' || !t) return JOBS.set(body.job, { state: 'error', status: 500, error: '풀이 중에 문제가 생겼어요. 다시 시도해 주세요.' });
+              const fmt = typeof t.format === 'function' ? t.format() : t.format;
+              const j = jsonFor(fmt, t.id);
+              JOBS.set(body.job, { state: 'done', text: (j.head || '') + bodyFromFormat(fmt) + (j.tail || '') });
+            }, 6000);
+            return;
+          }
+          if (path === '/api/reading-job') {
+            const id = new URL(req.url, 'http://localhost').searchParams.get('id');
+            const v = JOBS.get(id);
+            if (!v) return send(res, 200, { state: 'missing' });
+            if (v.state !== 'running') JOBS.delete(id);
+            return send(res, 200, v);
           }
           if (path === '/api/reading' && req.method === 'POST') {
             const body = await readBody(req);

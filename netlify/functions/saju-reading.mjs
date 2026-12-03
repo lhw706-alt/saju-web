@@ -28,6 +28,8 @@ const bookLocked = (item, chart) => {
   }
 };
 const TIME_LIMIT_MS = 55_000;
+// 2026-12-04 유료 풀이(나눠 쓰는 장)는 백그라운드 함수(reading-job-background.mjs, 최대 15분)에서 끝까지 씀 — 넉넉히 8분
+const JOB_LIMIT_MS = 8 * 60_000;
 
 const SYSTEM = `당신은 한국어로 사주명리를 풀어 주는 해설가입니다. 사용자의 사주 원국은 서버가 만세력으로 이미 계산해 두었고, 당신은 그 계산 결과만 보고 해석합니다. 간지를 다시 계산하거나 바꾸지 마세요.
 
@@ -49,7 +51,9 @@ const SYSTEM = `당신은 한국어로 사주명리를 풀어 주는 해설가�
 // 평생 사주 리포트는 한 번에 4개를 동시에 요청하므로 넉넉하게 (1분 12회)
 const rateLimited = createRateLimiter(12);
 
-export default async (req, context) => {
+// opts.job: 백그라운드 작업에서 부름 — 55초 제한 없이 끝까지 쓰고, 방문자 연결이 끊겨도 멈추지 않음
+export async function handleReading(req, context, opts = {}) {
+  const LIMIT = opts.job ? JOB_LIMIT_MS : TIME_LIMIT_MS;
   if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
   if (!allowedOrigin(req)) return json({ error: '허용되지 않은 출처예요.' }, 403);
 
@@ -201,7 +205,7 @@ ${dayLuckSummary(day)}${topic.id === 'tti' ? `\n같은 띠 출생 연도(나이�
 
 ${topic.format || TOPIC_FORMAT}`);
 
-  const client = new Anthropic({ apiKey, timeout: TIME_LIMIT_MS, maxRetries: 0 });
+  const client = new Anthropic({ apiKey, timeout: LIMIT, maxRetries: 0 });
   const encoder = new TextEncoder();
   // 2026-12-03 유료 풀이 나눠 쓰기(topics.js splitFormat): 앞·뒤 두 글을 동시에 요청 → 앞 글은 바로 흘려 보내고,
   // 뒤 글은 앞 글이 끝날 때까지 모아 두었다가 이어서 보냄. 걸리는 시간은 한 글과 비슷하고 분량은 약 2배.
@@ -259,7 +263,7 @@ ${topic.format || TOPIC_FORMAT}`);
     }
     try {
       const ac = new AbortController();
-      const killer = setTimeout(() => ac.abort(), TIME_LIMIT_MS);
+      const killer = setTimeout(() => ac.abort(), LIMIT);
       let full = '';
       const stop = await generate((t) => { full += t; }, ac.signal);
       clearTimeout(killer);
@@ -318,8 +322,8 @@ ${topic.format || TOPIC_FORMAT}`);
       };
       const out = halves ? (t) => { pending += t; flush(); } : send;
       const abort = new AbortController();
-      const timer = setTimeout(() => abort.abort(), TIME_LIMIT_MS);
-      req.signal?.addEventListener('abort', () => abort.abort()); // 방문자가 창을 닫으면 생성도 멈춤
+      const timer = setTimeout(() => abort.abort(), LIMIT);
+      if (!opts.job) req.signal?.addEventListener('abort', () => abort.abort()); // 방문자가 창을 닫으면 생성도 멈춤
       try {
         const stop = await generate(out, abort.signal);
         if (pending) { send(pending); pending = ''; }
@@ -361,5 +365,7 @@ ${topic.format || TOPIC_FORMAT}`);
     headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
   });
 };
+
+export default (req, context) => handleReading(req, context);
 
 export const config = { path: '/api/reading' };
