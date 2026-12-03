@@ -4362,3 +4362,12 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .tcount-opt.on .tcount-name { color: #f1dca8; }
 .tcount-desc { font-size: 13px; line-height: 1.4; text-align: center; word-break: keep-all; }
 @media (prefers-reduced-motion: reduce) { .tcount-card { transition: none; } }
+
+/* 2026-12-03 사용자 지시: 뽑기 부채꼴 양끝·아래가 상자 모양으로 잘려 보이던 것 → 위아래 여유 + 양끝을 부드럽게 흐림 */
+.tdraw-fan { margin: 0 -20px; -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); }
+.tdraw-fan ul { padding: 44px 60px 120px; }
+.tdraw-fan + .tdraw-hint { margin-top: -40px; }
+/* 뒤집기가 끝나면 결과가 한 번에 떠오름 */
+.tres-in { animation: tres-in 0.6s var(--ease-out, ease) both; }
+@keyframes tres-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .tres-in { animation: none; } }

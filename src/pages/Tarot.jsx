@@ -17,6 +17,7 @@ import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 
 import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 import DarkPage from '../components/DarkPage.jsx';
+import StepsAnalyze from '../components/StepsAnalyze.jsx';
 const shuffle = (arr) => {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -40,7 +41,8 @@ export default function Tarot() {
   const { auth, openLogin, notify } = useOutletContext();
   const [ticket, setTicket] = useState(''); // 이번 판에 쓸 결제 주문번호(1회권)
   const [tickets, setTickets] = useState([]); // 아직 안 쓴 이용권 [{orderId, item}]
-  const [phase, setPhase] = useState('setup'); // setup | shuffle | pick | reveal
+  const [phase, setPhase] = useState('setup'); // setup | shuffle | pick | read(읽는 중) | reveal
+  const [flipDone, setFlipDone] = useState(false); // 뒤집기 연출이 끝났는지 — 끝난 뒤 결과를 한 번에
   const [topic, setTopic] = useState('today');
   const [count, setCount] = useState(1);
   const [question, setQuestion] = useState('');
@@ -104,6 +106,7 @@ export default function Tarot() {
     setDeck(d.deck);
     setChosen(d.chosen);
     setShown(d.chosen.length);
+    setFlipDone(true);
     setPhase('reveal');
     if (ok && orderId) {
       sessionStorage.removeItem(DRAFT);
@@ -122,6 +125,7 @@ export default function Tarot() {
     setDeck(shuffle(TAROT.map((c) => ({ id: c.id, rev: Math.random() < 0.3 })))); // 30% 는 역방향
     setChosen([]);
     setShown(0);
+    setFlipDone(false);
     setReading({ text: '', status: 'idle', error: '', end: null });
     setPhase('shuffle');
     top.current?.scrollIntoView({ block: 'start' });
@@ -138,25 +142,33 @@ export default function Tarot() {
     if (chosen.includes(k) || chosen.length >= count) return;
     const next = [...chosen, k];
     setChosen(next);
-    if (next.length === count) setTimeout(() => reveal(next), 900); // 마지막 카드가 자리에 들어가는 것을 보고 넘어감
+    if (next.length === count) setTimeout(() => finishPick(next), 900); // 마지막 카드가 자리에 들어가는 것을 보고 넘어감
   };
 
-  const reveal = async (ks) => {
-    setPhase('reveal');
-    window.scrollTo({ top: 0 });
-    ks.forEach((_, i) => setTimeout(() => setShown(i + 1), 500 + i * 650));
+  // 2026-12-03 사용자 지시: 카드를 다 고르면 → 읽는 중(서아, 풀이를 끝까지 받을 때까지) → 카드 뒤집기 연출 → 끝나면 결과를 한 번에
+  const finishPick = (ks) => {
     trackEvent('tarot_reveal', { topic, count });
-    setReading({ text: '', status: 'idle', error: '', end: null });
-    // 안 쓴 이용권이 있으면 바로 풀이, 없으면 카드 이름까지만(맛보기) + 결제 카드
+    // 안 쓴 이용권이 있으면 바로 풀이, 무료인 동안은 누구나 바로 풀이. 아니면 카드 이름까지만(맛보기) + 결제 카드
     const t = tickets.find((x) => x.item === itemId);
+    let order = null;
     if (t) {
       setTickets((a) => a.filter((x) => x.orderId !== t.orderId));
       setTicket(t.orderId);
-      readWith(t.orderId, { topic, count, question, deck, chosen: ks });
-    } else if (won === 0) { // 2026-12-03: 무료인 동안은 비회원도 바로 풀이
+      order = t.orderId;
+    } else if (won === 0) {
       setTicket('free');
-      readWith('', { topic, count, question, deck, chosen: ks });
+      order = '';
     }
+    if (order === null) return reveal(ks);
+    readWith(order, { topic, count, question, deck, chosen: ks });
+    setPhase('read');
+    window.scrollTo({ top: 0 });
+  };
+  const reveal = (ks) => {
+    setPhase('reveal');
+    window.scrollTo({ top: 0 });
+    ks.forEach((_, i) => setTimeout(() => setShown(i + 1), 600 + i * 750));
+    setTimeout(() => setFlipDone(true), 600 + ks.length * 750 + 900);
   };
   const readWith = async (orderId, d) => {
     const cards = d.chosen.map((k) => ({ id: d.deck[k].id, rev: d.deck[k].rev }));
@@ -178,7 +190,6 @@ export default function Tarot() {
   };
 
   const sections = sectionsOf(reading.text);
-  const allShown = shown >= picks.length;
 
   return (
     <DarkPage dosa="seoa" className="nm-rep">
@@ -310,6 +321,22 @@ export default function Tarot() {
         </section>
       )}
 
+      {phase === 'read' && (
+        <StepsAnalyze
+          dosaId="seoa"
+          who="서아가 고른 카드를 읽고 있어요"
+          maxMs={58000}
+          list={[
+            { doing: `고른 카드 ${count}장을 ${spread.pos.join('·')} 자리에 놓는 중`, done: `${count}장을 ${spread.pos.join('·')} 자리에 놓았어요` },
+            { doing: `'${topicLabel}' 쪽으로 카드를 비춰 보는 중`, done: `'${topicLabel}' 쪽으로 읽을 준비를 마쳤어요` },
+            ...(question.trim() ? [{ doing: '적어 준 질문을 카드에 물어보는 중', done: '질문에 맞춰 카드를 이어 봤어요' }] : []),
+            { doing: '서아가 풀이를 쓰는 중', done: '풀이를 다 썼어요' },
+          ]}
+          ready={reading.status !== 'loading'}
+          onDone={() => reveal(chosen)}
+        />
+      )}
+
       {phase === 'reveal' && (
         <section className="tres" aria-live="polite">
           <p className="srep-who">
@@ -331,8 +358,9 @@ export default function Tarot() {
             ))}
           </ul>
 
-          {allShown && (
-            <section className="srep-sec">
+          {flipDone && reading.status === 'loading' && <p className="srep-wait">서아가 마지막 문장을 다듬고 있어요…</p>}
+          {flipDone && reading.status !== 'loading' && (
+            <section className="srep-sec tres-in">
               <h2>고른 카드</h2>
               <ul className="tres-keys">
                 {picks.map((p, i) => (
@@ -348,7 +376,7 @@ export default function Tarot() {
             </section>
           )}
 
-          {allShown && !ticket && reading.status === 'idle' && (
+          {flipDone && !ticket && reading.status === 'idle' && (
             <div className="tres-pay">
               <PayButton
                 order={{ kind: 'tarot', item: itemId, returnTo: '/tarot' }}
@@ -366,9 +394,8 @@ export default function Tarot() {
               />
             </div>
           )}
-          {allShown && (ticket || reading.status !== 'idle') && (
-            <>
-              {sections.length === 0 && reading.status === 'loading' && <p className="srep-wait">서아가 카드를 들여다보고 있어요…</p>}
+          {flipDone && (ticket || reading.status !== 'idle') && reading.status !== 'loading' && (
+            <div className="tres-in">
               {sections.map((s) =>
                 s.title.includes('한마디') ? (
                   <blockquote key={s.title} className="srep-quote">
@@ -381,7 +408,6 @@ export default function Tarot() {
                   </section>
                 )
               )}
-              {reading.status === 'loading' && sections.length > 0 && <p className="srep-wait">이어서 쓰고 있어요…</p>}
               {(reading.status === 'error' || (reading.status === 'done' && reading.end && reading.end !== 'refusal')) && (
                 <div className="notice">
                   <p>{reading.status === 'error' ? reading.error : END_MESSAGES[reading.end] || END_MESSAGES.error}</p>
@@ -390,9 +416,9 @@ export default function Tarot() {
                   </button>
                 </div>
               )}
-            </>
+            </div>
           )}
-          {allShown && reading.status !== 'loading' && (
+          {flipDone && reading.status !== 'loading' && (
             <section className="srep-sec nm-rep-next">
               <h2>다시 물어볼까요?</h2>
               <button type="button" className="nm-rep-main" onClick={again}>
@@ -401,13 +427,10 @@ export default function Tarot() {
               <button type="button" className="nm-rep-sub" onClick={() => navigate('/story/tarot')}>
                 다른 고민으로 다시 보기
               </button>
-              <button type="button" className="nm-rep-sub" onClick={() => navigate('/story/today')}>
-                오늘의 운세 — 내 사주로 보는 하루
-              </button>
               <p className="tarot-note">타로는 지금의 마음을 비춰 보는 재미 콘텐츠예요. 중요한 결정은 스스로 판단해 주세요.</p>
             </section>
           )}
-          {allShown && reading.status === 'done' && (
+          {flipDone && reading.status === 'done' && (
             <ResultShare title="타로 결과를 나눠 보세요" path="/story/tarot" kakao={{ title: '별아기 서아가 읽어 준 나의 타로', description: '카드를 골라 별아기 서아의 타로 풀이를 받아 보세요.', button: '타로 보기' }} />
           )}
         </section>

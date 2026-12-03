@@ -12,14 +12,14 @@ const Done = () => (
   </svg>
 );
 
-export default function StepsAnalyze({ dosaId, who, list, ready, onDone, className = '' }) {
+export default function StepsAnalyze({ dosaId, who, list, ready, onDone, className = '', maxMs = 25000 }) {
   const dosa = dosaById(dosaId);
   const last = list.length - 1;
   const [at, setAt] = useState(0);
   const [pct, setPct] = useState(0);
   const [capped, setCapped] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setCapped(true), 25000);
+    const t = setTimeout(() => setCapped(true), maxMs);
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
