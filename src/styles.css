@@ -4459,3 +4459,11 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 
 /* 더 알고 싶다면 — 주 버튼에 긴 글(평생 사주·신년운세)이 들어가도 넘치지 않게 (2026-12-03) */
 .nm-rep-next .nm-rep-main { height: auto; min-height: 54px; padding: 14px 18px; line-height: 1.45; word-break: keep-all; }
+
+/* 평생 사주 맛보기 — 잠긴 장·전체 보기 칸 (2026-12-03) */
+.lfp-lock h2 { opacity: 0.85; }
+.lfp-lock .srep-blur { filter: blur(6px); opacity: 0.8; }
+.lfp-pay h2 { font-size: 22px; }
+.lfp-list { display: grid; gap: 0; margin: 14px 0 20px; padding: 0; list-style: none; }
+.lfp-list li { display: flex; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 15px; color: var(--srep-text); }
+.lfp-list li span { font-size: 13px; color: var(--srep-sub); font-variant-numeric: tabular-nums; }

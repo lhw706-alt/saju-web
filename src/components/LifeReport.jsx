@@ -17,6 +17,12 @@ import { useNavigate } from 'react-router-dom';
 import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { myName, withName } from '../lib/callName.js';
+import PhoneVerifyModal from './PhoneVerifyModal.jsx';
+import { PRODUCTS, fmtWon } from '../lib/products.js';
+
+// 2026-12-03 사용자 지시: 맛보기(요약 + 1장)는 누구나 → 전체는 로그인(없으면 가입) → 처음 한 번 휴대폰 인증 → 열림.
+// 로그인하러 카카오에 다녀오는 동안 '전체 보기를 눌렀음'을 기억해 두었다가 돌아오면 휴대폰 인증 창을 바로 엶
+const UNLOCK = 'saju:life-unlock';
 
 // 섹션 자리: [부분 id, 그 부분 안에서 몇 번째 '## ' 덩어리인지]
 const SLOTS = {
@@ -261,7 +267,7 @@ function Skeleton() {
 
 // 2026-12-03 사용자 지시: 평생 사주 결과도 홍선 도령 이야기 레포트와 같은 어두운 긴 글(.srep).
 // 일간 도장·사실 칸·만세력 표·오행 막대·목차 카드 대신 글로. 들어올 때 한 번 '읽는 중'(StepsAnalyze, 실제 계산값).
-// 지금은 모든 풀이가 무료라(products.js FREE_ALL) 결제 카드 없이 로그인 회원에게 바로 — 비회원은 로그인 안내.
+// 맛보기(요약 + 1장, life1 preview)는 누구나, 나머지는 로그인 + 처음 한 번 휴대폰 인증 뒤(2026-12-03 사용자 지시).
 export default function LifeReport({ chart, input, member = false, openLogin }) {
   const navigate = useNavigate();
   const host = dosaById('cheondung');
@@ -280,33 +286,68 @@ export default function LifeReport({ chart, input, member = false, openLogin }) 
       </p>
     </div>
   );
-  if (member === false) {
-    return (
-      <div className="srep nm-rep" style={style}>
-        {Top}
-        <article className="srep-body">
-          <h1 className="srep-title">로그인하면 평생 사주를 바로 풀어 드려요</h1>
-          <p className="srep-wait">평생 사주는 회원에게 무료로 열려 있어요.</p>
-          <button type="button" className="nm-rep-main" onClick={() => openLogin?.('로그인하면 천둥도사가 평생 사주를 처음부터 끝까지 풀어 드려요.')}>
-            로그인하고 평생 사주 보기
-          </button>
-        </article>
-      </div>
-    );
-  }
-  if (!member) return <div className="srep" style={style}>{Top}</div>; // 로그인 확인 전
-  return <LifeReportBody chart={chart} input={input} member={member} fresh={fresh} onRead={() => setFresh(false)} host={host} style={style} Top={Top} navigate={navigate} />;
+  const [gate, setGate] = useState(null); // null 확인 중 | 'locked' 맛보기만 | 'open' 전체
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  useEffect(() => {
+    if (member === null || member === undefined) return;
+    if (!member) return setGate('locked');
+    let off = false;
+    fetch('/api/pay/orders?brief=1')
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((d) => {
+        if (off) return;
+        const ok = !d || !d.smsOn || Boolean(d.phone); // 문자 인증을 쓸 수 없으면 로그인만으로 엶
+        let asked = false;
+        try {
+          asked = sessionStorage.getItem(UNLOCK) === '1';
+          sessionStorage.removeItem(UNLOCK);
+        } catch {}
+        setGate(ok ? 'open' : 'locked');
+        if (!ok && asked) setPhoneOpen(true);
+      });
+    return () => {
+      off = true;
+    };
+  }, [member]);
+  const unlock = () => {
+    trackEvent('pay_start', { kind: 'product', item: 'life', won: PRODUCTS.life.won });
+    if (!member) {
+      try {
+        sessionStorage.setItem(UNLOCK, '1');
+      } catch {}
+      return openLogin?.('로그인하면 평생 사주 전체를 이어서 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.');
+    }
+    setPhoneOpen(true);
+  };
+  if (member === null || member === undefined || !gate) return <div className="srep" style={style}>{Top}</div>; // 로그인 확인 전
+  return (
+    <>
+      <LifeReportBody chart={chart} input={input} member={member} open={gate === 'open'} onUnlock={unlock} fresh={fresh} onRead={() => setFresh(false)} host={host} style={style} Top={Top} navigate={navigate} />
+      <PhoneVerifyModal
+        open={phoneOpen}
+        onClose={() => setPhoneOpen(false)}
+        onDone={() => {
+          setPhoneOpen(false);
+          setGate('open');
+          trackEvent('pay_done', { kind: 'product', item: 'life', won: PRODUCTS.life.won });
+        }}
+      />
+    </>
+  );
 }
 
-function LifeReportBody({ chart, input, member, fresh, onRead, host, style, Top, navigate }) {
+function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, host, style, Top, navigate }) {
   // 이미 받은 풀이(이 탭·이 브라우저에 기억한 것)는 그대로 보여 주고 다시 부르지 않음
   const known = () => ({ ...localParts(input, 'life'), ...loadReport(input) });
   const [parts, setParts] = useState(() =>
     Object.fromEntries(Object.entries(known()).map(([id, text]) => [id, { text, status: 'done', error: null }]))
   ); // id → { text, status, error }
   const abortRef = useRef(null);
+  const started = useRef(new Set());
 
   const run = (ids) => {
+    ids.forEach((id) => started.current.add(id));
     const ctrl = abortRef.current || new AbortController();
     abortRef.current = ctrl;
     ids.forEach(async (id) => {
@@ -331,7 +372,7 @@ function LifeReportBody({ chart, input, member, fresh, onRead, host, style, Top,
   useEffect(() => {
     const t = setTimeout(async () => {
       const saved = known();
-      let todo = REPORT_PARTS.map((p) => p.id).filter((id) => !saved[id]);
+      let todo = (open ? REPORT_PARTS : REPORT_PARTS.filter((p) => p.preview)).map((p) => p.id).filter((id) => !saved[id] && !started.current.has(id));
       // 회원: 다른 기기에서 본 같은 풀이가 계정에 있으면 그걸 씀
       if (todo.length && member) {
         const srv = await serverParts(input, 'life');
@@ -349,13 +390,22 @@ function LifeReportBody({ chart, input, member, fresh, onRead, host, style, Top,
       trackEvent('reading_start', { topic: 'life' });
       run(todo);
     }, 0);
-    return () => {
-      clearTimeout(t);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  useEffect(
+    () => () => {
       abortRef.current?.abort();
       abortRef.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    },
+    []
+  );
+  // 전체가 열리면 다음 장으로 내려 줌
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (open && !wasOpen.current) setTimeout(() => document.getElementById('s2')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    wasOpen.current = open;
+  }, [open]);
 
   const split = useMemo(() => Object.fromEntries(REPORT_PARTS.map((p) => [p.id, splitPart(parts[p.id]?.text || '')])), [parts]);
   // 읽는 중 화면을 끝낼 때: 맨 위 요약 첫 단락이 나오기 시작했거나, 한 부분이라도 끝났거나(기억한 풀이·오류 포함)
@@ -421,6 +471,18 @@ function LifeReportBody({ chart, input, member, fresh, onRead, host, style, Top,
       </section>
     );
   };
+  // 잠긴 장 — 제목은 보이고 글은 흐리게(그 사람의 계산값으로 만든 문장)
+  const blurText = (title) =>
+    `${who}의 ${title}은 ${DM_IMAGE[dm.stem]}의 기운에서 시작해요. ${strong.map((e) => PLAIN[e]).join('·') || '다섯'} 기운이 많은 사주라 이 부분에서 힘을 받는 때와 조심할 때가 분명히 나뉘어요. 어느 시기에 어떻게 움직이면 좋은지 천둥도사가 짚어 드려요.`;
+  const LockSec = ({ k, title }) => (
+    <section id={k} className="srep-sec lfp-lock">
+      <h2>{title}</h2>
+      <p className="srep-blur" aria-hidden="true">
+        {call(blurText(title))}
+      </p>
+    </section>
+  );
+  const won = PRODUCTS.life.won;
   const go = (topic, path) => {
     trackEvent('content_click', { content: topic, from: 'life_saju' });
     navigate(path);
@@ -477,10 +539,29 @@ function LifeReportBody({ chart, input, member, fresh, onRead, host, style, Top,
           </p>
         </section>
 
-        {SECTIONS.map(([key, title]) => (
-          <Sec key={key} k={key} title={title} />
-        ))}
+        {SECTIONS.map(([key, title]) => (open || key === 's1' ? <Sec key={key} k={key} title={title} /> : <LockSec key={key} k={key} title={title} />))}
 
+        {!open && (
+          <section className="srep-pay lfp-pay" id="srep-pay">
+            <p className="srep-pay-eyebrow">평생 사주 전체 풀이</p>
+            <h2>나머지 여섯 장을 이어서 읽어 보세요</h2>
+            <p className="srep-pay-lead">돈이 모이는 때, 맞는 일, 인연과 결혼, 몸 관리, 가족과 사람, 10년마다 바뀌는 인생의 흐름까지 천둥도사가 여덟 글자를 끝까지 읽어 드려요.</p>
+            <ol className="lfp-list">
+              {SECTIONS.slice(1).map(([key, title], i) => (
+                <li key={key}>
+                  <span>{String(i + 2).padStart(2, '0')}</span>
+                  {title}
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="nm-rep-main" onClick={onUnlock}>
+              {won > 0 ? `평생 사주 전체 보기 · ${fmtWon(won)}` : '평생 사주 전체 보기'}
+            </button>
+            <p className="srep-pay-note">{member ? '처음 한 번만 휴대폰 인증을 하면 바로 열려요.' : '로그인(계정이 없으면 가입)하고, 처음 한 번 휴대폰 인증을 하면 바로 열려요.'}</p>
+          </section>
+        )}
+
+        {open && (<>
         <section className="srep-sec nm-rep-next">
           <h2>더 알고 싶다면</h2>
           <button type="button" className="nm-rep-main" onClick={() => go('newyear', '/story/newyear')}>
@@ -492,6 +573,7 @@ function LifeReportBody({ chart, input, member, fresh, onRead, host, style, Top,
           path="/story/life"
           kakao={{ title: '천둥도사가 풀어 준 내 평생 사주', description: '타고난 성향부터 10년마다 바뀌는 흐름까지. 나도 내 사주를 볼까요?', button: '내 사주 보기' }}
         />
+        </>)}
       </article>
     </div>
   );

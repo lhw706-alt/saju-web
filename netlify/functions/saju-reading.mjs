@@ -11,7 +11,8 @@ import { topicById, TOPIC_FORMAT, ttiYears } from '../../src/lib/topics.js';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { owned, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
-import { PAID_ITEMS } from '../../src/lib/products.js';
+import { PAID_ITEMS, FREE_ALL } from '../../src/lib/products.js';
+import { smsEnv } from '../lib/sms.mjs';
 import { STORIES_BY_ITEM, storyFacts } from '../../src/lib/storyScripts.js';
 import { askLines } from '../../src/lib/asks.js';
 
@@ -97,9 +98,15 @@ export default async (req, context) => {
 
   // 유료 주제(신년운세 한 해 흐름·월별 상세, 평생 사주 — 2026-11-15 처음부터 유료): 이 회원이 이 사람(·이 해) 상품을 샀는지 확인
   let paidRec = null;
-  if (topic.paid) {
+  // 2026-12-03 사용자 지시: 평생 사주 맛보기(life1 — 요약 + 1장)는 비회원도 받음. 나머지는 로그인 + 처음 한 번 휴대폰 인증 뒤
+  const previewGuest = topic.preview && !sessionOf(req);
+  if (topic.paid && !previewGuest) {
     const s = sessionOf(req);
     if (!s) return json({ error: '이 풀이는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', login: true }, 401);
+    if (topic.paid === 'life' && !topic.preview && FREE_ALL && smsEnv().ready) {
+      const rec = await getStore({ name: 'users', consistency: 'strong' }).get(s.sub, { type: 'json' }).catch(() => null);
+      if (!rec?.phone) return json({ error: '휴대폰 인증을 마치면 이어서 볼 수 있어요.', reason: 'phone' }, 403);
+    }
     const pkey = itemKey(s.sub, topic.paid, topic.pair ? { ...body?.input, partner: body?.partner } : body?.input);
     if (!(await owned(pkey))) return json({ error: '먼저 결제해 열어 주세요.', reason: 'not_owned' }, 402);
     // 풀이 기록에서 사람별로 거를 수 있게 (2026-11-15 사용자 지시) — 생년월일 대신 '나' 또는 '1990년생 · 여성'만

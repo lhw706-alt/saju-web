@@ -97,6 +97,7 @@ export const REPORT_PARTS = [
   {
     id: 'life1',
     paid: 'life',
+    preview: true, // 맛보기 — 비회원도 받음 (2026-12-03)
     label: '평생 사주 · 요약과 기본 성향',
     focus: '사주 전체 요약, 타고난 사주 구성과 기본 성향, 용신과 희신',
     format: `아래 제목을 그대로, 이 순서대로 쓴다.
