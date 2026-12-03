@@ -3,6 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { tarotById, TAROT_TOPICS, TAROT_SPREADS, TAROT_Q_MAX } from '../../src/lib/tarot.js';
 import { wishProblem } from '../../src/lib/wish.js';
+import { hit, hitTokens } from '../lib/stats.mjs';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { getStore } from '@netlify/blobs';
@@ -127,6 +128,8 @@ ${one ? '' : '## 세 장을 이어 보면\n(4~6문장. 과거에서 현재, 미�
           if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send(event.delta.text);
         }
         const final = await ms.finalMessage();
+        await hitTokens(three ? 'tarot3' : 'tarot1', final.usage); // 관리자 통계
+        if (final.stop_reason === 'end_turn') await hit('gen', three ? 'tarot3' : 'tarot1');
         if (member && final.stop_reason === 'end_turn' && full.trim()) {
           // 마이페이지 '풀이 기록'에 남김 (회원 본인만 봄, 탈퇴하면 지움)
           await putRecord(member.sub, recordId(), {

@@ -36,6 +36,7 @@ import { levelOf } from '../../src/lib/grow.js';
 import { reviewProblem, maskNick } from '../../src/lib/review.js';
 import { STORIES_BY_ITEM } from '../../src/lib/storyScripts.js';
 import { smsEnv, sendSms } from '../lib/sms.mjs';
+import { hit, dayStats, kstDay } from '../lib/stats.mjs';
 import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets } from '../lib/purchases.mjs';
 import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId } from '../lib/checkout.mjs';
 
@@ -282,6 +283,56 @@ const json = (data, status = 200, setCookies = []) => {
   return new Response(JSON.stringify(data), { status, headers });
 };
 
+
+// 회원과 그 회원이 남긴 데이터 지우기 — 본인 탈퇴(/api/auth/delete)·관리자 강제 탈퇴(/api/admin/user-delete) 같이 씀 (2026-12-04)
+// 결제 원본 'orders' 는 전자상거래법상 5년 보관으로 남김
+async function purgeUser(uid) {
+  // 탈퇴하면 쓰던 닉네임도 다른 사람이 쓸 수 있게 풀어 줌
+  const rec = await users().get(uid, { type: 'json' });
+  if (rec?.displayNick) {
+    const owner = await nicknames().get(nickKey(rec.displayNick));
+    if (owner === uid) await nicknames().delete(nickKey(rec.displayNick));
+  }
+  if (rec?.email) await emails().delete(emailKey(rec.email));
+  // 이 회원이 남긴 문의·풀이 내역도 지움
+  await getStore({ name: 'charms', consistency: 'strong' }).delete(uid);
+  // 보낸 궁합 초대도 지움
+  const inv = getStore({ name: 'invites', consistency: 'strong' });
+  const { blobs: mine } = await inv.list({ prefix: `u/${uid}/` });
+  await Promise.all(mine.flatMap((b) => [inv.delete(b.key), inv.delete(`t/${b.key.split('/').pop()}`)]));
+  // 소원빌기: 내 소원 지움
+  const wishes = getStore({ name: 'wishes', consistency: 'strong' });
+  const { blobs: wk } = await wishes.list({ prefix: `u/${uid}/` });
+  await Promise.all(wk.flatMap((b) => [wishes.delete(b.key), wishes.delete(`w/${b.key.split('/')[2]}`)]));
+  const rvs = getStore({ name: 'reviews', consistency: 'strong' }); // 풀이 후기 (2026-12-02)
+  const { blobs: rk } = await rvs.list({ prefix: `u/${uid}/` }).catch(() => ({ blobs: [] }));
+  await Promise.all(rk.map(async (b) => { const id = await rvs.get(b.key); await Promise.all([rvs.delete(b.key), id ? rvs.delete(`v/${id}`) : null]); }));
+  const { blobs: gk } = await wishes.list({ prefix: `g/${uid}/` }); // 내가 응원한 기록
+  await Promise.all(gk.map((b) => wishes.delete(b.key)));
+  await getStore({ name: 'visits', consistency: 'strong' }).delete(uid).catch(() => {}); // 방문 기록(배지)
+  // 복채 지갑·산 상품 기록 (결제 원본 'orders' 는 전자상거래법상 5년 보관으로 남김)
+  await getStore({ name: 'wallet', consistency: 'strong' }).delete(uid).catch(() => {});
+  const pur = getStore({ name: 'purchases', consistency: 'strong' });
+  const { blobs: pk } = await pur.list({ prefix: `u/${uid}/` });
+  await Promise.all(pk.map((b) => pur.delete(b.key)));
+  await deleteAllRecords(uid).catch(() => {}); // 유료 풀이 기록
+  await getStore({ name: 'cosmetics', consistency: 'strong' }).delete(uid).catch(() => {}); // 별마루 꾸미기
+  await getStore({ name: 'phone-otp', consistency: 'strong' }).delete(uid).catch(() => {}); // 결제 휴대폰 인증번호
+  await getStore({ name: 'grow', consistency: 'strong' }).delete(uid).catch(() => {}); // 천동이 키우기 (2026-11-19)
+  const diary = getStore({ name: 'diary', consistency: 'strong' }); // 운세 일기 (2026-11-19)
+  const { blobs: dk } = await diary.list({ prefix: `u/${uid}/` }).catch(() => ({ blobs: [] }));
+  await Promise.all(dk.map((b) => diary.delete(b.key)));
+  // 행운의 번호 기록도 지움
+  const lucky = getStore({ name: 'lucky', consistency: 'strong' });
+  const { blobs: lk } = await lucky.list({ prefix: `u/${uid}/` });
+  await Promise.all(lk.map((b) => lucky.delete(b.key)));
+  for (const store of [inquiries(), historyStore()]) {
+    const { blobs } = await store.list({ prefix: `${uid}/` });
+    await Promise.all(blobs.map((b) => store.delete(b.key)));
+  }
+  await users().delete(uid);
+}
+
 export default async (req, context) => {
   const url = new URL(req.url);
   const key = process.env.KAKAO_REST_API_KEY;
@@ -308,6 +359,7 @@ export default async (req, context) => {
         const yest = kstDate(Date.now() - 86400e3);
         const streak = v.last === yest ? v.streak + 1 : 1;
         await vs.setJSON(s.sub, { last: today, streak, best: Math.max(v.best || 0, streak) });
+        await hit('member_visit', streak > 1 ? 'streak' : 'back'); // 관리자 통계: 오늘 들른 회원 수 (회원번호 없이 숫자만)
       }
     } catch (e) {
       console.error('visit save failed:', e?.name);
@@ -317,14 +369,17 @@ export default async (req, context) => {
     let profile = null;
     let ageOk = true;
     let nickOk = true;
+    let gone = false; // 관리자가 강제 탈퇴시킨 회원(기록 없음) → 이 브라우저도 로그아웃 (2026-12-04)
     try {
-      const rec = await users().get(s.sub, { type: 'json' });
+      const rec = await getStore({ name: 'users', consistency: 'strong' }).get(s.sub, { type: 'json' }); // 강하게 읽기 — 막 가입한 회원이 '없음'으로 보여 로그아웃되지 않게
+      if (!rec) gone = true;
       if (rec) ageOk = !!rec.age14At;
       if (rec?.needNick) nickOk = false;
       if (url.searchParams.get('full') === '1') profile = rec;
     } catch (e) {
       console.error('profile read failed:', e?.name);
     }
+    if (gone) return json({ enabled, emailEnabled: mailOn, user: null }, 200, [setCookie(SESSION, '', 0)]);
     return json({
       enabled,
       emailEnabled: mailOn,
@@ -1194,50 +1249,7 @@ export default async (req, context) => {
     const s = verify(cookies(req)[SESSION], secret);
     if (!s) return json({ error: '로그인 정보가 없어요.' }, 401);
     try {
-      // 탈퇴하면 쓰던 닉네임도 다른 사람이 쓸 수 있게 풀어 줌
-      const rec = await users().get(s.sub, { type: 'json' });
-      if (rec?.displayNick) {
-        const owner = await nicknames().get(nickKey(rec.displayNick));
-        if (owner === s.sub) await nicknames().delete(nickKey(rec.displayNick));
-      }
-      if (rec?.email) await emails().delete(emailKey(rec.email));
-      // 이 회원이 남긴 문의·풀이 내역도 지움
-      await getStore({ name: 'charms', consistency: 'strong' }).delete(s.sub);
-      // 보낸 궁합 초대도 지움
-      const inv = getStore({ name: 'invites', consistency: 'strong' });
-      const { blobs: mine } = await inv.list({ prefix: `u/${s.sub}/` });
-      await Promise.all(mine.flatMap((b) => [inv.delete(b.key), inv.delete(`t/${b.key.split('/').pop()}`)]));
-      // 소원빌기: 내 소원 지움
-      const wishes = getStore({ name: 'wishes', consistency: 'strong' });
-      const { blobs: wk } = await wishes.list({ prefix: `u/${s.sub}/` });
-      await Promise.all(wk.flatMap((b) => [wishes.delete(b.key), wishes.delete(`w/${b.key.split('/')[2]}`)]));
-      const rvs = getStore({ name: 'reviews', consistency: 'strong' }); // 풀이 후기 (2026-12-02)
-      const { blobs: rk } = await rvs.list({ prefix: `u/${s.sub}/` }).catch(() => ({ blobs: [] }));
-      await Promise.all(rk.map(async (b) => { const id = await rvs.get(b.key); await Promise.all([rvs.delete(b.key), id ? rvs.delete(`v/${id}`) : null]); }));
-      const { blobs: gk } = await wishes.list({ prefix: `g/${s.sub}/` }); // 내가 응원한 기록
-      await Promise.all(gk.map((b) => wishes.delete(b.key)));
-      await getStore({ name: 'visits', consistency: 'strong' }).delete(s.sub).catch(() => {}); // 방문 기록(배지)
-      // 복채 지갑·산 상품 기록 (결제 원본 'orders' 는 전자상거래법상 5년 보관으로 남김)
-      await getStore({ name: 'wallet', consistency: 'strong' }).delete(s.sub).catch(() => {});
-      const pur = getStore({ name: 'purchases', consistency: 'strong' });
-      const { blobs: pk } = await pur.list({ prefix: `u/${s.sub}/` });
-      await Promise.all(pk.map((b) => pur.delete(b.key)));
-      await deleteAllRecords(s.sub).catch(() => {}); // 유료 풀이 기록
-      await getStore({ name: 'cosmetics', consistency: 'strong' }).delete(s.sub).catch(() => {}); // 별마루 꾸미기
-      await getStore({ name: 'phone-otp', consistency: 'strong' }).delete(s.sub).catch(() => {}); // 결제 휴대폰 인증번호
-      await getStore({ name: 'grow', consistency: 'strong' }).delete(s.sub).catch(() => {}); // 천동이 키우기 (2026-11-19)
-      const diary = getStore({ name: 'diary', consistency: 'strong' }); // 운세 일기 (2026-11-19)
-      const { blobs: dk } = await diary.list({ prefix: `u/${s.sub}/` }).catch(() => ({ blobs: [] }));
-      await Promise.all(dk.map((b) => diary.delete(b.key)));
-      // 행운의 번호 기록도 지움
-      const lucky = getStore({ name: 'lucky', consistency: 'strong' });
-      const { blobs: lk } = await lucky.list({ prefix: `u/${s.sub}/` });
-      await Promise.all(lk.map((b) => lucky.delete(b.key)));
-      for (const store of [inquiries(), historyStore()]) {
-        const { blobs } = await store.list({ prefix: `${s.sub}/` });
-        await Promise.all(blobs.map((b) => store.delete(b.key)));
-      }
-      await users().delete(s.sub);
+      await purgeUser(s.sub);
     } catch (e) {
       console.error('user delete failed:', e?.name);
       return json({ error: '탈퇴하지 못했어요. 잠시 뒤 다시 시도해 주세요.' }, 500);
@@ -1256,7 +1268,7 @@ export default async (req, context) => {
     const { blobs } = await store.list();
     const list = (await Promise.all(blobs.map((b) => store.get(b.key, { type: 'json' }))))
       .filter(Boolean)
-      .map(({ passHash, phone, ...u }) => ({ ...u, phone: phone ? `${phone.slice(0, 3)}-****-${phone.slice(-4)}` : undefined })); // 비밀번호 해시는 절대 내보내지 않음, 휴대폰은 가려서
+      .map(({ passHash, phone, birth, ...u }) => ({ ...u, birthSet: Boolean(birth), phone: phone ? `${phone.slice(0, 3)}-****-${phone.slice(-4)}` : undefined })); // 비밀번호 해시·생년월일은 내보내지 않음, 휴대폰은 가려서
     // 몇 번째 회원인지: 가입일 순 1, 2, 3… (탈퇴한 회원은 목록에 없어서 빠진 채로 다시 매김)
     list.sort((a, b) => String(a.joinedAt).localeCompare(String(b.joinedAt)));
     list.forEach((u, i) => (u.no = i + 1));
@@ -1277,6 +1289,78 @@ export default async (req, context) => {
   // 관리자: 주문 (2026-12-02 hanji-renewal — 예전 금전 탭·지급·회수 대신). Design Ref: §5.4 관리자
   //   POST /api/admin/orders {status?, days?} → { orders[{id, at, uid, nick, kind, goods, won, status, tid, method}] } (최근 순, 최대 300)
   //   POST /api/admin/orders/refund {orderId, won?} → 주문에 '환불됨' 표시 + 산 상품 거둠(결제 취소는 스마트로 관리자에서 직접)
+  // ── 관리자 대시보드·회원 관리 (2026-12-04 사용자 지시) ──
+  //   POST /api/admin/stats {days} → 날짜별 행동 숫자(netlify/lib/stats.mjs)·풀이·토큰 + 회원·주문·문의·후기 요약
+  //   POST /api/admin/user {userId} → 회원 상세(생년월일·휴대폰 원문 없이 등록 여부만) + 그 회원의 풀이 기록·주문·문의·후기 수
+  //   POST /api/admin/user-delete {userId} → 강제 탈퇴(본인 탈퇴와 같은 purgeUser)
+  if (path === '/api/admin/stats' || path === '/api/admin/user' || path === '/api/admin/user-delete') {
+    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    const bad = adminAuth(req, ip);
+    if (bad) return json({ error: bad.error }, bad.status);
+    const body = (await readJson()) || {};
+    const ust = getStore({ name: 'users', consistency: 'strong' });
+    if (path === '/api/admin/user' || path === '/api/admin/user-delete') {
+      const uid = String(body.userId || '');
+      const rec = /^[\w-]{1,80}$/.test(uid) ? await ust.get(uid, { type: 'json' }).catch(() => null) : null;
+      if (!rec) return json({ error: '회원을 찾지 못했어요.' }, 404);
+      if (path === '/api/admin/user-delete') {
+        try {
+          await purgeUser(uid);
+        } catch (e) {
+          console.error('admin purge failed:', e?.name);
+          return json({ error: '지우지 못했어요. 잠시 뒤 다시 시도해 주세요.' }, 500);
+        }
+        return json({ ok: true });
+      }
+      const countOf = async (store, prefix) => ((await store.list({ prefix }).catch(() => ({ blobs: [] }))).blobs || []).length;
+      const [recs, ords, inqN, revN, hisN] = await Promise.all([
+        listRecords(uid, 200).catch(() => []),
+        ordersOf(uid, 200).catch(() => []),
+        countOf(inquiries(), `${uid}/`),
+        countOf(getStore({ name: 'reviews', consistency: 'strong' }), `u/${uid}/`),
+        countOf(historyStore(), `${uid}/`),
+      ]);
+      const { passHash, phone, birth, ...safe } = rec;
+      return json({
+        user: { ...safe, id: uid, phone: phone ? `${phone.slice(0, 3)}-****-${phone.slice(-4)}` : null, birthSet: Boolean(birth) },
+        records: recs.map((r) => ({ id: r.id, kind: r.kind, who: r.who, at: r.at, parts: Object.keys(r.parts || {}).length })),
+        orders: ords,
+        counts: { records: recs.length, orders: ords.length, paid: ords.filter((o) => o.status === 'done').length, inquiries: inqN, reviews: revN, history: hisN },
+      });
+    }
+    // 대시보드
+    const days = Math.min(Math.max(Number(body.days) || 14, 1), 60);
+    const dayList = Array.from({ length: days }, (_, i) => kstDay(Date.now() - i * 86400e3));
+    const daily = await Promise.all(dayList.map(async (d) => ({ day: d, ...(await dayStats(d)) })));
+    const { blobs: ub } = await ust.list();
+    const all = (await Promise.all(ub.map((b) => ust.get(b.key, { type: 'json' }).catch(() => null)))).filter(Boolean);
+    const kOf = (iso) => (iso ? kstDay(Date.parse(iso)) : '');
+    const members = {
+      total: all.length,
+      kakao: all.filter((u) => u.provider !== 'email').length,
+      email: all.filter((u) => u.provider === 'email').length,
+      test: all.filter((u) => u.test).length,
+      phone: all.filter((u) => u.phone).length,
+      birth: all.filter((u) => u.birth).length,
+      joined: Object.fromEntries(dayList.map((d) => [d, all.filter((u) => kOf(u.joinedAt) === d).length])),
+      active7: all.filter((u) => u.lastLoginAt && Date.now() - Date.parse(u.lastLoginAt) < 7 * 86400e3).length,
+    };
+    const ost = ordersStore();
+    const { blobs: ob } = await ost.list();
+    const ords = (await Promise.all(ob.map((b) => b.key).filter((k) => k.startsWith('SC')).map((id) => ost.get(id, { type: 'json' }).catch(() => null)))).filter(Boolean);
+    const paid = ords.filter((o) => o.status === 'done' && !o.refundedAt);
+    const orders = {
+      paid: paid.length,
+      won: paid.reduce((n, o) => n + (o.won || 0), 0),
+      refunded: ords.filter((o) => o.refundedAt).length,
+      byDay: Object.fromEntries(dayList.map((d) => { const x = paid.filter((o) => kOf(o.approvedAt || o.createdAt) === d); return [d, { n: x.length, won: x.reduce((n, o) => n + (o.won || 0), 0) }]; })),
+      byItem: paid.reduce((m, o) => { const k = o.item || o.kind || '기타'; m[k] = { n: (m[k]?.n || 0) + 1, won: (m[k]?.won || 0) + (o.won || 0) }; return m; }, {}),
+    };
+    const inqs = await listInquiries().catch(() => []);
+    const rv = await getStore({ name: 'reviews', consistency: 'strong' }).list({ prefix: 'v/' }).catch(() => ({ blobs: [] }));
+    return json({ today: dayList[0], days: daily, members, orders, inquiries: { total: inqs.length, waiting: inqs.filter((q) => !q.answer).length }, reviews: (rv.blobs || []).length });
+  }
+
   if (path === '/api/admin/credit' || path.startsWith('/api/admin/wallet')) return json({ error: '금전 기능은 없어졌어요. 주문 탭을 써 주세요.' }, 410);
   if (path === '/api/admin/orders' || path === '/api/admin/orders/refund') {
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
@@ -1453,4 +1537,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };

@@ -5,6 +5,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { nameOk, cleanName, nameSummary, relationById } from '../../src/lib/nameSound.js';
 import { namePartById } from '../../src/lib/nameTopics.js';
+import { hit, hitTokens } from '../lib/stats.mjs';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 
 const MODEL = process.env.SAJU_MODEL || 'claude-opus-5-5';
@@ -81,6 +82,8 @@ ${part.format(rel.label, !!rel.romantic)}`;
           if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send(event.delta.text);
         }
         const final = await ms.finalMessage();
+        await hitTokens(`namematch-${part.id}`, final.usage); // 관리자 통계
+        if (final.stop_reason === 'end_turn') await hit('gen', `namematch-${part.id}`);
         if (final.stop_reason === 'refusal') send('\n\n[[END:refusal]]');
         else if (final.stop_reason === 'max_tokens') send('\n\n[[END:truncated]]');
       } catch (error) {

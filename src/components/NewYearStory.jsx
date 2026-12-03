@@ -113,7 +113,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gate, fresh]);
   const openAll = () => {
-    if (!PAY_READY) return paySoon(); // 결제 준비 중 (2026-12-03)
+    if (!PAY_READY) return paySoon('newyear'); // 결제 준비 중 (2026-12-03)
     prefetch();
     unlock();
   };

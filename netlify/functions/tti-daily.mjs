@@ -7,6 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { getStore } from '@netlify/blobs';
 import lunar from 'lunar-javascript';
 import { ttiYears } from '../../src/lib/topics.js';
+import { hitTokens } from '../lib/stats.mjs';
 import { json, createRateLimiter } from '../lib/guard.mjs';
 
 const { Solar } = lunar;
@@ -71,6 +72,7 @@ async function generate(client, ymd, day) {
           },
           { signal: abort.signal }
         );
+        await hitTokens('tti', msg.usage); // 관리자 통계 (하루 3번 — 모두에게 같은 글)
         const text = msg.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
         const obj = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
         return animals.map((a) => [a, clean(obj[a], a, ymd)]);

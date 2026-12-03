@@ -4953,3 +4953,58 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .tres-tease-card p { margin: 0 0 6px; font-size: 15.5px; line-height: 1.75; color: rgba(241, 236, 228, 0.88); }
 .tres-tease-card .srep-blur { filter: blur(6px); opacity: 0.85; }
 .tres-tease-more { margin: 6px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(91, 63, 160, 0.18); font-size: 13px; line-height: 1.6; color: #d9ccff; }
+
+/* 관리자 대시보드·회원 관리 (2026-12-04) — 한 지표 = 한 그래프, 막대는 먹색 한 가지 */
+.adb { display: grid; gap: 18px; margin-top: 16px; }
+.adb-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.adb-range, .adu-filters { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 999px; background: var(--surface-2); }
+.adb-range button, .adu-filters button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 14px; color: var(--text-2); cursor: pointer; }
+.adb-range button.on, .adu-filters button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+.adb-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.adb-kpi { display: grid; gap: 3px; padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--line-soft); background: var(--surface); }
+.adb-kpi span { font-size: 14px; color: var(--muted); }
+.adb-kpi b { font-size: 24px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.adb-kpi small { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.adb-kpis.is-sub .adb-kpi { background: var(--soft); }
+.adb-kpis.is-sub .adb-kpi b { font-size: 20px; }
+.adb-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.adb-chart { margin: 0; padding: 14px 16px 10px; border-radius: var(--r-md); border: 1px solid var(--line-soft); }
+.adb-chart figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-bottom: 10px; }
+.adb-chart figcaption b { font-weight: 600; }
+.adb-chart figcaption span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.adb-bars { display: flex; align-items: stretch; gap: 2px; height: 120px; border-bottom: 1px solid var(--line); }
+.adb-bar { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; position: relative; cursor: default; }
+.adb-bar i { display: block; min-height: 0; background: var(--primary); border-radius: 4px 4px 0 0; opacity: 0.85; transition: opacity 0.15s; }
+.adb-bar:hover i { opacity: 1; }
+.adb-bar:hover::after { content: attr(title); position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 8px; border-radius: 6px; background: var(--text-strong); color: var(--on-primary); font-size: 13px; pointer-events: none; z-index: 2; }
+.adb-bar small { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--muted); }
+.adb-chart .adb-bars { margin-bottom: 20px; }
+.adb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px; }
+.adb-rank { padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--line-soft); min-width: 0; }
+.adb-rank h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; font-family: inherit; }
+.adb-rank table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.adb-rank th { text-align: left; font-weight: 400; padding: 5px 8px 5px 0; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adb-rank-bar { width: 40%; padding: 5px 8px; }
+.adb-rank-bar i { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--primary); opacity: 0.75; min-width: 2px; }
+.adb-rank td.num, .adb-funnel td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adb-funnel .admin-table th:not(:first-child) { text-align: right; }
+
+.adu { display: grid; gap: 12px; margin-top: 16px; }
+.adu-tools { display: flex; gap: 8px; }
+.adu-tools .contact-input { flex: 1; margin: 0; }
+.adu-row { cursor: pointer; }
+.adu-row:hover td, .adu-row.is-open td { background: var(--soft); }
+.adu-row:focus-visible { outline: 2px solid var(--primary-line); outline-offset: -2px; }
+.adu-detail td { background: var(--soft); white-space: normal; }
+.adu-box { display: grid; gap: 10px; padding: 4px 0 6px; }
+.adu-box h4 { margin: 6px 0 0; font-size: 14px; font-weight: 600; }
+.adu-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 16px; margin: 0; }
+.adu-facts div { display: grid; gap: 2px; }
+.adu-facts dt { font-size: 13px; color: var(--muted); }
+.adu-facts dd { margin: 0; font-size: 14px; }
+.adu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.adu-list li { display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.adu-actions { display: flex; justify-content: flex-end; }
+.adu-danger { color: var(--danger); border-color: var(--danger); }
+/* 관리자 화면에선 아래 탭 숨김 (넓은 표를 가림) */
+body:has(.admin) .bnav { display: none; }

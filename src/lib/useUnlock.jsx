@@ -68,7 +68,7 @@ export function useUnlock({ member, openLogin, item, input, loginReason }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member]);
   const unlock = () => {
-    if (won > 0 && !PAY_READY) return paySoon(); // 결제 준비 중 (2026-12-03 사용자 지시)
+    if (won > 0 && !PAY_READY) return paySoon(item); // 결제 준비 중 (2026-12-03 사용자 지시)
     trackEvent('pay_start', { kind: 'product', item, won });
     if (!member) {
       try {

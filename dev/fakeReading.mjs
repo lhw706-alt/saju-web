@@ -81,6 +81,64 @@ const send = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
+// 관리자 예시 데이터 (미리보기 전용)
+const kst = (t) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
+const DEV_USERS = Array.from({ length: 12 }, (_, i) => ({
+  id: i % 3 ? `k10${i}` : `e_20${i}`,
+  provider: i % 3 ? 'kakao' : 'email',
+  email: i % 3 ? undefined : `user${i}@example.com`,
+  nick: i % 3 ? `예시${i}` : undefined,
+  displayNick: ['김서연', '이도윤', '박하린', '최지우', '정민준', '한유나', '오세린', '강태오', '윤아라', '임하준', '서지안', '조은별'][i],
+  joinedAt: new Date(Date.now() - i * 2.3 * 86400e3).toISOString(),
+  lastLoginAt: new Date(Date.now() - i * 0.9 * 86400e3).toISOString(),
+  loginCount: 12 - i,
+  test: i === 5,
+  phone: i % 4 === 0 ? '010-****-1234' : undefined,
+  birthSet: i % 2 === 0,
+  age14At: new Date().toISOString(),
+}));
+let devUsers = [...DEV_USERS];
+function devAdmin(path, body) {
+  if (path === '/api/admin/users')
+    return [200, { total: devUsers.length, users: devUsers.map((u, i) => ({ ...u, no: devUsers.length - i })), inquiries: [], lucky: [], luckyDate: kst(Date.now()) }];
+  if (path === '/api/admin/user') {
+    const u = devUsers.find((x) => x.id === body.userId);
+    if (!u) return [404, { error: '회원을 찾지 못했어요.' }];
+    return [200, { user: u, records: [{ id: 'r1', kind: 'love', who: '나', at: new Date().toISOString(), parts: 5 }, { id: 'r2', kind: 'life', who: '1990년생 · 여성', at: new Date(Date.now() - 86400e3).toISOString(), parts: 4 }], orders: [], counts: { records: 2, orders: 0, paid: 0, inquiries: 1, reviews: 0, history: 3 } }];
+  }
+  if (path === '/api/admin/user-delete') {
+    devUsers = devUsers.filter((x) => x.id !== body.userId);
+    return [200, { ok: true }];
+  }
+  if (path === '/api/admin/stats') {
+    const n = Math.min(Math.max(Number(body.days) || 14, 1), 60);
+    const wave = (i, base, amp) => Math.max(0, Math.round(base + amp * Math.sin(i / 2.2) + ((i * 7) % 5)));
+    const days = Array.from({ length: n }, (_, i) => ({
+      day: kst(Date.now() - i * 86400e3),
+      ev: {
+        pv: { home: wave(i, 120, 40), 'story:love': wave(i, 40, 12), 'result:life:': wave(i, 25, 8), 'story-report:reunion': wave(i, 18, 6), 'result:day:today': wave(i, 30, 9), tarot: wave(i, 14, 5) },
+        visit: { new: wave(i, 38, 12), return: wave(i, 22, 8) },
+        member_visit: { back: wave(i, 6, 3), streak: wave(i, 4, 2) },
+        content_click: { love: wave(i, 30, 9), free: wave(i, 26, 8), life: wave(i, 18, 6), today: wave(i, 22, 6), reunion: wave(i, 12, 4), tarot: wave(i, 9, 3) },
+        story_open: { love: wave(i, 30, 9), reunion: wave(i, 12, 4), marriage: wave(i, 8, 3) },
+        story_start: { love: wave(i, 20, 6), reunion: wave(i, 8, 3), marriage: wave(i, 5, 2) },
+        story_done: { love: wave(i, 12, 4), reunion: wave(i, 5, 2), marriage: wave(i, 3, 1) },
+        pay_soon: { love: wave(i, 4, 2), life: wave(i, 3, 2), reunion: wave(i, 2, 1) },
+        sign_up: { kakao: wave(i, 3, 2), email: wave(i, 1, 1) },
+        gen: { free: wave(i, 20, 6), life1: wave(i, 12, 4), today: wave(i, 25, 7), tarot1: wave(i, 3, 2) },
+        gen_fail: i % 4 ? {} : { 'life1:timeout': 1 },
+        result_share: { today: wave(i, 3, 2), free: wave(i, 2, 1) },
+        book_pdf: { love: wave(i, 1, 1) },
+        dosa_talk_open: { hongseon: wave(i, 8, 3), cheondung: wave(i, 6, 2) },
+      },
+      tok: { free: { n: 20, i: 30000, o: 24000 }, life1: { n: 12, i: 30000, o: 30000 }, today: { n: 25, i: 40000, o: 25000 } },
+    }));
+    const joined = Object.fromEntries(days.map((d, i) => [d.day, (i * 3) % 4]));
+    return [200, { today: days[0].day, days, members: { total: devUsers.length, kakao: 8, email: 4, test: 1, phone: 3, birth: 6, joined, active7: 9 }, orders: { paid: 0, won: 0, refunded: 0, byDay: {}, byItem: {} }, inquiries: { total: 3, waiting: 1 }, reviews: 0 }];
+  }
+  return null;
+}
+
 const SHARES = new Map();
 const JOBS = new Map();
 export function devFakeReading() {
@@ -93,6 +151,13 @@ export function devFakeReading() {
       server.middlewares.use(async (req, res, next) => {
         const path = new URL(req.url, 'http://localhost').pathname;
         try {
+          // 관리자 화면 흉내 (2026-12-04) — 예시 숫자, 실제 회원 아님. 비밀번호는 아무거나
+          if (path === '/api/track') return send(res, 200, { ok: true });
+          if (path.startsWith('/api/admin/')) {
+            const body = req.method === 'POST' ? await readBody(req) : {};
+            const r = devAdmin(path, body);
+            if (r) return send(res, r[0], r[1]);
+          }
           // 공유 링크 흉내 (메모리, 2026-12-03)
           if (path === '/api/share' && req.method === 'POST') {
             const body = await readBody(req);

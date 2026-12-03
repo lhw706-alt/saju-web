@@ -17,6 +17,7 @@ import { smsEnv } from '../lib/sms.mjs';
 import { STORIES_BY_ITEM, storyFacts } from '../../src/lib/storyScripts.js';
 import { askLines } from '../../src/lib/asks.js';
 import { yearFacts } from '../../src/lib/newyearCalc.js';
+import { hit, hitTokens } from '../lib/stats.mjs';
 
 const MODEL = process.env.SAJU_MODEL || 'claude-opus-5-5';
 // 연애·재회 풀이 책: 맛보기에서 흐리게 가린 계산값(잘 맞는 사람·달 목록 — 생년월일 아님)을 기록에 같이 둠 → 마이페이지 /my/book 에서 그대로
@@ -227,7 +228,9 @@ ${topic.format || TOPIC_FORMAT}`);
   async function generate(onText, signal) {
     const drain = async (ms, on) => {
       for await (const ev of ms) if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') on(ev.delta.text);
-      return (await ms.finalMessage()).stop_reason;
+      const fm = await ms.finalMessage();
+      await hitTokens(topic.id, fm.usage); // 관리자 통계: 풀이별 토큰(비용)
+      return fm.stop_reason;
     };
     if (!halves) return drain(stream1(userText, signal), onText);
     const a = stream1(textFor(halves[0]), signal);
@@ -267,7 +270,10 @@ ${topic.format || TOPIC_FORMAT}`);
       let full = '';
       const stop = await generate((t) => { full += t; }, ac.signal);
       clearTimeout(killer);
-      if (stop === 'end_turn' && full.trim()) await st.setJSON(preKey, { at: Date.now(), text: full });
+      if (stop === 'end_turn' && full.trim()) {
+        await st.setJSON(preKey, { at: Date.now(), text: full });
+        await hit('prefetch', topic.id);
+      }
       else await st.delete(preKey).catch(() => {});
     } catch {
       await st.delete(preKey).catch(() => {});
@@ -291,6 +297,7 @@ ${topic.format || TOPIC_FORMAT}`);
     }
   }
   if (cached) {
+    await hit('gen', topic.id);
     if (paidRec) {
       const prev = (await getRecord(paidRec.uid, paidRec.id)) || {};
       await putRecord(paidRec.uid, paidRec.id, { kind: paidRec.kind, who: paidRec.who, at: prev.at || new Date().toISOString(), ...(prev.locked ? { locked: prev.locked } : {}), parts: { ...(prev.parts || {}), [topic.id]: cached } }).catch(() => {});
@@ -339,6 +346,8 @@ ${topic.format || TOPIC_FORMAT}`);
             parts: { ...(prev.parts || {}), [topic.id]: full },
           }).catch(() => {});
         }
+        if (stop === 'end_turn') await hit('gen', topic.id); // 관리자 통계: 끝까지 받은 풀이 수
+        else await hit('gen_fail', `${topic.id}:${stop}`);
         if (stop === 'refusal') send('\n\n[[END:refusal]]');
         else if (stop === 'max_tokens') send('\n\n[[END:truncated]]');
       } catch (error) {
@@ -350,6 +359,7 @@ ${topic.format || TOPIC_FORMAT}`);
           : error instanceof Anthropic.APIError ? `api_${error.status}`
           : 'unknown';
         console.error('saju-reading failed:', kind);
+        await hit('gen_fail', `${topic.id}:${kind}`);
         // 나눠 쓰기에서 앞 글을 다 보낸 뒤 뒤 글이 시간에 걸리면: 붙잡아 둔 끝나지 않은 문단은 버리고 완성된 문단에서 조용히 맺음
         // (끊김 표시 없음 — 서버 기록엔 저장하지 않아 다음에 다시 받으면 온전한 글)
         if (halves && gen.frontDone && kind === 'timeout' && full.trim()) return;

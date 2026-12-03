@@ -13,7 +13,7 @@ import { growAction } from '../lib/grow.js';
 import { syncLocalToAccount } from '../lib/history.js';
 import { syncBook } from '../lib/fortunes.js';
 import { clearInput } from '../lib/storage.js';
-import { trackEvent } from '../lib/analytics.js';
+import { trackEvent, trackPage } from '../lib/analytics.js';
 import ConfirmHost, { askConfirm, showAlert } from './ConfirmHost.jsx';
 
 function setHeadTag(selector, create, update) {
@@ -204,6 +204,10 @@ export default function Layout() {
       el.content = pathname.startsWith('/result') || pathname.startsWith('/admin') || pathname.startsWith('/my') || pathname.startsWith('/reset') || pathname.startsWith('/match/') || pathname.startsWith('/s/') ? 'noindex,nofollow' : 'index,follow';
     });
   }, [pathname]);
+  // 관리자 통계: 화면 이동마다 화면 종류 하나 (2026-12-04)
+  useEffect(() => {
+    trackPage(pathname, search);
+  }, [pathname, search]);
   // 메인 상단 메뉴(?c=)를 바꾸면 맨 위로
   useEffect(() => {
     if (pathname === '/') window.scrollTo(0, 0);

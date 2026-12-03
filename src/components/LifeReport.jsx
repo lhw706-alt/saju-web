@@ -457,7 +457,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   }
 
   const openAll = () => {
-    if (!PAY_READY) return paySoon(); // 결제 준비 중 (2026-12-03)
+    if (!PAY_READY) return paySoon('life'); // 결제 준비 중 (2026-12-03)
     prefetch();
     onUnlock();
   };

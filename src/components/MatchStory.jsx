@@ -156,7 +156,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gate, reading]);
   const openAll = () => {
-    if (!PAY_READY) return paySoon(); // 결제 준비 중 (2026-12-03)
+    if (!PAY_READY) return paySoon('match'); // 결제 준비 중 (2026-12-03)
     prefetch();
     unlock();
   };

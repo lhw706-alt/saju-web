@@ -5,6 +5,8 @@ import { askConfirm, showAlert } from '../components/ConfirmHost.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 import AdminOrders from '../components/AdminOrders.jsx';
 import AdminReviews from '../components/AdminReviews.jsx';
+import AdminDashboard from '../components/AdminDashboard.jsx';
+import AdminUsers from '../components/AdminUsers.jsx';
 
 const INQ_TYPES = { site: '이용 문의', error: '풀이·계산 오류 신고', ad: '제휴·광고 제안', etc: '기타' };
 const fmt = (iso) => {
@@ -61,7 +63,7 @@ export default function Admin() {
   };
 
   // 문의 탭: 답변 저장 (/api/admin/inquiry). 첫 답변이고 이메일을 적은 문의면 서버가 알림 메일도 보냄
-  const [tab, setTab] = useState('users');
+  const [tab, setTab] = useState('dash');
   const [drafts, setDrafts] = useState({});
   const [saving, setSaving] = useState('');
   const [ansMsg, setAnsMsg] = useState({});
@@ -120,9 +122,6 @@ export default function Admin() {
   };
   const tests = data?.users.filter((u) => u.test) ?? [];
 
-  const today = new Date().toDateString();
-  const todayCount = data?.users.filter((u) => new Date(u.lastLoginAt).toDateString() === today).length ?? 0;
-  const newToday = data?.users.filter((u) => new Date(u.joinedAt).toDateString() === today).length ?? 0;
 
   return (
     <section className="admin">
@@ -137,26 +136,6 @@ export default function Admin() {
         </form>
       ) : (
         <>
-          <ul className="admin-stats">
-            <li>
-              <span>전체 회원</span>
-              <b>{data.total}명</b>
-            </li>
-            <li>
-              <span>카카오 · 이메일</span>
-              <b>
-                {data.users.filter((u) => u.provider !== 'email').length} · {data.users.filter((u) => u.provider === 'email').length}
-              </b>
-            </li>
-            <li>
-              <span>오늘 로그인</span>
-              <b>{todayCount}명</b>
-            </li>
-            <li>
-              <span>오늘 가입</span>
-              <b>{newToday}명</b>
-            </li>
-          </ul>
           <div className="admin-actions">
             <button type="button" className="btn-ghost" onClick={load} disabled={loading}>
               {loading ? '불러오는 중…' : '새로고침'}
@@ -166,6 +145,9 @@ export default function Admin() {
             </button>
           </div>
           <div className="admin-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === 'dash'} className={tab === 'dash' ? 'on' : ''} onClick={() => setTab('dash')}>
+              대시보드
+            </button>
             <button type="button" role="tab" aria-selected={tab === 'users'} className={tab === 'users' ? 'on' : ''} onClick={() => setTab('users')}>
               회원 {data.total}
             </button>
@@ -186,7 +168,9 @@ export default function Admin() {
               테스트 계정 {tests.length}
             </button>
           </div>
-          {tab === 'test' ? (
+          {tab === 'dash' ? (
+            <AdminDashboard pw={pw} />
+          ) : tab === 'test' ? (
             <div className="admin-test">
               <p className="hint">PG·앱 심사 담당자에게 줄 시험용 계정을 메일 인증 없이 만들어요. 로그인 창의 이메일 로그인으로 들어가요. 지울 때는 그 계정으로 로그인해 마이페이지에서 회원 탈퇴를 눌러 주세요.</p>
               <form className="admin-test-form" onSubmit={makeTest}>
@@ -281,39 +265,8 @@ export default function Admin() {
                 ))}
               </ul>
             )
-          ) : data.users.length === 0 ? (
-            <p className="hint">아직 로그인한 회원이 없어요.</p>
           ) : (
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>No.</th>
-                    <th>닉네임</th>
-                    <th>가입 방법</th>
-                    <th>카카오 이름 / 이메일</th>
-                    <th>회원번호</th>
-                    <th>가입</th>
-                    <th>마지막 로그인</th>
-                    <th>로그인 횟수</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.users.map((u) => (
-                    <tr key={u.id}>
-                      <td className="num">{u.no}</td>
-                      <td>{u.displayNick || '-'}</td>
-                      <td>{u.provider === 'email' ? '이메일' : '카카오'}{u.test ? ' · 테스트' : ''}</td>
-                      <td>{(u.provider === 'email' ? u.email : u.nick) || '-'}</td>
-                      <td className="mono">{u.id}</td>
-                      <td>{fmt(u.joinedAt)}</td>
-                      <td>{fmt(u.lastLoginAt)}</td>
-                      <td className="num">{u.loginCount}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <AdminUsers pw={pw} users={data.users} onRemoved={(id) => setData((old) => ({ ...old, total: old.total - 1, users: old.users.filter((x) => x.id !== id) }))} />
           )}
         </>
       )}
