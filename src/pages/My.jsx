@@ -127,7 +127,7 @@ export default function My() {
   };
 
 
-  // 사이트 닉네임 변경 (중복 허용, 2~12자) → 계정에 저장, 상단에도 바로 반영
+  // 사이트 닉네임 변경 (중복 금지, 2~8자 — 2026-12-03) → 계정에 저장, 상단에도 바로 반영
   const [nickEdit, setNickEdit] = useState(false);
   const [nickDraft, setNickDraft] = useState('');
   const [nickErr, setNickErr] = useState('');
@@ -144,9 +144,10 @@ export default function My() {
   };
   const saveNick = async (e) => {
     e.preventDefault();
+    if (!nickDraft.trim()) return setNickErr('닉네임을 정해 주세요.');
     setNickSaving(true);
     setNickErr('');
-    const r = await fetch('/api/auth/nickname', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nick: nickDraft.trim() || nickSuggest }) }).catch(() => null);
+    const r = await fetch('/api/auth/nickname', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nick: nickDraft.trim() }) }).catch(() => null);
     const d = await r?.json().catch(() => ({}));
     setNickSaving(false);
     if (!r?.ok) return setNickErr(d?.error || '바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.');
@@ -253,10 +254,10 @@ export default function My() {
                 id="my-nick"
                 className="contact-input"
                 value={nickDraft}
-                maxLength={12}
+                maxLength={8}
                 autoFocus
                 onChange={(e) => setNickDraft(e.target.value)}
-                placeholder={nickSuggest}
+                placeholder="2~8자로 정해 주세요"
                 aria-invalid={!!nickErr}
                 aria-describedby={nickErr ? 'my-nick-err' : undefined}
               />

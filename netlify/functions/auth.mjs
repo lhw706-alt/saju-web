@@ -214,10 +214,11 @@ async function upsertUser(id, nick) {
   return { isNew: !prev, displayNick: rec.displayNick || nick };
 }
 
-// 사이트 닉네임 검사: 2~12자, 한글·영문·숫자·공백·일부 기호만
+// 사이트 닉네임 검사: 2~8자(2026-12-03 사용자 지시, 예전 12자), 한글·영문·숫자·공백·일부 기호만
 function cleanNick(v) {
   const n = String(v || '').replace(/\s+/g, ' ').trim();
-  if ([...n].length < 2 || [...n].length > 12) return { error: '닉네임은 2~12자로 정해 주세요.' };
+  if (!n) return { error: '닉네임을 정해 주세요.' };
+  if ([...n].length < 2 || [...n].length > 8) return { error: '닉네임은 2~8자로 정해 주세요.' };
   if (!/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ._\-~♡★☆]+$/u.test(n)) return { error: '한글·영문·숫자와 . _ - ~ ♡ ★ 만 쓸 수 있어요.' };
   return { nick: n };
 }
@@ -347,7 +348,7 @@ export default async (req, context) => {
     const pwErr = passwordError(body?.password);
     if (pwErr) return json({ error: pwErr, field: 'password' }, 400);
     if (body?.age14 !== true) return json({ error: '만 14세 이상만 가입할 수 있어요.', field: 'age' }, 400); // 개인정보보호법 제22조의2 (2026-11-16)
-    let nick = body?.nick ? cleanNick(body.nick) : { nick: await freeRandomNick() };
+    let nick = cleanNick(body?.nick); // 2026-12-03 이메일 가입은 닉네임 직접 입력 필수 (랜덤 없음)
     if (nick.error) return json({ error: nick.error, field: 'nick' }, 400);
     nick = nick.nick;
     if (await emails().get(emailKey(email))) return json({ error: '이미 가입한 이메일이에요. 로그인해 주세요.', field: 'email' }, 409);
@@ -1333,7 +1334,7 @@ export default async (req, context) => {
     if (!EMAIL_RE.test(email) || email.length > 100) return json({ error: '아이디는 이메일 모양으로 적어 주세요. 예: review1@sajucheonmun.com', field: 'email' }, 400);
     const pwErr = passwordError(body?.password);
     if (pwErr) return json({ error: pwErr, field: 'password' }, 400);
-    let nick = body?.nick ? cleanNick(body.nick) : { nick: await freeRandomNick() };
+    let nick = body?.nick ? cleanNick(body.nick) : { nick: await freeRandomNick() }; // 관리자 테스트 계정은 비우면 랜덤
     if (nick.error) return json({ error: nick.error, field: 'nick' }, 400);
     nick = nick.nick;
     const tTel = String(body?.tel || '').replace(/[^0-9]/g, '');

@@ -12,7 +12,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // 닉네임 규칙 (서버 cleanNick 과 같음)
 const nickError = (v) => {
   const n = v.replace(/\s+/g, ' ').trim();
-  if ([...n].length < 2 || [...n].length > 12) return '닉네임은 2~12자로 정해 주세요.';
+  if (!n) return '닉네임을 정해 주세요.';
+  if ([...n].length < 2 || [...n].length > 8) return '닉네임은 2~8자로 정해 주세요.';
   if (!/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ._\-~♡★☆]+$/u.test(n)) return '한글·영문·숫자와 . _ - ~ ♡ ★ 만 쓸 수 있어요.';
   return '';
 };
@@ -122,9 +123,9 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
     if (!EMAIL_RE.test(email.trim())) return setErr({ field: 'email', text: '이메일 주소를 확인해 주세요.' });
     if (!passwordOk(pw)) return setErr({ field: 'password', text: '비밀번호 조건을 모두 맞춰 주세요.' });
     if (pw !== pw2) return setErr({ field: 'password2', text: '비밀번호가 서로 달라요.' });
-    if (nick.trim() && nickError(nick)) return setErr({ field: 'nick', text: nickError(nick) });
+    if (nickError(nick)) return setErr({ field: 'nick', text: nickError(nick) }); // 2026-12-03 직접 입력 필수
     if (!age14) return setErr({ field: 'age', text: '만 14세 이상만 가입할 수 있어요.' });
-    const d = await post('/api/auth/email/signup', { email, password: pw, nick: nick.trim() || suggest, age14 });
+    const d = await post('/api/auth/email/signup', { email, password: pw, nick: nick.trim(), age14 });
     if (d) setView('sent');
   };
 
@@ -220,8 +221,8 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
               placeholder="한 번 더 입력"
               okText={pw2 && pw === pw2 && passwordOk(pw) ? '비밀번호가 같아요.' : ''}
             />
-            {field('su-nick', '닉네임', { value: nick, maxLength: 12, onChange: (e) => setNick(e.target.value), placeholder: suggest }, 'nick')}
-            <p className="login-hint">비워 두면 회색 닉네임으로 가입돼요. 닉네임은 다른 회원과 겹칠 수 없어요.</p>
+            {field('su-nick', '닉네임', { value: nick, maxLength: 8, onChange: (e) => setNick(e.target.value), placeholder: '2~8자로 정해 주세요' }, 'nick')}
+            <p className="login-hint">닉네임은 다른 회원과 겹칠 수 없어요.</p>
             <label className="login-keep login-age">
               <input type="checkbox" checked={age14} onChange={(e) => setAge14(e.target.checked)} />
               <span className="login-keep-box" aria-hidden="true" />
