@@ -263,6 +263,14 @@ export function seunOf(dayStem, year) {
   return { year, ganzhi: gz, ko: ganzhiKo(gz), stemGod: tenGod(dayStem, STEM_ELEMENT[gz[0]], STEM_YANG(gz[0])), branchGod: tenGod(dayStem, BRANCH_ELEMENT[gz[1]], BRANCH_YANG[gz[1]]) };
 }
 
+// 그해 달마다의 월건(양력 그달 15일 기준 — 절기로 달이 바뀌니 대략 그달 초순부터)과 내 일간의 관계 (신년운세 달마다의 흐름 그림, 2026-12-03)
+export function monthsOf(dayStem, year) {
+  return Array.from({ length: 12 }, (_, i) => {
+    const gz = Solar.fromYmd(year, i + 1, 15).getLunar().getMonthInGanZhiExact();
+    return { month: i + 1, ganzhi: gz, ko: ganzhiKo(gz), stemGod: tenGod(dayStem, STEM_ELEMENT[gz[0]], STEM_YANG(gz[0])), branchGod: tenGod(dayStem, BRANCH_ELEMENT[gz[1]], BRANCH_YANG[gz[1]]) };
+  });
+}
+
 // 하루 운세(오늘·내일·지정일): 그날의 일진·월건·세운과 내 일간의 관계 (2026-11-13)
 // ymd: 'YYYY-MM-DD' (양력). 일진은 자정 기준(만세력 일주와 같음)
 export function dayLuck(c, ymd) {

@@ -14,11 +14,23 @@ import Markdown from './Markdown.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { useUnlock } from '../lib/useUnlock.jsx';
+import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow } from './LifeVisuals.jsx';
+import { PairElements, PairGods, DayBond, PairYears, matchSummary } from './PairVisuals.jsx';
 import { forServer } from '../lib/callName.js';
 import { fmtWon } from '../lib/products.js';
 
 // 2026-12-03 사용자 지시: 사주 궁합은 유료 — 앞부분(match1 맛보기)은 누구나, 뒷부분(match2)은 전체 보기 → 로그인 → 휴대폰 인증 뒤.
 const LOCKED = ['잘 맞는 점', '서로 조심할 점', '함께하면 좋은 시기', '한 줄 조언'];
+// 장 구성 (2026-12-03 사용자 지시 — 평생 사주와 같은 방식: 장마다 목차·월하 아씨 한마디·그림 구역, 뒷부분은 잠긴 장)
+const M_CH = [
+  { part: 'match1', title: '두 사람의 타고난 기질', items: ['서로의 성격', '닮은 곳과 다른 곳', '처음 끌린 이유'], say: '같은 날 태어나지 않았으니 다른 게 당연하지요. 어디가 다른지부터 봐요.', visual: PairGods },
+  { part: 'match1', title: '오행으로 본 조화', items: ['두 사람의 다섯 기운', '서로 채워 주는 기운', '함께 모자란 기운'], say: '붉은 실은 빈자리를 채우는 쪽으로 이어진답니다.', visual: PairElements },
+  { part: 'match1', title: '일간과 지지의 관계', items: ['마음의 결', '생활의 결', '가까워지는 방식'], say: '태어난 날의 글자끼리 만나면 두 사람의 결이 보여요.', visual: DayBond },
+  { part: 'match2', title: '잘 맞는 점', items: ['함께 있으면 편한 순간', '서로를 키워 주는 힘', '오래 가는 이유'], say: '좋은 점은 알고 있어야 더 아껴 쓸 수 있어요.', hooks: ['둘이 있을 때 가장 빛나는 순간', '서로에게 가장 고마운 점', '말하지 않아도 통하는 부분'] },
+  { part: 'match2', title: '서로 조심할 점', items: ['자주 부딪히는 지점', '서운함이 쌓이는 방식', '다툰 뒤 푸는 법'], say: '실이 엉키는 곳을 알면 끊어지지 않게 풀 수 있지요.', hooks: ['같은 일로 되풀이되는 다툼', '한 사람만 참고 있는 부분', '말 한마디로 풀리는 순간'] },
+  { part: 'match2', title: '함께하면 좋은 시기', items: ['함께 힘 받는 해', '서로 챙겨야 할 해', '큰일을 정하기 좋은 때'], say: '때를 알면 같은 일도 훨씬 수월해요.', visual: PairYears, hooks: ['큰일을 함께 정하기 좋은 해', '서로를 더 챙겨야 하는 해', '관계가 한 단계 깊어지는 때'] },
+  { part: 'match2', title: '한 줄 조언', items: ['두 사람에게 건네는 말'], say: '마지막으로 두 분께 꼭 드리고 싶은 말이 있어요.', hooks: ['월하 아씨가 두 사람에게 남기는 한마디'] },
+];
 
 const PART_IDS = MATCH_PARTS.map((p) => p.id);
 const NAMES_KEY = 'saju:match-names'; // 화면에서 부를 두 사람 이름 — 이 탭에만, 서버로 보내지 않음
@@ -139,6 +151,10 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
     return () => io.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gate, reading]);
+  const openAll = () => {
+    prefetch();
+    unlock();
+  };
   const wasOpen = useRef(open);
   const [opening, setOpening] = useState(false);
   useEffect(() => {
@@ -151,7 +167,6 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
   const r1 = useMemo(() => split(p1.text || ''), [p1.text]);
   const r2 = useMemo(() => split(p2.text || ''), [p2.text]);
   const intro = r1.lead || r1.sections[0]?.text || '';
-  const rest1 = r1.lead ? r1.sections : r1.sections.slice(1);
   const keys = r1.data?.keywords?.slice(0, 3) || [];
 
   const dmA = meChart.dayMaster;
@@ -206,7 +221,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
   if (reading) {
     return (
       <div className="srep" style={style}>
-        <StepsAnalyze dosaId="wolha" who="월하 아씨가 두 사람의 여덟 글자를 나란히 읽고 있어요" list={steps} ready={!!intro || p1.status !== 'loading'} onDone={() => { setReading(false); window.scrollTo(0, 0); }} />
+        <StepsAnalyze dosaId="wolha" who="월하 아씨가 두 사람의 여덟 글자를 나란히 읽고 있어요" list={steps} maxMs={58000} ready={p1.status !== 'loading'} onDone={() => { setReading(false); window.scrollTo(0, 0); }} />
       </div>
     );
   }
@@ -224,7 +239,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
   return (
     <div className="srep nm-rep" style={style}>
       {Top}
-      <article className="srep-body">
+      <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
         <p className="srep-who">
           {nameA} · {nameB} · 사주 궁합
         </p>
@@ -235,7 +250,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
         <figure className="srep-art">
           <img src={portraitSrc(host, 'face')} alt={`${host.name} 그림`} decoding="async" />
         </figure>
-        {intro ? (
+        {intro && p1.status !== 'loading' ? (
           <div className="srep-intro">
             <Markdown text={intro} terms={false} />
           </div>
@@ -243,53 +258,50 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
           member !== null && p1.status === 'loading' && <p className="srep-wait">월하 아씨가 두 사람의 여덟 글자를 읽고 있어요…</p>
         )}
         {keys.length > 0 && <blockquote className="srep-quote">{keys.join(' · ')}</blockquote>}
-        {rest1.map((x) => (
-          <section key={x.title} className="srep-sec">
-            <h2>{x.title}</h2>
-            <Markdown text={x.text} terms={false} />
-          </section>
-        ))}
-        <EndNote part={p1} id="match1" />
-        <div id="mt-rest" />
-        {open ? (
-          <>
-            {r2.sections.map((x) => (
-              <section key={x.title} className="srep-sec">
-                <h2>{x.title}</h2>
-                <Markdown text={x.text} terms={false} />
-              </section>
-            ))}
-            {p2.status === 'loading' && <p className="srep-wait">이어지는 이야기를 쓰고 있어요…</p>}
-            <EndNote part={p2} id="match2" />
-          </>
-        ) : (
-          <>
-            {LOCKED.map((t) => (
-              <section key={t} className="srep-sec lfp-lock">
-                <h2>{t}</h2>
-                <p className="srep-blur" aria-hidden="true">
-                  {nameA}님의 {EASY[strongest(meChart)]} 기운과 {nameB}님의 {EASY[strongest(partnerChart)]} 기운이 만나는 자리에서 {t === '함께하면 좋은 시기' ? '두 사람에게 좋은 해와 조심할 해가 갈려요.' : '두 사람만의 결이 분명하게 드러나요.'} 월하 아씨가 여덟 글자를 근거로 짚어 드려요.
-                </p>
-              </section>
-            ))}
-            <section className="srep-pay lfp-pay" id="srep-pay">
-              <p className="srep-pay-eyebrow">사주 궁합 전체 풀이</p>
-              <h2>두 사람의 나머지 이야기를 이어서 읽어 보세요</h2>
-              <p className="srep-pay-lead">서로 잘 맞는 점, 부딪히기 쉬운 곳, 함께 움직이면 좋은 해, 그리고 두 사람에게 건네는 한 줄 조언까지 월하 아씨가 끝까지 읽어 드려요.</p>
-              <ol className="lfp-list">
-                {LOCKED.map((t, i) => (
-                  <li key={t}>
-                    <span>{String(i + 1).padStart(2, '0')}</span>
-                    {t}
-                  </li>
-                ))}
-              </ol>
-              <button type="button" className="nm-rep-main" onClick={() => { prefetch(); unlock(); }}>
-                {won > 0 ? `사주 궁합 전체 보기 · ${fmtWon(won)}` : '사주 궁합 전체 보기'}
-              </button>
-              <p className="srep-pay-note">{member ? '처음 한 번만 휴대폰 인증을 하면 바로 열려요.' : '로그인(계정이 없으면 가입)하고, 처음 한 번 휴대폰 인증을 하면 바로 열려요.'}</p>
+        {M_CH.map((c, i) => {
+          const locked = c.part === 'match2' && !open;
+          const r = c.part === 'match1' ? r1 : r2;
+          const sec = r.sections.find((x) => x.title.replace(/\s/g, '') === c.title.replace(/\s/g, ''));
+          const V = c.visual;
+          return (
+            <section key={c.title} id={i === 3 ? 'mt-rest' : undefined} className="srep-sec lfv-sec">
+              <ChapterCard no={i + 1} title={c.title} items={c.items} say={c.say} dosa="wolha" />
+              {V && <V a={meChart} b={partnerChart} nameA={nameA} nameB={nameB} open={open} onOpen={openAll} />}
+              {locked ? (
+                <div className="lfv-peek">
+                  <p className="srep-blur" aria-hidden="true">
+                    {nameA}님의 {EASY[strongest(meChart)]} 기운과 {nameB}님의 {EASY[strongest(partnerChart)]} 기운이 만나는 자리에서 두 사람만의 결이 분명하게 드러나요. 월하 아씨가 여덟 글자를 근거로 짚어 드려요.
+                  </p>
+                  <LockCard hooks={c.hooks} label={`${c.title} 펼쳐 보기`} onOpen={openAll} />
+                </div>
+              ) : sec && (c.part === 'match1' ? p1 : p2).status !== 'loading' ? (
+                <div className="lfv-text">
+                  <Markdown text={sec.text} terms={false} />
+                </div>
+              ) : (
+                (c.part === 'match1' ? p1 : p2).status === 'loading' && <p className="srep-wait">월하 아씨가 이 장을 쓰고 있어요…</p>
+              )}
             </section>
-          </>
+          );
+        })}
+        <EndNote part={p1} id="match1" />
+        {open && <EndNote part={p2} id="match2" />}
+        <SummaryBox title={`${nameA}님과 ${nameB}님의 궁합 요약`} groups={matchSummary(meChart, partnerChart, nameA, nameB)} open={open} />
+        {!open ? (
+          <PayPackage
+            dosa={host}
+            eyebrow={won > 0 ? '사주 궁합 전체 풀이' : '사주 궁합 전체 풀이 · 지금은 무료'}
+            title="월하 아씨의 사주 궁합 풀이 책"
+            lead={`여기까지는 맛보기예요. 풀이 책에서는 월하 아씨가 두 사람의 여덟 글자를 나란히 놓고, 잘 맞는 점·조심할 점·함께하면 좋은 때까지 끝까지 써 드려요.`}
+            chapters={M_CH.map((c) => c.title)}
+            perChar={450}
+            won={won}
+            cta="두 사람의 이야기 끝까지 읽기"
+            onPay={openAll}
+            member={member}
+          />
+        ) : (
+          p2.status === 'done' && <SaveRow />
         )}
 
         {/* 유료 풀이 끝에서 다른 곳으로 보내지 않음, 공유는 다 받은 뒤에만 (2026-12-03 사용자 지시) */}

@@ -43,7 +43,7 @@ export const CONTENTS = [
   { id: 'tti', group: 'fortune', title: '오늘의 띠별 운세', desc: '입력 없이 바로 보는 12띠 오늘 운세', glyph: '支', el: 'earth', status: 'live', path: '/tti', hook: '우리 띠 오늘 운세는' },
 
   { id: 'match', group: 'saju', title: '사주 궁합', desc: '두 사람의 사주가 얼마나 잘 맞는지', glyph: '合', el: 'fire', status: 'live', topic: 'match', hook: '두 사람 사주가 만나면' },
-  { id: 'iljoo', group: 'saju', title: '일주 캐릭터', desc: '태어난 날로 보는 60가지 나의 성격 캐릭터', glyph: '日', el: 'fire', status: 'live', path: '/iljoo', hook: '내가 태어난 날은 어떤 모습일까' }, // 2026-11-19 리텐션 ①
+  { id: 'iljoo', group: 'saju', title: '일주 캐릭터', desc: '태어난 날로 보는 60가지 나의 성격 캐릭터', glyph: '日', el: 'fire', status: 'off', path: '/iljoo', hook: '내가 태어난 날은 어떤 모습일까' }, // 2026-11-19 리텐션 ①
   { id: 'namematch', group: 'saju', title: '이름 궁합', desc: '이름 두 개로 알아보는 우리 사이의 케미', glyph: '緣', el: 'wood', status: 'live', path: '/name-match', hook: '이름으로 보는 우리 사이' },
 
   { id: 'byeolmaru', group: 'luck', title: '별마루', desc: '밤하늘 마당을 걸으며 별을 헤아리고 쉬어 가기', glyph: '星', el: 'water', status: 'off', path: '/byeolmaru', feature: true, hook: '밤하늘 마당에서 쉬어 가기' },
@@ -89,8 +89,8 @@ export const SECTIONS = [
   { id: 'sec-reunion', menu: ['reunion', 'love'], seal: '緣', dosa: 'hongseon', title: '끝난 줄 알았는데, 자꾸 생각난다면', items: ['reunion', 'love'] },
   { id: 'sec-marriage', menu: ['marriage', 'love'], seal: '婚', dosa: 'wolha', title: '평생 같이 걸을 사람을 찾는다면', items: ['marriage', 'match', 'namematch'] },
   { id: 'sec-remarry', menu: ['marriage'], seal: '春', dosa: 'wolha', title: '두 번째 봄을 기다린다면', items: ['remarry', 'marriage'] },
-  { id: 'sec-family', menu: ['family'], seal: '家', dosa: 'jaun', title: '가족인데 왜 이렇게 어려울까', items: ['child', 'family', 'iljoo'] },
-  { id: 'sec-me', menu: ['me'], seal: '我', dosa: 'cheondung', title: '나도 나를 잘 모르겠다면', items: ['life', 'free', 'iljoo'], anchor: 'saju' },
+  { id: 'sec-family', menu: ['family'], seal: '家', dosa: 'jaun', title: '가족인데 왜 이렇게 어려울까', items: ['child', 'family'] },
+  { id: 'sec-me', menu: ['me'], seal: '我', dosa: 'cheondung', title: '나도 나를 잘 모르겠다면', items: ['life', 'free'], anchor: 'saju' },
   { id: 'sec-money', menu: ['money', 'me'], seal: '財', dosa: 'mansuk', title: '통장이 늘 제자리라면', items: ['money', 'career'] },
   { id: 'sec-health', menu: ['health'], seal: '康', dosa: 'cheondung', title: '요즘 유난히 지치고 무겁다면', items: ['health', 'today'] },
   { id: 'sec-year', menu: ['newyear'], seal: '年', dosa: 'cheongmyeong', title: '다가올 해를 미리 그려 보고 싶다면', items: ['newyear', 'year'] },
@@ -115,7 +115,7 @@ export const CONCERN_TABS = [
 // 메인 '전체' 고민별 섹션 (2026-12-02 사용자 지시: 맨 위 큰 도사 배너 다음부터 사람들이 가장 많이 고민하는 순서로 섹션을 나눔 —
 //   나를 알아봐요 → 연애 → 결혼·궁합 → 돈과 일 → 가족 → 한 해 흐름 → 오늘 → 마음). sub = 이런 사람에게(고민 문장), dosa 가 없으면 도사 줄 없음.
 export const HOME_SECTIONS = [
-  { id: 'hs-me', anchor: 'saju', seal: '我', title: '남 말 말고, 진짜 나부터 알아봐요', sub: '남들 말 말고, 내 기준이 궁금할 때', dosa: 'cheondung', items: ['free', 'life', 'iljoo', 'health'] },
+  { id: 'hs-me', anchor: 'saju', seal: '我', title: '남 말 말고, 진짜 나부터 알아봐요', sub: '남들 말 말고, 내 기준이 궁금할 때', dosa: 'cheondung', items: ['free', 'life', 'health'] },
   { id: 'hs-love', anchor: 'love', seal: '戀', title: '좋아하는 마음, 어디까지 왔을까요', sub: '좋아요 하나에도 마음이 흔들린다면', dosa: 'hongseon', items: ['love', 'reunion', 'namematch'] },
   { id: 'hs-marriage', anchor: 'marriage', seal: '婚', title: '평생 함께할 사람, 미리 만나 볼까요', sub: '평생 같이 걸을 사람을 찾고 있다면', dosa: 'wolha', items: ['marriage', 'match', 'remarry'] },
   { id: 'hs-money', anchor: 'money', seal: '財', title: '통장이 조용하다면 여기부터', sub: '월급날이 지나면 통장이 금세 조용해진다면', dosa: 'mansuk', items: ['money', 'career'] },

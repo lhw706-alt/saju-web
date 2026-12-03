@@ -5,7 +5,7 @@ export const NEXT_YEAR = new Date().getFullYear() + 1;
 
 export const TOPICS = [
   { id: 'overall', label: '타고난 성향', desc: '일간과 오행 균형으로 본 기질과 강점', focus: '타고난 기질, 강점과 약점, 오행 균형이 성격에 주는 영향, 잘 맞는 생활 방식' },
-  { id: 'newyear', label: `${NEXT_YEAR} 신년운세`, desc: `${NEXT_YEAR}년 한 해의 흐름과 계절마다 운`, year: 'next', paid: 'newyearMonth', focus: `${NEXT_YEAR - 1}년을 돌아보고 ${NEXT_YEAR}년 세운과 그해의 대운이 원국과 어떻게 만나는지`, format: `아래 제목을 그대로, 이 순서대로 쓴다.
+  { id: 'newyear', label: `${NEXT_YEAR} 신년운세`, desc: `${NEXT_YEAR}년 한 해의 흐름과 계절마다 운`, year: 'next', paid: 'newyearMonth', preview: true, focus: `${NEXT_YEAR - 1}년을 돌아보고 ${NEXT_YEAR}년 세운과 그해의 대운이 원국과 어떻게 만나는지`, format: `아래 제목을 그대로, 이 순서대로 쓴다.
 ## ${NEXT_YEAR - 1}년 돌아보기
 (${NEXT_YEAR - 1}년 세운이 원국과 만난 방식으로 올해 어떤 일이 많았을지·무엇을 배웠을지 4~5문장. '아마 이런 순간이 있었을 거예요'처럼 장면으로)
 ## ${NEXT_YEAR}년 미리보기

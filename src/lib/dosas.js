@@ -20,7 +20,7 @@ export const DOSAS = [
     concept: '천둥 치는 산꼭대기에서 하늘을 읽어 온 큰 어른. 여덟 글자와 대운으로 타고난 기질과 평생 흐름을 정통으로 풀어 줌.',
     line: '하늘이 네게 써 준 여덟 글자, 내가 한 자씩 읽어 주마.',
     look: '흰 수염·흰 머리 노도사, 흰 도포, 번개 치는 하늘과 구름 위 정자 (사용자 그림)',
-    items: ['life', 'free', 'iljoo', 'health'],
+    items: ['life', 'free', 'health'],
     art: true,
     tone: ['#2f5a4a', '#0f241c', '#bfe8cf'],
   },

@@ -2,8 +2,10 @@
 // 모두 여덟 글자 계산값으로만 그림 (풀이 비용 0원, 지어낸 숫자 없음). 글 풀이는 LifeReport 가 넣음.
 // · 성향 머리(일주 별명 + 소개 + 60가지 중 하나)  · 성향 다섯 가지 막대(십성 무리별 개수)
 // · 장 머리(제N장 · 풀이 목록 · 천둥도사 한마디)  · 잠긴 장 상자  · 10년 재물 흐름  · 10년 몸 컨디션 흐름
-import { seunOf } from '../lib/saju.js';
+import { ELEMENT_KO, seunOf } from '../lib/saju.js';
 import { iljooInfo } from '../lib/iljoo.js';
+import { useEffect, useRef, useState } from 'react';
+import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
 
 // ── 장 구성 (topics.js REPORT_PARTS 의 ### 제목과 같은 순서) ──
@@ -21,7 +23,11 @@ export const CHAPTERS = {
 const HOOKS = {"s2":["타고난 재물 그릇은 얼마나 클까?","나도 모르게 돈이 새는 습관","돈이 붙는 나만의 버는 방식","재물이 크게 움직이는 나이"],"s3":["회사에 맞는 사람일까, 내 일을 할 사람일까?","오래 버티는 자리와 금방 지치는 자리","일에서 자꾸 반복하는 실수","자리를 옮기기 좋은 때"],"s4":["상대가 먼저 알아보는 나의 매력","연애를 어긋나게 하는 내 버릇","오래 함께 갈 사람의 결","결혼 이야기가 무르익기 쉬운 때"],"s5":["내 몸에서 먼저 챙겨야 할 곳","스트레스가 쌓이면 나타나는 신호","나에게 맞는 쉬는 법","무리하지 말아야 할 해"],"s6":["부모님과 나 사이의 거리","나를 끌어 주는 귀인의 모습","멀리해야 할 사람의 신호","관계에서 내가 자주 지치는 이유"],"s7":["지금까지 걸어온 흐름의 의미","지금 서 있는 10년은 어떤 때일까","인생이 크게 바뀌는 전환점","운이 오를 때 꼭 잡아야 할 것"]};
 
 export function ChapterHead({ k }) {
-  const c = CHAPTERS[k];
+  return <ChapterCard {...CHAPTERS[k]} />;
+}
+// 공용 장 머리 (사주 궁합·신년운세도 씀 — 2026-12-03)
+export function ChapterCard({ no, title, items, say, dosa = 'cheondung' }) {
+  const c = { no, title, items, say };
   return (
     <header className="lfv-ch">
       <span className="lfv-ch-no">제 {c.no}장</span>
@@ -35,7 +41,7 @@ export function ChapterHead({ k }) {
         ))}
       </ol>
       <div className="lfv-say">
-        <DosaFace id="cheondung" size="sm" />
+        <DosaFace id={dosa} size="sm" />
         <p>{c.say}</p>
       </div>
     </header>
@@ -45,6 +51,9 @@ export function ChapterHead({ k }) {
 // 잠긴 장: 자물쇠 + 이 장에서 풀어 드리는 것 + 전체 보기
 export function LockBox({ k, onOpen }) {
   const c = CHAPTERS[k];
+  return <LockCard hooks={HOOKS[k] || c.items} label={`${c.title} 펼쳐 보기`} onOpen={onOpen} />;
+}
+export function LockCard({ hooks, label, onOpen }) {
   return (
     <div className="lfv-lock">
       <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
@@ -54,12 +63,12 @@ export function LockBox({ k, onOpen }) {
       </svg>
       <p className="lfv-lock-title">이런 이야기를 더 풀어 드려요</p>
       <ul>
-        {(HOOKS[k] || c.items).map((x) => (
+        {hooks.map((x) => (
           <li key={x}>{x}</li>
         ))}
       </ul>
       <button type="button" onClick={onOpen}>
-        {c.title} 펼쳐 보기
+        {label}
       </button>
     </div>
   );
@@ -84,7 +93,7 @@ export function TypeHero({ chart, who }) {
 }
 
 // ── 성향 다섯 가지 (십성 무리별 개수 — 천간 + 지지 본기, 일간 제외) ──
-const GROUPS = [
+export const GROUPS = [
   { key: 'self', hanja: '比', name: '나다움', sub: '주체성 · 자기 기준', gods: ['비견', '겁재'], color: '#6fa58c',
     lines: ['남의 말에 쉽게 흔들릴 수 있어 내 기준을 먼저 세워 두면 좋아요.', '필요할 땐 내 목소리를 내지만 크게 고집하진 않아요.', '내 생각을 지키면서도 남과 손발을 맞출 줄 알아요.', '내 방식이 분명해서 맡기기보다 직접 하는 쪽이 편해요.'] },
   { key: 'give', hanja: '食', name: '표현', sub: '말솜씨 · 재능', gods: ['식신', '상관'], color: '#d07a6a',
@@ -96,7 +105,7 @@ const GROUPS = [
   { key: 'mind', hanja: '印', name: '생각', sub: '배움 · 깊이', gods: ['편인', '정인'], color: '#a184b8',
     lines: ['머리로 따지기보다 몸으로 부딪쳐 배우는 쪽이에요.', '필요한 건 빨리 익혀서 바로 써먹어요.', '한 번 더 생각하고 움직이는 신중함이 있어요.', '생각이 깊고 많아서 결정을 미루다 때를 놓치지 않게 조심해요.'] },
 ];
-const LEVEL = ['없음', '조금', '보통', '많음'];
+export const LEVEL = ['없음', '조금', '보통', '많음'];
 
 export function GodsBoard({ chart }) {
   const g = chart.gods || {};
@@ -145,12 +154,14 @@ const WEALTH = {
   down: { label: '주의', line: '나가는 돈을 단단히 묶어야 하는 해' },
 };
 
-export function WealthFlow({ chart, open, onOpen }) {
-  const ys = yearsAhead(chart).map((s) => {
+export const wealthYears = (chart) =>
+  yearsAhead(chart).map((s) => {
     const pt = (W_PT[s.stemGod] || 0) + (W_PT[s.branchGod] || 0);
     const kind = pt >= 2 ? 'up' : pt <= -1 ? 'down' : 'mid';
     return { ...s, pt, kind, h: Math.max(18, Math.min(100, 50 + pt * 16)) };
   });
+export function WealthFlow({ chart, open, onOpen }) {
+  const ys = wealthYears(chart);
   const SHOW = open ? ys.length : 4;
   const keyYears = [ys.find((y) => y.kind === 'down'), ys.find((y) => y.kind === 'up')].filter(Boolean).sort((a, b) => a.year - b.year);
   return (
@@ -236,4 +247,145 @@ export function HealthFlow({ chart, open, onOpen }) {
       <p className="lfv-note">그해의 기운이 태어난 날의 글자와 부딪치는지, 나를 누르는 기운인지로 본 생활 리듬이에요. 병을 진단하거나 예측하지 않아요.</p>
     </section>
   );
+}
+
+// ── 풀이 요약 + 풀이 책 결제 영역 (2026-12-03 사용자 지시: 연애 사주처럼 마지막에 '사주 요약' → '풀이 책' 결제) ──
+// 평생 사주·사주 궁합·신년운세가 같이 씀. 결제 버튼은 열기 흐름(로그인 → 처음 한 번 휴대폰 인증 → 열림)으로 감.
+const Check = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    <path d="M8 12.2l2.6 2.6L16 9.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+// groups: [{ h, items: [문장], lock?: { label, value } }] — 잠겼으면 lock 값은 흐리게(그 사람의 실제 계산값)
+export function SummaryBox({ title, groups, open }) {
+  return (
+    <section className="srep-sum" aria-label={title}>
+      <p className="srep-sum-title">{title}</p>
+      {groups.map((g) => (
+        <div key={g.h} className="srep-sum-group">
+          <h3>{g.h}</h3>
+          <ul>
+            {g.items.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+            {g.lock && (
+              <li className="is-lock">
+                <span>{g.lock.label}</span>
+                <span className={open ? '' : 'srep-blur'} aria-hidden={!open}>
+                  {g.lock.value}
+                </span>
+              </li>
+            )}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+// chapters: 장 이름 목록, perChar: 장마다 대략 글자 수
+export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900, won, cta, onPay, member }) {
+  const payRef = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = payRef.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver((es) => setSeen(es.some((e) => e.isIntersecting)), { rootMargin: '0px 0px -40% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const by = `${dosa.name}${(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 쓰는`;
+  const total = Math.round((chapters.length * perChar) / 500) * 500;
+  return (
+    <>
+      <section className="srep-pay" ref={payRef} id="srep-pay" aria-label={title}>
+        <p className="srep-pay-eyebrow">{eyebrow}</p>
+        <h2>{title}</h2>
+        <p className="srep-pay-lead">{lead}</p>
+        <p className="srep-pay-lead">듣기 좋은 말로 덮어 두지 않아요. 여덟 글자에 보이는 그대로, 약한 곳은 약하다고 짚어 드려요.</p>
+        <div className="srep-pkg">
+          <div className="srep-pkg-cover">
+            <img src={portraitSrc(dosa, 'face')} alt="" decoding="async" />
+            <div>
+              <p className="srep-pkg-by">{by}</p>
+              <p className="srep-pkg-title">{title}</p>
+              <p className="srep-pkg-stats">
+                <span>{chapters.length}장</span>
+                <span>약 {total.toLocaleString()}자</span>
+                <span>PDF 저장</span>
+              </p>
+            </div>
+          </div>
+          <ol className="srep-pkg-list">
+            {chapters.map((x, i) => (
+              <li key={x}>
+                <span className="srep-pkg-no">{String(i + 1).padStart(2, '0')}</span>
+                <span className="srep-pkg-tx">{x}</span>
+              </li>
+            ))}
+          </ol>
+          <ul className="srep-pkg-extra">
+            <li>
+              <Check /> 맛보기에서 가려 둔 내용 전부
+            </li>
+            <li>
+              <Check /> 마이페이지에 보관 · PDF 책
+            </li>
+          </ul>
+          <p className="srep-pkg-price">
+            <span>결제 금액</span>
+            <strong>{won > 0 ? `${won.toLocaleString()}원` : '무료'}</strong>
+          </p>
+        </div>
+        <div className="paybtn srep-paybtn">
+          <button type="button" className="pay-cta" onClick={onPay} disabled={member === null}>
+            <span>{member ? cta : `로그인하고 ${cta}`}</span>
+            <span className="pay-cta-price">
+              <b>{won > 0 ? `${won.toLocaleString()}원` : '무료'}</b>
+            </span>
+          </button>
+        </div>
+        <p className="srep-pay-note">{member ? '처음 한 번만 휴대폰 인증을 하면 바로 열려요. 마이페이지 ‘풀이 기록’에 남아요.' : '로그인(계정이 없으면 가입)하고, 처음 한 번 휴대폰 인증을 하면 바로 열려요.'}</p>
+      </section>
+      <div className={`srep-sticky${seen ? ' is-hidden' : ''}`}>
+        <button type="button" onClick={() => payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          {cta}
+        </button>
+      </div>
+    </>
+  );
+}
+
+// 다 열린 뒤: PDF 로 저장 (인쇄 — styles.css '평생 사주 PDF')
+export function SaveRow({ label = 'PDF 책으로 저장' }) {
+  return (
+    <div className="lfv-save no-print">
+      <button type="button" onClick={() => window.print()}>
+        {label}
+      </button>
+      <p>모든 장이 나온 뒤 저장 창에서 ‘PDF로 저장’을 골라 주세요. 마이페이지 › 풀이 기록에도 남아요.</p>
+    </div>
+  );
+}
+
+// 평생 사주 요약 (계산값만)
+const EASY_EL = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' };
+export function lifeSummary(chart) {
+  const els = Object.entries(chart.elements).sort((a, b) => b[1] - a[1]);
+  const weak = els.filter(([, n]) => n === 0).map(([e]) => EASY_EL[e]);
+  const g = chart.gods || {};
+  const counts = GROUPS.map((x) => ({ x, n: x.gods.reduce((s, k) => s + (g[k] || 0), 0) })).sort((a, b) => b.n - a.n);
+  const top = counts[0];
+  const gz = chart.pillars.day.stem + chart.pillars.day.branch;
+  const w = wealthYears(chart);
+  const up = w.filter((y) => y.kind === 'up').map((y) => `${y.year}년`);
+  const down = w.filter((y) => y.kind === 'down').map((y) => `${y.year}년`);
+  const dy = chart.currentDaeun;
+  return [
+    { h: '타고난 바탕', items: [`${chart.dayMaster.ko}${ELEMENT_KO[chart.dayMaster.element]} 일간 — ${iljooInfo(gz).nickname}`, `가장 많은 기운: ${EASY_EL[els[0][0]]}(${els[0][1]}개)`], lock: { label: '채워 두면 좋은 기운', value: weak.length ? `${weak.join('·')} 기운 — 비어 있어서 생활에서 일부러 채워 두면 균형이 잡혀요.` : `${EASY_EL[els[els.length - 1][0]]} 기운 — 가장 적어서 일부러 챙기면 균형이 잡혀요.` } },
+    { h: '성향', items: [`가장 큰 힘: ${top.x.name}(${top.x.sub})`, top.x.lines[Math.min(top.n, 3)]], lock: { label: '가장 약한 곳', value: `${counts[counts.length - 1].x.name} — ${counts[counts.length - 1].x.lines[Math.min(counts[counts.length - 1].n, 3)]}` } },
+    { h: '흐름', items: [dy ? `지금의 10년: ${dy.startYear}~${dy.endYear}년 (${dy.ko})` : '아직 첫 10년 흐름이 시작되기 전이에요.'], lock: { label: '돈이 크게 움직이는 해 · 조심할 해', value: `기회 ${up.slice(0, 3).join('·') || '없음'} / 주의 ${down.slice(0, 3).join('·') || '없음'}` } },
+  ];
 }

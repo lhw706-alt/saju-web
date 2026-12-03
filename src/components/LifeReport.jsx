@@ -18,7 +18,7 @@ import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { myName, withName } from '../lib/callName.js';
 import PhoneVerifyModal from './PhoneVerifyModal.jsx';
-import { ChapterHead, LockBox, TypeHero, GodsBoard, WealthFlow, HealthFlow } from './LifeVisuals.jsx';
+import { ChapterHead, LockBox, TypeHero, GodsBoard, WealthFlow, HealthFlow, SummaryBox, PayPackage, SaveRow, lifeSummary } from './LifeVisuals.jsx';
 import { forServer } from '../lib/callName.js';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 
@@ -431,10 +431,8 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   }, [open]);
 
   const split = useMemo(() => Object.fromEntries(REPORT_PARTS.map((p) => [p.id, splitPart(parts[p.id]?.text || '')])), [parts]);
-  // 읽는 중 화면을 끝낼 때: 맨 위 요약 첫 단락이 나오기 시작했거나, 한 부분이라도 끝났거나(기억한 풀이·오류 포함)
-  const firstPart = REPORT_PARTS[0].id;
-  const firstReady =
-    (split[firstPart]?.chunks[0] || '').length > 20 || REPORT_PARTS.some((p) => parts[p.id] && parts[p.id].status !== 'loading');
+  // 읽는 중 화면을 끝낼 때 (2026-12-03 사용자 지시: 로딩 뒤에 글이 써지는 모습이 보이면 안 됨 — 오래 걸려도) 지금 보여 줄 장을 다 받았을 때(오류 포함)
+  const firstReady = (open ? REPORT_PARTS : REPORT_PARTS.filter((p) => p.preview)).every((p) => parts[p.id] && parts[p.id].status !== 'loading');
   const slot = (key) => {
     const [pid, idx] = SLOTS[key];
     const st = parts[pid] || { status: 'loading' };
@@ -491,7 +489,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   if (fresh) {
     return (
       <div className="srep" style={style}>
-        <StepsAnalyze dosaId="cheondung" who="천둥도사가 여덟 글자를 처음부터 끝까지 읽고 있어요" list={steps} ready={firstReady} onDone={() => { onRead(); window.scrollTo(0, 0); }} />
+        <StepsAnalyze dosaId="cheondung" who="천둥도사가 여덟 글자를 처음부터 끝까지 읽고 있어요" list={steps} ready={firstReady} maxMs={58000} onDone={() => { onRead(); window.scrollTo(0, 0); }} />
       </div>
     );
   }
@@ -505,7 +503,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
       <section id={k} className="srep-sec lfv-sec">
         <ChapterHead k={k} />
         <Visual k={k} />
-        {s.text ? (
+        {s.text && s.status !== 'loading' ? (
           <div className={k === 's1' ? 'lfv-card' : 'lfv-text'}>
             {k === 's1' && <p className="lfv-card-title"><span>天性 · 本性</span>나의 타고난 성향</p>}
             <Markdown text={call(s.text)} terms={false} />
@@ -547,7 +545,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   return (
     <div className="srep nm-rep" style={style}>
       {Top}
-      <article className="srep-body">
+      <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
         <p className="srep-who">{name ? `${name} · ` : ''}평생 사주</p>
         <h1 className="srep-title">
           {who}의 평생 사주,
@@ -557,7 +555,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
         <figure className="srep-art">
           <img src={portraitSrc(host, 'face')} alt={`${host.name} 그림`} decoding="async" />
         </figure>
-        {summary.text ? (
+        {summary.text && summary.status !== 'loading' ? (
           <div className="srep-intro">
             <Markdown text={call(summary.text)} terms={false} />
           </div>
@@ -598,24 +596,22 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
 
         {SECTIONS.map(([key, title]) => (open || key === 's1' ? <Sec key={key} k={key} title={title} /> : <LockSec key={key} k={key} title={title} />))}
 
-        {!open && (
-          <section className="srep-pay lfp-pay" id="srep-pay">
-            <p className="srep-pay-eyebrow">평생 사주 전체 풀이</p>
-            <h2>나머지 여섯 장을 이어서 읽어 보세요</h2>
-            <p className="srep-pay-lead">돈이 모이는 때, 맞는 일, 인연과 결혼, 몸 관리, 가족과 사람, 10년마다 바뀌는 인생의 흐름까지 천둥도사가 여덟 글자를 끝까지 읽어 드려요.</p>
-            <ol className="lfp-list">
-              {SECTIONS.slice(1).map(([key, title], i) => (
-                <li key={key}>
-                  <span>{String(i + 2).padStart(2, '0')}</span>
-                  {title}
-                </li>
-              ))}
-            </ol>
-            <button type="button" className="nm-rep-main" onClick={openAll}>
-              {won > 0 ? `평생 사주 전체 보기 · ${fmtWon(won)}` : '평생 사주 전체 보기'}
-            </button>
-            <p className="srep-pay-note">{member ? '처음 한 번만 휴대폰 인증을 하면 바로 열려요.' : '로그인(계정이 없으면 가입)하고, 처음 한 번 휴대폰 인증을 하면 바로 열려요.'}</p>
-          </section>
+        <SummaryBox title={`${who}의 사주 요약`} groups={lifeSummary(chart)} open={open} />
+        {!open ? (
+          <PayPackage
+            dosa={host}
+            eyebrow={won > 0 ? '평생 사주 전체 풀이' : '평생 사주 전체 풀이 · 지금은 무료'}
+            title="천둥도사의 평생 사주 풀이 책"
+            lead={`여기까지는 맛보기예요. 풀이 책에서는 천둥도사가 여덟 글자 전체와 10년마다 바뀌는 흐름을 함께 놓고, 아래 장들을 ${who}의 사주에 맞춰 끝까지 써 드려요.`}
+            chapters={SECTIONS.map(([, t]) => t)}
+            perChar={850}
+            won={won}
+            cta="내 평생의 흐름 끝까지 읽기"
+            onPay={openAll}
+            member={member}
+          />
+        ) : (
+          allDone && <SaveRow />
         )}
 
         {/* 2026-12-03 사용자 지시: 유료 풀이 끝에서 다른 풀이로 보내지 않음. 공유는 모든 장을 다 받은 뒤에만 */}

@@ -4600,3 +4600,40 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .lfv-lock li::before { content: '✓'; position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--gold-l); color: #16130f; font-size: 12px; font-weight: 600; }
 .lfv-lock button { width: 100%; height: 48px; border: 0; border-radius: 12px; background: #f3ede3; color: #1a1714; font-size: 15px; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .lfv-bar i, .lfv-col i { animation: none; } }
+/* 사주 궁합·신년운세 그림 구역 + 요약·풀이 책 (2026-12-03) */
+.lfv-medal.is-sm { width: 36px; height: 36px; font-size: 16px; }
+.lfv-pair-key { display: flex; justify-content: center; gap: 16px; margin: -10px 0 16px; font-size: 13px; color: var(--srep-sub); }
+.lfv-pair-key span::before { content: ''; display: inline-block; width: 14px; height: 6px; margin-right: 6px; border-radius: 3px; vertical-align: 2px; background: var(--gold-l); }
+.lfv-pair-key .is-b::before { background: #9fb6d8; }
+.lfv-pair { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lfv-pair li { display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center; }
+.lfv-pair li > div { display: grid; gap: 5px; }
+.lfv-pair em { font-size: 13px; font-style: normal; color: var(--srep-sub); font-variant-numeric: tabular-nums; }
+.lfv-bar.is-a, .lfv-bar.is-b { height: 8px; }
+.lfv-gods .lfv-bar.is-a + .lfv-bar.is-b { margin-top: 5px; }
+.lfv-bar.is-a i { background: linear-gradient(90deg, var(--gold-d), var(--gold-l)); }
+.lfv-bar.is-b i { background: linear-gradient(90deg, #4d6487, #9fb6d8); }
+.lfv-gline.is-center { margin-top: 16px; text-align: center; }
+.lfv-bond { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 0 0 10px; }
+.lfv-bond div { display: grid; justify-items: center; gap: 4px; }
+.lfv-bond b { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(217, 184, 106, 0.55), 0 0 22px -8px var(--gold-l); font-family: var(--serif); font-size: 24px; font-weight: 400; color: #fff; }
+.lfv-bond > span { font-size: 22px; color: var(--gold-l); }
+.lfv-bond small { font-size: 13px; color: var(--srep-sub); }
+.lfv-keys b.is-sm { font-family: inherit; font-size: 16px; font-weight: 600; }
+.lfv-keys small.is-line { display: block; font-size: 15px; line-height: 1.65; color: var(--srep-sub); }
+.lfv-bars.is-12 { grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.lfv-bars.is-12 .lfv-yr { font-size: 11px; }
+.lfv-hero.is-year .lfv-hero-intro b { color: #fff; font-weight: 600; }
+.lfv-save { display: grid; gap: 10px; margin: 30px 0 0; text-align: center; }
+.lfv-save button { height: 52px; border: 0; border-radius: 14px; background: #f3ede3; color: #1a1714; font-size: 16px; font-weight: 600; cursor: pointer; }
+.lfv-save p { margin: 0; font-size: 13px; line-height: 1.6; color: rgba(236, 230, 220, 0.55); word-break: keep-all; }
+.srep .srep-sum .is-lock span:not(.srep-blur):last-child { color: var(--gold-l); }
+/* 평생 사주·궁합·신년운세 PDF: 다 열린 글(article.lfv-print)만 종이 색으로 */
+@media print {
+  .lfv-print { --srep-text: #2a2420; --srep-sub: #3a332d; --gold-l: #8a6a2c; padding: 14mm 20mm !important; }
+  .lfv-print h1, .lfv-print h2, .lfv-print h3, .lfv-print b, .lfv-print strong, .lfv-print .lfv-brush, .lfv-print .lfv-sub, .lfv-print .lfv-mini, .lfv-print .lfv-keys b, .lfv-print .srep-quote, .lfv-print .srep-intro p { color: #1b1612 !important; }
+  .lfv-print .srep-art, .lfv-print .lfv-say, .lfv-print .lfv-more, .lfv-print .lfv-save, .lfv-print [class*="share"], .lfv-print .notice, .lfv-print .lfv-ch ol { display: none !important; }
+  .lfv-print .lfv-sec { break-before: page; border: 0; }
+  .lfv-print .lfv-flow, .lfv-print .lfv-hero, .lfv-print .lfv-card { break-inside: avoid; background: rgba(138, 106, 44, 0.06); }
+  .lfv-print .lfv-say p { background: #f3ede3; }
+}
