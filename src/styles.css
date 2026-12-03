@@ -4324,6 +4324,41 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .ask-skip { white-space: nowrap; }
 .dtalk .dtalk-form .step-back.ask-skip { width: auto; height: 56px; padding: 0 20px; border-radius: 999px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 
-.tarot-ask-note { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
 /* 2026-12-03 흐름 점검: 마이 > 내 사주 정보 등록 폼이 카드 안의 카드로 겹쳐 보이던 것 → 안쪽 상자 없앰 */
 .my-sec .steps.card { border: 0; padding: 0; background: none; box-shadow: none; }
+
+/* 타로 장수 고르기 — 카드 그림 칸 (2026-12-03 사용자 지시: 알약 대신 고급스러운 카드 그래픽) */
+.tcount { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tcount-opt {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 18px 10px 16px; border-radius: 18px; cursor: pointer; color: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(214, 184, 120, 0.16);
+  background: radial-gradient(120% 80% at 50% 0%, rgba(120, 86, 170, 0.22), rgba(255, 255, 255, 0.02) 70%);
+  transition: border-color 0.25s, background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.tcount-opt.on {
+  color: #fff; border-color: rgba(222, 190, 122, 0.75);
+  background: radial-gradient(120% 85% at 50% 0%, rgba(150, 104, 210, 0.38), rgba(40, 24, 60, 0.35) 75%);
+  box-shadow: 0 0 0 1px rgba(222, 190, 122, 0.25) inset, 0 10px 30px -12px rgba(190, 150, 255, 0.55);
+}
+.tcount-stage { position: relative; display: block; width: 100%; height: 104px; margin-bottom: 8px; }
+.tcount-card {
+  position: absolute; left: 50%; bottom: 0; width: 54px; aspect-ratio: 200 / 330; margin-left: -27px;
+  border-radius: 6px; overflow: hidden; transform-origin: 50% 100%;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(222, 190, 122, 0.35);
+  filter: saturate(0.75) brightness(0.8); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.25s;
+}
+.tcount-card svg { display: block; width: 100%; height: 100%; }
+.tcount-opt.n1 .tcount-card { width: 60px; margin-left: -30px; }
+.tcount-card.c1 { transform: translateX(-22px) rotate(-14deg); }
+.tcount-card.c2 { transform: translateY(-4px); z-index: 1; }
+.tcount-card.c3 { transform: translateX(22px) rotate(14deg); }
+.tcount-opt.on .tcount-card { filter: none; }
+.tcount-opt.on.n1 .tcount-card { transform: translateY(-4px); }
+.tcount-opt.on .tcount-card.c1 { transform: translateX(-28px) rotate(-18deg); }
+.tcount-opt.on .tcount-card.c2 { transform: translateY(-8px); }
+.tcount-opt.on .tcount-card.c3 { transform: translateX(28px) rotate(18deg); }
+.tcount-name { font-family: var(--serif); font-size: 18px; font-weight: 600; letter-spacing: 0.02em; }
+.tcount-opt.on .tcount-name { color: #f1dca8; }
+.tcount-desc { font-size: 13px; line-height: 1.4; text-align: center; word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .tcount-card { transition: none; } }

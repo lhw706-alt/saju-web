@@ -153,7 +153,7 @@ export default function Tarot() {
       setTickets((a) => a.filter((x) => x.orderId !== t.orderId));
       setTicket(t.orderId);
       readWith(t.orderId, { topic, count, question, deck, chosen: ks });
-    } else if (won === 0 && auth?.user) {
+    } else if (won === 0) { // 2026-12-03: 무료인 동안은 비회원도 바로 풀이
       setTicket('free');
       readWith('', { topic, count, question, deck, chosen: ks });
     }

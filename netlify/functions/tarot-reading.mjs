@@ -21,6 +21,7 @@ const whoKey = (req, context) => {
 const MODEL = process.env.SAJU_MODEL || 'claude-opus-5-5';
 const TIME_LIMIT_MS = 55_000;
 const rateLimited = createRateLimiter(6);
+const GUEST_DAILY = 5; // 비회원 하루 타로 풀이 수 (IP 기준)
 
 const SYSTEM = `당신은 한국어로 타로 카드를 읽어 주는 '별아기 서아'입니다(별을 읽는 밝고 다정한 소녀 점술가). 서버가 알려 준 카드·방향·자리만 보고 풀이합니다.
 글쓰기
@@ -65,9 +66,11 @@ export default async (req, context) => {
   const itemId = three ? 'tarot3' : 'tarot1';
   const price = PRODUCTS[itemId];
   const member = sessionOf(req);
-  if (!member) return json({ error: '타로는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', reason: 'login', login: true, won: price.won }, 401);
+  // 2026-12-03 사용자 지시: 무료인 동안은 비회원도 풀이까지. 비용 때문에 비회원은 같은 IP 하루 GUEST_DAILY 번까지(KST)
+  if (!member && !FREE_ALL) return json({ error: '타로는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', reason: 'login', login: true, won: price.won }, 401);
+  if (!member && used >= GUEST_DAILY) return json({ error: '오늘 볼 수 있는 타로를 다 봤어요. 로그인하면 더 볼 수 있어요.', reason: 'guest_daily', login: true }, 429);
   const orderId = String(body?.order || '');
-  const ticket = !FREE_ALL && /^SC[a-z0-9]{6,40}$/.test(orderId) ? await ticketOf(member.sub, orderId) : null; // 지금은 무료 — 이용권 확인 안 함
+  const ticket = member && !FREE_ALL && /^SC[a-z0-9]{6,40}$/.test(orderId) ? await ticketOf(member.sub, orderId) : null; // 지금은 무료 — 이용권 확인 안 함
   if (!FREE_ALL && (!ticket || ticket.used || ticket.item !== itemId)) return json({ error: `${price.label}는 ${price.won.toLocaleString('ko-KR')}원이에요. 결제한 뒤 볼 수 있어요.`, reason: 'pay_required', won: price.won }, 402);
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -75,7 +78,7 @@ export default async (req, context) => {
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
   if (rateLimited(ip)) return json({ error: '요청이 많아요. 1분 뒤에 다시 시도해 주세요.', reason: 'rate_limited' }, 429);
 
-  if (ticket) await setTicket(member.sub, orderId, { ...ticket, used: true, usedAt: new Date().toISOString() });
+  if (ticket && member) await setTicket(member.sub, orderId, { ...ticket, used: true, usedAt: new Date().toISOString() });
   const giveBack = () => (ticket ? setTicket(member.sub, orderId, { ...ticket, used: false }).catch(() => {}) : Promise.resolve()); // 풀이를 못 만들면 이용권을 되살림
   await store.set(countKey, String(used + 1)); // 배지용 셈
 
@@ -122,7 +125,7 @@ ${one ? '' : '## 세 장을 이어 보면\n(4~6문장. 과거에서 현재, 미�
           if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send(event.delta.text);
         }
         const final = await ms.finalMessage();
-        if (final.stop_reason === 'end_turn' && full.trim()) {
+        if (member && final.stop_reason === 'end_turn' && full.trim()) {
           // 마이페이지 '풀이 기록'에 남김 (회원 본인만 봄, 탈퇴하면 지움)
           await putRecord(member.sub, recordId(), {
             kind: 'tarot',
