@@ -1,0 +1,273 @@
+// 이야기 맛보기 계산 그림 (2026-12-03 사용자 지시: 결혼운·가족 사주도 궁합·신년운세처럼 장마다 계산 그림)
+// 모두 여덟 글자와 그해·그달의 간지로 계산한 값 — 지어낸 수치 없음. DomainStory.jsx 가 이야기마다 골라 씀.
+import { seunOf } from '../lib/saju.js';
+import { BRANCH_INFO } from '../lib/iljoo.js';
+import { GROUP_OF, topGroup } from '../lib/storyLong.js';
+import { aheadMonths, isClash } from '../lib/storyScripts.js';
+
+const BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+const HAP = { 子: '丑', 丑: '子', 寅: '亥', 亥: '寅', 卯: '戌', 戌: '卯', 辰: '酉', 酉: '辰', 巳: '申', 申: '巳', 午: '未', 未: '午' }; // 육합
+const SAMHAP = [['申', '子', '辰'], ['亥', '卯', '未'], ['寅', '午', '戌'], ['巳', '酉', '丑']];
+const has = (x, gods) => gods.includes(x.stemGod) || gods.includes(x.branchGod);
+const Blur = ({ on, children }) => (
+  <span className={on ? 'is-blur' : undefined} aria-hidden={on || undefined}>
+    {children}
+  </span>
+);
+
+// ── 프로필 카드 (한지 두루마리) ──
+function Profile({ title, big, rows, note, open }) {
+  return (
+    <section className="nyv-scroll nyv-gwiin mrv-seat">
+      <p className="nyv-paper-h">{title}</p>
+      <p className="mrv-seat-big" aria-hidden="true">
+        {big}
+      </p>
+      <dl>
+        {rows.map(([k, v, lock]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>
+              <Blur on={!open && lock}>{v}</Blur>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="nyv-paper-note">{note}</p>
+    </section>
+  );
+}
+
+// 결혼운 1장 · 배우자 자리 프로필 — 태어난 날의 지지(일지) + 인연의 별·도화 + 합·충 띠
+const SEAT = {
+  self: { name: '나와 닮은 기운', line: '친구처럼 말이 통하는 사람과 편해요' },
+  give: { name: '챙겨 주는 기운', line: '내가 돌볼 수 있는 사람과 정이 깊어져요' },
+  wealth: { name: '꾸려 가는 기운', line: '생활력 있는 사람과 집이 안정돼요' },
+  power: { name: '나를 다스리는 기운', line: '믿음직하고 어른스러운 사람에게 기대요' },
+  mind: { name: '나를 채워 주는 기운', line: '말없이 알아주는 사람 곁에서 쉬어요' },
+};
+export function SpouseSeat({ chart, f, open }) {
+  const br = chart.pillars.day.branch;
+  const info = BRANCH_INFO[br];
+  const seat = SEAT[GROUP_OF[f.day.god]] || SEAT.self;
+  const sam = (SAMHAP.find((g) => g.includes(br)) || []).filter((b) => b !== br);
+  const clash = BRANCHES[(BRANCHES.indexOf(br) + 6) % 12];
+  const lover = f.lover;
+  return (
+    <Profile
+      title="배우자 자리 프로필"
+      big={br}
+      open={open}
+      rows={[
+        ['배우자 자리', `${br}(${info.animal}) — ${info.scene}`, false],
+        ['그 자리의 기운', `${seat.name} · ${seat.line}`, false],
+        ['인연의 별', lover === 0 ? '여덟 글자엔 없어요 — 운에서 들어올 때 또렷해져요' : `${lover}개 — ${lover >= 2 ? '인연이 들고 나는 일이 많아요' : '한 사람에게 오래 마음을 둬요'}`, false],
+        ['사람을 끄는 글자(도화)', f.peach ? `${f.peach}개` : '없어요 — 두 번째 만남에서 마음을 얻어요', false],
+        ['편하게 맞물리는 띠', `${BRANCH_INFO[HAP[br]].animal}띠 · ${sam.map((b) => BRANCH_INFO[b].animal).join('·')}띠`, true],
+        ['자리가 흔들리는 띠', `${BRANCH_INFO[clash].animal}띠 — 끌림은 크지만 부딪힘도 커요`, true],
+      ]}
+      note={`배우자 자리는 태어난 날의 아래 글자, 인연의 별은 ${chart.input.gender === 'male' ? '남성에게 재성(정재·편재)' : '여성에게 관성(정관·편관)'}으로 보는 흔한 기준이에요. 띠는 합·충으로 본 결이지, 그 띠만 맞는다는 뜻은 아니에요.`}
+    />
+  );
+}
+
+// 가족 사주 1장 · 가족 자리 프로필 — 태어난 달(부모·형제 자리) + 부모의 기운(인성)·형제의 기운(비겁) 개수
+const HOME_LEARN = {
+  self: '스스로 서는 법을 배운 집',
+  give: '마음을 표현하고 챙기는 법을 배운 집',
+  wealth: '살림과 현실을 챙기는 법을 배운 집',
+  power: '규칙과 도리를 먼저 배운 집',
+  mind: '보살핌과 생각을 많이 받은 집',
+};
+const ROLE = {
+  self: '흔들려도 혼자 버티는 버팀목',
+  give: '분위기를 살리고 먼저 챙기는 사람',
+  wealth: '집안 살림과 현실을 맡는 살림꾼',
+  power: '맏이처럼 책임을 떠안는 사람',
+  mind: '가족 이야기를 들어 주는 사람',
+};
+export function FamilySeat({ chart, f, open }) {
+  const m = chart.pillars.month;
+  const g = chart.gods || {};
+  const mind = (g.정인 || 0) + (g.편인 || 0);
+  const self = (g.비견 || 0) + (g.겁재 || 0);
+  const db = chart.pillars.day.branch;
+  const bond = HAP[m.branch] === db ? '가깝게 맞물려요 — 서로 기대기 쉬워요' : isClash(m.branch, db) ? '가까울수록 부딪혀요 — 거리가 약이 돼요' : m.branch === db ? '닮아서 편하지만 고집도 닮아요' : '적당한 거리에서 편해요';
+  return (
+    <Profile
+      title="가족 자리 프로필"
+      big={`${m.stem}${m.branch}`}
+      open={open}
+      rows={[
+        ['부모·형제 자리', `태어난 달 ${m.stem}${m.branch}(${m.stemKo}${m.branchKo}) — ${BRANCH_INFO[m.branch].scene}`, false],
+        ['집에서 배운 것', HOME_LEARN[GROUP_OF[m.branchGod]] || HOME_LEARN.self, false],
+        ['보살핌의 기운(인성)', mind === 0 ? '여덟 글자엔 없어요 — 일찍 스스로 길을 찾았어요' : `${mind}개 — ${mind >= 2 ? '받은 보살핌만큼 기대도 컸어요' : '필요할 때 기댈 곳이 있었어요'}`, false],
+        ['형제·또래의 기운(비겁)', self === 0 ? '없어요 — 혼자 해내는 일이 익숙해요' : `${self}개 — ${self >= 3 ? '형제·또래와 견주는 마음이 커요' : '나란히 서는 사람이 곁에 있어요'}`, false],
+        ['내 자리와 부모 자리', bond, true],
+        ['집안에서 맡기 쉬운 역할', ROLE[topGroup(f.gods)] || ROLE.self, true],
+      ]}
+      note="태어난 달을 부모·형제 자리로, 인성을 보살핌의 기운, 비겁을 형제·또래의 기운으로 보는 흔한 기준이에요. 가족의 실제 성격을 정하는 건 아니에요."
+    />
+  );
+}
+
+// ── 앞으로 10년 막대 — score(seun) → { pt, why } ──
+export function FlowYears({ chart, score, eyebrow, title, kinds, open, onOpen, note }) {
+  const y0 = new Date().getFullYear() + 1;
+  const ys = Array.from({ length: 10 }, (_, i) => {
+    const s = seunOf(chart.dayMaster.stem, y0 + i);
+    const { pt, why } = score(s);
+    const kind = pt >= 2 ? 'up' : pt < 0 ? 'down' : 'mid';
+    return { ...s, pt, why, kind, h: Math.max(18, Math.min(100, 46 + pt * 12)) };
+  });
+  const SHOW = open ? ys.length : 3;
+  const keys = [ys.find((y) => y.kind === 'up'), ys.find((y) => y.kind === 'down')].filter(Boolean).sort((a, b) => a.year - b.year);
+  return (
+    <section className="lfv-flow">
+      <p className="lfv-eyebrow">{eyebrow}</p>
+      <h3 className="lfv-sub">{title}</h3>
+      <div className="lfv-bars" role="img" aria-label={`${title} 막대`}>
+        {ys.map((y, i) => (
+          <div key={y.year} className={`lfv-col is-${y.kind}${i >= SHOW ? ' is-hidden' : ''}`}>
+            {y.kind === 'up' && i < SHOW && <span className="lfv-tag">{kinds.up.label}</span>}
+            <i style={{ height: `${y.h}%` }} />
+            <span className="lfv-yr">’{String(y.year).slice(2)}</span>
+          </div>
+        ))}
+      </div>
+      <p className="lfv-legend">
+        <span className="is-up">{kinds.up.label}</span>
+        <span className="is-mid">{kinds.mid.label}</span>
+        <span className="is-down">{kinds.down.label}</span>
+      </p>
+      {keys.length > 0 && (
+        <>
+          <h4 className="lfv-mini">꼭 기억해 둘 해</h4>
+          <ul className="lfv-keys">
+            {keys.map((y) => (
+              <li key={y.year} className={open ? '' : 'is-blur'} aria-hidden={!open}>
+                <p>
+                  <b>{y.year}년</b>
+                  <em className={`is-${y.kind}`}>{kinds[y.kind].label}</em>
+                  <span>{kinds[y.kind].line}</span>
+                </p>
+                <small>
+                  그해의 기운 {y.ko}({y.ganzhi}){y.why ? ` — ${y.why}` : ''}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!open && (
+        <button type="button" className="lfv-more" onClick={onOpen}>
+          나머지 7년 흐름 보기
+        </button>
+      )}
+      <p className="lfv-note">{note}</p>
+    </section>
+  );
+}
+
+// ── 앞으로 12달 선 그래프 — 맛보기 요약의 잠금 달과 같은 계산(절기 달, storyScripts aheadMonths) ──
+// months = { good: [십성], care: 'clash' | [십성] }
+export function FlowMonths({ f, months, title, goodLabel, goodWhy, careLabel, careWhy, open, onOpen, note }) {
+  const ms = aheadMonths(f).map((x) => {
+    const g = has(x, months.good);
+    const c = months.care === 'clash' ? isClash(x.branch, f.day.branch) : has(x, months.care);
+    const v = Math.max(8, Math.min(100, 50 + (months.good.includes(x.stemGod) ? 22 : 0) + (months.good.includes(x.branchGod) ? 22 : 0) - (c ? 34 : 0)));
+    return { ...x, g, c, v };
+  });
+  if (!ms.length) return null;
+  const SHOW = open ? 12 : 3;
+  const W = 300;
+  const H = 120;
+  const x = (i) => 12 + (i * (W - 24)) / Math.max(1, ms.length - 1);
+  const y = (v) => H - 8 - (v / 100) * (H - 26);
+  const vis = ms.slice(0, SHOW);
+  const pts = vis.map((m, i) => `${x(i)},${y(m.v)}`).join(' ');
+  const best = ms.filter((m) => m.g && !m.c).slice(0, 2);
+  const care = ms.filter((m) => m.c).slice(0, 1);
+  const k = (m) => `${m.y}-${m.m}`;
+  return (
+    <section className="nyv-love">
+      <p className="lfv-eyebrow">月 · 앞으로 열두 달</p>
+      <h3 className="lfv-sub">{title}</h3>
+      <svg className="nyv-line" viewBox={`0 0 ${W} ${H + 16}`} role="img" aria-label={title}>
+        <defs>
+          <linearGradient id="mrv-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--ring, #c46a7a)" stopOpacity="0.55" />
+            <stop offset="1" stopColor="var(--ring, #c46a7a)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {ms.map((m, i) => (
+          <line key={k(m)} x1={x(i)} y1="8" x2={x(i)} y2={H - 8} className="nyv-grid" />
+        ))}
+        {vis.length > 1 && <polygon points={`${x(0)},${H - 8} ${pts} ${x(vis.length - 1)},${H - 8}`} fill="url(#mrv-area)" />}
+        <polyline points={pts} className="nyv-pl" />
+        {vis.map((m, i) => (
+          <circle key={k(m)} cx={x(i)} cy={y(m.v)} r="3" className="nyv-dot" />
+        ))}
+        {!open && (
+          <text x={(x(SHOW - 1) + x(ms.length - 1)) / 2} y={H / 2} textAnchor="middle" className="mrv-q">
+            ? ? ?
+          </text>
+        )}
+        {ms.map((m, i) => (
+          <text key={k(m)} x={x(i)} y={H + 12} textAnchor="middle" className="nyv-mon">
+            {m.m}
+          </text>
+        ))}
+      </svg>
+      <ul className="lfv-keys">
+        {best.map((m) => (
+          <li key={k(m)} className={open ? '' : 'is-blur'} aria-hidden={!open}>
+            <p>
+              <b className="is-sm">{m.m}월</b>
+              <em>{goodLabel}</em>
+              <span>{goodWhy}</span>
+            </p>
+          </li>
+        ))}
+        {care.map((m) => (
+          <li key={`c${k(m)}`} className={open ? '' : 'is-blur'} aria-hidden={!open}>
+            <p>
+              <b className="is-sm">{m.m}월</b>
+              <em className="is-down">{careLabel}</em>
+              <span>{careWhy}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+      {!open && (
+        <button type="button" className="lfv-more" onClick={onOpen}>
+          나머지 아홉 달 보기
+        </button>
+      )}
+      <p className="lfv-note">{note}</p>
+    </section>
+  );
+}
+
+// ── 이야기별 10년 점수 ──
+export const marriageScore = (chart) => {
+  const lg = chart.input.gender === 'male' ? ['정재', '편재'] : ['정관', '편관'];
+  const br = chart.pillars.day.branch;
+  return (s) => {
+    const yb = s.ganzhi[1];
+    const love = lg.includes(s.stemGod) || lg.includes(s.branchGod);
+    const pt = (lg.includes(s.stemGod) ? 2 : 0) + (lg.includes(s.branchGod) ? 2 : 0) + (HAP[br] === yb ? 2 : 0) - (isClash(br, yb) ? 2 : 0);
+    return { pt, why: [love && '인연의 별이 들어와요', HAP[br] === yb && '배우자 자리와 합이 돼요', isClash(br, yb) && '배우자 자리와 부딪혀요'].filter(Boolean).join(' · ') };
+  };
+};
+export const familyScore = (chart) => {
+  const mb = chart.pillars.month.branch;
+  const near = ['정인', '편인', '비견'];
+  return (s) => {
+    const yb = s.ganzhi[1];
+    const n = (near.includes(s.stemGod) ? 2 : 0) + (near.includes(s.branchGod) ? 2 : 0);
+    const rob = (s.stemGod === '겁재' ? 2 : 0) + (s.branchGod === '겁재' ? 2 : 0);
+    const cl = isClash(mb, yb);
+    return { pt: n - rob - (cl ? 2 : 0), why: [n && '보살핌·형제의 기운이 들어와요', rob && '돈과 말로 부딪히기 쉬운 기운이에요', cl && '부모·형제 자리와 부딪혀요'].filter(Boolean).join(' · ') };
+  };
+};

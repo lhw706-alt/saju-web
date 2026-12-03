@@ -1,0 +1,232 @@
+// 이야기 맛보기 — 궁합·신년운세 방식 (2026-12-03 사용자 지시: 월하 아씨 결혼운 → 자운 할매 가족 사주)
+// 이야기마다 다른 것은 아래 CFG 하나(맛보기 장 제목·한마디·프로필 카드·10년·12달 계산). 새 이야기를 넣으려면 CFG 에 추가 + Story.jsx DOMAIN_ITEMS.
+// 장마다 '제N장 · 풀이 목록 · 도사 한마디' + 계산 그림(배우자 자리 프로필·앞으로 10년·앞으로 12달),
+// 풀이 책 네 장은 잠긴 장(LockCard)으로 → 끝은 사주 요약 → PDF 모자이크 → 풀이 책 미리 보기 → 읽고 나면 → 결제 영역.
+// 맛보기 글은 모두 고정 대본 + 계산값(src/lib/stories/*.js, 풀이 비용 0원). 결제 뒤에는 예전처럼 /result?v=book&t=:item 풀이 책.
+import { useEffect, useState } from 'react';
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import { portraitSrc, productArtSrc } from '../lib/dosas.js';
+import { storyFacts } from '../lib/storyScripts.js';
+import { BOOK_PART_IDS, topicById } from '../lib/topics.js';
+import { PRODUCTS } from '../lib/products.js';
+import { trackEvent } from '../lib/analytics.js';
+import { myName, nameDeep } from '../lib/callName.js';
+import PayButton from './PayButton.jsx';
+import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
+import { Blur, Glance } from './StoryReport.jsx';
+import { ChapterCard, LockCard, SummaryBox, PayPackage, BookTeaser, BookPreview } from './LifeVisuals.jsx';
+import { SpouseSeat, FamilySeat, FlowYears, FlowMonths, marriageScore, familyScore } from './DomainVisuals.jsx';
+
+const CFG = {
+  marriage: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 나의 결혼', items: ['태어난 날의 기운', '결혼에서 빛나는 점', '나도 모르게 생기는 습관', '배우자 자리와 인연의 별'], say: '먼저 당신이 어떤 사람인지부터 봐요. 집은 사람을 닮으니까요.' },
+      { say: '가장 많은 기운이 결혼에서 어떻게 드러나는지, 장면으로 짚어 드릴게요.' },
+      { items: ['마음이 머무는 자리', '이 자리와 잘 맞는 사람', '스스로에게 물어볼 질문'], say: '배우자 자리에 어떤 기운이 앉아 있는지 보면, 편한 사람이 보여요.' },
+      { items: ['이 기운이 결혼에서 만드는 장면', '굳어지기 전에 할 일'], say: '듣기 좋은 말만 하면 실이 엉켜요. 약한 곳도 그대로 말할게요.' },
+      { title: '결혼 이야기가 움직이는 때', items: [rep.year.h, '앞으로 10년 결혼 흐름', '앞으로 열두 달의 흐름'], say: '때를 알면 서두르지도, 놓치지도 않아요.' },
+    ],
+    Seat: SpouseSeat,
+    years: { score: marriageScore, eyebrow: '婚 · 결혼 이야기가 움직이는 해', title: '앞으로 10년 결혼 흐름', kinds: { up: { label: '인연', line: '관계가 한 걸음 나아가기 쉬운 해' }, mid: { label: '다지기', line: '서두르지 않고 나를 정리하기 좋은 해' }, down: { label: '흔들림', line: '마음이 흔들려 큰 결정은 천천히 할 해' } }, note: '그해 간지에 인연의 별이 있는지, 태어난 날 아래 글자(배우자 자리)와 합·충이 생기는지로 계산했어요. 결혼 시기를 장담하는 숫자는 아니에요.' },
+    months: { title: '달마다의 결혼 흐름', goodWhy: '약속의 기운이 들어와요', careWhy: '배우자 자리가 흔들려 오해가 생기기 쉬워요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 그달 기운에 인연·약속의 별이 들어오는지, 배우자 자리와 부딪치는지로 계산했어요.' },
+  },
+  family: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 우리 집과 나', items: ['태어난 날의 기운', '가족 안에서 빛나는 점', '집에서 나도 모르게 나오는 습관', '부모·형제 자리'], say: '밥은 먹었어요? 먼저 당신이 어떤 사람인지부터 봐요.' },
+      { say: '가장 많은 기운이 집에서 어떻게 드러나는지, 할매가 장면으로 짚어 줄게요.' },
+      { items: ['가까운 자리에서의 나', '가족이 나를 오해하는 이유', '스스로에게 물어볼 질문'], say: '가까운 사람 앞에서 나오는 모습이 진짜 당신이에요.' },
+      { items: ['이 기운이 집에서 만드는 장면', '마음이 굳기 전에 할 일'], say: '좋은 말만 하면 할매가 아니지. 약한 곳도 그대로 말할게요.' },
+      { title: '우리 집 흐름이 바뀌는 때', items: [rep.year.h, '앞으로 10년 가족 흐름', '앞으로 열두 달의 흐름'], say: '언제 먼저 손 내밀지, 언제 말을 아낄지 알려 줄게요.' },
+    ],
+    Seat: FamilySeat,
+    years: { score: familyScore, eyebrow: '家 · 가족과 가까워지는 해', title: '앞으로 10년 가족 흐름', kinds: { up: { label: '가까움', line: '서먹했던 사이가 풀리기 쉬운 해' }, mid: { label: '보통', line: '지금의 거리를 지키면 편한 해' }, down: { label: '조심', line: '돈과 말로 부딪히기 쉬워 한 박자 쉬어 갈 해' } }, note: '그해 간지에 보살핌·형제의 기운(인성·비견)이 있는지, 돈과 말로 부딪히는 기운(겁재)이 있는지, 태어난 달(부모·형제 자리)과 부딪치는지로 계산했어요.' },
+    months: { title: '달마다의 가족 흐름', goodWhy: '보살핌·형제의 기운이 들어와요', careWhy: '돈과 말로 부딪히기 쉬운 기운이에요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 맛보기 요약의 가까워지는 달·조심할 달과 같은 계산이에요.' },
+  },
+};
+export const DOMAIN_ITEMS = Object.keys(CFG);
+const subsOf = (id) => (topicById(id)?.format.match(/^### .*/gm) || []).map((x) => x.replace(/^###\s*/, ''));
+
+export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
+  const cfg = CFG[ITEM];
+  const navigate = useNavigate();
+  const { auth, openLogin } = useOutletContext() || {};
+  const member = auth?.ready ? !!auth.user : null;
+  const f = storyFacts(chart);
+  const name = myName();
+  const who = name ? `${name}님` : '당신';
+  const rep = nameDeep(st.report(f), name);
+  const won = PRODUCTS[ITEM].won;
+  const inp = chart.input;
+  const bookUrl = `/result?v=book&t=${ITEM}`;
+  const cta = st.cta || `${st.book.title} 받기`;
+  const aKey = analyzedKey(ITEM, inp);
+  const [reading, setReading] = useState(() => !wasAnalyzed(aKey));
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [reading]);
+
+  const toPay = (from = 'lock') => {
+    trackEvent('story_book', { item: ITEM, from });
+    document.getElementById('srep-pay')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const hideTo = () => toPay('blur');
+  const style = { '--ring': dosa.tone[0], '--ring-deep': dosa.tone[1] };
+
+  if (reading)
+    return (
+      <div className="srep" style={style}>
+        <StoryAnalyze item={ITEM} f={f} dosa={dosa} storeKey={aKey} onDone={() => setReading(false)} />
+      </div>
+    );
+
+  const [core, palace] = rep.stories;
+  const bookIds = BOOK_PART_IDS[ITEM] || [];
+  const bookCh = rep.chapters.map((c, i) => ({ ...c, title: c.h.replace(/^\d+장\.?\s*/, ''), subs: subsOf(bookIds[i]) }));
+  // 맛보기 다섯 장 (고정 대본) — 2·3·4장 제목은 대본 제목 그대로
+  const free = cfg.free(rep);
+  const FREE = [free[0], { title: core.h, items: core.steps.map((x) => x.h), ...free[1] }, { title: palace.h, ...free[2] }, { title: rep.warning.h, ...free[3] }, free[4]];
+  const Seat = cfg.Seat;
+  const shortTitle = st.title;
+
+  return (
+    <div className="srep nm-rep" style={style}>
+      <div className="srep-top">
+        <button type="button" onClick={() => navigate('/')} aria-label="나가기">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
+        </button>
+        <p>
+          {dosa.name} <span>{dosa.hanja}</span>
+        </p>
+      </div>
+
+      <article className="srep-body">
+        <p className="srep-who">
+          {name && `${name}님 · `}
+          {inp.year}년생 · {inp.gender === 'female' ? '여성' : '남성'} · {f.stem.image} 같은 사람 · {st.head}
+        </p>
+        <h1 className="srep-title">{rep.hook}</h1>
+        <figure className="srep-art">
+          <img src={portraitSrc(dosa, 'face')} alt={`${dosa.name} 그림`} decoding="async" />
+        </figure>
+        <div className="srep-intro">
+          {rep.intro.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+        <blockquote className="srep-quote">{rep.quote}</blockquote>
+
+        {/* 제1장 — 여덟 글자로 본 나의 결혼 */}
+        <section className="srep-sec lfv-sec">
+          <ChapterCard no={1} {...FREE[0]} dosa={st.dosa} />
+          <div className="lfv-text">
+            {rep.base.ps.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+          <Seat chart={chart} f={f} open={false} />
+        </section>
+        <Glance chart={chart} f={f} />
+
+        {/* 제2장 — 가장 많은 기운 */}
+        <section className="srep-sec lfv-sec srep-story">
+          <ChapterCard no={2} {...FREE[1]} dosa={st.dosa} />
+          {core.ps.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          <ol className="srep-steps">
+            {core.steps.map((x) => (
+              <li key={x.h}>
+                <h3>{x.h}</h3>
+                {x.ps.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* 제3장 — 배우자 자리 */}
+        <section className="srep-sec lfv-sec srep-story">
+          <ChapterCard no={3} {...FREE[2]} dosa={st.dosa} />
+          {palace.ps.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          {palace.q && (
+            <p className="srep-ask">
+              스스로에게 물어보세요.
+              <strong>“{palace.q}”</strong>
+            </p>
+          )}
+        </section>
+
+        {/* 제4장 — 조심할 것 */}
+        <section className="srep-sec lfv-sec srep-story srep-warn">
+          <ChapterCard no={4} {...FREE[3]} dosa={st.dosa} />
+          {rep.warning.ps.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          <Blur toPay={hideTo}>{rep.warning.hidden}</Blur>
+        </section>
+
+        {/* 제5장 — 때 */}
+        <section className="srep-sec lfv-sec">
+          <ChapterCard no={5} {...FREE[4]} dosa={st.dosa} />
+          {rep.year.ps.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          <FlowYears chart={chart} score={cfg.years.score(chart)} eyebrow={cfg.years.eyebrow} title={cfg.years.title} kinds={cfg.years.kinds} note={cfg.years.note} open={false} onOpen={() => toPay('years')} />
+          <FlowMonths f={f} months={st.months} title={cfg.months.title} goodLabel={st.months.goodLabel} goodWhy={cfg.months.goodWhy} careLabel={st.months.careLabel} careWhy={cfg.months.careWhy} note={cfg.months.note} open={false} onOpen={() => toPay('months')} />
+        </section>
+
+        {/* 풀이 책 네 장 — 잠긴 장 */}
+        {bookCh.map((c, i) => (
+          <section key={c.h} className="srep-sec lfv-sec">
+            <ChapterCard no={i + 1} label={`풀이 책 ${i + 1}장`} title={c.title} items={c.subs.length ? c.subs : c.ps} say={c.ps[0]} dosa={st.dosa} />
+            <div className="lfv-peek">
+              <p className="srep-blur" aria-hidden="true">
+                {c.hidden} {who}의 여덟 글자에 맞춰 {dosa.name}의 말로 장면처럼 이어서 풀어 드려요.
+              </p>
+              <LockCard hooks={c.subs.slice(0, 3)} label={`${c.title} 펼쳐 보기`} onOpen={() => toPay('lock')} />
+            </div>
+          </section>
+        ))}
+
+        {/* 끝 — 연애·재회와 같은 순서: 요약 → PDF 모자이크 → 풀이 책 미리 보기 → 읽고 나면 → 결제 영역 */}
+        <SummaryBox title={`${who}의 ${shortTitle} 요약`} groups={rep.summary} open={false} />
+        <BookTeaser item={ITEM} dosa={dosa} art={productArtSrc(ITEM)} title={st.book.title} chapters={bookCh.map((c) => c.title)} who={who} />
+        <BookPreview
+          title={st.book.title}
+          chapters={bookCh.map((c, i) => ({ h: c.h, line: c.ps[0], hidden: c.hidden, more: `이 장 전체 약 1,800자 · 소제목 ${c.subs.length || 4}개` }))}
+          after={rep.after}
+        />
+        <PayPackage
+          dosa={dosa}
+          eyebrow={won > 0 ? `${shortTitle} 전체 풀이` : `${shortTitle} 전체 풀이 · 지금은 무료`}
+          title={`${dosa.name}의 ${st.book.title}`}
+          lead={`여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 ${dosa.name}${(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 여덟 글자 전체와 10년·올해의 흐름을 함께 놓고, 아래 장들을 ${who}의 사주에 맞춰 처음부터 새로 써 드려요.`}
+          chapters={bookCh.map((c) => c.title)}
+          perChar={1750}
+          won={won}
+          cta={cta}
+          member={member}
+          button={
+            <PayButton
+              order={{ kind: 'product', item: ITEM, input, returnTo: bookUrl }}
+              won={won}
+              label={cta}
+              member={member}
+              openLogin={openLogin}
+              loginReason={`로그인하면 ${st.book.title}을 무료로 받아 마이페이지에 보관할 수 있어요.`}
+              onOwned={() => navigate(bookUrl)}
+              onBefore={() => trackEvent('story_book', { item: ITEM, from: 'pay' })}
+              className="srep-paybtn"
+            />
+          }
+          note={won > 0 ? '한 번 결제하면 같은 사람의 풀이 책은 다시 볼 때 결제가 들지 않고, 마이페이지 ‘풀이 기록’에 남아요.' : '지금은 결제 없이 무료로 받을 수 있어요. 로그인하면 마이페이지 ‘풀이 기록’에 남아 언제든 다시 보고 PDF로 저장할 수 있어요.'}
+        />
+      </article>
+    </div>
+  );
+}

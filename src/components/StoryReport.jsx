@@ -333,7 +333,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             label={cta}
             member={member}
             openLogin={openLogin}
-            loginReason={`로그인하면 ${st.book.title}를 무료로 받아 마이페이지에 보관할 수 있어요.`}
+            loginReason={`로그인하면 ${st.book.title}을 무료로 받아 마이페이지에 보관할 수 있어요.`}
             onOwned={() => navigate(bookUrl)}
             onBefore={() => trackEvent('story_book', { item, from: 'pay' })}
             className="srep-paybtn"
