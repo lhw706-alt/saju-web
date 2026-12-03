@@ -159,7 +159,7 @@ export default function PaidRecords() {
               return (
                 <li key={r.id} className={`rec-item${on ? ' on' : ''}`}>
                   <button type="button" className="rec-row" aria-expanded={on} onClick={() => setOpen(on ? null : r.id)}>
-                    <span className="rec-kind">{r.kind === 'tarot' ? '타로' : r.kind === 'life' ? '평생 사주' : r.kind === 'match' ? '궁합' : '신년운세'}</span>
+                    <span className="rec-kind">{r.kind === 'tarot' ? '타로' : r.kind === 'life' ? '평생 사주' : r.kind === 'match' ? '궁합' : STORIES_BY_ITEM[r.kind] ? STORIES_BY_ITEM[r.kind].title : '신년운세'}</span>
                     <span className="rec-main">
                       <span className="rec-title">{title}</span>
                       <span className="rec-sub">

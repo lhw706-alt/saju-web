@@ -8,6 +8,7 @@ import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import { showAlert } from '../components/ConfirmHost.jsx';
 import NotFound from './NotFound.jsx';
+import DarkPage from '../components/DarkPage.jsx';
 
 export default function DosaPage() {
   const { id } = useParams();
@@ -26,7 +27,9 @@ export default function DosaPage() {
   const others = DOSAS.filter((x) => x.id !== d.id);
 
   return (
-    <article className="dosa-page" style={{ '--ring': d.tone[0], '--ring-2': d.tone[2], '--ring-deep': d.tone[1] }}>
+    // 2026-12-03 사용자 지시: 도사 소개도 어두운 화면 (DarkPage — 위 줄 나가기·도사 이름, 머리 메뉴·아래 탭·푸터 숨김)
+    <DarkPage dosa={d.id} className="nm-rep">
+    <article className="dosa-page dp-dk" style={{ '--ring': d.tone[0], '--ring-2': d.tone[2], '--ring-deep': d.tone[1] }}>
       <header className="dp-hero">
         <div className="dp-art">
           {d.art ? <img src={portraitSrc(d, 'hero')} alt="" decoding="async" onLoad={fitArt} /> : <DosaPortrait dosa={d} size="hero" />}
@@ -38,6 +41,11 @@ export default function DosaPage() {
           </p>
           <h1>{d.name}</h1>
           <p className="dp-line">{d.line}</p>
+          {items[0] && (
+            <button type="button" className="nm-rep-main dp-go" onClick={() => open(items[0])}>
+              {d.name}에게 물어보기
+            </button>
+          )}
         </div>
       </header>
 
@@ -73,5 +81,6 @@ export default function DosaPage() {
         </ul>
       </nav>
     </article>
+    </DarkPage>
   );
 }

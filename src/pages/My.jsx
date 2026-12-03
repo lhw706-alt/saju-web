@@ -1,6 +1,6 @@
 // 마이페이지 (/my): 상단 닉네임을 누르면 이동. 카드형(항목 이름 · 값 · 버튼 줄) —
 // 내 프로필 · 기본 정보(이메일·비밀번호 변경·휴대폰 본인인증 자리(준비중)) · 내 사주 정보(계정에 저장) · 저장된 사주 정보(이 브라우저) · 로그아웃·탈퇴
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import StepForm from '../components/StepForm.jsx';
 import CharmBook from './CharmBook.jsx';
@@ -53,6 +53,16 @@ export default function My() {
   const params = useParams();
   // 예전 링크 /my#inquiries 는 고객센터 탭으로
   const tab = hash === '#inquiries' ? 'support' : MY_TABS.some((t) => t.id === params.tab) ? params.tab : 'account';
+  // 휴대폰 가로 탭: 고른 탭이 잘려 보이지 않게 가운데로 (2026-12-03 모바일 최적화)
+  const sideRef = useRef(null);
+  useEffect(() => {
+    const nav = sideRef.current;
+    const on = nav?.querySelector('a.on');
+    if (!nav || !on || nav.scrollWidth <= nav.clientWidth) return;
+    const nr = nav.getBoundingClientRect();
+    const or = on.getBoundingClientRect();
+    nav.scrollLeft += or.left - nr.left - (nr.width - or.width) / 2;
+  }, [tab, auth.user]);
 
   // 보낸 궁합 초대 (서버 /api/invite): 상대가 입력하면 '궁합 보기', 기다리는 중이면 링크 복사·지우기
   const [invites, setInvites] = useState(null);
@@ -222,7 +232,7 @@ export default function My() {
       <h1 className="start-title">마이페이지</h1>
       <div className="my-layout">
         {/* 왼쪽 탭 (휴대폰에선 위쪽 가로 탭). 메뉴가 늘면 MY_TABS 에 추가 */}
-        <nav className="my-side" aria-label="마이페이지 메뉴">
+        <nav className="my-side" aria-label="마이페이지 메뉴" ref={sideRef}>
           {MY_TABS.map((t) => (
             <Link key={t.id} to={t.to} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined}>
               {t.label}
