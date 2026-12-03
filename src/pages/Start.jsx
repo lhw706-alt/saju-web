@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import AskStep from '../components/AskStep.jsx';
-import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { storyItemOfTopic } from '../lib/storyScripts.js';
 import StepForm from '../components/StepForm.jsx';
 import StartIntro from '../components/StartIntro.jsx';
 import { CONTENTS } from '../lib/contents.js';
@@ -21,6 +22,13 @@ import { ymdOf } from '../lib/topics.js';
 export default function Start() {
   const navigate = useNavigate();
   const topic = topicById(peekTopic());
+  // 2026-12-03 사용자 지시: 흰 입력 화면 대신 그 풀이를 맡은 도사의 대화 창(/story/:item) 안에서 입력 — 도사 창이 있는 주제는 모두 그쪽으로
+  const storyItem = storyItemOfTopic(topic?.id);
+  if (storyItem) return <Navigate to={`/story/${storyItem}`} replace />;
+  return <StartForm topic={topic} navigate={navigate} />;
+}
+
+function StartForm({ topic, navigate }) {
   const isMatch = topic?.id === 'match';
   // 입력 전 소개(두루마리 + 예시 풀이) — 2026-11-22 사용자 지시. [시작]을 누르면 ?go=1 (뒤로 가기로 소개에 돌아옴)
   const [params] = useSearchParams();

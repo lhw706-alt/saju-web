@@ -2,7 +2,7 @@
 // 풀이는 네 부분(REPORT_PARTS)을 동시에 받아 '## ' 제목 단위로 각 섹션에 나눠 넣는다.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ELEMENTS, ELEMENT_KO, ELEMENT_HANJA } from '../lib/saju.js';
-import { REPORT_PARTS } from '../lib/topics.js';
+import { REPORT_PARTS, NEXT_YEAR } from '../lib/topics.js';
 import { streamReading } from '../lib/stream.js';
 import { loadReport, saveReportPart, peekFresh, clearFresh } from '../lib/storage.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
@@ -13,8 +13,10 @@ import Markdown from './Markdown.jsx';
 import ChartTable from './ChartTable.jsx';
 import ElementChart from './ElementChart.jsx';
 import { Help, TermButton } from './Glossary.jsx';
-import PaidGate from './PaidGate.jsx';
-import { LifePreview } from './Preview.jsx';
+import { useNavigate } from 'react-router-dom';
+import StepsAnalyze from './StepsAnalyze.jsx';
+import ResultShare from './ShareRow.jsx';
+import { myName, withName } from '../lib/callName.js';
 
 // 섹션 자리: [부분 id, 그 부분 안에서 몇 번째 '## ' 덩어리인지]
 const SLOTS = {
@@ -257,36 +259,46 @@ function Skeleton() {
   );
 }
 
-// member: 로그인 회원이면 풀이를 계정 내역에도 저장하고, 전에 본 풀이를 서버에서 찾아 씀
-// 평생 사주는 2026-11-15 사용자 지시로 처음부터 유료 — 2026-12-02 단건결제 8,000원, 결제 카드 위에 무료 맛보기(원국·오행). 산 회원만 LifeReportBody 를 봄
+// 2026-12-03 사용자 지시: 평생 사주 결과도 홍선 도령 이야기 레포트와 같은 어두운 긴 글(.srep).
+// 일간 도장·사실 칸·만세력 표·오행 막대·목차 카드 대신 글로. 들어올 때 한 번 '읽는 중'(StepsAnalyze, 실제 계산값).
+// 지금은 모든 풀이가 무료라(products.js FREE_ALL) 결제 카드 없이 로그인 회원에게 바로 — 비회원은 로그인 안내.
 export default function LifeReport({ chart, input, member = false, openLogin }) {
-  // 천둥도사 로딩 (2026-11-15 사용자 지시): 유료라서 들어올 때(결제 카드 앞)는 안 나오고, 결제하고 열 때 한 번만 — 첫 내용이 보일 때까지.
-  // 이미 산 사람이 막 입력을 마치고 들어오면 풀이를 받는 동안 한 번.
-  const [fresh] = useState(peekFresh);
-  const [bought, setBought] = useState(false);
+  const navigate = useNavigate();
+  const host = dosaById('cheondung');
+  const [fresh, setFresh] = useState(peekFresh);
   useEffect(() => clearFresh(), []);
-  return (
-    <>
-    <PaidGate
-      onBought={() => setBought(true)}
-      item="life"
-      input={input}
-      member={member}
-      openLogin={openLogin}
-      title="평생 사주 리포트"
-      preview={<LifePreview chart={chart} />}
-      desc={`${chart.dayMaster.ko}${ELEMENT_KO[chart.dayMaster.element]} 일간으로 태어난 내 사주를, 천둥도사가 처음부터 끝까지 한 편의 리포트로 풀어 드려요.`}
-      points={['한눈에 보는 내 사주 요약', '타고난 성향과 기질', '재물·직업·연애·건강', '10년마다 바뀌는 대운 흐름 그래프']}
-    >
-      <LifeReportBody chart={chart} input={input} member={member} loader={bought || fresh} />
-    </PaidGate>
-    </>
+  const style = { '--ring': host.tone[0], '--ring-deep': host.tone[1] };
+  const Top = (
+    <div className="srep-top">
+      <button type="button" onClick={() => navigate('/')} aria-label="나가기">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      </button>
+      <p>
+        {host.name} <span>{host.hanja}</span>
+      </p>
+    </div>
   );
+  if (member === false) {
+    return (
+      <div className="srep nm-rep" style={style}>
+        {Top}
+        <article className="srep-body">
+          <h1 className="srep-title">로그인하면 평생 사주를 바로 풀어 드려요</h1>
+          <p className="srep-wait">평생 사주는 회원에게 무료로 열려 있어요.</p>
+          <button type="button" className="nm-rep-main" onClick={() => openLogin?.('로그인하면 천둥도사가 평생 사주를 처음부터 끝까지 풀어 드려요.')}>
+            로그인하고 평생 사주 보기
+          </button>
+        </article>
+      </div>
+    );
+  }
+  if (!member) return <div className="srep" style={style}>{Top}</div>; // 로그인 확인 전
+  return <LifeReportBody chart={chart} input={input} member={member} fresh={fresh} onRead={() => setFresh(false)} host={host} style={style} Top={Top} navigate={navigate} />;
 }
 
-function LifeReportBody({ chart, input, member = false, loader = false }) {
-  // 결제하고 막 열었을 때: 첫 내용이 보일 때까지 천둥도사 로딩
-  const [loading, setLoading] = useState(loader);
+function LifeReportBody({ chart, input, member, fresh, onRead, host, style, Top, navigate }) {
   // 이미 받은 풀이(이 탭·이 브라우저에 기억한 것)는 그대로 보여 주고 다시 부르지 않음
   const known = () => ({ ...localParts(input, 'life'), ...loadReport(input) });
   const [parts, setParts] = useState(() =>
@@ -346,7 +358,7 @@ function LifeReportBody({ chart, input, member = false, loader = false }) {
   }, []);
 
   const split = useMemo(() => Object.fromEntries(REPORT_PARTS.map((p) => [p.id, splitPart(parts[p.id]?.text || '')])), [parts]);
-  // 로딩을 끝낼 때: 맨 위 요약 첫 단락이 나오기 시작했거나, 한 부분이라도 끝났거나(기억한 풀이·오류 포함)
+  // 읽는 중 화면을 끝낼 때: 맨 위 요약 첫 단락이 나오기 시작했거나, 한 부분이라도 끝났거나(기억한 풀이·오류 포함)
   const firstPart = REPORT_PARTS[0].id;
   const firstReady =
     (split[firstPart]?.chunks[0] || '').length > 20 || REPORT_PARTS.some((p) => parts[p.id] && parts[p.id].status !== 'loading');
@@ -358,7 +370,7 @@ function LifeReportBody({ chart, input, member = false, loader = false }) {
   };
   const retry = (pid) => run([pid]);
 
-  // 요약 카드용 계산값
+  // 계산값 (글로 풀어 씀)
   const dm = chart.dayMaster;
   const sorted = [...ELEMENTS].sort((a, b) => chart.elements[b] - chart.elements[a]);
   const strong = sorted.filter((e) => chart.elements[e] === chart.elements[sorted[0]] && chart.elements[e] > 0);
@@ -366,111 +378,125 @@ function LifeReportBody({ chart, input, member = false, loader = false }) {
   const pillars = ['year', 'month', 'day', 'hour'].map((k) => chart.pillars[k]).filter(Boolean);
   const yang = pillars.reduce((n, p) => n + (p.stemYang ? 1 : 0) + (p.branchYang ? 1 : 0), 0);
   const total = pillars.length * 2;
-  const topGods = Object.entries(chart.gods)
-    .filter(([g]) => GOD_SHORT[g])
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 2)
-    .map(([g]) => g);
-
+  const name = myName();
+  const who = name ? `${name}님` : '당신';
+  const call = (t) => withName(t, name);
   const summary = slot('summary');
 
-  const body = (key) => {
-    const s = slot(key);
-    if (s.text) return (
-      <div className="report-text">
-        <Markdown text={s.text} />
-        {s.status === 'loading' && <span className="cursor" aria-hidden="true" />}
+  const steps = useMemo(
+    () => [
+      { doing: '여덟 글자 펼치는 중', done: <><b>{chart.pillars.day.stem}{chart.pillars.day.branch}</b>일에 태어난 <b>{chart.animal}띠</b>예요</> },
+      { doing: '타고난 기운 찾는 중', done: <><b>{dm.ko}{ELEMENT_KO[dm.element]}</b> — {DM_IMAGE[dm.stem]}의 기운이에요</> },
+      { doing: '다섯 기운 세어 보는 중', done: <><b>{strong.map((e) => PLAIN[e]).join('·') || '-'}</b> 기운이 가장 많아요</> },
+      { doing: '십 년마다 바뀌는 흐름 따라가는 중', done: chart.currentDaeun ? <>지금은 <b>{chart.currentDaeun.startYear}년</b>부터 이어지는 흐름 위에 있어요</> : <>아직 첫 흐름이 시작되기 전이에요</> },
+      { doing: '천둥도사가 한 장씩 적는 중', done: <>평생의 이야기를 펼칠 준비가 됐어요</> },
+    ],
+    [chart, dm, strong]
+  );
+  if (fresh) {
+    return (
+      <div className="srep" style={style}>
+        <StepsAnalyze dosaId="cheondung" who="천둥도사가 여덟 글자를 처음부터 끝까지 읽고 있어요" list={steps} ready={firstReady} onDone={() => { onRead(); window.scrollTo(0, 0); }} />
       </div>
     );
-    if (s.status === 'error') return (
-      <div className="notice">
-        <p>{s.error}</p>
-        <button type="button" className="btn-ghost" onClick={() => retry(s.pid)}>다시 시도</button>
-      </div>
+  }
+
+  const Sec = ({ k, title }) => {
+    const s = slot(k);
+    return (
+      <section id={k} className="srep-sec">
+        <h2>{title}</h2>
+        {s.text ? (
+          <Markdown text={call(s.text)} terms={false} />
+        ) : s.status === 'error' ? (
+          <div className="notice">
+            <p>{s.error}</p>
+            <button type="button" className="btn-ghost" onClick={() => retry(s.pid)}>
+              이 부분 다시 받기
+            </button>
+          </div>
+        ) : (
+          <p className="srep-wait">천둥도사가 이 장을 쓰고 있어요…</p>
+        )}
+      </section>
     );
-    return <Skeleton />;
+  };
+  const go = (topic, path) => {
+    trackEvent('content_click', { content: topic, from: 'life_saju' });
+    navigate(path);
   };
 
   return (
-    <>
-      {loading && <DosaLoader ready={firstReady} onDone={() => setLoading(false)} />}
-
-      {/* 맨 위: 내 사주 요약 */}
-      <section className="report-summary card">
-        <p className="eyebrow">평생 사주 · 한눈에 보기</p>
-        <div className="report-dm">
-          <span className={`dm el-${dm.element}`}>{dm.stem}</span>
-          <div>
-            <h1 className="report-dm-title">
-              {dm.ko}{ELEMENT_KO[dm.element]} 일간 <Help term="일간" />
-            </h1>
-            <p className="report-dm-sub">{DM_IMAGE[dm.stem]}의 기운을 타고났어요</p>
+    <div className="srep nm-rep" style={style}>
+      {Top}
+      <article className="srep-body">
+        <p className="srep-who">{name ? `${name} · ` : ''}평생 사주</p>
+        <h1 className="srep-title">
+          {who}의 평생 사주,
+          <br />
+          {DM_IMAGE[dm.stem]}의 기운
+        </h1>
+        <figure className="srep-art">
+          <img src={portraitSrc(host, 'face')} alt={`${host.name} 그림`} decoding="async" />
+        </figure>
+        {summary.text ? (
+          <div className="srep-intro">
+            <Markdown text={call(summary.text)} terms={false} />
           </div>
-        </div>
-        <ul className="report-facts">
-          <li>
-            <span>강한 기운</span>
-            <b>{strong.map((e) => `${PLAIN[e]}(${ELEMENT_HANJA[e]})`).join('·') || '-'}</b>
-          </li>
-          <li>
-            <span>부족한 기운</span>
-            <b>{missing.length ? missing.map((e) => `${PLAIN[e]}(${ELEMENT_HANJA[e]})`).join('·') : '고루 있어요'}</b>
-          </li>
-          <li>
-            <span>음양</span>
-            <b>
-              양 {yang} · 음 {total - yang}
-            </b>
-          </li>
-          <li>
-            <span>내 사주에 많은 성향</span>
-            <b className="report-gods">
-              {topGods.map((g) => (
-                <TermButton key={g} term={g} className="god" />
-              ))}
-            </b>
-          </li>
-          <li>
-            <span>지금 대운</span>
-            <b>{chart.currentDaeun ? `${chart.currentDaeun.ko} (${chart.currentDaeun.startYear}~)` : '대운 시작 전'}</b>
-          </li>
-        </ul>
-        <div className="report-summary-text">
-          {summary.text ? <Markdown text={summary.text} /> : summary.status === 'error' ? <p className="hint">{summary.error}</p> : <Skeleton />}
-        </div>
-      </section>
+        ) : summary.status === 'error' ? (
+          <div className="notice">
+            <p>{summary.error}</p>
+            <button type="button" className="btn-ghost" onClick={() => retry(summary.pid)}>
+              다시 받기
+            </button>
+          </div>
+        ) : (
+          <p className="srep-wait">천둥도사가 여덟 글자를 읽고 있어요…</p>
+        )}
+        <blockquote className="srep-quote">
+          {dm.ko}{ELEMENT_KO[dm.element]}, {DM_IMAGE[dm.stem]}
+        </blockquote>
 
-      <nav className="report-toc" aria-label="평생 사주 목차">
-        {SECTIONS.map(([key, title], i) => (
-          <a key={key} href={`#${key}`} onClick={(e) => { e.preventDefault(); document.getElementById(key)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
-            {title}
-          </a>
-        ))}
-      </nav>
-
-      {SECTIONS.map(([key, title, glyph], i) => (
-        <section key={key} id={key} className="report-sec card">
-          <h2 className="report-sec-title">
-            <span className="report-sec-glyph" aria-hidden="true">{glyph}</span>
-            <span>
-              {title}
-            </span>
-          </h2>
-          {key === 's1' && (
-            <div className="report-chart">
-              <ChartTable chart={chart} />
-              <h3 className="report-sub">
-                오행의 균형 <Help term="오행" />
-              </h3>
-              <ElementChart elements={chart.elements} />
-            </div>
-          )}
-          {key === 's7' && <LifeTimeline chart={chart} data={split.life4.data} />}
-          {body(key)}
+        <section className="srep-sec">
+          <h2>여덟 글자에서 읽은 것</h2>
+          <p>
+            {who}은 <strong>{chart.pillars.day.stem}{chart.pillars.day.branch}</strong>일에 태어난 <strong>{chart.animal}띠</strong>예요. 타고난 바탕은 <strong>{dm.ko}{ELEMENT_KO[dm.element]}</strong>, {DM_IMAGE[dm.stem]}의 기운이에요.
+          </p>
+          <p>
+            다섯 기운 가운데 <strong>{strong.map((e) => `${PLAIN[e]}(${ELEMENT_HANJA[e]})`).join('·') || '-'}</strong> 기운이 가장 많고
+            {missing.length ? <>, <strong>{missing.map((e) => `${PLAIN[e]}(${ELEMENT_HANJA[e]})`).join('·')}</strong> 기운은 비어 있어요.</> : <>, 다섯 기운이 모두 들어 있어요.</>} 밝게 드러나는 양의 글자는 {yang}개, 안으로 머무는 음의 글자는 {total - yang}개예요.
+          </p>
+          <p>
+            {chart.currentDaeun ? (
+              <>
+                사람의 흐름은 십 년마다 바뀌어요. 지금은 <strong>{chart.currentDaeun.startYear}년</strong>부터 이어지는 흐름 위에 있어요.
+              </>
+            ) : (
+              <>사람의 흐름은 십 년마다 바뀌어요. 아직 첫 흐름이 시작되기 전이에요.</>
+            )}
+          </p>
         </section>
-      ))}
 
-    </>
+        {SECTIONS.map(([key, title]) => (
+          <Sec key={key} k={key} title={title} />
+        ))}
+
+        <section className="srep-sec nm-rep-next">
+          <h2>더 알고 싶다면</h2>
+          <button type="button" className="nm-rep-main" onClick={() => go('today', '/story/today')}>
+            오늘의 운세 보기
+          </button>
+          <button type="button" className="nm-rep-sub" onClick={() => go('newyear', '/story/newyear')}>
+            {NEXT_YEAR} 신년운세 — 한 해의 흐름과 달마다의 운
+          </button>
+        </section>
+        <ResultShare
+          title="내 평생 사주를 나눠 보세요"
+          path="/story/life"
+          kakao={{ title: '천둥도사가 풀어 준 내 평생 사주', description: '타고난 성향부터 10년마다 바뀌는 흐름까지. 나도 내 사주를 볼까요?', button: '내 사주 보기' }}
+        />
+      </article>
+    </div>
   );
 }
 

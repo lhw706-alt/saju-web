@@ -179,14 +179,8 @@ export default function Result() {
   if (life) {
     return (
       <GlossaryProvider>
-        <div className="report-top" />
-        <DosaHost dosa={dosaById('cheondung')} />
+        {/* 2026-12-03: 어두운 긴 글 — 읽는 중·공유는 LifeReport 안에서 */}
         <LifeReport key={JSON.stringify(input)} chart={chart} input={input} member={member} openLogin={openLogin} />
-        <MemberCta place="life" title="이 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 이 풀이를 계정에 고이 간직해 드려요." />
-        <ResultShare
-          title="내 평생 사주를 나눠 보세요"
-          kakao={{ title: '천둥도사가 풀어 준 내 평생 사주', description: '타고난 성향부터 10년마다 바뀌는 대운까지. 나도 내 사주를 볼까요?', button: '내 사주 보기' }}
-        />
       </GlossaryProvider>
     );
   }

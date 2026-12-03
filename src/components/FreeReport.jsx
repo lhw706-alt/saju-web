@@ -50,22 +50,24 @@ export default function FreeReport({ chart, input, member, image }) {
   const started = useRef(false);
   useEffect(() => clearFresh(), []);
 
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    (async () => {
-      let memo = localParts(input, KEY)[KEY];
-      if (!memo && member) {
+  const load = async (fresh = false) => {
+      let memo = fresh ? null : localParts(input, KEY)[KEY];
+      if (!memo && member && !fresh) {
         memo = (await serverParts(input, KEY))[KEY];
         if (memo) rememberPart(input, KEY, KEY, memo);
       }
-      if (memo) return setSt({ text: memo, status: 'done', error: '', end: null });
+      if (memo && !fresh) return setSt({ text: memo, status: 'done', error: '', end: null });
+      setSt({ text: '', status: 'loading', error: '', end: null });
       trackEvent('reading_start', { topic: KEY });
       const r = await streamReading({ input, topic: KEY, onText: (text) => setSt((x) => ({ ...x, text })) }).catch(() => ({ error: '네트워크 연결을 확인해 주세요.' }));
       setSt({ text: r.text || '', status: r.error ? 'error' : 'done', error: r.error || '', end: r.end || null });
       if (!r.error && r.text && !r.end) rememberPart(input, KEY, KEY, r.text, { member });
       trackEvent(r.error ? 'reading_fail' : 'reading_done', { topic: KEY });
-    })();
+  };
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -165,18 +167,25 @@ export default function FreeReport({ chart, input, member, image }) {
             <Markdown text={call(x.text)} terms={false} />
           </section>
         ))}
-        {st.status === 'error' && <p className="notice">{st.error}</p>}
+        {st.status === 'error' && (
+          <div className="notice">
+            <p>{st.error}</p>
+            <button type="button" className="btn-ghost" onClick={() => load(true)}>
+              다시 받기
+            </button>
+          </div>
+        )}
         {st.end && <p className="notice">{END_MESSAGES[st.end]}</p>}
 
         <section className="srep-sec nm-rep-next">
           <h2>더 알고 싶다면</h2>
-          <button type="button" className="nm-rep-main" onClick={() => go('today')}>
+          <button type="button" className="nm-rep-main" onClick={() => go('today', '/story/today')}>
             오늘의 운세 보기
           </button>
           <button type="button" className="nm-rep-sub" onClick={() => go('overall', '/story/life')}>
             평생 사주 — 성향·재물·직업·연애와 10년마다 바뀌는 흐름
           </button>
-          <button type="button" className="nm-rep-sub" onClick={() => go('newyear', '/newyear')}>
+          <button type="button" className="nm-rep-sub" onClick={() => go('newyear', '/story/newyear')}>
             {NEXT_YEAR} 신년운세 — 한 해의 흐름과 달마다의 운
           </button>
         </section>

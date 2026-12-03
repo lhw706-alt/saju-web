@@ -9,6 +9,8 @@ import { createPortal } from 'react-dom';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { dosaById, portraitSrc, portraitVideo } from '../lib/dosas.js';
 import { STORIES_BY_ITEM, INTRO_ONLY } from '../lib/storyScripts.js';
+import { dayInRange } from '../components/DayReport.jsx';
+import { ymdOf } from '../lib/topics.js';
 import { computeSaju } from '../lib/saju.js';
 import { loadInput, saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
@@ -53,6 +55,9 @@ export default function Story() {
   const [pending, setPending] = useState(null); // 생년월일까지 받고 추가 질문을 기다리는 입력 (2026-12-03)
   const [pairMe, setPairMe] = useState(null); // 사주 궁합: 먼저 받은 내 정보 (2026-12-03)
   const [pairNames] = useState(loadMatchNames); // 이름 궁합에서 넘어왔으면 두 이름을 미리 채움
+  const [day, setDay] = useState(''); // 지정일 운세: 운세를 볼 날 (2026-12-03)
+  const [dayOk, setDayOk] = useState(false);
+  const [dayErr, setDayErr] = useState(false);
   const st = STORIES_BY_ITEM[item] || INTRO_ONLY[item];
   const dosa = st && dosaById(st.dosa);
   const input = params.get('s') === '1' ? loadInput() : null;
@@ -135,7 +140,7 @@ export default function Story() {
     saveInput(input);
     markFresh();
     setAsking(false);
-    navigate(st.after || `/story/${item}?s=1`); // 천둥도사 무료·평생 사주는 원래 결과 화면으로
+    navigate(st.after ? `${st.after}${st.pickDate ? `&d=${day}` : ''}` : `/story/${item}?s=1`); // 천둥도사 무료·평생 사주·하루 운세는 원래 결과 화면으로
   };
   // 사주 궁합: 나 → 상대 → 추가 질문 → /result?v=match (이름은 화면에서만 — 서버로 가는 상대 정보엔 넣지 않음)
   const finishPair = (ask) => {
@@ -194,6 +199,37 @@ export default function Story() {
                   <StepForm key="partner" preview askName nameQ="상대는 어떻게 불러 드릴까요?" nameSub="" showSaved={false} initial={pairNames.partner ? { name: pairNames.partner } : undefined} onSubmit={(x) => setPending(x)} submitLabel="다음" />
                 </>
               )
+            ) : st.pickDate && !dayOk ? (
+              <form
+                className="steps card"
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!dayInRange(day)) return setDayErr(true);
+                  setDayOk(true);
+                }}
+              >
+                <h2 className="step-q">운세를 볼 날을 골라 주세요</h2>
+                <p className="step-name-sub">오늘부터 1년 안의 날을 고를 수 있어요.</p>
+                <input
+                  type="date"
+                  className={`step-name-in${dayErr ? ' is-error' : ''}`}
+                  value={day}
+                  min={ymdOf(new Date())}
+                  max={ymdOf(new Date(Date.now() + 365 * 864e5))}
+                  onChange={(e) => {
+                    setDay(e.target.value);
+                    setDayErr(false);
+                  }}
+                  aria-invalid={dayErr}
+                />
+                {dayErr && <p className="field-msg">운세를 볼 날을 골라 주세요.</p>}
+                <div className="steps-nav">
+                  <button type="submit" className="btn-primary">
+                    다음
+                  </button>
+                </div>
+              </form>
             ) : pending ? (
               <AskStep set={item} onDone={(ask) => finishIn(ask ? { ...pending, ask } : pending)} />
             ) : (

@@ -1,3 +1,4 @@
+import { NEXT_YEAR } from './topics.js';
 // 이야기로 보는 맛보기 사주 (2026-12-02 사용자 지시 — 시범: 홍선 도령 연애·재회)
 // 사용자 결정: 맛보기는 '고정 대본 + 계산값'(풀이 비용 0원), 맛보기만 무료 · 전체 풀이는 결제 후 휴대폰 화면 + PDF 책.
 // 대본 = 도사 말투(캐릭터라 해요체 규칙 예외). 공포 예언·재회 장담·상대 조종법은 쓰지 않음(AI 풀이 규칙과 같음).
@@ -403,4 +404,44 @@ export const INTRO_ONLY = {
     after: '/result?v=life',
     intro: ['왔느냐. 오늘은 길게 보자.', '타고난 성향부터 재물·일·사람, 그리고 십 년마다 바뀌는 흐름까지 한 장씩 펼쳐 주마.'],
   },
+  // 하루 운세·신년운세도 흰 /start 입력 화면 대신 도사 대화 창 안에서 (2026-12-03 사용자 지시 '이런 페이지 있으면 일괄 수정')
+  today: {
+    dosa: 'seorin',
+    topic: 'today',
+    title: '오늘의 운세',
+    startCta: '서린 천기에게 오늘의 운세 보기',
+    after: '/result?v=day&t=today',
+    intro: ['왔군요. 오늘 하늘의 기운은 벌써 자리를 잡았어요.', '그 기운이 당신의 여덟 글자와 어떻게 만나는지, 아침·오후·밤으로 나눠 읽어 드릴게요.'],
+  },
+  tomorrow: {
+    dosa: 'seorin',
+    topic: 'tomorrow',
+    title: '내일의 운세',
+    startCta: '서린 천기에게 내일의 운세 보기',
+    after: '/result?v=day&t=tomorrow',
+    intro: ['내일이 궁금해서 왔군요.', '미리 알면 준비할 수 있죠. 내일 하늘의 기운과 당신의 여덟 글자를 맞춰 볼게요.'],
+  },
+  date: {
+    dosa: 'seorin',
+    topic: 'date',
+    title: '지정일 운세',
+    pickDate: true, // 운세를 볼 날을 먼저 고름 (Story.jsx)
+    startCta: '서린 천기에게 그날의 운세 보기',
+    after: '/result?v=day&t=date',
+    intro: ['중요한 날이 있군요.', '그날 하늘에 어떤 기운이 도는지, 당신과는 어떻게 만나는지 미리 짚어 드릴게요.'],
+  },
+  newyear: {
+    dosa: 'cheongmyeong',
+    topic: 'newyear',
+    title: `${NEXT_YEAR} 신년운세`,
+    startCta: '청명 선생에게 신년운세 보기',
+    after: '/result?v=newyear',
+    intro: ['어서 오세요. 해가 바뀌는 길목이네요.', '올해를 돌아보고, 새해의 재물·일·사람·달마다의 흐름까지 차례로 풀어 드릴게요.'],
+  },
+};
+// 예전 /start 로 들어온 주제 → 같은 풀이의 도사 대화 창 (없으면 null)
+export const storyItemOfTopic = (t) => {
+  if (!t) return null;
+  const hit = (o) => Object.keys(o).find((k) => (o[k].topic || k) === t);
+  return hit(INTRO_ONLY) || hit(STORIES_BY_ITEM) || null;
 };
