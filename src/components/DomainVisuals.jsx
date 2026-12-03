@@ -151,6 +151,40 @@ export function ChildSeat({ chart, f, open }) {
   );
 }
 
+// 올해 운세 1장 · 올해 기운 프로필 — 올해의 간지(세운)가 내 일간과 어떤 사이인지 + 지금 지나는 10년(대운)
+const YEAR_GROUP = {
+  self: { name: '나를 지키는 기운', line: '내 힘으로 버티고 세우는 해', area: '내 자리 지키기 · 함께할 사람 고르기' },
+  give: { name: '표현하는 기운', line: '꺼내 보이고 만들어 내는 해', area: '새 일 시작하기 · 실력 보여 주기' },
+  wealth: { name: '현실을 챙기는 기운', line: '거두고 꾸려 가는 해', area: '돈 관리 · 살림과 계획 세우기' },
+  power: { name: '책임감의 기운', line: '자리와 역할이 커지는 해', area: '일과 평판 · 맡은 자리 다지기' },
+  mind: { name: '생각이 깊은 기운', line: '배우고 채워 가는 해', area: '공부와 자격 · 마음 돌보기' },
+};
+export function YearSeat({ chart, open }) {
+  const s = chart.seun;
+  const top = YEAR_GROUP[GROUP_OF[s.stemGod]] || YEAR_GROUP.self;
+  const bottom = YEAR_GROUP[GROUP_OF[s.branchGod]] || YEAR_GROUP.self;
+  const d = chart.currentDaeun;
+  const db = chart.pillars.day.branch;
+  const yb = s.ganzhi[1];
+  const bond = HAP[db] === yb ? '합 — 올해 기운이 내 자리와 잘 맞물려요' : isClash(db, yb) ? '충 — 자리가 흔들려 바뀌는 일이 생기기 쉬워요' : db === yb ? '같은 글자 — 익숙한 흐름이 이어져요' : '큰 부딪힘 없이 고르게 흘러요';
+  return (
+    <Profile
+      title="올해 기운 프로필"
+      big={s.ganzhi}
+      open={open}
+      rows={[
+        ['올해', `${s.year}년 ${s.ganzhi}(${s.ko})년`, false],
+        ['겉으로 오는 기운', `${top.name} — ${top.line}`, false],
+        ['속으로 오는 기운', `${bottom.name} — ${bottom.line}`, false],
+        ['지금 지나는 10년', d ? `${d.ganzhi}(${d.ko}) · ${d.startYear}~${d.endYear}년` : '10년 흐름이 시작되기 전이에요', false],
+        ['올해와 내 자리', bond, true],
+        ['올해 힘을 실을 곳', top.area, true],
+      ]}
+      note="올해의 간지가 태어난 날의 글자(일간·일지)와 어떤 사이인지로 본 흐름이에요. 좋은 일·나쁜 일을 장담하는 건 아니에요."
+    />
+  );
+}
+
 // ── 앞으로 10년 막대 — score(seun) → { pt, why } ──
 export function FlowYears({ chart, score, eyebrow, title, kinds, open, onOpen, note }) {
   const y0 = new Date().getFullYear() + 1;
@@ -321,5 +355,16 @@ export const childScore = (chart) => {
     const hap = hb && HAP[hb] === yb;
     const cl = isClash(db, yb);
     return { pt: n + (hap ? 2 : 0) - (cl ? 2 : 0), why: [n && '마음을 표현하는 기운이 들어와요', hap && '자녀 자리와 합이 돼요', cl && '내 자리가 흔들려 말다툼이 잦기 쉬워요'].filter(Boolean).join(' · ') };
+  };
+};
+export const yearScore = (chart) => {
+  const db = chart.pillars.day.branch;
+  const good = ['정관', '정재', '정인', '식신'];
+  return (s) => {
+    const yb = s.ganzhi[1];
+    const n = (good.includes(s.stemGod) ? 2 : 0) + (good.includes(s.branchGod) ? 2 : 0);
+    const hap = HAP[db] === yb;
+    const cl = isClash(db, yb);
+    return { pt: n + (hap ? 1 : 0) - (cl ? 2 : 0), why: [n && '힘을 보태는 기운이 들어와요', hap && '내 자리와 합이 돼요', cl && '내 자리가 흔들려 바뀌는 일이 생기기 쉬워요'].filter(Boolean).join(' · ') };
   };
 };
