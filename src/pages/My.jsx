@@ -376,7 +376,7 @@ export default function My() {
           onDone={(ph) => {
             setPhoneNow(ph);
             setPhoneOpen(false);
-            setPhoneMsg('휴대폰 번호를 인증했어요. 결제할 때 이 번호를 써요.');
+            setPhoneMsg('휴대폰 번호를 인증했어요.');
           }}
         />
       </div>

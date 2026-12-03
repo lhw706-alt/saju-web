@@ -18,6 +18,7 @@ import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { myName, withName } from '../lib/callName.js';
 import PhoneVerifyModal from './PhoneVerifyModal.jsx';
+import { forServer } from '../lib/callName.js';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 
 // 2026-12-03 사용자 지시: 맛보기(요약 + 1장)는 누구나 → 전체는 로그인(없으면 가입) → 처음 한 번 휴대폰 인증 → 열림.
@@ -400,10 +401,31 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
     },
     []
   );
-  // 전체가 열리면 다음 장으로 내려 줌
-  const wasOpen = useRef(open);
+  // 2026-12-03 사용자 지시: 로그인·인증 뒤 또 글이 써지는 걸 기다리지 않게 — '전체 보기' 칸이 보이면 나머지 장을 서버가 미리 만들어 둠
+  // (글은 오지 않음, 열린 뒤 요청에서 한 번에 받음)
+  const prefetched = useRef(false);
+  const prefetch = () => {
+    if (prefetched.current || open) return;
+    prefetched.current = true;
+    const saved = known();
+    REPORT_PARTS.filter((pt) => !pt.preview && !saved[pt.id]).forEach((pt) =>
+      fetch('/api/reading', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: forServer(input), topic: pt.id, prefetch: true }), keepalive: false }).catch(() => {})
+    );
+  };
   useEffect(() => {
-    if (open && !wasOpen.current) setTimeout(() => document.getElementById('s2')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    if (open || fresh) return;
+    const el = document.getElementById('srep-pay');
+    if (!el || !('IntersectionObserver' in window)) return prefetch();
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && (prefetch(), io.disconnect()), { rootMargin: '0px 0px 300px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, fresh]);
+  // 전체가 열리면: 나머지 장을 다 받을 때까지 '읽는 중' 한 번 → 다 받으면 한꺼번에 보여 주고 다음 장으로
+  const wasOpen = useRef(open);
+  const [opening, setOpening] = useState(false);
+  useEffect(() => {
+    if (open && !wasOpen.current) setOpening(true);
     wasOpen.current = open;
   }, [open]);
 
@@ -443,6 +465,28 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
     ],
     [chart, dm, strong]
   );
+  const allDone = REPORT_PARTS.every((pt) => parts[pt.id] && parts[pt.id].status !== 'loading');
+  if (opening) {
+    return (
+      <div className="srep" style={style}>
+        <StepsAnalyze
+          dosaId="cheondung"
+          who="천둥도사가 나머지 장을 펼치고 있어요"
+          maxMs={50000}
+          list={[
+            { doing: '재물운·직업운 펼치는 중', done: <>재물운·직업운</> },
+            { doing: '연애·결혼·건강 펼치는 중', done: <>연애·결혼·건강</> },
+            { doing: '가족과 사람, 인생의 흐름 펼치는 중', done: <>가족과 사람, 인생의 흐름</> },
+          ]}
+          ready={allDone}
+          onDone={() => {
+            setOpening(false);
+            setTimeout(() => document.getElementById('s2')?.scrollIntoView({ block: 'start' }), 60);
+          }}
+        />
+      </div>
+    );
+  }
   if (fresh) {
     return (
       <div className="srep" style={style}>
@@ -554,7 +598,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
                 </li>
               ))}
             </ol>
-            <button type="button" className="nm-rep-main" onClick={onUnlock}>
+            <button type="button" className="nm-rep-main" onClick={() => { prefetch(); onUnlock(); }}>
               {won > 0 ? `평생 사주 전체 보기 · ${fmtWon(won)}` : '평생 사주 전체 보기'}
             </button>
             <p className="srep-pay-note">{member ? '처음 한 번만 휴대폰 인증을 하면 바로 열려요.' : '로그인(계정이 없으면 가입)하고, 처음 한 번 휴대폰 인증을 하면 바로 열려요.'}</p>

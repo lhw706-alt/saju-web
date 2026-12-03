@@ -5,6 +5,7 @@
 // - API 키는 Netlify 환경 변수 ANTHROPIC_API_KEY 에만 둔다 (VITE_ 접두사 금지 → 브라우저 번들에 안 들어감).
 
 import Anthropic from '@anthropic-ai/sdk';
+import { createHash } from 'node:crypto';
 import { computeSaju, chartSummary, dayLuck, dayLuckSummary, SajuInputError, normalizeInput } from '../../src/lib/saju.js';
 import { getStore } from '@netlify/blobs';
 import { topicById, TOPIC_FORMAT, ttiYears } from '../../src/lib/topics.js';
@@ -97,10 +98,25 @@ export default async (req, context) => {
   }
 
   // 유료 주제(신년운세 한 해 흐름·월별 상세, 평생 사주 — 2026-11-15 처음부터 유료): 이 회원이 이 사람(·이 해) 상품을 샀는지 확인
+  // 2026-12-03 사용자 지시 '한 번 기다렸는데 또 기다려야 하나': 평생 사주 2~4부(life2~4)는 맛보기 화면에서 '전체 보기' 칸이 보이면
+  // 미리 만들어 서버에 잠시 둠(prefetch — 글은 돌려주지 않음). 로그인·휴대폰 인증 뒤 요청이 오면 만들어 둔 글을 한 번에 보냄.
+  // 키 = 생년월일시·추가 질문·주제의 해시(생년월일 자체는 저장 안 함), 보내면 바로 지우고, 하루 지난 것도 지움.
+  const prefetchable = topic.paid === 'life' && !topic.preview;
+  const isPrefetch = Boolean(body?.prefetch) && prefetchable;
+  const preStore = () => getStore({ name: 'prefetch', consistency: 'strong' });
+  let preKey = '';
+  if (prefetchable) {
+    try {
+      preKey = createHash('sha256').update(`pre:${topic.id}:${JSON.stringify(normalizeInput(body?.input))}:${JSON.stringify(body?.input?.ask || null)}:${process.env.SESSION_SECRET || ''}`).digest('base64url');
+    } catch {
+      preKey = '';
+    }
+  }
+
   let paidRec = null;
   // 2026-12-03 사용자 지시: 평생 사주 맛보기(life1 — 요약 + 1장)는 비회원도 받음. 나머지는 로그인 + 처음 한 번 휴대폰 인증 뒤
   const previewGuest = topic.preview && !sessionOf(req);
-  if (topic.paid && !previewGuest) {
+  if (topic.paid && !previewGuest && !isPrefetch) {
     const s = sessionOf(req);
     if (!s) return json({ error: '이 풀이는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', login: true }, 401);
     if (topic.paid === 'life' && !topic.preview && FREE_ALL && smsEnv().ready) {
@@ -165,6 +181,68 @@ ${topic.format || TOPIC_FORMAT}`);
 
   const client = new Anthropic({ apiKey, timeout: TIME_LIMIT_MS, maxRetries: 0 });
   const encoder = new TextEncoder();
+  const request = () => client.beta.messages.stream({
+    model: MODEL,
+    max_tokens: topic.maxTokens || 6000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: 'low' },
+    system: SYSTEM,
+    messages: [{ role: 'user', content: userText }],
+  });
+
+  if (isPrefetch) {
+    if (!preKey) return json({ ok: false }, 400);
+    const st = preStore();
+    const cur = await st.get(preKey, { type: 'json' }).catch(() => null);
+    if (cur && (cur.text || Date.now() - cur.at < 90e3)) return json({ ok: true, ready: Boolean(cur.text) });
+    await st.setJSON(preKey, { at: Date.now() });
+    // 가끔 하루 지난 미리 만든 글 지우기
+    if (Math.random() < 0.1) {
+      st.list().then(async ({ blobs }) => {
+        for (const b of blobs.slice(0, 200)) {
+          const v = await st.get(b.key, { type: 'json' }).catch(() => null);
+          if (!v || Date.now() - (v.at || 0) > 86400e3) await st.delete(b.key).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+    try {
+      const ms = request();
+      const killer = setTimeout(() => ms.abort(), TIME_LIMIT_MS);
+      let full = '';
+      for await (const ev of ms) if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') full += ev.delta.text;
+      const final = await ms.finalMessage();
+      clearTimeout(killer);
+      if (final.stop_reason === 'end_turn' && full.trim()) await st.setJSON(preKey, { at: Date.now(), text: full });
+      else await st.delete(preKey).catch(() => {});
+    } catch {
+      await st.delete(preKey).catch(() => {});
+    }
+    return json({ ok: true });
+  }
+
+  // 미리 만든 글이 있으면(또는 만드는 중이면 최대 50초 기다려) 그 글을 한 번에 보냄
+  let cached = '';
+  if (prefetchable && preKey) {
+    const st = preStore();
+    for (let i = 0; i < 34; i++) {
+      const cur = await st.get(preKey, { type: 'json' }).catch(() => null);
+      if (cur?.text && Date.now() - cur.at < 86400e3) {
+        cached = cur.text;
+        await st.delete(preKey).catch(() => {});
+        break;
+      }
+      if (!cur || Date.now() - cur.at > 90e3) break; // 만드는 중이 아니면 바로 새로 만듦
+      await new Promise((ok) => setTimeout(ok, 1500));
+    }
+  }
+  if (cached) {
+    if (paidRec) {
+      const prev = (await getRecord(paidRec.uid, paidRec.id)) || {};
+      await putRecord(paidRec.uid, paidRec.id, { kind: paidRec.kind, who: paidRec.who, at: prev.at || new Date().toISOString(), ...(prev.locked ? { locked: prev.locked } : {}), parts: { ...(prev.parts || {}), [topic.id]: cached } }).catch(() => {});
+    }
+    return new Response(cached, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+  }
 
   const stream = new ReadableStream({
     async start(controller) {
