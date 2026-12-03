@@ -9,6 +9,7 @@ import { BOOK_PART_IDS } from '../lib/topics.js';
 import Markdown from '../components/Markdown.jsx';
 import { withName } from '../lib/callName.js';
 import { BookActions } from '../components/StoryBook.jsx';
+import DarkPage from '../components/DarkPage.jsx';
 
 export default function MyBook() {
   const { id } = useParams();
@@ -23,9 +24,11 @@ export default function MyBook() {
       .catch(() => setRecs([]));
   }, [auth.ready, auth.user]);
 
-  if (!auth.ready) return <div className="loading center">불러오고 있어요…</div>;
+  // 풀이 책도 어두운 화면 (2026-12-03 사용자 지시 — /result?v=book 과 같은 DarkPage)
+  if (!auth.ready) return <DarkPage className="nm-rep"><div className="loading center">불러오고 있어요…</div></DarkPage>;
   if (!auth.user)
     return (
+      <DarkPage className="nm-rep">
       <section className="mybook-empty">
         <h1>풀이 책은 로그인하면 볼 수 있어요</h1>
         <p>결제한 계정으로 로그인하면 언제든 다시 보고 PDF로 저장할 수 있어요.</p>
@@ -33,13 +36,15 @@ export default function MyBook() {
           로그인하기
         </button>
       </section>
+      </DarkPage>
     );
-  if (!recs) return <div className="loading center">풀이 책을 찾고 있어요…</div>;
+  if (!recs) return <DarkPage className="nm-rep"><div className="loading center">풀이 책을 찾고 있어요…</div></DarkPage>;
 
   const r = recs.find((x) => x.id === id) || recs.find((x) => x.kind === id);
   const st = r && STORIES_BY_ITEM[r.kind];
   if (!r || !st)
     return (
+      <DarkPage className="nm-rep">
       <section className="mybook-empty">
         <h1>아직 받은 풀이 책이 없어요</h1>
         <p>도사의 이야기 맛보기를 듣고 풀이 책을 받으면 여기에 남아요.</p>
@@ -47,6 +52,7 @@ export default function MyBook() {
           이야기 맛보기 듣기
         </Link>
       </section>
+      </DarkPage>
     );
 
   const d = dosaById(st.dosa);
@@ -57,7 +63,7 @@ export default function MyBook() {
   const date = r.at ? new Date(r.at).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
 
   return (
-    <div className="mybook">
+    <DarkPage dosa={st.dosa} className="nm-rep mybook">
       <Link to="/my/records" className="mybook-back no-print">
         ‹ 풀이 기록
       </Link>
@@ -103,6 +109,6 @@ export default function MyBook() {
         )}
         <BookActions item={r.kind} link={`/my/book/${r.id}`} />
       </article>
-    </div>
+    </DarkPage>
   );
 }

@@ -4206,3 +4206,8 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .srep .srep-pkg-price strong { color: #fff; }
 .srep .srep-pay .pay-cta { background: #f3ede3; color: #1a1714; border-radius: 14px; }
 .srep .srep-pay .pay-cta-price b { color: #1a1714; }
+
+/* 마이페이지 풀이 책 /my/book/:id — 어두운 화면 (2026-12-03) */
+.dk .mybook-back { color: var(--muted); }
+.dk .mybook-empty h1 { color: var(--text); }
+.dk.mybook { padding-top: 0; }
