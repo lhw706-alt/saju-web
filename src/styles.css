@@ -4941,3 +4941,13 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .tres-pay .pay-cta { position: relative; overflow: hidden; isolation: isolate; min-height: 58px; border-radius: 16px; background: linear-gradient(115deg, var(--t1) 0%, var(--t0) 45%, color-mix(in srgb, var(--t2) 55%, var(--t0)) 75%, var(--t0) 100%); background-size: 220% 100%; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--t0) 75%, transparent), inset 0 0 0 1px rgba(255, 255, 255, 0.18); animation: paycta-flow 6s ease-in-out infinite; }
 .tres-pay .pay-cta:hover:not(:disabled) { background: linear-gradient(115deg, var(--t1) 0%, var(--t0) 45%, color-mix(in srgb, var(--t2) 55%, var(--t0)) 75%, var(--t0) 100%); background-size: 220% 100%; transform: translateY(-2px); }
 .tres-pay .pay-cta-price b { color: #fff; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+
+/* 타로 맛보기 (2026-12-03) — 보이는 한 줄 + 흐린 나머지 */
+.tres-tease { margin-top: 28px; }
+.tres-tease-eyebrow { margin: 0 0 6px; font-size: 13px; color: #c9b6ff; letter-spacing: 0.04em; }
+.tres-tease-card { padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.tres-tease-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; color: var(--srep-text, #f1ece4); }
+.tres-tease-card h3 small { margin-left: 8px; font-size: 13px; font-weight: 500; color: rgba(241, 236, 228, 0.6); }
+.tres-tease-card p { margin: 0 0 6px; font-size: 15.5px; line-height: 1.75; color: rgba(241, 236, 228, 0.88); }
+.tres-tease-card .srep-blur { filter: blur(6px); opacity: 0.85; }
+.tres-tease-more { margin: 6px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(91, 63, 160, 0.18); font-size: 13px; line-height: 1.6; color: #d9ccff; }
