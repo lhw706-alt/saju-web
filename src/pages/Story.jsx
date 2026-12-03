@@ -18,7 +18,8 @@ import StepForm from '../components/StepForm.jsx';
 import AskStep from '../components/AskStep.jsx';
 import NameAskForm from '../components/NameAskForm.jsx';
 import { ASKS } from '../lib/asks.js';
-import { saveInput, markFresh } from '../lib/storage.js';
+import { saveInput, markFresh, savePartner } from '../lib/storage.js';
+import { loadMatchNames, saveMatchNames } from '../components/MatchStory.jsx';
 import { guestCanView, markGuestView } from '../lib/history.js';
 import { useOutletContext } from 'react-router-dom';
 
@@ -50,6 +51,8 @@ export default function Story() {
   // 입력도 이 어두운 도사 화면 안에서 (2026-12-03 사용자 지시 — 흰 /start 화면으로 나가지 않음)
   const [asking, setAsking] = useState(false);
   const [pending, setPending] = useState(null); // 생년월일까지 받고 추가 질문을 기다리는 입력 (2026-12-03)
+  const [pairMe, setPairMe] = useState(null); // 사주 궁합: 먼저 받은 내 정보 (2026-12-03)
+  const [pairNames] = useState(loadMatchNames); // 이름 궁합에서 넘어왔으면 두 이름을 미리 채움
   const st = STORIES_BY_ITEM[item] || INTRO_ONLY[item];
   const dosa = st && dosaById(st.dosa);
   const input = params.get('s') === '1' ? loadInput() : null;
@@ -134,6 +137,18 @@ export default function Story() {
     setAsking(false);
     navigate(st.after || `/story/${item}?s=1`); // 천둥도사 무료·평생 사주는 원래 결과 화면으로
   };
+  // 사주 궁합: 나 → 상대 → 추가 질문 → /result?v=match (이름은 화면에서만 — 서버로 가는 상대 정보엔 넣지 않음)
+  const finishPair = (ask) => {
+    const { name: pn, ...p } = pending;
+    setPending(null);
+    saveMatchNames({ me: pairMe.name, partner: pn });
+    trackEvent('saju_submit', { time_known: pairMe.timeKnown && p.timeKnown ? 'yes' : 'no', topic: 'match' });
+    saveInput(ask ? { ...pairMe, ask } : pairMe);
+    savePartner(p);
+    markFresh();
+    setAsking(false);
+    navigate(st.after);
+  };
   const skip = () => {
     // 손님 답 자리는 건너뛰지 않음 — 그 앞 마지막 말까지
     setReply(null);
@@ -165,6 +180,20 @@ export default function Story() {
                   navigate('/name-match?run=1');
                 }}
               />
+            ) : st.pair ? (
+              pending ? (
+                <AskStep set="match" onDone={finishPair} />
+              ) : !pairMe ? (
+                <>
+                  <p className="dtalk-step">1 / 2 · 먼저 당신의 생년월일시를 알려 주세요</p>
+                  <StepForm key="me" preview askName initial={pairNames.me ? { name: pairNames.me } : undefined} onSubmit={(x) => setPairMe(x)} submitLabel="다음" />
+                </>
+              ) : (
+                <>
+                  <p className="dtalk-step">2 / 2 · 이제 상대의 생년월일시를 알려 주세요</p>
+                  <StepForm key="partner" preview askName nameQ="상대는 어떻게 불러 드릴까요?" nameSub="" showSaved={false} initial={pairNames.partner ? { name: pairNames.partner } : undefined} onSubmit={(x) => setPending(x)} submitLabel="다음" />
+                </>
+              )
             ) : pending ? (
               <AskStep set={item} onDone={(ask) => finishIn(ask ? { ...pending, ask } : pending)} />
             ) : (

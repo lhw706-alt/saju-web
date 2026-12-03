@@ -9,7 +9,8 @@ import Reading from '../components/Reading.jsx';
 import { GlossaryProvider, Help, TermButton } from '../components/Glossary.jsx';
 import { GOD_SHORT } from '../lib/glossary.js';
 import LifeReport, { FreshLoader } from '../components/LifeReport.jsx';
-import MatchReport from '../components/MatchReport.jsx';
+import MatchReport from '../components/MatchReport.jsx'; // eslint-disable-line no-unused-vars
+import MatchStory from '../components/MatchStory.jsx';
 import PaidGate from '../components/PaidGate.jsx';
 import { PeekPreview } from '../components/Preview.jsx';
 import DayReport from '../components/DayReport.jsx';
@@ -65,6 +66,8 @@ export default function Result() {
   if (!chart || (match && !partnerChart)) return <Navigate to="/start" replace />;
 
   if (match) {
+    // 2026-12-03 사용자 지시: 이름 궁합처럼 월하 아씨가 읽어 주는 어두운 긴 글 (예전 MatchReport·PaidGate 화면은 아래에 남김)
+    if (true) return <GlossaryProvider><MatchStory key={JSON.stringify([input, partner])} me={input} partner={partner} meChart={chart} partnerChart={partnerChart} member={member} openLogin={openLogin} /></GlossaryProvider>;
     return (
       <GlossaryProvider>
         <DosaHost dosa={dosaById('wolha')} />

@@ -59,7 +59,7 @@ const QUESTIONS = ['성별을 골라 주세요', '언제 태어났나요?', '몇
 
 // showSaved=false: 저장된 정보 목록 숨김 (마이페이지 등록용), submitLabel: 마지막 버튼 글자
 // mine: 마이페이지에 등록한 내 사주 정보(로그인 회원) — 불러오기 목록 맨 위에 '내 정보'로 미리 선택해 둠
-export default function StepForm({ initial, onSubmit, showSaved = true, submitLabel = '사주 펼쳐 보기', mine = null, preview = false, askName = false }) {
+export default function StepForm({ initial, onSubmit, showSaved = true, submitLabel = '사주 펼쳐 보기', mine = null, preview = false, askName = false, nameQ = '어떻게 불러 드릴까요?', nameSub = '도사가 풀이 글에서 이 이름으로 불러 드려요.' }) {
   const [f, setF] = useState({ ...EMPTY, ...initial });
   const [step, setStep] = useState(0);
   const [nameDone, setNameDone] = useState(!askName); // 이름 단계 (askName 일 때 맨 앞, 필수)
@@ -153,8 +153,8 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
 
       {askName && !nameDone ? (
         <div className="step step-name" key="name">
-          <h2 className="step-q">어떻게 불러 드릴까요?</h2>
-          <p className="step-name-sub">도사가 풀이 글에서 이 이름으로 불러 드려요.</p>
+          <h2 className="step-q">{nameQ}</h2>
+          {nameSub && <p className="step-name-sub">{nameSub}</p>}
           <input className="step-name-in" type="text" value={f.name || ''} maxLength={10} autoComplete="given-name" autoFocus placeholder="김서연" aria-label="이름" onChange={(e) => setF((p) => ({ ...p, name: e.target.value }))} />
           {error && <p className="error" role="alert">{error}</p>}
         </div>

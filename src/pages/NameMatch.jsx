@@ -18,6 +18,7 @@ import GlassIcon, { LineIcon } from '../components/GlassIcon.jsx';
 
 // 3D 천동이 + 둘레를 도는 이름 패(名)·하트 (행운의 번호와 같은 품질, 2026-11-14 사용자 지시). 불러오는 동안·WebGL 이 없으면 2D 그림
 import DosaFace from '../components/DosaFace.jsx';
+import { saveMatchNames } from '../components/MatchStory.jsx';
 import { dosaById, portraitSrc } from '../lib/dosas.js'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 const Stage = ({ mode = 'idle', small = false }) => (
   <div className={`nm-stage${small ? ' is-small' : ''}`}>
@@ -232,7 +233,8 @@ export default function NameMatch() {
   const toSaju = () => {
     trackEvent('content_click', { content: 'match', from: 'name_match' });
     saveTopic('match');
-    navigate('/start');
+    saveMatchNames({ me: sent.me, partner: sent.partner });
+    navigate('/story/match');
   };
   const retry = (id) => {
     setParts((p) => ({ ...p, [id]: undefined }));

@@ -385,6 +385,16 @@ export const INTRO_ONLY = {
     after: '/result?v=free',
     intro: ['왔느냐. 처음 보는 얼굴이구나.', '여덟 글자 중 가장 굵은 획 몇 개만 먼저 짚어 주마. 큰 줄기는 금방 보인다.'],
   },
+  // 사주 궁합 (2026-12-03 사용자 지시: 이름 궁합에서 넘어올 때도 월하 아씨 대화창 → 창 안 입력 → 어두운 긴 글 결과)
+  match: {
+    dosa: 'wolha',
+    topic: 'match',
+    title: '사주 궁합',
+    pair: true, // 두 사람 입력 (Story.jsx)
+    startCta: '월하 아씨에게 사주 궁합 보기',
+    after: '/result?v=match',
+    intro: ['달이 밝은 밤이네요. 잘 오셨어요.', '이름 소리로 본 것보다 한 겹 더 깊이, 두 사람이 태어난 날의 여덟 글자를 나란히 놓아 볼게요.', '어디서 붉은 실이 단단하게 이어지고, 어디서 엉키기 쉬운지 같이 따라가 봐요.'],
+  },
   life: {
     dosa: 'cheondung',
     topic: 'overall',

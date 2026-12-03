@@ -4107,3 +4107,6 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .nm-rep .result-share { background: none; border: 0; box-shadow: none; }
 .nm-rep .result-share-title { color: var(--srep-sub); }
 .nm-rep .share-btn.is-link { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); color: var(--srep-text); }
+
+/* 2026-12-03 사주 궁합 — 월하 아씨 창 안 두 사람 입력 */
+.dtalk-step { margin: 0 0 10px; font-size: 14px; color: rgba(236, 230, 220, 0.72); }
