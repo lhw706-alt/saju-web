@@ -2,7 +2,7 @@
 // 결제 확인은 Result 의 PaidGate, 여기선 책 표지 + 맛보기에서 가려 둔 계산값 + 네 장(topics.js BOOK_PARTS, 동시에 받음) + 'PDF로 저장'.
 // 장마다 한 번 받은 글은 이 브라우저·계정에 기억(history.js) — 다시 열어도 새로 부르지 않음. 인쇄할 때는 .sbook 만(styles.css @media print).
 import { useEffect, useState } from 'react';
-import { dosaById } from '../lib/dosas.js';
+import { dosaById, productArtSrc, portraitSrc } from '../lib/dosas.js';
 import { STORIES_BY_ITEM, storyFacts } from '../lib/storyScripts.js';
 import { BOOK_PART_IDS } from '../lib/topics.js';
 import { ELEMENT_KO } from '../lib/saju.js';
@@ -14,6 +14,23 @@ import { sendKakao } from '../lib/share.js';
 import { forServer, myName, nameDeep, withName } from '../lib/callName.js';
 import { showAlert } from './ConfirmHost.jsx';
 import ReviewForm from './ReviewForm.jsx';
+
+// PDF 책 색감 (2026-12-03 사용자 지시 — 도사마다 그 색으로 몰입되게): 도사 tone [진한 색, 어두운 색, 빛] 을 CSS 변수로.
+// 표지 = 어두운 색 한 장 + 풀이 그림, 본문 = 빛을 아주 옅게 섞은 종이 + 도사 색 제목. 인쇄할 때만(styles.css '풀이 책 PDF').
+export function useBookTheme(d) {
+  const [a, b, c] = d?.tone || ['#3a3530', '#14110e', '#f3e6cf'];
+  useEffect(() => {
+    const r = document.documentElement.style;
+    r.setProperty('--bk-paper', `color-mix(in srgb, ${c} 14%, #fffdf9)`);
+    return () => r.removeProperty('--bk-paper');
+  }, [c]);
+  return { '--bk-a': a, '--bk-b': b, '--bk-c': c };
+}
+export function BookCoverArt({ item, d }) {
+  const src = productArtSrc(item) || portraitSrc(d);
+  return src ? <img className="sbook-cover-art print-only" src={src} alt="" /> : null;
+}
+export const chapterTitle = (p) => String(p || '').replace(/^\d장\.\s*/, '');
 
 // 책 아래 버튼: PDF 저장 · 카카오톡으로 보내기(내게 보내기 등 — 링크는 마이페이지 책) · 마이페이지에서 보기
 export function BookActions({ item, link }) {
@@ -51,7 +68,7 @@ export function BookActions({ item, link }) {
           </Link>
         )}
       </div>
-      <p>{onMy ? '' : '모든 장이 나온 뒤에 저장해 주세요. '}저장 창이 뜨면 ‘PDF로 저장’을 고르면 돼요. 휴대폰은 공유 → 인쇄에서 PDF로 저장할 수 있어요. 카카오톡에서 ‘나와의 채팅’으로 보내 두면 링크를 눌러 언제든 다시 열 수 있어요(로그인 필요). 이 책은 마이페이지 › 풀이 기록에 계속 남아요.</p>
+      <p>{onMy ? '' : '모든 장이 나온 뒤 '}저장 창에서 ‘PDF로 저장’을 골라 주세요. 이 책은 마이페이지 › 풀이 기록에 남아요.</p>
       <ReviewForm item={item} />
     </div>
   );
@@ -60,7 +77,7 @@ export function BookActions({ item, link }) {
 const END_RE = /\n*\[\[END:(\w+)\]\]\s*$/;
 
 // 장 하나: 기억한 글 → 없으면 서버에서 받아 흘려 보여 줌
-function Chapter({ id, input, member, n }) {
+function Chapter({ id, input, member, n, title }) {
   const [st, setSt] = useState({ text: '', status: 'loading', error: null });
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -107,6 +124,7 @@ function Chapter({ id, input, member, n }) {
 
   return (
     <section className="sbook-ch">
+      {title && <ChapterHead n={n} title={title} />}
       {st.status === 'loading' && !st.text && (
         <div className="loading">
           <span className="moon-spin" aria-hidden="true" />
@@ -127,6 +145,15 @@ function Chapter({ id, input, member, n }) {
   );
 }
 
+export function ChapterHead({ n, title }) {
+  return (
+    <header className="sbook-ch-head print-only">
+      <span>제{n}장</span>
+      <strong>{chapterTitle(title)}</strong>
+    </header>
+  );
+}
+
 export default function StoryBook({ item, chart, member }) {
   const st = STORIES_BY_ITEM[item];
   const d = dosaById(st.dosa);
@@ -135,9 +162,11 @@ export default function StoryBook({ item, chart, member }) {
   const name = myName();
   const locked = st.report ? nameDeep(st.report(storyFacts(chart)).locked, name) : []; // 맛보기에서 흐리게 가려 둔 계산값 — 책에선 그대로
   const today = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+  const theme = useBookTheme(d);
   return (
-    <article className="sbook">
+    <article className="sbook" style={theme}>
       <header className="sbook-cover">
+        <BookCoverArt item={item} d={d} />
         <p className="sbook-by">
           {d.name} <span>{d.hanja}</span>
         </p>
@@ -150,7 +179,7 @@ export default function StoryBook({ item, chart, member }) {
       <ol className="sbook-toc">
         <li>맛보기에서 가려 둔 이야기</li>
         {st.book.points.map((p) => (
-          <li key={p}>{p.replace(/^\d장\.\s*/, '')}</li>
+          <li key={p}>{chapterTitle(p)}</li>
         ))}
       </ol>
       {locked.length > 0 && (
@@ -170,7 +199,7 @@ export default function StoryBook({ item, chart, member }) {
         </section>
       )}
       {(BOOK_PART_IDS[item] || []).map((id, i) => (
-        <Chapter key={id} id={id} n={i + 1} input={inp} member={member} />
+        <Chapter key={id} id={id} n={i + 1} title={st.book.points[i]} input={inp} member={member} />
       ))}
       <BookActions item={item} link={`/my/book/${item}`} />
     </article>

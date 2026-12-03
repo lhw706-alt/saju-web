@@ -4467,3 +4467,42 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .lfp-list { display: grid; gap: 0; margin: 14px 0 20px; padding: 0; list-style: none; }
 .lfp-list li { display: flex; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 15px; color: var(--srep-text); }
 .lfp-list li span { font-size: 13px; color: var(--srep-sub); font-variant-numeric: tabular-nums; }
+
+/* 풀이 책 PDF — 도사 색감 (2026-12-03 사용자 지시: 흰 종이에 검은 글자뿐이라 밋밋 → 도사마다 그 색으로 몰입되게)
+   --bk-a 진한 색 · --bk-b 어두운 색 · --bk-c 빛 (dosas.js tone, StoryBook useBookTheme). 화면에선 안 보이고 인쇄할 때만. */
+.print-only { display: none; }
+@media print {
+  @page { margin: 0; size: A4; }
+  html, body { background: var(--bk-paper, #fffdf9) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .dk { background: transparent !important; }
+  .sbook { --text: #2a2420; --text-2: #3a332d; --text-strong: #1b1612; --muted: #6f655c; --line: color-mix(in srgb, var(--bk-a) 30%, transparent); padding: 0 20mm 16mm; background: transparent; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sbook .print-only { display: block; }
+  /* 표지: 한 장을 도사 색으로 채우고 가운데 풀이 그림 */
+  .sbook-cover { position: relative; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100vh; min-height: 0; margin: 0 -20mm; padding: 18mm 20mm; border: 0; background: radial-gradient(120% 70% at 50% 30%, var(--bk-a), var(--bk-b) 72%); color: #fff; break-after: page; overflow: hidden; }
+  .sbook-cover::before { content: ''; position: absolute; inset: 9mm; border: 1px solid color-mix(in srgb, var(--bk-c) 55%, transparent); border-radius: 4mm; pointer-events: none; }
+  .sbook-cover-art { width: 62mm; height: auto; margin: 0 0 8mm; border-radius: 3mm; box-shadow: 0 0 0 1px color-mix(in srgb, var(--bk-c) 60%, transparent), 0 8mm 18mm rgba(0, 0, 0, 0.45); }
+  .sbook-cover .sbook-by { color: var(--bk-c); font-size: 12pt; }
+  .sbook-cover h1 { margin: 2mm 0 4mm; color: #fff; font-size: 32pt; }
+  .sbook-cover .sbook-who { color: rgba(255, 255, 255, 0.88); font-size: 12pt; }
+  .sbook-cover .sbook-date { color: color-mix(in srgb, var(--bk-c) 70%, #fff); font-size: 10.5pt; }
+  /* 목차 */
+  .sbook-toc { margin: 0 0 8mm; padding: 16mm 0 0 6mm; font-size: 12pt; line-height: 2; color: var(--text-2); }
+  .sbook-toc li::marker { color: var(--bk-a); font-weight: 600; }
+  /* 가려 둔 이야기: 옅은 도사 색 판 */
+  .sbook-open { padding: 6mm 7mm; border: 0; border-radius: 3mm; background: color-mix(in srgb, var(--bk-c) 30%, #fff); }
+  .sbook-open h2 { color: var(--bk-a); }
+  /* 장마다 새 쪽 + 도사 색 머리 */
+  .sbook-ch { padding-top: 16mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .sbook-ch-head { display: grid; gap: 2mm; margin: 0 0 8mm; padding: 0 0 5mm; border-bottom: 2px solid var(--bk-a); }
+  .sbook-ch-head span { font-size: 10.5pt; font-weight: 600; letter-spacing: 0.2em; color: var(--bk-a); }
+  .sbook-ch-head strong { font-family: var(--serif); font-size: 20pt; font-weight: 400; line-height: 1.35; color: var(--text-strong); }
+  .sbook h2 { color: var(--bk-a); }
+  .sbook h3 { color: color-mix(in srgb, var(--bk-a) 75%, #000); }
+  .sbook p, .sbook li { font-size: 11pt; line-height: 1.85; }
+  .sbook strong { color: color-mix(in srgb, var(--bk-a) 80%, #000); }
+  .sbook blockquote { border-left: 3px solid var(--bk-a); background: color-mix(in srgb, var(--bk-c) 22%, #fff); }
+}
+@media print {
+  .app, .main, .dk, .srep, .nm-rep { position: static !important; transform: none !important; max-width: none !important; width: auto !important; }
+  .sbook .sbook-ch-head { display: grid; }
+}

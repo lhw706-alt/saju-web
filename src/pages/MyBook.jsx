@@ -8,7 +8,7 @@ import { STORIES_BY_ITEM } from '../lib/storyScripts.js';
 import { BOOK_PART_IDS } from '../lib/topics.js';
 import Markdown from '../components/Markdown.jsx';
 import { withName } from '../lib/callName.js';
-import { BookActions } from '../components/StoryBook.jsx';
+import { BookActions, BookCoverArt, ChapterHead, useBookTheme } from '../components/StoryBook.jsx';
 import DarkPage from '../components/DarkPage.jsx';
 
 export default function MyBook() {
@@ -24,6 +24,9 @@ export default function MyBook() {
       .catch(() => setRecs([]));
   }, [auth.ready, auth.user]);
 
+  const r0 = recs && (recs.find((x) => x.id === id) || recs.find((x) => x.kind === id));
+  const st0 = r0 && STORIES_BY_ITEM[r0.kind];
+  const theme = useBookTheme(st0 ? dosaById(st0.dosa) : null); // PDF 도사 색감 — 훅이라 앞에서
   // 풀이 책도 어두운 화면 (2026-12-03 사용자 지시 — /result?v=book 과 같은 DarkPage)
   if (!auth.ready) return <DarkPage className="nm-rep"><div className="loading center">불러오고 있어요…</div></DarkPage>;
   if (!auth.user)
@@ -67,8 +70,9 @@ export default function MyBook() {
       <Link to="/my/records" className="mybook-back no-print">
         ‹ 풀이 기록
       </Link>
-      <article className="sbook">
+      <article className="sbook" style={theme}>
         <header className="sbook-cover">
+          <BookCoverArt item={r.kind} d={d} />
           <p className="sbook-by">
             {d.name} <span>{d.hanja}</span>
           </p>
@@ -97,9 +101,10 @@ export default function MyBook() {
             <Markdown text={withName(old, '')} />
           </section>
         )}
-        {ids.map((x) =>
+        {ids.map((x, i) =>
           parts[x] ? (
             <section key={x} className="sbook-ch">
+              <ChapterHead n={i + 1} title={st.book.points[i]} />
               <Markdown text={withName(parts[x], '')} />
             </section>
           ) : null,

@@ -101,13 +101,13 @@ export default async (req, context) => {
   // 2026-12-03 사용자 지시 '한 번 기다렸는데 또 기다려야 하나': 평생 사주 2~4부(life2~4)는 맛보기 화면에서 '전체 보기' 칸이 보이면
   // 미리 만들어 서버에 잠시 둠(prefetch — 글은 돌려주지 않음). 로그인·휴대폰 인증 뒤 요청이 오면 만들어 둔 글을 한 번에 보냄.
   // 키 = 생년월일시·추가 질문·주제의 해시(생년월일 자체는 저장 안 함), 보내면 바로 지우고, 하루 지난 것도 지움.
-  const prefetchable = topic.paid === 'life' && !topic.preview;
+  const prefetchable = ['life', 'match'].includes(topic.paid) && !topic.preview;
   const isPrefetch = Boolean(body?.prefetch) && prefetchable;
   const preStore = () => getStore({ name: 'prefetch', consistency: 'strong' });
   let preKey = '';
   if (prefetchable) {
     try {
-      preKey = createHash('sha256').update(`pre:${topic.id}:${JSON.stringify(normalizeInput(body?.input))}:${JSON.stringify(body?.input?.ask || null)}:${process.env.SESSION_SECRET || ''}`).digest('base64url');
+      preKey = createHash('sha256').update(`pre:${topic.id}:${JSON.stringify(normalizeInput(body?.input))}:${topic.pair ? JSON.stringify(normalizeInput(body?.partner)) : ''}:${JSON.stringify(body?.input?.ask || null)}:${process.env.SESSION_SECRET || ''}`).digest('base64url');
     } catch {
       preKey = '';
     }
@@ -119,7 +119,7 @@ export default async (req, context) => {
   if (topic.paid && !previewGuest && !isPrefetch) {
     const s = sessionOf(req);
     if (!s) return json({ error: '이 풀이는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', login: true }, 401);
-    if (topic.paid === 'life' && !topic.preview && FREE_ALL && smsEnv().ready) {
+    if (['life', 'match'].includes(topic.paid) && !topic.preview && FREE_ALL && smsEnv().ready) {
       const rec = await getStore({ name: 'users', consistency: 'strong' }).get(s.sub, { type: 'json' }).catch(() => null);
       if (!rec?.phone) return json({ error: '휴대폰 인증을 마치면 이어서 볼 수 있어요.', reason: 'phone' }, 403);
     }

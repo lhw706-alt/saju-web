@@ -170,6 +170,7 @@ export const MATCH_PARTS = [
     id: 'match1',
     label: '궁합',
     paid: 'match',
+    preview: true, // 맛보기 — 비회원도 받음 (2026-12-03)
     focus: MATCH_TOPIC.focus,
     pair: true,
     format: `맨 처음에 json 코드블록(세 개의 백틱 + json) 하나를 설명 없이 쓴다: {"score":두 사람의 조화 점수 40~95 정수,"keywords":["네 글자 이내 키워드","…","…"]}
