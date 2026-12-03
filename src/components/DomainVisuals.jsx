@@ -46,7 +46,7 @@ const SEAT = {
   power: { name: '나를 다스리는 기운', line: '믿음직하고 어른스러운 사람에게 기대요' },
   mind: { name: '나를 채워 주는 기운', line: '말없이 알아주는 사람 곁에서 쉬어요' },
 };
-export function SpouseSeat({ chart, f, open }) {
+export function SpouseSeat({ chart, f, open, title = '배우자 자리 프로필' }) {
   const br = chart.pillars.day.branch;
   const info = BRANCH_INFO[br];
   const seat = SEAT[GROUP_OF[f.day.god]] || SEAT.self;
@@ -55,7 +55,7 @@ export function SpouseSeat({ chart, f, open }) {
   const lover = f.lover;
   return (
     <Profile
-      title="배우자 자리 프로필"
+      title={title}
       big={br}
       open={open}
       rows={[
@@ -419,12 +419,14 @@ export function FlowYears({ chart, score, eyebrow, title, kinds, open, onOpen, n
 }
 
 // ── 앞으로 12달 선 그래프 — 맛보기 요약의 잠금 달과 같은 계산(절기 달, storyScripts aheadMonths) ──
-// months = { good: [십성], care: 'clash' | [십성] }
+// months = { good: [십성] | (달) => bool, care: 'clash' | [십성] | (달) => bool }
 export function FlowMonths({ f, months, title, goodLabel, goodWhy, careLabel, careWhy, open, onOpen, note }) {
   const ms = aheadMonths(f).map((x) => {
-    const g = has(x, months.good);
-    const c = months.care === 'clash' ? isClash(x.branch, f.day.branch) : has(x, months.care);
-    const v = Math.max(8, Math.min(100, 50 + (months.good.includes(x.stemGod) ? 22 : 0) + (months.good.includes(x.branchGod) ? 22 : 0) - (c ? 34 : 0)));
+    const fn = typeof months.good === 'function';
+    const g = fn ? months.good(x) : has(x, months.good);
+    const c = typeof months.care === 'function' ? months.care(x) : months.care === 'clash' ? isClash(x.branch, f.day.branch) : has(x, months.care);
+    const up = fn ? (g ? 44 : 0) : (months.good.includes(x.stemGod) ? 22 : 0) + (months.good.includes(x.branchGod) ? 22 : 0);
+    const v = Math.max(8, Math.min(100, 50 + up - (c ? 34 : 0)));
     return { ...x, g, c, v };
   });
   if (!ms.length) return null;
@@ -563,3 +565,14 @@ export const healthScore = (chart) => why(scoreBy(chart, ['정인', '편인'], [
 export const spiritScore = (chart) => why(scoreBy(chart, ['정인', '편인', '식신']), { p: '마음을 들여다보고 꺼내기 좋은 기운이에요', cl: '내 자리가 흔들려 생각이 깊어지기 쉬워요' });
 export const moneyScore = (chart) => why(scoreBy(chart, ['정재', '편재'], ['겁재'], 1), { p: '돈의 별이 들어와요', m: '나가는 돈의 기운이 들어와요', cl: '내 자리가 흔들려 큰돈 결정은 천천히' });
 export const careerScore = (chart) => why(scoreBy(chart, ['정관', '편관', '식신'], [], 2, 1, 'month'), { p: '일에서 기회를 여는 기운이에요', hap: '사회의 자리와 합이 돼요', cl: '사회의 자리가 흔들려 옮김이 생기기 쉬워요' });
+export const reunionScore = (chart) => {
+  const br = chart.pillars.day.branch;
+  const talk = ['식신', '상관'];
+  return (s) => {
+    const yb = s.ganzhi[1];
+    const t = (talk.includes(s.stemGod) ? 2 : 0) + (talk.includes(s.branchGod) ? 2 : 0);
+    const hap = HAP[br] === yb;
+    const cl = isClash(br, yb);
+    return { pt: t + (hap ? 2 : 0) - (cl ? 2 : 0), why: [t && '마음을 말로 꺼내기 쉬운 기운이에요', hap && '배우자 자리와 합이 돼요', cl && '배우자 자리가 흔들려 엇갈리기 쉬워요'].filter(Boolean).join(' · ') };
+  };
+};

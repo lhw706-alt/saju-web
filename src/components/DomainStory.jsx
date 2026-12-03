@@ -1,4 +1,4 @@
-// 이야기 맛보기 — 궁합·신년운세 방식 (2026-12-03 사용자 지시: 결혼운부터 시작해 연애·재회를 뺀 이야기 10개 모두)
+// 이야기 맛보기 — 궁합·신년운세 방식 (2026-12-03 사용자 지시: 결혼운부터 시작해 연애·재회까지 이야기 12개 모두)
 // 이야기마다 다른 것은 아래 CFG 하나(맛보기 장 제목·한마디·프로필 카드·10년·12달 계산). 새 이야기를 넣으려면 CFG 에 추가 + Story.jsx DOMAIN_ITEMS.
 // 장마다 '제N장 · 풀이 목록 · 도사 한마디' + 계산 그림(배우자 자리 프로필·앞으로 10년·앞으로 12달),
 // 풀이 책 네 장은 잠긴 장(LockCard)으로 → 끝은 사주 요약 → PDF 모자이크 → 풀이 책 미리 보기 → 읽고 나면 → 결제 영역.
@@ -15,9 +15,39 @@ import PayButton from './PayButton.jsx';
 import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
 import { Blur, Glance } from './StoryReport.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, BookTeaser, BookPreview } from './LifeVisuals.jsx';
-import { SpouseSeat, FamilySeat, ChildSeat, YearSeat, HealthSeat, SpiritSeat, MoneySeat, CareerSeat, MonthSeat, FlowYears, FlowMonths, marriageScore, familyScore, childScore, yearScore, remarryScore, healthScore, spiritScore, moneyScore, careerScore } from './DomainVisuals.jsx';
+import { SpouseSeat, FamilySeat, ChildSeat, YearSeat, HealthSeat, SpiritSeat, MoneySeat, CareerSeat, MonthSeat, FlowYears, FlowMonths, marriageScore, reunionScore, familyScore, childScore, yearScore, remarryScore, healthScore, spiritScore, moneyScore, careerScore } from './DomainVisuals.jsx';
 
+const loverOf = (chart) => (chart.input.gender === 'male' ? ['정재', '편재'] : ['정관', '편관']);
 const CFG = {
+  love: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 나의 연애', items: ['태어난 날의 기운', '연애에서 빛나는 점', '나도 모르게 되풀이하는 습관', '연애 자리와 인연의 별'], say: '부채를 펼쳐 볼까요. 당신이 어떤 사람인지부터 봐야 사랑도 보여요.' },
+      { say: '가장 많은 기운이 연애에서 어떻게 드러나는지, 장면으로 짚어 드릴게요.' },
+      { items: ['마음이 머무는 자리', '끌리는 사람과 부딪히는 이유', '스스로에게 물어볼 질문'], say: '마음이 머무는 자리를 보면, 왜 그 사람에게 끌리는지 보여요.' },
+      { title: '이 기운이 연애에서 만드는 장면', items: ['이 기운이 연애에서 만드는 장면', '같은 끝을 피하는 법'], say: '듣기 좋은 말만 하면 부채가 안 펴져요. 약한 곳도 그대로 말할게요.' },
+      { title: '인연이 움직이는 때', items: [rep.year.h, '앞으로 10년 인연 흐름', '앞으로 열두 달의 흐름'], say: '인연도 때가 있어요. 언제 다가가고 언제 기다릴지 알려 드릴게요.' },
+    ],
+    extra: [{ items: ['분위기와 첫인상', '눈빛과 말투', '애정 표현과 스킨십의 결'], say: '당신은 몰라도, 상대는 먼저 알아보는 게 있어요.' }],
+    seatTitle: '연애 자리 프로필',
+    Seat: SpouseSeat,
+    monthDef: (chart) => ({ good: loverOf(chart), care: 'clash', goodLabel: '인연의 별이 뜨는 달', careLabel: '마음이 흔들리기 쉬운 달' }),
+    years: { score: marriageScore, eyebrow: '緣 · 인연이 움직이는 해', title: '앞으로 10년 인연 흐름', kinds: { up: { label: '인연', line: '새 사람이 눈에 들어오거나 관계가 깊어지기 쉬운 해' }, mid: { label: '다지기', line: '나를 다듬으며 인연을 기다리기 좋은 해' }, down: { label: '흔들림', line: '마음이 흔들려 오해가 생기기 쉬운 해' } }, note: '그해 간지에 인연의 별이 있는지, 태어난 날 아래 글자(배우자 자리)와 합·충이 생기는지로 계산했어요. 만남을 장담하는 숫자는 아니에요.' },
+    months: { title: '달마다의 연애 흐름', goodWhy: '인연의 별이 들어와요', careWhy: '배우자 자리가 흔들려 오해가 생기기 쉬워요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 맛보기 요약의 인연의 별 달·흔들리는 달과 같은 계산이에요.' },
+  },
+  reunion: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 나의 관계', items: ['태어난 날의 기운', '관계에서 빛나는 점', '나도 모르게 되풀이하는 습관', '인연 자리와 인연의 별'], say: '지난 일을 탓하려는 게 아니에요. 당신이 어떤 사람인지부터 봐요.' },
+      { say: '가장 많은 기운이 지난 관계에서 어떻게 드러났을지, 장면으로 짚어 드릴게요.' },
+      { items: ['마음이 머무는 자리', '그 사람에게 끌렸던 이유', '스스로에게 물어볼 질문'], say: '그 사람에게 끌렸던 이유도 여기서 시작됐을 수 있어요.' },
+      { title: '이 기운이 관계에서 만든 엇갈림', items: ['상대가 느꼈을 마음', '같은 끝을 피하는 법'], say: '듣기 좋은 말만 하진 않을게요. 엇갈린 곳도 그대로 말할게요.' },
+      { title: '다시 말이 오가는 때', items: [rep.year.h, '앞으로 10년 관계의 흐름', '앞으로 열두 달의 흐름'], say: '연락할 때와 기다릴 때를 알면 덜 다쳐요.' },
+    ],
+    seatTitle: '인연 자리 프로필',
+    Seat: SpouseSeat,
+    monthDef: () => ({ good: ['식신', '상관'], care: (x) => ['정인', '편인'].includes(x.branchGod), goodLabel: '말이 오가기 쉬운 달', careLabel: '마음을 정리하기 좋은 달' }),
+    years: { score: reunionScore, eyebrow: '緣 · 다시 말이 오가는 해', title: '앞으로 10년 관계의 흐름', kinds: { up: { label: '닿음', line: '마음을 꺼내 말하기 쉬운 해' }, mid: { label: '정리', line: '나를 돌아보고 정리하기 좋은 해' }, down: { label: '엇갈림', line: '말이 엇갈리기 쉬워 서두르지 말 해' } }, note: '그해 간지에 마음을 말로 꺼내는 기운(식신·상관)이 있는지, 배우자 자리와 합·충이 생기는지로 계산했어요. 다시 만남을 장담하는 숫자는 아니에요.' },
+    months: { title: '달마다의 관계 흐름', goodWhy: '마음을 말로 꺼내기 쉬운 기운이에요', careWhy: '마음을 채우고 정리하는 기운이에요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 맛보기 요약의 말이 오가는 달·정리하기 좋은 달과 같은 계산이에요.' },
+  },
   marriage: {
     free: (rep) => [
       { title: '여덟 글자로 본 나의 결혼', items: ['태어난 날의 기운', '결혼에서 빛나는 점', '나도 모르게 생기는 습관', '배우자 자리와 인연의 별'], say: '먼저 당신이 어떤 사람인지부터 봐요. 집은 사람을 닮으니까요.' },
@@ -180,8 +210,11 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
   const bookCh = rep.chapters.map((c, i) => ({ ...c, title: c.h.replace(/^\d+장\.?\s*/, ''), subs: subsOf(bookIds[i]) }));
   // 맛보기 다섯 장 (고정 대본) — 2·3·4장 제목은 대본 제목 그대로
   const free = cfg.free(rep);
-  const FREE = [free[0], { title: core.h, items: core.steps.map((x) => x.h), ...free[1] }, { title: palace.h, ...free[2] }, { title: rep.warning.h, ...free[3] }, free[4]];
+  const FREE = [free[0], { title: core.h, items: core.steps.map((x) => x.h), ...free[1] }, { title: palace.h, ...free[2] }, { ...free[3], title: rep.warning.h }, free[4]];
   const Seat = cfg.Seat;
+  const extra = rep.stories.slice(2); // 연애 '세 번째 이야기(매력)' 같은 더 있는 이야기
+  const N = extra.length; // 뒤 장 번호가 그만큼 밀림
+  const md = cfg.monthDef ? cfg.monthDef(chart) : st.months;
   const shortTitle = st.title;
 
   return (
@@ -221,7 +254,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
               <p key={p}>{p}</p>
             ))}
           </div>
-          <Seat chart={chart} f={f} open={false} />
+          <Seat chart={chart} f={f} open={false} {...(cfg.seatTitle ? { title: cfg.seatTitle } : {})} />
         </section>
         <Glance chart={chart} f={f} />
 
@@ -257,9 +290,25 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
           )}
         </section>
 
-        {/* 제4장 — 조심할 것 */}
+        {/* 더 있는 이야기 (연애: 상대가 먼저 알아보는 매력) */}
+        {extra.map((s, i) => (
+          <section key={s.h} className="srep-sec lfv-sec srep-story">
+            <ChapterCard no={4 + i} title={s.h} {...(cfg.extra?.[i] || { items: [], say: '' })} dosa={st.dosa} />
+            {s.ps.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            {s.hidden && (
+              <>
+                <h3 className="srep-sub">{s.hiddenLabel}</h3>
+                <Blur toPay={hideTo}>{s.hidden}</Blur>
+              </>
+            )}
+          </section>
+        ))}
+
+        {/* 조심할 것 */}
         <section className="srep-sec lfv-sec srep-story srep-warn">
-          <ChapterCard no={4} {...FREE[3]} dosa={st.dosa} />
+          <ChapterCard no={4 + N} {...FREE[3]} dosa={st.dosa} />
           {rep.warning.ps.map((p) => (
             <p key={p}>{p}</p>
           ))}
@@ -268,12 +317,12 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
 
         {/* 제5장 — 때 */}
         <section className="srep-sec lfv-sec">
-          <ChapterCard no={5} {...FREE[4]} dosa={st.dosa} />
+          <ChapterCard no={5 + N} {...FREE[4]} dosa={st.dosa} />
           {rep.year.ps.map((p) => (
             <p key={p}>{p}</p>
           ))}
           {cfg.years && <FlowYears chart={chart} score={cfg.years.score(chart)} eyebrow={cfg.years.eyebrow} title={cfg.years.title} kinds={cfg.years.kinds} note={cfg.years.note} open={false} onOpen={() => toPay('years')} />}
-          <FlowMonths f={f} months={st.months} title={cfg.months.title} goodLabel={st.months.goodLabel} goodWhy={cfg.months.goodWhy} careLabel={st.months.careLabel} careWhy={cfg.months.careWhy} note={cfg.months.note} open={false} onOpen={() => toPay('months')} />
+          <FlowMonths f={f} months={md} title={cfg.months.title} goodLabel={md.goodLabel} goodWhy={cfg.months.goodWhy} careLabel={md.careLabel} careWhy={cfg.months.careWhy} note={cfg.months.note} open={false} onOpen={() => toPay('months')} />
         </section>
 
         {/* 풀이 책 네 장 — 잠긴 장 */}
