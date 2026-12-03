@@ -4247,3 +4247,27 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
   .rec-group b { font-size: 14px; }
   .rec-kind { min-width: 0; max-width: 64px; word-break: keep-all; }
 }
+
+/* 마이페이지는 PC 에서도 가운데 480px 기둥 안이라, 화면 폭과 상관없이 휴대폰 배치로 (2026-12-03 — PC 에서 왼쪽 탭 때문에 글자가 한 자씩 꺾이던 것) */
+.my { padding-top: 14px; }
+.my .start-title { font-size: 22px; margin: 0; }
+.my-layout { grid-template-columns: 1fr; gap: 0; }
+.my-side { position: static; grid-auto-flow: column; grid-auto-columns: max-content; gap: 0; margin: 8px -16px 0; padding: 0 8px; border-bottom: 1px solid var(--line-soft); overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%); }
+.my-side::-webkit-scrollbar { display: none; }
+.my-side a { justify-content: center; height: 44px; padding: 0 12px; border-radius: 0; font-size: 15px; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.my-side a:hover { background: none; }
+.my-side a.on { background: none; border-bottom-color: var(--text); }
+.my-main > .my-sec:first-child { margin-top: 12px; }
+.my-sec { margin-top: 12px; padding: 18px 16px; border-radius: 14px; }
+.my-sec-title { font-size: 17px; }
+.my-sec-head { flex-wrap: wrap; }
+.my-row { grid-template-columns: 76px minmax(0, 1fr) auto; gap: 8px; min-height: 48px; }
+.my-row-label { font-size: 14px; }
+.my-row-value { font-size: 15px; word-break: keep-all; overflow-wrap: anywhere; }
+.my-row button { white-space: nowrap; }
+.my-chart .chart { border: 0; padding: 4px 0 0; background: none; }
+.rec-groups { display: flex; gap: 6px; margin: 10px -16px 4px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.rec-groups::-webkit-scrollbar { display: none; }
+.rec-group { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+.rec-group span, .rec-group b { font-size: 14px; }
+.rec-kind { min-width: 0; max-width: 64px; word-break: keep-all; }
