@@ -1,4 +1,4 @@
-// 로그인 창: 카카오로 시작하기(가입·로그인) + 접힌 '이메일 계정으로 로그인'(예전 이메일 회원·테스트 계정만). 이메일 회원가입은 2026-12-03 사용자 지시로 없앰(signup 화면 코드는 남김, 들어갈 길 없음)
+// 로그인 창: 이메일·비밀번호 로그인 + 카카오 간편 로그인(노란 동그라미) / 이메일 회원가입 / 인증 메일 보냄
 // 서버: netlify/functions/auth.mjs. 카카오 버튼은 카카오 디자인 가이드 색(#FEE500)과 말풍선 심볼
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,7 +24,6 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
   const { pathname, search } = useLocation();
   const panel = useRef(null);
   const [view, setView] = useState('login'); // login | signup | sent | find | findSent
-  const [showEmail, setShowEmail] = useState(false); // 2026-12-03: 이메일 회원가입 없앰 — 기존 이메일 회원만 펼쳐서 로그인
   const [age14, setAge14] = useState(false); // 만 14세 이상 확인 (가입할 때 필수, 2026-11-16)
   const [keep, setKeep] = useState(true); // 자동 로그인 (끄면 브라우저를 닫을 때 로그아웃)
   const [email, setEmail] = useState('');
@@ -161,33 +160,15 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
                 <p>{reason}</p>
               </div>
             )}
-            <div className="login-kakao">
-              {enabled ? (
-                <a className="kakao-wide" href={`/api/auth/kakao/login?next=${encodeURIComponent(next)}${keep ? '' : '&keep=0'}`}>
-                  <KakaoSymbol />
-                  카카오로 시작하기
-                </a>
-              ) : (
-                <span className="kakao-wide is-off">
-                  <KakaoSymbol />
-                  카카오 로그인 준비중
-                </span>
-              )}
-              <label className="login-keep">
-                <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
-                <span className="login-keep-box" aria-hidden="true" />
-                자동 로그인
-              </label>
-            </div>
-            <button type="button" className="login-email-toggle" aria-expanded={showEmail} onClick={() => setShowEmail((v) => !v)}>
-              이메일 계정으로 로그인
-            </button>
-            {showEmail && (
             <form className="login-form" onSubmit={login} noValidate>
               {field('login-email', '이메일', { type: 'email', inputMode: 'email', autoComplete: 'email', value: email, onChange: (e) => setEmail(e.target.value), placeholder: 'you@example.com' }, 'email')}
               <PasswordInput id="login-pw" label="비밀번호" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} error={fieldErr('password')} />
               <div className="login-options">
-                <span />
+                <label className="login-keep">
+                  <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+                  <span className="login-keep-box" aria-hidden="true" />
+                  자동 로그인
+                </label>
                 <button type="button" className="login-find" onClick={() => setView('find')}>
                   아이디 및 비밀번호 찾기
                 </button>
@@ -197,9 +178,21 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
                 {busy ? '확인 중…' : '로그인'}
               </button>
               {!emailEnabled && <p className="login-off-note">이메일 로그인은 준비중이에요.</p>}
-              <p className="login-hint">새로 가입은 카카오로만 할 수 있어요.</p>
             </form>
-            )}
+            {/* 이메일 회원가입은 2026-12-03 사용자 지시로 없앰 — 새 가입은 아래 카카오로 */}
+            <p className="login-or">
+              <span>또는 간편 로그인</span>
+            </p>
+            <div className="login-social">
+              {enabled ? (
+                <a className="kakao-circle" href={`/api/auth/kakao/login?next=${encodeURIComponent(next)}${keep ? '' : '&keep=0'}`} aria-label="카카오로 로그인·회원가입">
+                  <KakaoSymbol />
+                </a>
+              ) : (
+                <span className="kakao-circle is-off" aria-label="카카오 로그인 준비중">
+                  <KakaoSymbol />
+                </span>
+              )}            </div>
           </>
         )}
 
