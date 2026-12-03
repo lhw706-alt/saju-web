@@ -4114,3 +4114,9 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 /* 2026-12-03 사주 궁합 — 월하 아씨 창 안 두 사람 입력 */
 .dtalk-step { margin: 0 0 10px; font-size: 14px; color: rgba(236, 230, 220, 0.72); }
 .dtalk-form input[type='date'] { color-scheme: dark; } /* 지정일 운세 날짜 고르기 — 달력 아이콘이 어둠 위에서 보이게 */
+/* 하루 운세·신년운세 어두운 긴 글 (2026-12-03) */
+.srep-month { margin-top: 18px; }
+.srep-month h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: #fff; }
+.srep-small { font-size: 13px; color: var(--srep-sub); }
+.srep-date { display: block; width: 100%; height: 52px; margin-bottom: 12px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; background: rgba(255, 255, 255, 0.05); color: var(--srep-text); font-size: 16px; color-scheme: dark; }
+.nm-rep-main:disabled { opacity: 0.45; cursor: default; }

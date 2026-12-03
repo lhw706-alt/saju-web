@@ -14,6 +14,12 @@ import { dosaFaceHtml } from './DosaFace.jsx';
 import { computeSaju } from '../lib/saju.js';
 import { growAction } from '../lib/grow.js';
 import { zodiacSvg } from '../brand/zodiacArt.js';
+import { useNavigate } from 'react-router-dom';
+import { dosaById, portraitSrc } from '../lib/dosas.js';
+import { peekFresh, clearFresh } from '../lib/storage.js';
+import { myName, withName } from '../lib/callName.js';
+import StepsAnalyze from './StepsAnalyze.jsx';
+import ResultShare from './ShareRow.jsx';
 
 const AXES = ['총운', '재물운', '연애운', '사업운', '건강운', '학업운'];
 const TIMES = ['총운', '오전', '오후', '밤'];
@@ -219,153 +225,184 @@ const dateTitle = (ymd) => {
 };
 const ANIMAL_BRANCH = { 쥐: '子', 소: '丑', 호랑이: '寅', 토끼: '卯', 용: '辰', 뱀: '巳', 말: '午', 양: '未', 원숭이: '申', 닭: '酉', 개: '戌', 돼지: '亥' };
 
-// pickedDate: 지정일 운세에서 입력 화면(/start)에서 고른 날 (주소 &d=YYYY-MM-DD). 있으면 날짜 칸 없이 바로 풀이
+// 2026-12-03 사용자 지시: 하루 운세 결과도 홍선 도령 이야기 레포트와 같은 어두운 긴 글(.srep) — 서린 천기가 읽어 줌.
+// 탭·육각형·원형 그래프·점수 큰 숫자 대신 글로: 들어가는 한 줄(summary) → 총운·오전·오후·밤 → 띠 운세·행운 포인트(문장)·나이별 운세·한 줄 조언.
+// pickedDate: 지정일 운세에서 고른 날 (주소 &d=YYYY-MM-DD). 없으면 이 화면 안에서 고름.
 export default function DayReport({ input, member = false, initial = 'today', pickedDate = null }) {
+  const navigate = useNavigate();
+  const host = dosaById('seorin');
   const topic = DAY_TOPICS.some((t) => t.id === initial) ? initial : 'today';
   const label = DAY_TOPICS.find((t) => t.id === topic).label;
   useEffect(() => {
     if (member) growAction('fortune'); // 천동이 키우기 (2026-11-19)
   }, [member]);
-  const [view, setView] = useState('day'); // 위쪽 탭: 'day'(그날 운세) | 'tti'(띠 운세)
   const [picked, setPicked] = useState('');
   const [pickedFor, setPickedFor] = useState(() => (topic === 'date' && dayInRange(pickedDate) ? pickedDate : null));
-  const [time, setTime] = useState('총운');
+  const [fresh, setFresh] = useState(peekFresh);
+  useEffect(() => clearFresh(), []);
 
   const date = dayTopicDate(topic, pickedFor);
-  // 두 풀이를 함께 요청 (탭을 바꿔도 기다리지 않게)
   const [cur, retry] = useDayPart(input, member, topic, date, hasTimes);
-  const [ttiCur, ttiRetry] = useDayPart(input, member, 'tti', date, (t) => typeof t === 'string' && t.includes('년생')); // 나이별 운세 없는 예전 풀이는 새로 받음
-
+  const [ttiCur, ttiRetry] = useDayPart(input, member, 'tti', date, (t) => typeof t === 'string' && t.includes('년생'));
   const { data, sections } = useMemo(() => parseDay(cur?.text || ''), [cur?.text]);
   const tti = useMemo(() => parseDay(ttiCur?.text || ''), [ttiCur?.text]);
-  const times = TIMES.filter((t) => sections[t]);
-  const shownTime = sections[time] ? time : times[0] || '총운';
 
-  const animal = useMemo(() => {
+  const chart = useMemo(() => {
     try {
-      const c = computeSaju(input);
-      return { name: c.animal, year: c.solarDate.slice(0, 4) };
+      return computeSaju(input);
     } catch {
       return null;
     }
   }, [input]);
-
-  const today = ymdOf();
-  const maxDate = (() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 365);
-    return ymdOf(d);
-  })();
-  const pickOk = /^\d{4}-\d{2}-\d{2}$/.test(picked) && picked >= today && picked <= maxDate;
-  // 같은 띠 출생 연도 (08년생 → 96년생 → …) 와 그중 내 해
+  const animal = chart ? { name: chart.animal, year: chart.solarDate.slice(0, 4) } : null;
   const years = animal && date ? ttiYears(animal.name, date) : [];
-  const mineYear = animal ? (years.find((y) => Math.abs(y - Number(animal.year)) <= 1) ?? null) : null;
-  const mineYY = mineYear != null ? String(mineYear).slice(2) : null;
+  const name = myName();
+  const who = name ? `${name}님` : '당신';
+  const call = (t) => withName(t, name);
+  const style = { '--ring': host.tone[0], '--ring-deep': host.tone[1] };
+  const today = ymdOf();
+  const maxDate = ymdOf(new Date(Date.now() + 365 * 864e5));
+  const pickOk = dayInRange(picked);
+  const score = data && Number.isFinite(Number(data.score)) ? clamp(data.score, 0, 100) : null;
+
+  const Top = (
+    <div className="srep-top">
+      <button type="button" onClick={() => navigate('/')} aria-label="나가기">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      </button>
+      <p>
+        {host.name} <span>{host.hanja}</span>
+      </p>
+    </div>
+  );
+
+  const steps = useMemo(
+    () => [
+      { doing: '그날 하늘의 기운 읽는 중', done: <>{date ? <><b>{dateTitle(date)}</b>의 기운을 읽었어요</> : '그날의 기운을 읽었어요'}</> },
+      { doing: '여덟 글자와 맞춰 보는 중', done: chart ? <><b>{chart.pillars.day.stem}{chart.pillars.day.branch}</b>일에 태어난 기운과 맞춰 봤어요</> : <>여덟 글자와 맞춰 봤어요</> },
+      { doing: '아침·오후·밤으로 나누는 중', done: <>하루를 세 때로 나눠 봤어요</> },
+      { doing: `${animal?.name || ''}띠 기운 살피는 중`, done: <>{animal ? <><b>{animal.name}띠</b>의 그날 기운도 살폈어요</> : '띠 기운도 살폈어요'}</> },
+    ],
+    [date, chart, animal?.name] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  if (fresh && date) {
+    return (
+      <div className="srep" style={style}>
+        <StepsAnalyze dosaId="seorin" who={`서린 천기가 ${label}를 읽고 있어요`} list={steps} ready={!!data?.summary || data?.score != null || (!!cur && cur.status !== 'loading')} onDone={() => { setFresh(false); window.scrollTo(0, 0); }} />
+      </div>
+    );
+  }
+
+  const lucky = tti.data?.lucky;
+  const luckyLine = lucky
+    ? [lucky['색'] && <>행운의 색은 <strong>{String(lucky['색']).trim()}</strong></>, lucky['숫자'] && <>숫자는 <strong>{String(lucky['숫자']).trim()}</strong></>, lucky['방향'] && <>방향은 <strong>{String(lucky['방향']).trim()}</strong></>].filter(Boolean)
+    : [];
+  const wait = (c) => c?.status === 'loading' && <p className="srep-wait">서린 천기가 쓰고 있어요…</p>;
 
   return (
-    <>
-      {/* 로딩은 보고 있는 탭의 점수·요약이 나오면 끝 (날짜를 아직 안 골랐으면 바로) */}
-      <FreshLoader
-        ready={
-          !date ||
-          (view === 'tti'
-            ? !!tti.data?.summary || (!!ttiCur && ttiCur.status !== 'loading')
-            : !!data?.summary || data?.score != null || (!!cur && cur.status !== 'loading'))
-        }
-      />
-      <nav className="day-tabs" role="tablist" aria-label="운세 종류">
-        {[
-          ['day', label],
-          ['tti', '띠 운세'],
-        ].map(([v, l]) => (
-          <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>
-            {l}
-          </button>
-        ))}
-      </nav>
+    <div className="srep nm-rep" style={style}>
+      {Top}
+      <article className="srep-body">
+        <p className="srep-who">
+          {name ? `${name} · ` : ''}
+          {label}
+        </p>
+        {!date ? (
+          <>
+            <h1 className="srep-title">운세를 볼 날을 골라 주세요</h1>
+            <form
+              className="srep-sec"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (pickOk) setPickedFor(picked);
+              }}
+            >
+              <input type="date" className="srep-date" min={today} max={maxDate} value={picked} onChange={(e) => setPicked(e.target.value)} aria-label="운세를 볼 날" />
+              <button type="submit" className="nm-rep-main" disabled={!pickOk}>
+                이 날 운세 보기
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <h1 className="srep-title">
+              {who}의 {dateTitle(date)},
+              <br />
+              {score != null ? `${score}점의 하루` : '하루의 기운'}
+            </h1>
+            <figure className="srep-art">
+              <img src={portraitSrc(host, 'face')} alt={`${host.name} 그림`} decoding="async" />
+            </figure>
+            {data?.summary ? (
+              <div className="srep-intro">
+                <p>{call(data.summary)}</p>
+              </div>
+            ) : (
+              wait(cur)
+            )}
+            {TIMES.filter((t) => sections[t]).map((t) => (
+              <section key={t} className="srep-sec">
+                <h2>{t === '총운' ? '하루 전체' : t}</h2>
+                <Markdown text={call(sections[t])} terms={false} />
+              </section>
+            ))}
+            {sections['총운'] && wait(cur)}
+            <EndNotice cur={cur} retry={retry} />
 
-      {topic === 'date' && !pickedFor && (
-        <form
-          className="day-pick card"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!pickOk) return;
-            setTime('총운');
-            setPickedFor(picked);
-          }}
-        >
-          <label htmlFor="day-pick" className="day-pick-label">
-            운세를 볼 날을 골라 주세요 <small>오늘부터 1년 안의 날을 볼 수 있어요</small>
-          </label>
-          <div className="day-pick-row">
-            <span className="input">
-              <input id="day-pick" type="date" min={today} max={maxDate} value={picked} onChange={(e) => setPicked(e.target.value)} required />
-            </span>
-            <button type="submit" className="btn-primary inline" disabled={!pickOk}>
-              이 날 운세 보기
-            </button>
-          </div>
-        </form>
-      )}
-
-      {date && view === 'day' && (
-        <>
-          <ScoreHead date={date} data={data} cur={cur} artOf={() => dosaFaceHtml('seorin')} />
-          <section className="day-body">
-            <h2 className="day-sub">분야별 운</h2>
-            <Radar scores={data?.scores} />
-            <h2 className="day-sub">때별 운</h2>
-            <TimeRings times={data?.times} current={shownTime} onPick={(t) => sections[t] && setTime(t)} />
-            <div className="day-times" role="tablist" aria-label="때별 운세">
-              {TIMES.map((t) => (
-                <button key={t} type="button" role="tab" aria-selected={shownTime === t} className={shownTime === t ? 'on' : ''} disabled={!sections[t]} onClick={() => setTime(t)}>
-                  {t}
-                </button>
-              ))}
-            </div>
-            <article className="day-text" aria-busy={cur?.status === 'loading'}>
-              <h2>{shownTime}</h2>
-              {sections[shownTime] ? <Markdown text={sections[shownTime]} /> : cur?.status === 'loading' ? <p className="hint">풀이를 받는 중이에요…</p> : null}
-              {cur?.status === 'loading' && sections[shownTime] && <span className="cursor" aria-hidden="true" />}
-              <EndNotice cur={cur} retry={retry} />
-            </article>
-          </section>
-        </>
-      )}
-
-      {date && view === 'tti' && (
-        <>
-          <section className="day-top tti-top">
-            <p className="day-date">{dateTitle(date)}</p>
             {animal && (
-              <>
-                <span className="tti-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: zodiacSvg(animal.name, 'good') }} />
-                <p className="tti-name">
-                  {animal.name}띠 <span className="tti-han">{ANIMAL_BRANCH[animal.name]}</span>
-                </p>
-                <p className="tti-years">{years.map((y) => `${String(y).slice(2)}년생`).join(' · ')}</p>
-              </>
+              <section className="srep-sec">
+                <h2>
+                  {animal.name}띠의 하루
+                </h2>
+                {tti.data?.summary && <p>{call(tti.data.summary)}</p>}
+                {tti.sections['띠 운세'] && <Markdown text={call(tti.sections['띠 운세'])} terms={false} />}
+                {luckyLine.length > 0 && (
+                  <p>
+                    {luckyLine.map((x, i) => (
+                      <span key={i}>
+                        {i ? ', ' : ''}
+                        {x}
+                      </span>
+                    ))}
+                    이에요.
+                  </p>
+                )}
+                {!tti.sections['띠 운세'] && wait(ttiCur)}
+                <EndNotice cur={ttiCur} retry={ttiRetry} />
+              </section>
             )}
-            <p className="day-summary">{tti.data?.summary || (ttiCur?.status === 'loading' ? '천둥도사가 그날의 띠 기운을 읽고 있어요…' : '')}</p>
-          </section>
-          <section className="day-body">
-            {tti.data?.lucky && <LuckyPoints lucky={tti.data.lucky} />}
-            <article className="day-text" aria-busy={ttiCur?.status === 'loading'}>
-              <h2>띠 운세</h2>
-              {tti.sections['띠 운세'] ? <Markdown text={tti.sections['띠 운세']} /> : ttiCur?.status === 'loading' ? <p className="hint">풀이를 받는 중이에요…</p> : null}
-              <EndNotice cur={ttiCur} retry={ttiRetry} />
-            </article>
-            {tti.sections['나이별 운세'] && <AgeList text={tti.sections['나이별 운세']} mine={mineYY} />}
-            {tti.sections['한 줄 조언'] && (
-              <article className="day-text">
-                <h2>한 줄 조언</h2>
-                <Markdown text={tti.sections['한 줄 조언']} />
-              </article>
+            {tti.sections['나이별 운세'] && (
+              <section className="srep-sec">
+                <h2>나이별로 보면</h2>
+                <p className="srep-small">{years.map((y) => `${String(y).slice(2)}년생`).join(' · ')}</p>
+                <Markdown text={tti.sections['나이별 운세']} terms={false} />
+              </section>
             )}
-          </section>
-        </>
-      )}
-    </>
+            {tti.sections['한 줄 조언'] && <blockquote className="srep-quote">{call(tti.sections['한 줄 조언']).replace(/^[-*>\s]+/, '')}</blockquote>}
+          </>
+        )}
+
+        <section className="srep-sec nm-rep-next">
+          <h2>더 알고 싶다면</h2>
+          <button type="button" className="nm-rep-main" onClick={() => navigate(topic === 'today' ? '/story/tomorrow' : '/story/today')}>
+            {topic === 'today' ? '내일의 운세 보기' : '오늘의 운세 보기'}
+          </button>
+          <button type="button" className="nm-rep-sub" onClick={() => navigate('/story/date')}>
+            지정일 운세 — 중요한 날의 기운 미리 보기
+          </button>
+          <button type="button" className="nm-rep-sub" onClick={() => navigate('/story/life')}>
+            평생 사주 — 성향·재물·직업·연애와 10년마다 바뀌는 흐름
+          </button>
+        </section>
+        <ResultShare
+          title="운세를 나눠 보세요"
+          path={`/story/${topic}`}
+          kakao={{ title: `서린 천기가 본 나의 ${label}`, description: '그날 하늘의 기운과 내 사주로 본 하루 운세예요. 나도 볼까요?', button: '내 운세 보기' }}
+        />
+      </article>
+    </div>
   );
 }
 

@@ -20,6 +20,7 @@ import MemberCta from '../components/MemberCta.jsx';
 import NewYearMonthly from '../components/NewYearMonthly.jsx';
 import { NEXT_YEAR } from '../lib/topics.js';
 import FreeReport from '../components/FreeReport.jsx';
+import NewYearStory from '../components/NewYearStory.jsx';
 import { DosaHost } from '../components/DosaCard.jsx';
 import { dosaById, dosaOfItem } from '../lib/dosas.js';
 import { CONTENTS } from '../lib/contents.js';
@@ -130,16 +131,8 @@ export default function Result() {
   if (params.get('v') === 'day') {
     return (
       <GlossaryProvider>
-        <DosaHost dosa={dosaById('cheondong')} />
+        {/* 2026-12-03: 어두운 긴 글 — 공유·다음 버튼은 DayReport 안에서 */}
         <DayReport key={JSON.stringify([input, params.get('d')])} input={input} member={member} initial={params.get('t') || 'today'} pickedDate={params.get('d')} />
-        <PollCard place="day" />
-        <MemberCta place="day" title="이 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 이 풀이를 계정에 고이 간직해 드려요." />
-        <ResultShare kakao={{ title: '천둥도사가 본 나의 하루 운세', description: '오늘 일진과 내 사주로 본 하루 운세예요. 나도 볼까요?', button: '내 운세 보기' }} />
-        <div className="report-bottom">
-          <Link to="/start" className="btn-primary inline" onClick={() => saveTopic(params.get('t') || 'today')}>
-            다른 사람 운세 보기
-          </Link>
-        </div>
       </GlossaryProvider>
     );
   }
@@ -160,18 +153,8 @@ export default function Result() {
     const dm = chart.dayMaster;
     return (
       <GlossaryProvider>
-        <DosaHost dosa={dosaById('cheongmyeong')} />
-        <section className="ny-result">
-          <p className="eyebrow">{NEXT_YEAR} 신년운세</p>
-          <h1 className="ny-result-title">
-            {dm.ko}{ELEMENT_KO[dm.element]} 일간의 {NEXT_YEAR}년
-          </h1>
-          <p className="ny-result-sub">
-            {chart.nextSeun.year}년은 <b>{chart.nextSeun.ganzhi}({chart.nextSeun.ko})년</b>이에요. 내 사주와 그해의 기운이 어떻게 만나는지 천둥도사가 풀어 드려요.
-          </p>
-          <NewYearMonthly input={input} member={member} openLogin={openLogin} />
-        </section>
-        <ResultShare kakao={{ title: `천둥도사가 본 나의 ${NEXT_YEAR} 신년운세`, description: '내 사주로 본 한 해의 흐름과 달마다의 운이에요. 나도 볼까요?', button: '신년운세 보기' }} />
+        {/* 2026-12-03: 어두운 긴 글 (NewYearStory) */}
+        <NewYearStory chart={chart} input={input} member={member} openLogin={openLogin} />
       </GlossaryProvider>
     );
   }
