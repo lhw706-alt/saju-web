@@ -60,9 +60,20 @@ function Banner({ onOpen }) {
           <span className="hbf-num">
             <b>{String(i + 1).padStart(2, '0')}</b> / {String(BANNERS.length).padStart(2, '0')}
           </span>
+          {/* 좌우 이동 (2026-12-03 사용자 지시) */}
+          <button type="button" className="hbf-pause hbf-arrow" onClick={() => go(i - 1)} aria-label="이전 배너">
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M6.5 1.5L3 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
           <button type="button" className="hbf-pause" onClick={() => setPaused((v) => !v)} aria-label={paused ? '배너 다시 넘기기' : '배너 멈추기'}>
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
               {paused ? <path d="M2 1l7 4-7 4z" fill="currentColor" /> : <path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" />}
+            </svg>
+          </button>
+          <button type="button" className="hbf-pause hbf-arrow" onClick={() => go(i + 1)} aria-label="다음 배너">
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M3.5 1.5L7 5 3.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         </div>

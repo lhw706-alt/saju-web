@@ -5,6 +5,7 @@ import Logo from './Logo.jsx';
 import { MENU } from '../lib/contents.js';
 import ContactModal from './ContactModal.jsx';
 import LoginModal from './LoginModal.jsx';
+import NickSetModal from './NickSetModal.jsx';
 import UserMenu from './UserMenu.jsx';
 import AllMenu from './AllMenu.jsx';
 import BottomNav from './BottomNav.jsx';
@@ -299,6 +300,15 @@ export default function Layout() {
           openContact();
         }}
       />
+      {/* 카카오 첫 가입: 닉네임 직접 정하기 (만 14세 확인 뒤, 2026-12-03) */}
+      {auth.user && auth.user.ageOk !== false && auth.user.nickOk === false && (
+        <NickSetModal
+          onDone={(nick) => {
+            setAuth((a) => ({ ...a, user: a.user ? { ...a.user, nick, nickOk: true } : a.user }));
+            showNotice('닉네임을 정했어요.', 'positive');
+          }}
+        />
+      )}
       <LoginModal
         open={login}
         enabled={auth.enabled}

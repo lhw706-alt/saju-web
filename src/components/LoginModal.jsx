@@ -5,18 +5,11 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import PasswordInput from './PasswordInput.jsx';
 import { passwordOk } from '../lib/password.js';
+import { nickError } from './NickSetModal.jsx'; // 닉네임 규칙 (서버 cleanNick 과 같음)
 
 // 화면에 자리가 있는 칸의 오류만 칸 아래에, 나머지(서버가 새로 보낸 칸 등)는 버튼 위에 꼭 보이게 (2026-11-16: 예전 화면이 'age' 오류를 못 띄워 버튼이 조용히 돌아간 일)
 const SHOWN_FIELDS = { login: ['email', 'password'], signup: ['email', 'password', 'password2', 'nick', 'age'], find: ['email'] };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-// 닉네임 규칙 (서버 cleanNick 과 같음)
-const nickError = (v) => {
-  const n = v.replace(/\s+/g, ' ').trim();
-  if (!n) return '닉네임을 정해 주세요.';
-  if ([...n].length < 2 || [...n].length > 8) return '닉네임은 2~8자로 정해 주세요.';
-  if (!/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ._\-~♡★☆]+$/u.test(n)) return '한글·영문·숫자와 . _ - ~ ♡ ★ 만 쓸 수 있어요.';
-  return '';
-};
 
 function KakaoSymbol({ size = 30 }) {
   return (
@@ -222,7 +215,6 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
               okText={pw2 && pw === pw2 && passwordOk(pw) ? '비밀번호가 같아요.' : ''}
             />
             {field('su-nick', '닉네임', { value: nick, maxLength: 8, onChange: (e) => setNick(e.target.value), placeholder: '2~8자로 정해 주세요' }, 'nick')}
-            <p className="login-hint">닉네임은 다른 회원과 겹칠 수 없어요.</p>
             <label className="login-keep login-age">
               <input type="checkbox" checked={age14} onChange={(e) => setAge14(e.target.checked)} />
               <span className="login-keep-box" aria-hidden="true" />

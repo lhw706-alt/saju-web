@@ -40,11 +40,17 @@ export default function PasswordInput({ id, label, value, onChange, error, rules
           aria-describedby={showRules ? `${id}-rules` : undefined}
           onChange={onChange}
           onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
+          onBlur={() => {
+            setFocus(false);
+            setShow(false);
+          }}
         />
-        <button type="button" className="pw-eye" aria-label={show ? '비밀번호 숨기기' : '비밀번호 보기'} onClick={() => setShow((s) => !s)}>
-          <Eye off={show} />
-        </button>
+        {/* 보기 버튼은 입력칸이 활성화됐을 때만 (2026-12-03 사용자 지시) — 누를 때 입력칸 포커스가 빠지지 않게 mousedown 막음 */}
+        {focus && (
+          <button type="button" className="pw-eye" aria-label={show ? '비밀번호 숨기기' : '비밀번호 보기'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShow((s) => !s)}>
+            <Eye off={show} />
+          </button>
+        )}
       </div>
       {showRules && (
         <div className="pw-rules" id={`${id}-rules`}>

@@ -203,6 +203,7 @@ async function upsertUser(id, nick) {
     joinedAt: prev?.joinedAt || now,
     lastLoginAt: now,
     loginCount: (prev?.loginCount || 0) + 1,
+    ...(!prev ? { needNick: true } : {}),
   };
   if (!rec.displayNick) {
     for (let i = 0; i < 3 && !rec.displayNick; i++) {
@@ -313,9 +314,11 @@ export default async (req, context) => {
     // 회원 기록: 마이페이지(?full=1)용 정보 + 만 14세 이상 확인 여부(age14At — 2026-11-16, 없으면 화면이 한 번 물어봄)
     let profile = null;
     let ageOk = true;
+    let nickOk = true;
     try {
       const rec = await users().get(s.sub, { type: 'json' });
       if (rec) ageOk = !!rec.age14At;
+      if (rec?.needNick) nickOk = false;
       if (url.searchParams.get('full') === '1') profile = rec;
     } catch (e) {
       console.error('profile read failed:', e?.name);
@@ -323,7 +326,7 @@ export default async (req, context) => {
     return json({
       enabled,
       emailEnabled: mailOn,
-      user: { nick: s.nick || '', provider: String(s.sub).startsWith('e_') ? 'email' : 'kakao', ageOk, ...(profile ? { joinedAt: profile.joinedAt, lastLoginAt: profile.lastLoginAt, loginCount: profile.loginCount, birth: profile.birth || null, phone: profile.phone ? `${profile.phone.slice(0, 3)}-****-${profile.phone.slice(-4)}` : null, ...(profile.email ? { email: profile.email } : {}) } : {}) },
+      user: { nick: s.nick || '', provider: String(s.sub).startsWith('e_') ? 'email' : 'kakao', ageOk, nickOk, ...(profile ? { joinedAt: profile.joinedAt, lastLoginAt: profile.lastLoginAt, loginCount: profile.loginCount, birth: profile.birth || null, phone: profile.phone ? `${profile.phone.slice(0, 3)}-****-${profile.phone.slice(-4)}` : null, ...(profile.email ? { email: profile.email } : {}) } : {}) },
     });
   }
 
@@ -352,7 +355,7 @@ export default async (req, context) => {
     if (nick.error) return json({ error: nick.error, field: 'nick' }, 400);
     nick = nick.nick;
     if (await emails().get(emailKey(email))) return json({ error: '이미 가입한 이메일이에요. 로그인해 주세요.', field: 'email' }, 409);
-    if (await nicknames().get(nickKey(nick))) return json({ error: '이미 쓰고 있는 닉네임이에요. 다른 닉네임을 정해 주세요.', field: 'nick' }, 409);
+    if (await nicknames().get(nickKey(nick))) return json({ error: '이미 사용 중인 닉네임이에요.', field: 'nick' }, 409);
     const token = randomBytes(32).toString('hex');
     await pending().setJSON(token, { email, passHash: hashPassword(body.password), nick, age14: true, exp: Date.now() + 24 * 3600_000 });
     try {
@@ -1120,8 +1123,9 @@ export default async (req, context) => {
     const store = users();
     const rec = (await store.get(s.sub, { type: 'json' })) || { id: s.sub, nick: s.nick || '', joinedAt: new Date().toISOString(), loginCount: 1 };
     // 중복 금지: 다른 사람이 쓰는 닉네임이면 거절 (띄어쓰기·대소문자만 다른 것도 같은 이름으로 봄)
-    if (!(await claimNick(s.sub, c.nick, rec.displayNick))) return json({ error: '이미 쓰고 있는 닉네임이에요. 다른 닉네임을 정해 주세요.' }, 409);
+    if (!(await claimNick(s.sub, c.nick, rec.displayNick))) return json({ error: '이미 사용 중인 닉네임이에요.', field: 'nick' }, 409);
     rec.displayNick = c.nick;
+    delete rec.needNick; // 카카오 첫 가입 닉네임 정하기 끝
     await store.setJSON(s.sub, rec);
     return json({ ok: true, nick: c.nick }, 200, [sessionCookie(s.sub, c.nick, s.keep !== false)]);
   }
@@ -1341,7 +1345,7 @@ export default async (req, context) => {
     if (tTel && !/^01[016789][0-9]{7,8}$/.test(tTel)) return json({ error: '휴대폰 번호를 확인해 주세요. 예: 01012345678', field: 'tel' }, 400);
     if (await emails().get(emailKey(email))) return json({ error: '이미 가입한 아이디예요.', field: 'email' }, 409);
     const id = `e_${randomBytes(9).toString('hex')}`;
-    if (!(await claimNick(id, nick))) return json({ error: '이미 쓰고 있는 닉네임이에요.', field: 'nick' }, 409);
+    if (!(await claimNick(id, nick))) return json({ error: '이미 사용 중인 닉네임이에요.', field: 'nick' }, 409);
     const now = new Date().toISOString();
     await users().setJSON(id, { id, provider: 'email', email, passHash: hashPassword(body.password), displayNick: nick, joinedAt: now, lastLoginAt: now, loginCount: 0, age14At: now, test: true, ...(tTel ? { phone: tTel, phoneAt: now, phoneBy: 'admin' } : {}) });
     await emails().set(emailKey(email), id);
