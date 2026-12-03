@@ -15,6 +15,9 @@ import { GlossaryProvider, Help } from '../components/Glossary.jsx';
 import { computeSaju, ELEMENT_KO } from '../lib/saju.js';
 import PasswordInput from '../components/PasswordInput.jsx';
 import { passwordOk } from '../lib/password.js';
+import { iljooInfo } from '../lib/iljoo.js';
+import MyIcon from '../components/MyIcon.jsx';
+import { nameError } from '../components/NickSetModal.jsx';
 import { loadPresets, removePreset, saveInput, savePartner, savePartnerName } from '../lib/storage.js';
 import { copyText, displayLink } from '../lib/share.js';
 import { presetMain, presetSub, birthDateText, genderText, ageText } from '../lib/presetText.js';
@@ -23,7 +26,7 @@ import SavedPresets from '../components/SavedPresets.jsx';
 
 // 마이페이지 탭 (주소 /my, /my/saju, /my/charms, /my/support). 풀이 내역 탭은 2026-11-13 사용자 지시로 뺌 (풀이 기억하기 기능은 유지). 세로로 길어지지 않게 기능별로 나눔 (2026-11-13)
 const MY_TABS = [
-  { id: 'account', label: '계정 정보', to: '/my' },
+  { id: 'account', label: '계정 정보', to: '/my/account' }, // 2026-12-03: /my 는 프로필 + 메뉴 목록(허브)
   // { id: 'grow', label: '내 천동이', to: '/my/grow' }, // 2026-12-03 사용자 지시로 천동이 캐릭터를 빼며 숨김
   { id: 'diary', label: '운세 일기', to: '/my/diary' }, // 2026-11-19 리텐션 ③
   { id: 'saju', label: '내 사주 정보', to: '/my/saju' },
@@ -48,21 +51,11 @@ const fmtDate = (iso) => {
 
 export default function My() {
   const navigate = useNavigate();
-  const { auth, openLogin, openContact, inquiryVer, withdraw, setNick, notify } = useOutletContext();
+  const { auth, openLogin, openContact, inquiryVer, withdraw, logout, setNick, notify } = useOutletContext();
   const { hash } = useLocation();
   const params = useParams();
   // 예전 링크 /my#inquiries 는 고객센터 탭으로
-  const tab = hash === '#inquiries' ? 'support' : MY_TABS.some((t) => t.id === params.tab) ? params.tab : 'account';
-  // 휴대폰 가로 탭: 고른 탭이 잘려 보이지 않게 가운데로 (2026-12-03 모바일 최적화)
-  const sideRef = useRef(null);
-  useEffect(() => {
-    const nav = sideRef.current;
-    const on = nav?.querySelector('a.on');
-    if (!nav || !on || nav.scrollWidth <= nav.clientWidth) return;
-    const nr = nav.getBoundingClientRect();
-    const or = on.getBoundingClientRect();
-    nav.scrollLeft += or.left - nr.left - (nr.width - or.width) / 2;
-  }, [tab, auth.user]);
+  const tab = hash === '#inquiries' ? 'support' : MY_TABS.some((t) => t.id === params.tab) ? params.tab : 'home';
 
   // 보낸 궁합 초대 (서버 /api/invite): 상대가 입력하면 '궁합 보기', 기다리는 중이면 링크 복사·지우기
   const [invites, setInvites] = useState(null);
@@ -147,17 +140,14 @@ export default function My() {
     setNickDraft('');
     setNickErr('');
     setNickEdit(true);
-    fetch('/api/auth/nickname/suggest', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d?.nick && setNickSuggest(d.nick))
-      .catch(() => {});
   };
   const saveNick = async (e) => {
     e.preventDefault();
-    if (!nickDraft.trim()) return setNickErr('닉네임을 정해 주세요.');
+    const bad = nameError(nickDraft); // 2026-12-03: 닉네임 대신 이름 (겹쳐도 됨)
+    if (bad) return setNickErr(bad);
     setNickSaving(true);
     setNickErr('');
-    const r = await fetch('/api/auth/nickname', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nick: nickDraft.trim() }) }).catch(() => null);
+    const r = await fetch('/api/auth/name', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: nickDraft.trim() }) }).catch(() => null);
     const d = await r?.json().catch(() => ({}));
     setNickSaving(false);
     if (!r?.ok) return setNickErr(d?.error || '바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.');
@@ -220,7 +210,7 @@ export default function My() {
   const p = profile || auth.user;
   const isEmail = (profile?.provider || auth.user.provider) === 'email';
   let myChart = null;
-  if (tab === 'saju' && p.birth && !editing) {
+  if ((tab === 'saju' || tab === 'home') && p.birth && !editing) {
     try {
       myChart = computeSaju(p.birth);
     } catch {
@@ -229,16 +219,17 @@ export default function My() {
   }
   return (
     <section className="my">
-      <h1 className="start-title">마이페이지</h1>
+      {tab === 'home' ? (
+        <MyHub p={p} chart={myChart} phone={phoneNow ?? p.phone} onLogout={() => logout().then(() => navigate('/'))} onWithdraw={() => withdraw().then((ok) => ok && navigate('/'))} />
+      ) : (
+        <header className="my-subhead">
+          <Link to="/my" className="my-back" aria-label="마이페이지로">
+            <MyIcon name="back" />
+          </Link>
+          <h1>{MY_TABS.find((t) => t.id === tab)?.label}</h1>
+        </header>
+      )}
       <div className="my-layout">
-        {/* 왼쪽 탭 (휴대폰에선 위쪽 가로 탭). 메뉴가 늘면 MY_TABS 에 추가 */}
-        <nav className="my-side" aria-label="마이페이지 메뉴" ref={sideRef}>
-          {MY_TABS.map((t) => (
-            <Link key={t.id} to={t.to} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined}>
-              {t.label}
-            </Link>
-          ))}
-        </nav>
         <div className="my-main">
       {tab === 'account' && (
         <>
@@ -254,20 +245,21 @@ export default function My() {
           </span>
         </div>
         <div className="my-row">
-          <span className="my-row-label">닉네임</span>
+          <span className="my-row-label">이름</span>
           {nickEdit ? (
             <form className="my-row-value my-nick-form" onSubmit={saveNick}>
               <label className="visually-hidden" htmlFor="my-nick">
-                닉네임
+                이름
               </label>
               <input
                 id="my-nick"
                 className="contact-input"
                 value={nickDraft}
-                maxLength={8}
+                maxLength={10}
                 autoFocus
+                autoComplete="name"
                 onChange={(e) => setNickDraft(e.target.value)}
-                placeholder="2~8자로 정해 주세요"
+                placeholder="예: 김서연"
                 aria-invalid={!!nickErr}
                 aria-describedby={nickErr ? 'my-nick-err' : undefined}
               />
@@ -606,5 +598,127 @@ export default function My() {
         </div>
       </div>
     </section>
+  );
+}
+
+// 마이페이지 첫 화면 (2026-12-03 사용자 참고 이미지 — 프로필 카드 + 묶음별 메뉴 줄). 문구·항목은 사주천문 기능에 맞게.
+const HUB_GROUPS = [
+  { title: '', items: [{ icon: 'book', label: '풀이 기록', to: '/my/records' }, { icon: 'saju', label: '내 사주 정보', to: '/my/saju' }] },
+  { title: '나의 기록', items: [{ icon: 'diary', label: '운세 일기', to: '/my/diary' }, { icon: 'badge', label: '내 배지', to: '/my/badges' }, { icon: 'receipt', label: '결제 내역', to: '/my/payments' }] },
+];
+function MyHub({ p, chart, phone, onLogout, onWithdraw }) {
+  const b = p.birth;
+  const il = chart ? iljooInfo(chart.pillars.day.stem + chart.pillars.day.branch) : null;
+  const time = b && (b.timeKnown ? `${String(b.hour).padStart(2, '0')}:${String(b.minute || 0).padStart(2, '0')}` : '시간 모름');
+  return (
+    <div className="my-hub">
+      <h1 className="my-hub-title">내 프로필</h1>
+      {!b && (
+        <Link to="/my/saju" className="my-hint">
+          <MyIcon name="spark" />
+          내 사주 정보를 등록하면 바로 내 사주를 볼 수 있어요
+        </Link>
+      )}
+      <div className="my-pcard">
+        <div className="my-pcard-top">
+          <span className="seal-mark my-pcard-av" aria-hidden="true">{chart ? chart.dayMaster.stem : '天'}</span>
+          <div className="my-pcard-id">
+            <p className="my-pcard-name">
+              <b>{p.nick}</b>
+              {il && <span className="my-tag"># {il.ko} 일주</span>}
+            </p>
+            {b ? (
+              <>
+                <p className="my-pcard-sub">
+                  {b.year}.{String(b.month).padStart(2, '0')}.{String(b.day).padStart(2, '0')} [{b.calendar === 'lunar' ? '음력' : '양력'}]<i aria-hidden="true" />{b.gender === 'male' ? '남성' : '여성'}
+                </p>
+                <p className="my-pcard-sub2">{time}{il ? ` · ${il.nickname}` : ''}</p>
+              </>
+            ) : (
+              <p className="my-pcard-sub2">아직 등록한 사주 정보가 없어요</p>
+            )}
+          </div>
+        </div>
+        <Link to="/my/account" className="my-pcard-edit">
+          프로필 편집
+        </Link>
+      </div>
+
+      {HUB_GROUPS.map((g, i) => (
+        <section key={i} className="my-menu">
+          {g.title && <h2>{g.title}</h2>}
+          <ul>
+            {g.items.map((it) => (
+              <li key={it.to}>
+                <Link to={it.to}>
+                  <MyIcon name={it.icon} />
+                  <span>{it.label}</span>
+                  <MyIcon name="chev" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section className="my-menu">
+        <h2>계정 설정</h2>
+        <ul>
+          <li>
+            <Link to="/my/account" className="is-two">
+              <MyIcon name="user" />
+              <span>
+                이름
+                <small>{p.nick}</small>
+              </span>
+              <MyIcon name="chev" />
+            </Link>
+          </li>
+          <li>
+            <Link to="/my/account" className="is-two">
+              <MyIcon name="phone" />
+              <span>
+                휴대폰 번호
+                <small>{phone || '인증 전'}</small>
+              </span>
+              <MyIcon name="chev" />
+            </Link>
+          </li>
+        </ul>
+      </section>
+
+      <section className="my-menu">
+        <h2>안내 및 문의</h2>
+        <ul>
+          <li>
+            <Link to="/my/support">
+              <MyIcon name="chat" />
+              <span>문의하기 · 내 문의내역</span>
+              <MyIcon name="chev" />
+            </Link>
+          </li>
+          <li>
+            <Link to="/terms">
+              <MyIcon name="doc" />
+              <span>이용약관</span>
+              <MyIcon name="chev" />
+            </Link>
+          </li>
+          <li>
+            <Link to="/privacy">
+              <MyIcon name="lock" />
+              <span>개인정보 처리방침</span>
+              <MyIcon name="chev" />
+            </Link>
+          </li>
+        </ul>
+      </section>
+
+      <div className="my-hub-foot">
+        <button type="button" onClick={onLogout}>로그아웃</button>
+        <i aria-hidden="true" />
+        <button type="button" onClick={onWithdraw}>회원 탈퇴</button>
+      </div>
+    </div>
   );
 }

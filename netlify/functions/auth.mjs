@@ -342,6 +342,9 @@ export default async (req, context) => {
   };
 
   if (path === '/api/auth/email/signup') {
+    return json({ error: '이메일 회원가입은 더 이상 받지 않아요. 카카오로 시작해 주세요.' }, 410); // 2026-12-03 사용자 지시
+  }
+  if (path === '/api/auth/email/signup-old') {
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
     if (!emailEnabled) return json({ error: '이메일 가입은 준비중이에요. 카카오로 가입해 주세요.' }, 503);
     if (signupLimited(ip)) return json({ error: '요청이 많아요. 10분 뒤 다시 시도해 주세요.' }, 429);
@@ -1108,6 +1111,26 @@ export default async (req, context) => {
     return json({ ok: true });
   }
 
+  // 이름 (2026-12-03 사용자 지시 — 카카오 가입 때 닉네임 대신 이름을 받음. 겹쳐도 됨 → 닉네임 주인 목록에서 빼 둠)
+  if (path === '/api/auth/name') {
+    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    const s = verify(cookies(req)[SESSION], secret);
+    if (!s) return json({ error: '로그인이 필요해요.' }, 401);
+    const body = await req.json().catch(() => null);
+    const n = String(body?.name || '').replace(/\s+/g, ' ').trim();
+    if ([...n].length < 2 || [...n].length > 10 || !/^[가-힣a-zA-Z ]+$/u.test(n)) return json({ error: '이름은 한글이나 영문 2~10자로 적어 주세요.', field: 'name' }, 400);
+    const rec = (await users().get(s.sub, { type: 'json' }).catch(() => null)) || null;
+    if (!rec) return json({ error: '회원 정보를 찾지 못했어요.' }, 404);
+    if (rec.displayNick && !rec.nameSet) {
+      const owner = await nicknames().get(nickKey(rec.displayNick)).catch(() => null);
+      if (owner === s.sub) await nicknames().delete(nickKey(rec.displayNick)).catch(() => {});
+    }
+    rec.displayNick = n;
+    rec.nameSet = true;
+    delete rec.needNick;
+    await users().setJSON(s.sub, rec);
+    return json({ ok: true, nick: n }, 200, [sessionCookie(s.sub, n, s.keep !== false)]);
+  }
   if (path === '/api/auth/nickname') {
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
     const s = verify(cookies(req)[SESSION], secret);
@@ -1432,4 +1455,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
