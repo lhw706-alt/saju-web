@@ -27,7 +27,7 @@ export default function AskStep({ set, onDone, submitLabel = '이대로 풀이 �
         </div>
       ))}
       <div className="steps-nav">
-        <button type="button" className="step-back" onClick={() => done(true)}>
+        <button type="button" className="step-back ask-skip" onClick={() => done(true)}>
           건너뛰기
         </button>
         <button type="button" className="btn-primary" onClick={() => done(false)}>

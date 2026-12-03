@@ -6,7 +6,7 @@ import { wishProblem } from '../lib/wish.js';
 
 export const TAROT_SETUP = 'saju:tarot-setup';
 
-export default function TarotAskForm({ onSubmit }) {
+export default function TarotAskForm({ onSubmit, guest = false }) {
   const [topic, setTopic] = useState('today');
   const [count, setCount] = useState(1);
   const [question, setQuestion] = useState('');
@@ -56,6 +56,8 @@ export default function TarotAskForm({ onSubmit }) {
         />
         {err && <p className="field-msg">{err}</p>}
       </div>
+      {/* 2026-12-03 흐름 점검: 비회원은 카드를 다 고른 뒤에야 로그인이 필요한 걸 알게 돼서 — 섞기 전에 미리 알림 */}
+      {guest && <p className="tarot-ask-note">카드 고르기는 바로 할 수 있고, 풀이는 로그인하면 받을 수 있어요.</p>}
       <div className="steps-nav">
         <button type="submit" className="btn-primary">
           카드 섞기

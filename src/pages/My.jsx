@@ -416,7 +416,7 @@ export default function My() {
             ))}
         </div>
         {editing ? (
-          <p className="my-sec-note">아래에서 입력하고 저장해 주세요.</p>
+          null
         ) : p.birth ? (
           <>
             <div className="my-row my-row-tight">

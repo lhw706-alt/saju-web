@@ -4319,3 +4319,11 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 /* 마이페이지 프로필 그림 = 도사 얼굴 (2026-12-03) */
 .my-avatar-img { flex: none; display: block; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-soft); }
 .my-avatar-img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+
+/* 2026-12-03 흐름 점검: 추가 질문 '건너뛰기'가 56px 동그라미 안에서 두 줄로 꺾이던 것 → 글자 알약 */
+.ask-skip { white-space: nowrap; }
+.dtalk .dtalk-form .step-back.ask-skip { width: auto; height: 56px; padding: 0 20px; border-radius: 999px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+
+.tarot-ask-note { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+/* 2026-12-03 흐름 점검: 마이 > 내 사주 정보 등록 폼이 카드 안의 카드로 겹쳐 보이던 것 → 안쪽 상자 없앰 */
+.my-sec .steps.card { border: 0; padding: 0; background: none; box-shadow: none; }

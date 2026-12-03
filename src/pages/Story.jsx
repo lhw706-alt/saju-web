@@ -181,6 +181,7 @@ export default function Story() {
           <div className="dtalk-form">
             {st.tarotForm ? (
               <TarotAskForm
+                guest={!auth?.user}
                 onSubmit={(v) => {
                   try {
                     sessionStorage.setItem(TAROT_SETUP, JSON.stringify(v));

@@ -13,7 +13,7 @@ function devFakeLogin() {
   const devInqs = [];
   const devHist = {};
   let birth = null;
-  let nick = '천동이(테스트)';
+  let nick = '김테스트';
   const STATE_FILE = 'node_modules/.cache/dev-login.json';
   try {
     const st = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
@@ -148,6 +148,14 @@ function devFakeLogin() {
           const n = String(body.nick || '').replace(/\s+/g, ' ').trim();
           if ([...n].length < 2 || [...n].length > 12) return send(res, 400, { error: '닉네임은 2~12자로 정해 주세요.' });
           if (n.replace(/ /g, '') === '천둥도사') return send(res, 409, { error: '이미 쓰고 있는 닉네임이에요. 다른 닉네임을 정해 주세요.' }); // 미리보기용 중복 예시
+          nick = n;
+          return send(res, 200, { ok: true, nick });
+        }
+        if (path === '/api/auth/name') { // 2026-12-03 이름 (겹쳐도 됨)
+          if (!loggedIn) return send(res, 401, { error: '로그인이 필요해요.' });
+          const body = await readBody(req);
+          const n = String(body.name || '').replace(/\s+/g, ' ').trim();
+          if ([...n].length < 2 || [...n].length > 10 || !/^[가-힣a-zA-Z ]+$/u.test(n)) return send(res, 400, { error: '이름은 한글이나 영문 2~10자로 적어 주세요.' });
           nick = n;
           return send(res, 200, { ok: true, nick });
         }
