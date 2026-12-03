@@ -1429,7 +1429,9 @@ export default async (req, context) => {
       const me = await meRes.json();
       const nick = me?.kakao_account?.profile?.nickname || '';
       const rawName = String(me?.kakao_account?.name || '').replace(/\s+/g, ' ').trim();
-      const realName = [...rawName].length >= 2 && [...rawName].length <= 10 && /^[가-힣a-zA-Z ]+$/u.test(rawName) ? rawName : '';
+      const okName = (v) => ([...v].length >= 2 && [...v].length <= 10 && /^[가-힣a-zA-Z ]+$/u.test(v) ? v : '');
+      // 2026-12-03 카카오 닉네임 필수 동의를 받음 → 이름 항목이 없으면 카카오 닉네임을 처음 이름으로(이름 규칙에 맞을 때만 — 아니면 이름 입력 창)
+      const realName = okName(rawName) || okName(nick.replace(/\s+/g, ' ').trim());
       const id = String(me.id);
       let isNew = false;
       let showNick = nick.slice(0, 40);
