@@ -4120,3 +4120,13 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .srep-small { font-size: 13px; color: var(--srep-sub); }
 .srep-date { display: block; width: 100%; height: 52px; margin-bottom: 12px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; background: rgba(255, 255, 255, 0.05); color: var(--srep-text); font-size: 16px; color-scheme: dark; }
 .nm-rep-main:disabled { opacity: 0.45; cursor: default; }
+
+/* DarkPage — 기존 화면을 도사 어두운 바탕 위에 (2026-12-03, 타로·띠별 운세·풀이 책) */
+.dk { --bg: #0d0c0b; --bg-2: #151311; --surface: #171513; --surface-2: #211e1b; --primary: #f3ede3; --primary-strong: #ffffff; --on-primary: #14110f; --primary-soft: rgba(243, 237, 227, 0.1); --primary-line: rgba(243, 237, 227, 0.35); --text: #ece6dc; --text-2: rgba(236, 230, 220, 0.8); --muted: rgba(236, 230, 220, 0.6); }
+.dk-body { padding: 4px 16px 0; }
+.dk .card { background: var(--surface); border-color: rgba(255, 255, 255, 0.08); box-shadow: none; }
+.dk .sbook-my { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.16); color: var(--text); }
+@media print {
+  .dk { background: #fff !important; }
+  .dk .sbook { --text: #000; --text-2: #222; --text-strong: #000; --muted: #555; --line: #ccc; }
+}

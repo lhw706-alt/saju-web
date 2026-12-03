@@ -21,6 +21,7 @@ import NewYearMonthly from '../components/NewYearMonthly.jsx';
 import { NEXT_YEAR } from '../lib/topics.js';
 import FreeReport from '../components/FreeReport.jsx';
 import NewYearStory from '../components/NewYearStory.jsx';
+import DarkPage from '../components/DarkPage.jsx';
 import { DosaHost } from '../components/DosaCard.jsx';
 import { dosaById, dosaOfItem } from '../lib/dosas.js';
 import { CONTENTS } from '../lib/contents.js';
@@ -112,7 +113,7 @@ export default function Result() {
     if (!st) return <Navigate to="/" replace />;
     return (
       <GlossaryProvider>
-        <DosaHost dosa={dosaById(st.dosa)} />
+        <DarkPage dosa={st.dosa}>
         <PaidGate
           item={t}
           input={input}
@@ -124,6 +125,7 @@ export default function Result() {
         >
           <StoryBook key={JSON.stringify(input)} item={t} chart={chart} input={input} member={member} openLogin={openLogin} />
         </PaidGate>
+        </DarkPage>
       </GlossaryProvider>
     );
   }

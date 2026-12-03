@@ -20,12 +20,12 @@ import { ymdOf } from '../lib/topics.js';
 // 콘텐츠를 고른 뒤 생년월일시를 넣는 화면 (메인에서는 입력 폼을 뺐다).
 // 입력은 한 항목씩 순서대로 묻는 단계형(StepForm). 궁합은 나 → 상대 두 번 입력.
 export default function Start() {
-  const navigate = useNavigate();
   const topic = topicById(peekTopic());
   // 2026-12-03 사용자 지시: 흰 입력 화면 대신 그 풀이를 맡은 도사의 대화 창(/story/:item) 안에서 입력 — 도사 창이 있는 주제는 모두 그쪽으로
   const storyItem = storyItemOfTopic(topic?.id);
-  if (storyItem) return <Navigate to={`/story/${storyItem}`} replace />;
-  return <StartForm topic={topic} navigate={navigate} />;
+  // 주제가 없거나 도사 창이 없는 주제면 천둥도사 무료 사주 대화로 (흰 입력 화면은 쓰지 않음 — StartForm 은 예전 코드로 남겨 둠)
+  void StartForm;
+  return <Navigate to={`/story/${storyItem || 'free'}`} replace />;
 }
 
 function StartForm({ topic, navigate }) {

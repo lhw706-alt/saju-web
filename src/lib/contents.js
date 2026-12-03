@@ -178,7 +178,7 @@ export const CARD_SAY = {
   tarot: '지금 고민에 카드 한 장으로 답 듣기',
 };
 // 이야기 맛보기가 있는 풀이는 카드에서 바로 /story 로 (2026-12-02)
-for (const id of ['health', 'spirit', 'marriage', 'remarry', 'child', 'family', 'money', 'career', 'year', 'month', 'namematch', 'free', 'life', 'match', 'today', 'tomorrow', 'date', 'newyear']) {
+for (const id of ['health', 'spirit', 'marriage', 'remarry', 'child', 'family', 'money', 'career', 'year', 'month', 'namematch', 'free', 'life', 'match', 'today', 'tomorrow', 'date', 'newyear', 'tarot', 'tti']) {
   const c = CONTENTS.find((x) => x.id === id);
   if (c) c.path = `/story/${id}`;
 }

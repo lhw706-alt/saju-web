@@ -1,5 +1,5 @@
 // 타로 (/tarot, 2026-11-14 사용자 요청) — 3D 천동이 앞 탁자 위 카드 → 무엇이 궁금한지·몇 장 볼지 고르기 → 섞기 → 엎어 둔 22장 중 직접 고르기
-// → 한 장씩 뒤집기(카드 이름·핵심어까지는 무료 맛보기) → 단건결제(한 장 2,000원·세 장 4,000원, 2026-12-02 hanji-renewal) → 천둥도사의 풀이(스트리밍, /api/tarot).
+// → 한 장씩 뒤집기(카드 이름·핵심어까지는 무료 맛보기) → 단건결제(한 장 2,000원·세 장 4,000원, 2026-12-02 hanji-renewal) → 서아의 풀이(스트리밍, /api/tarot).
 // 결제창으로 떠날 때 뽑은 카드를 이 탭(sessionStorage saju:tarot-draft)에 두고, 돌아오면(/tarot?pay=success&o=주문번호) 그대로 이어서 풀이. 카드 그림은 src/lib/tarot.js 창작 디자인. 질문은 저장하지 않음.
 // 디자인: 반짝임·유리·이모지 없이 종이 카드와 얇은 선, 글자 계층(사용자 지시 'AI 티 없이').
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -15,6 +15,7 @@ import { trackEvent } from '../lib/analytics.js';
 import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 
 import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
+import DarkPage from '../components/DarkPage.jsx';
 const shuffle = (arr) => {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -149,6 +150,7 @@ export default function Tarot() {
   const allShown = shown >= picks.length;
 
   return (
+    <DarkPage dosa="seoa">
     <article className="tarot" ref={top}>
       {(phase === 'setup' || phase === 'shuffle') && (
         <div className="tarot-stage">
@@ -222,11 +224,11 @@ export default function Tarot() {
           <button type="button" className="btn-primary tarot-go" onClick={begin}>
             카드 섞기
           </button>
-          <p className="tarot-left">{won > 0 ? `카드를 고르고 이름까지는 무료로 볼 수 있어요. 천둥도사의 풀이는 ${fmtWon(won)}이에요.` : '지금은 천둥도사의 풀이까지 무료예요. 로그인하면 풀이 기록에 남아요.'}</p>
+          <p className="tarot-left">{won > 0 ? `카드를 고르고 이름까지는 무료로 볼 수 있어요. 서아의 풀이는 ${fmtWon(won)}이에요.` : '지금은 서아의 풀이까지 무료예요. 로그인하면 풀이 기록에 남아요.'}</p>
         </section>
       )}
 
-      {phase === 'shuffle' && <p className="tarot-status">천둥도사가 카드를 섞고 있어요…</p>}
+      {phase === 'shuffle' && <p className="tarot-status">서아가 카드를 섞고 있어요…</p>}
 
       {phase === 'pick' && (
         <section className="tarot-pick">
@@ -250,7 +252,7 @@ export default function Tarot() {
       {phase === 'reveal' && (
         <section className="tarot-reveal" aria-live="polite">
           <p className="tarot-kicker">{TAROT_TOPICS.find((t) => t.id === topic)?.label}</p>
-          <h1 className="tarot-title">{question.trim() ? `“${question.trim()}”` : ticket || reading.status !== 'idle' ? '천둥도사가 카드를 읽고 있어요' : '고른 카드가 펼쳐졌어요'}</h1>
+          <h1 className="tarot-title">{question.trim() ? `“${question.trim()}”` : ticket || reading.status !== 'idle' ? '서아가 카드를 읽고 있어요' : '고른 카드가 펼쳐졌어요'}</h1>
           <ul className={`tarot-table n${count}`}>
             {picks.map((p, i) => (
               <li key={p.id}>
@@ -296,7 +298,7 @@ export default function Tarot() {
           )}
           {allShown && (ticket || reading.status !== 'idle') && (
             <div className="tarot-reading">
-              {sections.length === 0 && reading.status === 'loading' && <p className="tarot-status">천둥도사가 카드를 들여다보고 있어요…</p>}
+              {sections.length === 0 && reading.status === 'loading' && <p className="tarot-status">서아가 카드를 들여다보고 있어요…</p>}
               {sections.map((s) => (
                 <section key={s.title} className={`tarot-sec${s.title.includes('한마디') ? ' is-word' : ''}`}>
                   <h2>{s.title}</h2>
@@ -325,10 +327,11 @@ export default function Tarot() {
             </div>
           )}
           {allShown && reading.status === 'done' && (
-            <ResultShare title="타로 결과를 나눠 보세요" path="/tarot" kakao={{ title: '천둥도사가 읽어 준 나의 타로', description: '카드를 골라 천둥도사의 타로 풀이를 받아 보세요.', button: '타로 보기' }} />
+            <ResultShare title="타로 결과를 나눠 보세요" path="/tarot" kakao={{ title: '별아기 서아가 읽어 준 나의 타로', description: '카드를 골라 별아기 서아의 타로 풀이를 받아 보세요.', button: '타로 보기' }} />
           )}
         </section>
       )}
     </article>
+    </DarkPage>
   );
 }

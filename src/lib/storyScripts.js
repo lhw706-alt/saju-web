@@ -439,6 +439,23 @@ export const INTRO_ONLY = {
     intro: ['어서 오세요. 해가 바뀌는 길목이네요.', '올해를 돌아보고, 새해의 재물·일·사람·달마다의 흐름까지 차례로 풀어 드릴게요.'],
   },
 };
+// 입력 없이 바로 보는 풀이도 도사 대화 먼저 (2026-12-03 사용자 지시 '모든 도사 진행을 대화·다크로') — 시작 버튼이 startPath 로
+INTRO_ONLY.tarot = {
+  dosa: 'seoa',
+  title: '타로',
+  startCta: '별아기 서아에게 타로 보기',
+  startPath: '/tarot',
+  intro: ['안녕하세요! 오늘은 어떤 마음으로 왔어요?', '카드는 정답을 정해 주진 않아요. 지금 마음이 어디로 기울어 있는지 비춰 줄 뿐이에요.', '궁금한 걸 하나 떠올리고, 카드를 골라 봐요.'],
+  beats: () => [],
+};
+INTRO_ONLY.tti = {
+  dosa: 'seorin',
+  title: '오늘의 띠별 운세',
+  startCta: '서린 천기에게 띠별 운세 보기',
+  startPath: '/tti',
+  intro: ['오늘 하늘의 기운은 열두 띠에게 조금씩 다르게 닿아요.', '생년월일을 몰라도 괜찮아요. 띠와 태어난 해만으로 오늘의 결을 읽어 드릴게요.'],
+  beats: () => [],
+};
 // 예전 /start 로 들어온 주제 → 같은 풀이의 도사 대화 창 (없으면 null)
 export const storyItemOfTopic = (t) => {
   if (!t) return null;

@@ -3,6 +3,7 @@
 // 위쪽 12띠 캐릭터를 누르면 그 띠로 이동. 맨 아래 '내 사주로 자세히' → 생년월일 입력 → 오늘의 운세.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import DarkPage from '../components/DarkPage.jsx';
 import { zodiacSvg } from '../brand/zodiacArt.js';
 import { LuckyPoints } from '../components/DayReport.jsx';
 import ResultShare from '../components/ShareRow.jsx';
@@ -47,10 +48,11 @@ export default function Tti() {
   const ready = res?.status === 'ready' && res.data;
 
   return (
+    <DarkPage dosa="seorin">
     <article className="tti">
       <h1 className="start-title">오늘의 띠별 운세</h1>
       <p className="start-lead">
-        {res?.date ? `${dateTitle(res.date)} · 오늘의 일진 ${res.day?.ko}(${res.day?.ganzhi})일` : '천둥도사가 12띠의 오늘 운세를 풀어 드려요.'}
+        {res?.date ? `${dateTitle(res.date)} · 오늘의 일진 ${res.day?.ko}(${res.day?.ganzhi})일` : '서린 천기가 12띠의 오늘 운세를 풀어 드려요.'}
       </p>
 
       <nav className="tti-picker" aria-label="띠 고르기">
@@ -66,7 +68,7 @@ export default function Tti() {
       {res?.status === 'pending' && (
         <div className="tti-wait">
           <span className="moon-spin" aria-hidden="true" />
-          <p>천둥도사가 오늘의 12띠 운세를 쓰고 있어요. 조금만 기다려 주세요.</p>
+          <p>서린 천기가 오늘의 12띠 운세를 쓰고 있어요. 조금만 기다려 주세요.</p>
         </div>
       )}
       {res?.error && <p className="notice">{res.error}</p>}
@@ -108,8 +110,7 @@ export default function Tti() {
           className="btn-primary"
           onClick={() => {
             trackEvent('content_click', { content: 'today', from: 'tti' });
-            saveTopic('today');
-            navigate('/start');
+            navigate('/story/today');
           }}
         >
           내 사주로 오늘의 운세 자세히 보기
@@ -119,9 +120,10 @@ export default function Tti() {
         <ResultShare
           title="오늘의 띠별 운세를 나눠 보세요"
           path="/tti"
-          kakao={{ title: '천둥도사가 본 오늘의 띠별 운세', description: '12띠 오늘 운세와 나이별 운세를 확인해 보세요.', button: '띠별 운세 보기' }}
+          kakao={{ title: '서린 천기가 본 오늘의 띠별 운세', description: '12띠 오늘 운세와 나이별 운세를 확인해 보세요.', button: '띠별 운세 보기' }}
         />
       )}
     </article>
+    </DarkPage>
   );
 }
