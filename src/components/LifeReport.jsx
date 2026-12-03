@@ -1,6 +1,6 @@
 // 평생 사주 리포트: 맨 위 요약 → 1~6 항목 → 7 인생의 흐름(대운 그래프 타임라인).
 // 풀이는 네 부분(REPORT_PARTS)을 동시에 받아 '## ' 제목 단위로 각 섹션에 나눠 넣는다.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ELEMENTS, ELEMENT_KO, ELEMENT_HANJA } from '../lib/saju.js';
 import { REPORT_PARTS, NEXT_YEAR } from '../lib/topics.js';
 import { streamReading } from '../lib/stream.js';
@@ -8,7 +8,7 @@ import { loadReport, saveReportPart, peekFresh, clearFresh } from '../lib/storag
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import { trackEvent } from '../lib/analytics.js';
 import { GOD_SHORT } from '../lib/glossary.js';
-import { dosaById, portraitSrc } from '../lib/dosas.js';
+import { dosaById, portraitSrc, productArtSrc } from '../lib/dosas.js';
 import Markdown from './Markdown.jsx';
 import ChartTable from './ChartTable.jsx';
 import ElementChart from './ElementChart.jsx';
@@ -17,8 +17,8 @@ import { useNavigate } from 'react-router-dom';
 import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { myName, withName } from '../lib/callName.js';
-import PhoneVerifyModal from './PhoneVerifyModal.jsx';
-import { ChapterHead, LockBox, TypeHero, GodsBoard, WealthFlow, HealthFlow, SummaryBox, PayPackage, SaveRow, lifeSummary } from './LifeVisuals.jsx';
+import { useUnlock } from '../lib/useUnlock.jsx';
+import { ChapterHead, LockBox, TypeHero, GodsBoard, WealthFlow, HealthFlow, SummaryBox, PayPackage, SaveRow, lifeSummary, BookTeaser } from './LifeVisuals.jsx';
 import { forServer } from '../lib/callName.js';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 
@@ -288,53 +288,12 @@ export default function LifeReport({ chart, input, member = false, openLogin }) 
       </p>
     </div>
   );
-  const [gate, setGate] = useState(null); // null 확인 중 | 'locked' 맛보기만 | 'open' 전체
-  const [phoneOpen, setPhoneOpen] = useState(false);
-  useEffect(() => {
-    if (member === null || member === undefined) return;
-    if (!member) return setGate('locked');
-    let off = false;
-    fetch('/api/pay/orders?brief=1')
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then((d) => {
-        if (off) return;
-        const ok = !d || !d.smsOn || Boolean(d.phone); // 문자 인증을 쓸 수 없으면 로그인만으로 엶
-        let asked = false;
-        try {
-          asked = sessionStorage.getItem(UNLOCK) === '1';
-          sessionStorage.removeItem(UNLOCK);
-        } catch {}
-        setGate(ok ? 'open' : 'locked');
-        if (!ok && asked) setPhoneOpen(true);
-      });
-    return () => {
-      off = true;
-    };
-  }, [member]);
-  const unlock = () => {
-    trackEvent('pay_start', { kind: 'product', item: 'life', won: PRODUCTS.life.won });
-    if (!member) {
-      try {
-        sessionStorage.setItem(UNLOCK, '1');
-      } catch {}
-      return openLogin?.('로그인하면 평생 사주 전체를 이어서 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.');
-    }
-    setPhoneOpen(true);
-  };
+  const { gate, unlock, modal } = useUnlock({ member, openLogin, item: 'life', input, loginReason: '로그인하면 평생 사주 전체를 이어서 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.' });
   if (member === null || member === undefined || !gate) return <div className="srep" style={style}>{Top}</div>; // 로그인 확인 전
   return (
     <>
       <LifeReportBody chart={chart} input={input} member={member} open={gate === 'open'} onUnlock={unlock} fresh={fresh} onRead={() => setFresh(false)} host={host} style={style} Top={Top} navigate={navigate} />
-      <PhoneVerifyModal
-        open={phoneOpen}
-        onClose={() => setPhoneOpen(false)}
-        onDone={() => {
-          setPhoneOpen(false);
-          setGate('open');
-          trackEvent('pay_done', { kind: 'product', item: 'life', won: PRODUCTS.life.won });
-        }}
-      />
+      {modal}
     </>
   );
 }
@@ -594,7 +553,12 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
           </p>
         </section>
 
-        {SECTIONS.map(([key, title]) => (open || key === 's1' ? <Sec key={key} k={key} title={title} /> : <LockSec key={key} k={key} title={title} />))}
+        {SECTIONS.map(([key, title]) => (
+          <Fragment key={key}>
+            {open || key === 's1' ? <Sec k={key} title={title} /> : <LockSec k={key} title={title} />}
+            {key === 's3' && !open && <BookTeaser dosa={host} art={productArtSrc('life')} title="평생 사주 풀이 책" chapters={SECTIONS.map(([, t]) => t)} who={who} />}
+          </Fragment>
+        ))}
 
         <SummaryBox title={`${who}의 사주 요약`} groups={lifeSummary(chart)} open={open} />
         {!open ? (

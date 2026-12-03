@@ -389,3 +389,54 @@ export function lifeSummary(chart) {
     { h: '흐름', items: [dy ? `지금의 10년: ${dy.startYear}~${dy.endYear}년 (${dy.ko})` : '아직 첫 10년 흐름이 시작되기 전이에요.'], lock: { label: '돈이 크게 움직이는 해 · 조심할 해', value: `기회 ${up.slice(0, 3).join('·') || '없음'} / 주의 ${down.slice(0, 3).join('·') || '없음'}` } },
   ];
 }
+
+// ── 풀이 책 미리 보기 — 모자이크 (2026-12-03 사용자 지시: 유료 풀이 중간에 'PDF 책이 이미 준비되어 있다'는 섹션) ──
+// 실제 책 쪽을 흉내 낸 종이(글 줄·장 머리·그림·막대)를 여러 장 흩어 놓고 흐리게. 글은 읽을 수 없음(일부러).
+export function BookTeaser({ dosa, art, title, chapters = [], who = '당신' }) {
+  const pics = [art, portraitSrc(dosa, 'card'), portraitSrc(dosa, 'face')].filter(Boolean);
+  const kinds = ['head', 'text', 'pic', 'pic', 'text', 'chart', 'text', 'head', 'text', 'chart', 'pic', 'text', 'head', 'text', 'pic'];
+  const cols = [0, 1, 2, 3, 4].map((c) => kinds.slice(c * 3, c * 3 + 3));
+  return (
+    <section className="lbt" aria-label="풀이 책 미리 보기">
+      <div className="lbt-frame" aria-hidden="true">
+      <div className="lbt-wall">
+        {cols.map((col, c) => (
+          <div key={c} className="lbt-col" style={{ marginTop: `${[24, -40, 10, -60, 30][c]}px` }}>
+            {col.map((k, i) => {
+              const n = c * 3 + i;
+              return (
+                <div key={i} className={`lbt-page is-${k}`}>
+                  {k === 'head' && (
+                    <>
+                      <span className="lbt-no">제 {(n % Math.max(chapters.length, 1)) + 1}장</span>
+                      <b>{chapters[n % Math.max(chapters.length, 1)] || title}</b>
+                    </>
+                  )}
+                  {k === 'pic' && pics.length > 0 && <img src={pics[n % pics.length]} alt="" decoding="async" loading="lazy" />}
+                  {k === 'chart' && (
+                    <span className="lbt-bars">
+                      {[60, 85, 40, 70, 95, 50].map((h, j) => (
+                        <i key={j} style={{ height: `${h}%` }} />
+                      ))}
+                    </span>
+                  )}
+                  <span className="lbt-lines" />
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      </div>
+      <div className="lbt-cap">
+        <p className="lbt-eyebrow">PDF 풀이 책</p>
+        <h2>
+          {who}만을 위한 풀이 책
+          <br />
+          {chapters.length}장이 준비되어 있어요
+        </h2>
+        <p>전체 보기를 누르면 바로 펼쳐지고, PDF 책으로 저장해 두고 언제든 다시 볼 수 있어요.</p>
+      </div>
+    </section>
+  );
+}

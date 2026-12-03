@@ -6,7 +6,8 @@
 // 정가·할인·마감 시계·'잠금 N개' 같은 지어낸 압박 표시는 쓰지 않음(표시광고법).
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { portraitSrc } from '../lib/dosas.js';
+import { portraitSrc, productArtSrc } from '../lib/dosas.js';
+import { BookTeaser } from './LifeVisuals.jsx';
 import { storyFacts } from '../lib/storyScripts.js';
 import { GROUP_OF, topGroup } from '../lib/storyLong.js';
 import { BOOK_PART_IDS, topicById } from '../lib/topics.js';
@@ -255,6 +256,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
           ))}
         </section>
 
+        <BookTeaser dosa={dosa} art={productArtSrc(item)} title={st.book.title} chapters={st.book.points.map((x) => x.replace(/^d+장.s*/, ''))} who={name ? `${name}님` : '당신'} />
         <section className="srep-sec srep-chapters" aria-label="풀이 책 미리 보기">
           <p className="srep-tag">풀이 책 미리 보기</p>
           <h2>{st.book.title}에 담긴 {['', '한', '두', '세', '네', '다섯', '여섯'][rep.chapters.length] || rep.chapters.length} 장</h2>

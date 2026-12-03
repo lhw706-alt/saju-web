@@ -1,20 +1,20 @@
 // 사주 궁합 결과 — 월하 아씨가 읽어 주는 어두운 긴 글 (2026-12-03 사용자 지시: 이름 궁합 결과와 같은 UI)
 // 점수 원·키워드 칩·두 사람 카드 같은 '결과값' 없이 이야기 레포트(.srep) 모양. 풀이 받기는 MatchReport 와 같음(match1·match2 동시, 기억한 풀이 재사용).
 // 들어올 때 한 번 '읽는 중' 화면(StepsAnalyze) — 단계 글은 두 사람의 실제 계산값.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ELEMENT_KO, ELEMENTS } from '../lib/saju.js';
 import { streamReading, END_MESSAGES } from '../lib/stream.js';
 import { localParts, matchTopic, rememberPart, serverParts } from '../lib/history.js';
 import { peekFresh, clearFresh, loadPartnerName } from '../lib/storage.js';
 import { MATCH_PARTS } from '../lib/topics.js';
-import { dosaById, portraitSrc } from '../lib/dosas.js';
+import { dosaById, portraitSrc, productArtSrc } from '../lib/dosas.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { useUnlock } from '../lib/useUnlock.jsx';
-import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow } from './LifeVisuals.jsx';
+import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser } from './LifeVisuals.jsx';
 import { PairElements, PairGods, DayBond, PairYears, matchSummary } from './PairVisuals.jsx';
 import { forServer } from '../lib/callName.js';
 import { fmtWon } from '../lib/products.js';
@@ -83,7 +83,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
   const abortRef = useRef(null);
   const started = useRef(new Set());
   useEffect(() => clearFresh(), []);
-  const { gate, open, unlock, modal, won } = useUnlock({ member, openLogin, item: 'match', loginReason: '로그인하면 두 사람의 궁합을 끝까지 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.' });
+  const { gate, open, unlock, modal, won } = useUnlock({ member, openLogin, item: 'match', input: { me: forServer(me), partner }, loginReason: '로그인하면 두 사람의 궁합을 끝까지 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.' });
 
   const run = (ids) => {
     const ctrl = abortRef.current || new AbortController();
@@ -264,7 +264,9 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
           const sec = r.sections.find((x) => x.title.replace(/\s/g, '') === c.title.replace(/\s/g, ''));
           const V = c.visual;
           return (
-            <section key={c.title} id={i === 3 ? 'mt-rest' : undefined} className="srep-sec lfv-sec">
+            <Fragment key={c.title}>
+            {i === 3 && !open && <BookTeaser dosa={host} art={productArtSrc('match')} title="사주 궁합 풀이 책" chapters={M_CH.map((x) => x.title)} who={`${nameA}님과 ${nameB}님`} />}
+            <section id={i === 3 ? 'mt-rest' : undefined} className="srep-sec lfv-sec">
               <ChapterCard no={i + 1} title={c.title} items={c.items} say={c.say} dosa="wolha" />
               {V && <V a={meChart} b={partnerChart} nameA={nameA} nameB={nameB} open={open} onOpen={openAll} />}
               {locked ? (
@@ -282,6 +284,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
                 (c.part === 'match1' ? p1 : p2).status === 'loading' && <p className="srep-wait">월하 아씨가 이 장을 쓰고 있어요…</p>
               )}
             </section>
+            </Fragment>
           );
         })}
         <EndNote part={p1} id="match1" />

@@ -1,14 +1,14 @@
 // 신년운세 결과 — 청명 선생이 읽어 주는 어두운 긴 글 (2026-12-03 사용자 지시: 평생 사주와 같은 방식)
 // 맛보기(newyear — 돌아보기·미리보기·올해의 한 줄)는 누구나 → 나머지 장(ny2·ny3·nym1·nym2)은 '전체 보기' → 로그인 → 처음 한 번 휴대폰 인증 → 열림.
 // 장마다 '제N장 · 풀이 목록 · 청명 선생 한마디' + 계산값 그림(올해의 기운 카드·열두 달 흐름). 전체 보기 칸이 보이면 나머지를 서버가 미리 만들어 둠.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ELEMENT_KO } from '../lib/saju.js';
 import { NEXT_YEAR } from '../lib/topics.js';
 import { streamReading, END_MESSAGES } from '../lib/stream.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import { peekFresh, clearFresh } from '../lib/storage.js';
-import { dosaById, portraitSrc } from '../lib/dosas.js';
+import { dosaById, portraitSrc, productArtSrc } from '../lib/dosas.js';
 import { forServer, myName, withName } from '../lib/callName.js';
 import { trackEvent } from '../lib/analytics.js';
 import { fmtWon } from '../lib/products.js';
@@ -17,7 +17,7 @@ import Markdown from './Markdown.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { splitSections } from './NewYearMonthly.jsx';
-import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow } from './LifeVisuals.jsx';
+import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser } from './LifeVisuals.jsx';
 import { YearCard, MonthsFlow, newyearSummary } from './PairVisuals.jsx';
 
 const KEY = 'newyearMonth';
@@ -50,7 +50,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
   const [parts, setParts] = useState({});
   const [fresh, setFresh] = useState(peekFresh);
   useEffect(() => clearFresh(), []);
-  const { gate, open, unlock, modal, won } = useUnlock({ member, openLogin, item: KEY, loginReason: `로그인하면 ${NEXT_YEAR} 신년운세를 끝까지 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.` });
+  const { gate, open, unlock, modal, won } = useUnlock({ member, openLogin, item: KEY, input: { ...forServer(input), year: NEXT_YEAR }, loginReason: `로그인하면 ${NEXT_YEAR} 신년운세를 끝까지 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.` });
   const started = useRef(new Set());
 
   const load = async (ids) => {
@@ -219,7 +219,9 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
           const txt = textOf(c);
           const st = c.part === 'nym' ? parts.nym1 : parts[c.part];
           return (
-            <section key={c.title} id={i === 2 ? 'ny-rest' : undefined} className="srep-sec lfv-sec">
+            <Fragment key={c.title}>
+            {i === 2 && !open && <BookTeaser dosa={host} art={productArtSrc('newyear')} title={`${NEXT_YEAR} 신년운세 풀이 책`} chapters={CH.map((x) => x.title)} who={who} />}
+            <section id={i === 2 ? 'ny-rest' : undefined} className="srep-sec lfv-sec">
               <ChapterCard no={i + 1} title={c.title} items={c.items} say={c.say} dosa="cheongmyeong" />
               {c.visual === 'year' && <YearCard chart={chart} year={NEXT_YEAR} />}
               {c.visual === 'months' && <MonthsFlow chart={chart} year={NEXT_YEAR} open={open} onOpen={openAll} />}
@@ -249,6 +251,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
                 st?.status === 'loading' && <p className="srep-wait">청명 선생이 이 장을 쓰고 있어요…</p>
               )}
             </section>
+            </Fragment>
           );
         })}
         {failed && (
