@@ -1,4 +1,4 @@
-// 이야기 맛보기 — 궁합·신년운세 방식 (2026-12-03 사용자 지시: 월하 아씨 결혼운 → 자운 할매 가족 사주·자녀운 → 청명 선생 올해 운세)
+// 이야기 맛보기 — 궁합·신년운세 방식 (2026-12-03 사용자 지시: 결혼운부터 시작해 연애·재회를 뺀 이야기 10개 모두)
 // 이야기마다 다른 것은 아래 CFG 하나(맛보기 장 제목·한마디·프로필 카드·10년·12달 계산). 새 이야기를 넣으려면 CFG 에 추가 + Story.jsx DOMAIN_ITEMS.
 // 장마다 '제N장 · 풀이 목록 · 도사 한마디' + 계산 그림(배우자 자리 프로필·앞으로 10년·앞으로 12달),
 // 풀이 책 네 장은 잠긴 장(LockCard)으로 → 끝은 사주 요약 → PDF 모자이크 → 풀이 책 미리 보기 → 읽고 나면 → 결제 영역.
@@ -15,7 +15,7 @@ import PayButton from './PayButton.jsx';
 import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
 import { Blur, Glance } from './StoryReport.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, BookTeaser, BookPreview } from './LifeVisuals.jsx';
-import { SpouseSeat, FamilySeat, ChildSeat, YearSeat, FlowYears, FlowMonths, marriageScore, familyScore, childScore, yearScore } from './DomainVisuals.jsx';
+import { SpouseSeat, FamilySeat, ChildSeat, YearSeat, HealthSeat, SpiritSeat, MoneySeat, CareerSeat, MonthSeat, FlowYears, FlowMonths, marriageScore, familyScore, childScore, yearScore, remarryScore, healthScore, spiritScore, moneyScore, careerScore } from './DomainVisuals.jsx';
 
 const CFG = {
   marriage: {
@@ -29,6 +29,78 @@ const CFG = {
     Seat: SpouseSeat,
     years: { score: marriageScore, eyebrow: '婚 · 결혼 이야기가 움직이는 해', title: '앞으로 10년 결혼 흐름', kinds: { up: { label: '인연', line: '관계가 한 걸음 나아가기 쉬운 해' }, mid: { label: '다지기', line: '서두르지 않고 나를 정리하기 좋은 해' }, down: { label: '흔들림', line: '마음이 흔들려 큰 결정은 천천히 할 해' } }, note: '그해 간지에 인연의 별이 있는지, 태어난 날 아래 글자(배우자 자리)와 합·충이 생기는지로 계산했어요. 결혼 시기를 장담하는 숫자는 아니에요.' },
     months: { title: '달마다의 결혼 흐름', goodWhy: '약속의 기운이 들어와요', careWhy: '배우자 자리가 흔들려 오해가 생기기 쉬워요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 그달 기운에 인연·약속의 별이 들어오는지, 배우자 자리와 부딪치는지로 계산했어요.' },
+  },
+  remarry: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 다시 시작하는 나', items: ['태어난 날의 기운', '다시 시작하는 힘', '나도 모르게 다시 하는 습관', '배우자 자리와 인연의 별'], say: '지난 일은 탓하지 않아요. 다시 서는 힘부터 같이 봐요.' },
+      { say: '가장 많은 기운이 새 출발에서 어떻게 드러나는지, 장면으로 짚어 드릴게요.' },
+      { items: ['마음이 머무는 자리', '이 자리와 잘 맞는 사람', '스스로에게 물어볼 질문'], say: '이번엔 어떤 사람 곁이 편한지, 자리를 보면 보여요.' },
+      { items: ['이 기운이 새 출발에서 만드는 장면', '문을 닫기 전에 할 일'], say: '듣기 좋은 말만 하면 실이 또 엉켜요. 약한 곳도 그대로 말할게요.' },
+      { title: '새 인연이 움직이는 때', items: [rep.year.h, '앞으로 10년 인연의 흐름', '앞으로 열두 달의 흐름'], say: '서두르지도 닫아 두지도 않게, 때를 알려 드릴게요.' },
+    ],
+    Seat: SpouseSeat,
+    years: { score: remarryScore, eyebrow: '緣 · 새 인연이 움직이는 해', title: '앞으로 10년 인연의 흐름', kinds: { up: { label: '새 인연', line: '새 사람이 눈에 들어오기 쉬운 해' }, mid: { label: '다지기', line: '나를 다시 세우기 좋은 해' }, down: { label: '쉼', line: '지난 감정이 올라오기 쉬워 천천히 갈 해' } }, note: '그해 간지에 인연의 별이 있는지, 배우자 자리와 합·충이 생기는지로 계산했어요. 재혼 시기를 장담하는 숫자는 아니에요.' },
+    months: { title: '달마다의 인연 흐름', goodWhy: '인연의 별이 들어와요', careWhy: '배우자 자리가 흔들려 지난 감정이 올라오기 쉬워요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 맛보기 요약의 새 인연 달·쉬어 갈 달과 같은 계산이에요.' },
+  },
+  health: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 몸의 바탕', items: ['태어난 날의 기운', '타고난 몸의 장점', '나도 모르게 무리하는 습관', '몸의 리듬 프로필'], say: '아픈 데를 맞히려는 게 아니다. 네 몸의 리듬을 보자는 거지.' },
+      { say: '가장 많은 기운이 몸의 리듬에서 어떻게 드러나는지 짚어 주마.' },
+      { items: ['마음이 머무는 자리', '그 자리가 몸에 주는 신호', '스스로에게 물어볼 질문'], say: '마음이 지치면 몸이 먼저 안다.' },
+      { items: ['이 기운이 생활에서 만드는 장면', '처지기 전에 할 일'], say: '좋은 말만 해서는 쉬질 않더라. 약한 곳도 그대로 말하마.' },
+      { title: '쉬어 갈 때와 힘낼 때', items: [rep.year.h, '앞으로 10년 컨디션 흐름', '앞으로 열두 달의 흐름'], say: '무리할 때를 알면 덜 지친다.' },
+    ],
+    Seat: HealthSeat,
+    years: { score: healthScore, eyebrow: '康 · 미리 살피는 생활 리듬', title: '앞으로 10년 컨디션 흐름', kinds: { up: { label: '회복', line: '쉬면 금방 기운이 차는 해' }, mid: { label: '보통', line: '지금의 리듬을 지키면 좋은 해' }, down: { label: '무리 주의', line: '일정을 줄이고 쉼을 먼저 챙길 해' } }, note: '그해 간지에 채워 주는 기운(인성)·부담을 주는 기운(관성)이 있는지, 태어난 날 아래 글자와 부딪치는지로 본 생활 리듬이에요. 병을 진단하거나 예측하지 않아요.' },
+    months: { title: '달마다의 컨디션 흐름', goodWhy: '채워 주는 기운이 들어와요', careWhy: '내 자리가 흔들려 무리하기 쉬워요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 병을 진단하지 않는 생활 리듬이에요.' },
+  },
+  spirit: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 낮과 밤의 나', items: ['태어난 날의 기운', '그림자가 준 선물', '나도 모르게 반복하는 마음', '낮의 얼굴과 밤의 마음'], say: '겁낼 것 없어요. 남들이 모르는 당신 마음을 같이 들여다볼 뿐이에요.' },
+      { say: '가장 많은 기운 뒤에 숨은 마음을 장면으로 짚어 드릴게요.' },
+      { items: ['가까운 사이에서 나오는 마음', '그 마음이 오해받는 이유', '스스로에게 물어볼 질문'], say: '가까운 사람 앞에서 나오는 얼굴이 진짜일 때가 많아요.' },
+      { items: ['이 마음이 쌓이면 생기는 장면', '무거워지기 전에 할 일'], say: '듣기 좋은 말만 하진 않을게요. 그늘도 그대로 보여 드려요.' },
+      { title: '마음이 맑아지는 때', items: [rep.year.h, '앞으로 10년 마음의 흐름', '앞으로 열두 달의 흐름'], say: '생각이 깊어지는 때를 알면 덜 휘둘려요.' },
+    ],
+    Seat: SpiritSeat,
+    years: { score: spiritScore, eyebrow: '影 · 마음이 맑아지는 해', title: '앞으로 10년 마음의 흐름', kinds: { up: { label: '맑음', line: '마음을 들여다보고 꺼내기 좋은 해' }, mid: { label: '보통', line: '지금의 마음 습관을 지키면 좋은 해' }, down: { label: '생각 많음', line: '생각이 깊어지기 쉬워 혼자 끌어안지 말 해' } }, note: '그해 간지에 마음을 들여다보고 꺼내는 기운(인성·식신)이 있는지, 태어난 날 아래 글자와 부딪치는지로 계산했어요. 운명을 정하는 숫자는 아니에요.' },
+    months: { title: '달마다의 마음 흐름', goodWhy: '마음을 들여다보기 좋은 기운이에요', careWhy: '내 자리가 흔들려 생각이 깊어지기 쉬워요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 맛보기 요약의 달과 같은 계산이에요.' },
+  },
+  money: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 나의 돈 그릇', items: ['태어난 날의 기운', '돈에서 타고난 힘', '나도 모르게 돈이 새는 습관', '돈의 그릇 프로필'], say: '곳간부터 열어 봅시다. 얼마나 크고 어디가 새는지요.' },
+      { say: '가장 많은 기운이 돈 앞에서 어떻게 움직이는지, 장면으로 짚어 드릴게요.' },
+      { items: ['가까운 사이와 돈', '돈이 섞이기 쉬운 장면', '스스로에게 물어볼 질문'], say: '돈은 사람 사이로 새는 경우가 제일 많아요.' },
+      { items: ['이 기운이 돈에서 만드는 장면', '굳기 전에 할 일'], say: '듣기 좋은 말로는 곳간이 안 차요. 약한 곳도 그대로 말할게요.' },
+      { title: '돈이 들어오는 때와 새는 때', items: [rep.year.h, '앞으로 10년 재물 흐름', '앞으로 열두 달의 흐름'], say: '들어올 때 모으고, 샐 때 묶어 두면 돼요.' },
+    ],
+    Seat: MoneySeat,
+    years: { score: moneyScore, eyebrow: '財 · 돈이 들어오고 새는 해', title: '앞으로 10년 재물 흐름', kinds: { up: { label: '들어옴', line: '들어오는 돈의 길이 넓어지는 해' }, mid: { label: '지킴', line: '지키는 만큼 남는 해' }, down: { label: '샘', line: '나가는 돈을 단단히 묶어야 할 해' } }, note: '그해 간지에 돈의 별(재성)·나가는 돈의 기운(겁재)이 있는지, 태어난 날 아래 글자와 부딪치는지로 계산했어요. 투자 판단이나 금액을 정하는 숫자는 아니에요.' },
+    months: { title: '달마다의 돈 흐름', goodWhy: '돈의 별이 들어와요', careWhy: '나가는 돈의 기운이 들어와요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 맛보기 요약의 들어오는 달·조심할 달과 같은 계산이에요.' },
+  },
+  career: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 나의 일', items: ['태어난 날의 기운', '일에서 타고난 힘', '일에서 나도 모르게 반복하는 습관', '일의 모양 프로필'], say: '어떤 일을 하느냐보다, 어떤 방식으로 할 때 빛나는지부터 봐요.' },
+      { say: '가장 많은 기운이 일터에서 어떻게 드러나는지, 장면으로 짚어 드릴게요.' },
+      { items: ['동료와 나의 자리', '부딪힘이 생기는 장면', '스스로에게 물어볼 질문'], say: '일은 결국 사람과 하는 거라서요.' },
+      { items: ['이 기운이 일에서 만드는 장면', '붙잡히기 전에 할 일'], say: '듣기 좋은 말로는 자리가 안 바뀌어요. 약한 곳도 그대로 말할게요.' },
+      { title: '옮길 때와 머물 때', items: [rep.year.h, '앞으로 10년 일의 흐름', '앞으로 열두 달의 흐름'], say: '기회가 오는 해와 버틸 해를 미리 알아 두세요.' },
+    ],
+    Seat: CareerSeat,
+    years: { score: careerScore, eyebrow: '業 · 일에서 기회가 오는 해', title: '앞으로 10년 일의 흐름', kinds: { up: { label: '기회', line: '자리와 기회가 열리기 쉬운 해' }, mid: { label: '다짐', line: '실력을 다지며 갈 해' }, down: { label: '신중', line: '큰 결정은 한 번 더 따져 볼 해' } }, note: '그해 간지에 일의 기회를 여는 기운(관성·식신)이 있는지, 태어난 달(사회의 자리)과 합·충이 생기는지로 계산했어요. 이직·합격을 장담하는 숫자는 아니에요.' },
+    months: { title: '달마다의 일 흐름', goodWhy: '일에서 기회를 여는 기운이에요', careWhy: '내 자리가 흔들려 결정이 엇갈리기 쉬워요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 맛보기 요약의 기회 달·미룰 달과 같은 계산이에요.' },
+  },
+  month: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 나의 한 달', items: ['태어난 날의 기운', '이번 달 나의 힘', '한 달에 나도 모르게 반복하는 습관', '이번 달 기운 프로필'], say: '하늘의 바람은 달마다 바뀌어요. 이번 달 바람부터 읽어 볼게요.' },
+      { say: '가장 많은 기운이 한 달 안에서 어떻게 움직이는지 짚어 드릴게요.' },
+      { items: ['한 달의 기분을 정하는 사람', '그 사람을 알아보는 법', '스스로에게 물어볼 질문'], say: '한 달의 날씨는 곁에 있는 사람이 정할 때가 많아요.' },
+      { items: ['같은 달이 반복되는 장면', '흐름을 끊는 작은 일'], say: '듣기 좋은 말만 하진 않아요. 약한 곳도 그대로 짚을게요.' },
+      { title: '달마다 바뀌는 바람', items: [rep.year.h, '앞으로 열두 달의 흐름'], say: '달력에 시작할 달과 쉬어 갈 달을 표시해 두세요.' },
+    ],
+    Seat: MonthSeat,
+    years: null,
+    months: { title: '달마다의 흐름', goodWhy: '새로 시작하기 좋은 기운이에요', careWhy: '내 자리가 흔들려 쉬어 가며 정리할 때예요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 맛보기 요약의 시작할 달·쉬어 갈 달과 같은 계산이에요.' },
   },
   year: {
     free: (rep) => [
@@ -200,7 +272,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
           {rep.year.ps.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          <FlowYears chart={chart} score={cfg.years.score(chart)} eyebrow={cfg.years.eyebrow} title={cfg.years.title} kinds={cfg.years.kinds} note={cfg.years.note} open={false} onOpen={() => toPay('years')} />
+          {cfg.years && <FlowYears chart={chart} score={cfg.years.score(chart)} eyebrow={cfg.years.eyebrow} title={cfg.years.title} kinds={cfg.years.kinds} note={cfg.years.note} open={false} onOpen={() => toPay('years')} />}
           <FlowMonths f={f} months={st.months} title={cfg.months.title} goodLabel={st.months.goodLabel} goodWhy={cfg.months.goodWhy} careLabel={st.months.careLabel} careWhy={cfg.months.careWhy} note={cfg.months.note} open={false} onOpen={() => toPay('months')} />
         </section>
 

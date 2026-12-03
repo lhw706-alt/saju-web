@@ -185,6 +185,181 @@ export function YearSeat({ chart, open }) {
   );
 }
 
+// ── 공통 도우미 ──
+const EL_EASY = { wood: '나무 — 자라고 뻗는 힘', fire: '불 — 드러내고 달아오르는 힘', earth: '흙 — 버티고 감싸는 힘', metal: '쇠 — 자르고 정하는 힘', water: '물 — 스며들고 생각하는 힘' };
+const EL_SHORT = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' };
+const cnt = (chart, ...ks) => ks.reduce((n, k) => n + ((chart.gods || {})[k] || 0), 0);
+const elsOf = (chart) => Object.entries(chart.elements).sort((a, b) => b[1] - a[1]);
+const bondOf = (a, b, words) => (HAP[a] === b ? words.hap : isClash(a, b) ? words.clash : a === b ? words.same : words.none);
+
+// 건강 사주 1장 · 몸의 리듬 프로필 — 병 이름·몸 부위 없이 생활 리듬만 (2026-12-03)
+const HEALTH_HABIT = {
+  self: '괜찮다며 버티다 한 번에 꺾이기 쉬워요',
+  give: '쏟아내듯 쓰고 나서 한꺼번에 방전되기 쉬워요',
+  wealth: '일정을 빈틈없이 채워 쉴 틈을 놓치기 쉬워요',
+  power: '맡은 일 때문에 쉼을 자꾸 뒤로 미루기 쉬워요',
+  mind: '생각이 많아 잠이 얕아지기 쉬워요',
+};
+const REST_WAY = {
+  wood: '산책처럼 밖으로 뻗어 나가는 쉼',
+  fire: '좋아하는 사람과 웃고 떠드는 쉼',
+  earth: '같은 시간에 자고 먹는 규칙적인 쉼',
+  metal: '자리를 비우고 정리하는 담백한 쉼',
+  water: '혼자 조용히 머무는 깊은 쉼',
+};
+export function HealthSeat({ chart, f, open }) {
+  const els = elsOf(chart);
+  const miss = els.filter(([, n]) => n === 0).map(([e]) => EL_SHORT[e]);
+  const rest = cnt(chart, '정인', '편인');
+  const load = cnt(chart, '정관', '편관');
+  return (
+    <Profile
+      title="몸의 리듬 프로필"
+      big={chart.dayMaster.stem}
+      open={open}
+      rows={[
+        ['가장 센 기운', `${EL_EASY[els[0][0]]} (${els[0][1]}개)`, false],
+        ['비어 있는 기운', miss.length ? `${miss.join('·')} — 운에서 채워질 때 리듬이 달라져요` : '없어요 — 다섯 기운이 고루 있어요', false],
+        ['채워 주는 기운(인성)', rest === 0 ? '없어요 — 쉼을 일부러 챙겨야 해요' : `${rest}개 — 쉬면 회복이 빠른 편이에요`, false],
+        ['부담을 주는 기운(관성)', load === 0 ? '없어요 — 스스로 정한 속도로 가요' : `${load}개 — ${load >= 2 ? '책임이 몸의 짐이 되기 쉬워요' : '적당한 긴장이 힘이 돼요'}`, false],
+        ['무리하기 쉬운 습관', HEALTH_HABIT[topGroup(f.gods)] || HEALTH_HABIT.self, true],
+        ['나에게 맞는 쉬는 법', REST_WAY[chart.dayMaster.element], true],
+      ]}
+      note="다섯 기운과 십성으로 본 생활 리듬이에요. 병을 진단하거나 예측하지 않아요. 몸이 불편하면 꼭 병원에서 확인하세요."
+    />
+  );
+}
+
+// 숨은 성격 사주 1장 · 낮의 얼굴과 밤의 마음
+const HIDDEN = {
+  self: '도움이 필요해도 먼저 말하지 못하는 마음',
+  give: '다 퍼 주고 나서 혼자 허전해지는 마음',
+  wealth: '손해 보지 않으려 계산하다 지치는 마음',
+  power: '잘해야 한다는 압박에 쉬지 못하는 마음',
+  mind: '생각을 끝없이 되감는 마음',
+};
+const QUIET = {
+  wood: '새로 배우고 키우는 일을 할 때',
+  fire: '마음을 꺼내 말할 사람이 곁에 있을 때',
+  earth: '익숙한 공간에서 익숙한 일을 할 때',
+  metal: '주변을 정리하고 선을 분명히 할 때',
+  water: '혼자 조용히 생각을 흘려보낼 때',
+};
+export function SpiritSeat({ chart, f, open }) {
+  const night = SEAT[GROUP_OF[f.day.god]] || SEAT.self;
+  const think = cnt(chart, '정인', '편인');
+  const say = cnt(chart, '식신', '상관');
+  return (
+    <Profile
+      title="낮의 얼굴과 밤의 마음"
+      big={`${chart.dayMaster.stem}${chart.pillars.day.branch}`}
+      open={open}
+      rows={[
+        ['낮의 얼굴(일간)', `${f.stem.image} — ${f.stem.desc}`, false],
+        ['밤의 마음(일지)', `${night.name} — 가까운 사람 앞에서만 보여요`, false],
+        ['생각의 기운(인성)', think === 0 ? '없어요 — 생각보다 몸이 먼저 움직여요' : `${think}개 — ${think >= 2 ? '생각이 깊고 오래 머물러요' : '필요할 때 깊이 들여다봐요'}`, false],
+        ['꺼내는 기운(식상)', say === 0 ? '없어요 — 속마음을 밖으로 꺼내기 어려워요' : `${say}개 — ${say >= 2 ? '말과 행동으로 잘 풀어내요' : '믿는 사람 앞에서는 꺼내요'}`, false],
+        ['남들이 모르는 마음', HIDDEN[topGroup(f.gods)] || HIDDEN.self, true],
+        ['마음이 가라앉는 때', QUIET[chart.dayMaster.element], true],
+      ]}
+      note="태어난 날의 위 글자를 겉으로 보이는 모습, 아래 글자를 가까운 사이에서 나오는 마음으로 보는 흔한 기준이에요. 운명이나 귀신 이야기가 아니에요."
+    />
+  );
+}
+
+// 재물 사주 1장 · 돈의 그릇 프로필
+const EARN = {
+  self: '내 힘으로 직접 벌고 지키는 방식',
+  give: '재주와 실력으로 돈을 만드는 방식',
+  wealth: '흐름을 읽고 굴려서 불리는 방식',
+  power: '자리와 신용으로 꾸준히 받는 방식',
+  mind: '배운 것과 자격으로 값을 받는 방식',
+};
+const KEEP = {
+  wood: '목표 금액을 정해 두고 키워 가기',
+  fire: '눈에 보이게 기록하며 모으기',
+  earth: '자동 이체로 묶어 두고 잊기',
+  metal: '쓸 돈과 모을 돈 통장을 칼같이 나누기',
+  water: '여러 갈래로 나눠 흐르게 두기',
+};
+export function MoneySeat({ chart, f, open }) {
+  const w = cnt(chart, '정재', '편재');
+  const g = cnt(chart, '식신', '상관');
+  const s = cnt(chart, '비견', '겁재');
+  return (
+    <Profile
+      title="돈의 그릇 프로필"
+      big="財"
+      open={open}
+      rows={[
+        ['돈의 별(재성)', w === 0 ? '여덟 글자엔 없어요 — 운에서 들어올 때 돈길이 또렷해져요' : `${w}개 — ${w >= 2 ? '돈이 들고 나는 일이 많아요' : '한 길로 꾸준히 모여요'}`, false],
+        ['돈을 만드는 힘(식상)', g === 0 ? '없어요 — 정해진 길에서 받는 돈이 편해요' : `${g}개 — 재주가 돈이 되기 쉬워요`, false],
+        ['나누고 겨루는 기운(비겁)', s === 0 ? '없어요 — 돈을 혼자 결정해요' : `${s}개 — ${s >= 3 ? '가까운 사람과 돈이 섞이기 쉬워요' : '함께 버는 사람이 곁에 있어요'}`, false],
+        ['돈을 버는 방식', EARN[topGroup(f.gods)] || EARN.self, false],
+        ['돈이 새기 쉬운 길목', s >= 2 ? '정 때문에 빌려주고 받지 못하는 돈' : w >= 2 ? '들어온 만큼 바로 나가는 씀씀이' : '기회를 놓칠까 서두르는 큰 결정', true],
+        ['나에게 맞는 모으는 법', KEEP[chart.dayMaster.element], true],
+      ]}
+      note="재성을 돈의 별, 식상을 돈을 만드는 힘, 비겁을 나누고 겨루는 기운으로 보는 흔한 기준이에요. 투자 종목이나 금액을 정하는 건 아니에요."
+    />
+  );
+}
+
+// 직업 사주 1장 · 일의 모양 프로필
+const WORK = {
+  self: '내 방식대로 맡아 끝내는 독립형',
+  give: '실력과 결과물로 보여 주는 전문가형',
+  wealth: '사람과 돈의 흐름을 다루는 현장형',
+  power: '조직 안에서 자리를 키우는 관리형',
+  mind: '배우고 가르치고 연구하는 탐구형',
+};
+export function CareerSeat({ chart, f, open }) {
+  const m = chart.pillars.month;
+  const pw = cnt(chart, '정관', '편관');
+  const g = cnt(chart, '식신', '상관');
+  const bond = bondOf(m.branch, chart.pillars.day.branch, { hap: '잘 맞물려요 — 윗사람의 도움을 받기 쉬워요', clash: '부딪혀요 — 조직과 내 방식이 자주 엇갈려요', same: '닮았어요 — 익숙한 자리에서 편해요', none: '적당한 거리 — 일과 나를 나눌 줄 알아요' });
+  return (
+    <Profile
+      title="일의 모양 프로필"
+      big={`${m.stem}${m.branch}`}
+      open={open}
+      rows={[
+        ['사회의 자리(태어난 달)', `${m.stem}${m.branch}(${m.stemKo}${m.branchKo}) — ${(SEAT[GROUP_OF[m.branchGod]] || SEAT.self).name}`, false],
+        ['자리·조직의 기운(관성)', pw === 0 ? '없어요 — 정해진 틀보다 내 방식이 편해요' : `${pw}개 — ${pw >= 2 ? '책임과 자리가 빨리 커져요' : '규칙 안에서 힘을 내요'}`, false],
+        ['실력을 보여 주는 힘(식상)', g === 0 ? '없어요 — 드러내기보다 쌓아 가요' : `${g}개 — 결과물로 인정받기 쉬워요`, false],
+        ['나에게 맞는 일의 결', WORK[topGroup(f.gods)] || WORK.self, false],
+        ['일터와 나의 거리', bond, true],
+        ['내 힘이 사는 분야의 기운', EL_EASY[chart.dayMaster.element], true],
+      ]}
+      note="태어난 달을 사회의 자리로, 관성을 자리·조직의 기운, 식상을 실력을 보여 주는 힘으로 보는 흔한 기준이에요. 특정 직업을 정해 주는 건 아니에요."
+    />
+  );
+}
+
+// 이달의 운세 1장 · 이번 달 기운 프로필 — 절기 달(storyScripts aheadMonths)
+export function MonthSeat({ f, open }) {
+  const [now, next] = aheadMonths(f);
+  if (!now) return null;
+  const g = (x) => YEAR_GROUP[GROUP_OF[x.stemGod]] || YEAR_GROUP.self;
+  const b = (x) => YEAR_GROUP[GROUP_OF[x.branchGod]] || YEAR_GROUP.self;
+  const bond = bondOf(f.day.branch, now.branch, { hap: '합 — 이번 달 기운이 내 자리와 잘 맞물려요', clash: '충 — 자리가 흔들려 계획이 바뀌기 쉬워요', same: '같은 글자 — 익숙한 흐름이 이어져요', none: '큰 부딪힘 없이 고르게 흘러요' });
+  return (
+    <Profile
+      title="이번 달 기운 프로필"
+      big={`${now.branch}月`}
+      open={open}
+      rows={[
+        ['이번 달', `${now.y}년 ${now.m}월 · ${BRANCH_INFO[now.branch].animal}의 달`, false],
+        ['겉으로 오는 기운', `${g(now).name} — ${g(now).line.replace('해', '달')}`, false],
+        ['속으로 오는 기운', `${b(now).name} — ${b(now).line.replace('해', '달')}`, false],
+        ['다음 달', next ? `${next.m}월 — ${g(next).name}` : '—', false],
+        ['이번 달과 내 자리', bond, true],
+        ['이번 달 힘을 실을 곳', g(now).area, true],
+      ]}
+      note="절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 그달의 기운이 태어난 날의 글자와 어떤 사이인지로 본 흐름이에요."
+    />
+  );
+}
+
 // ── 앞으로 10년 막대 — score(seun) → { pt, why } ──
 export function FlowYears({ chart, score, eyebrow, title, kinds, open, onOpen, note }) {
   const y0 = new Date().getFullYear() + 1;
@@ -368,3 +543,23 @@ export const yearScore = (chart) => {
     return { pt: n + (hap ? 1 : 0) - (cl ? 2 : 0), why: [n && '힘을 보태는 기운이 들어와요', hap && '내 자리와 합이 돼요', cl && '내 자리가 흔들려 바뀌는 일이 생기기 쉬워요'].filter(Boolean).join(' · ') };
   };
 };
+const scoreBy = (chart, plus, minus = [], clashW = 2, hapW = 0, base = 'day') => {
+  const br = chart.pillars[base]?.branch || chart.pillars.day.branch;
+  return (s) => {
+    const yb = s.ganzhi[1];
+    const p = (plus.includes(s.stemGod) ? 2 : 0) + (plus.includes(s.branchGod) ? 2 : 0);
+    const m = (minus.includes(s.stemGod) ? 2 : 0) + (minus.includes(s.branchGod) ? 2 : 0);
+    const hap = hapW && HAP[br] === yb;
+    const cl = clashW && isClash(br, yb);
+    return { pt: p - m + (hap ? hapW : 0) - (cl ? clashW : 0), p, m, hap, cl };
+  };
+};
+const why = (f, w) => (s) => {
+  const r = f(s);
+  return { pt: r.pt, why: [r.p && w.p, r.m && w.m, r.hap && w.hap, r.cl && w.cl].filter(Boolean).join(' · ') };
+};
+export const remarryScore = marriageScore;
+export const healthScore = (chart) => why(scoreBy(chart, ['정인', '편인'], ['정관', '편관']), { p: '채워 주는 기운이 들어와요', m: '부담을 주는 기운이 들어와요', cl: '내 자리가 흔들려 무리하기 쉬워요' });
+export const spiritScore = (chart) => why(scoreBy(chart, ['정인', '편인', '식신']), { p: '마음을 들여다보고 꺼내기 좋은 기운이에요', cl: '내 자리가 흔들려 생각이 깊어지기 쉬워요' });
+export const moneyScore = (chart) => why(scoreBy(chart, ['정재', '편재'], ['겁재'], 1), { p: '돈의 별이 들어와요', m: '나가는 돈의 기운이 들어와요', cl: '내 자리가 흔들려 큰돈 결정은 천천히' });
+export const careerScore = (chart) => why(scoreBy(chart, ['정관', '편관', '식신'], [], 2, 1, 'month'), { p: '일에서 기회를 여는 기운이에요', hap: '사회의 자리와 합이 돼요', cl: '사회의 자리가 흔들려 옮김이 생기기 쉬워요' });
