@@ -18,7 +18,7 @@ import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { myName, withName } from '../lib/callName.js';
 import { useUnlock } from '../lib/useUnlock.jsx';
-import { ChapterHead, LockBox, TypeHero, GodsBoard, WealthFlow, HealthFlow, SummaryBox, PayPackage, SaveRow, lifeSummary, BookTeaser } from './LifeVisuals.jsx';
+import { ChapterHead, LockBox, TypeHero, GodsBoard, WealthFlow, HealthFlow, SummaryBox, PayPackage, SaveRow, lifeSummary, BookTeaser, BookPreview, LIFE_HOOKS, PrintCover } from './LifeVisuals.jsx';
 import { forServer } from '../lib/callName.js';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 
@@ -505,6 +505,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
     <div className="srep nm-rep" style={style}>
       {Top}
       <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
+        {open && <PrintCover item="life" dosa={host} title="평생 사주 풀이 책" who={who} chart={chart} />}
         <p className="srep-who">{name ? `${name} · ` : ''}평생 사주</p>
         <h1 className="srep-title">
           {who}의 평생 사주,
@@ -556,11 +557,19 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
         {SECTIONS.map(([key, title]) => (
           <Fragment key={key}>
             {open || key === 's1' ? <Sec k={key} title={title} /> : <LockSec k={key} title={title} />}
-            {key === 's3' && !open && <BookTeaser item="life" dosa={host} art={productArtSrc('life')} title="평생 사주 풀이 책" chapters={SECTIONS.map(([, t]) => t)} who={who} />}
           </Fragment>
         ))}
 
         <SummaryBox title={`${who}의 사주 요약`} groups={lifeSummary(chart)} open={open} />
+        {/* 맛보기 끝 — 연애·재회와 같은 순서: 요약 → PDF 모자이크 → 풀이 책 미리 보기 → 읽고 나면 → 결제 영역 (2026-12-03) */}
+        {!open && <BookTeaser item="life" dosa={host} art={productArtSrc('life')} title="평생 사주 풀이 책" chapters={SECTIONS.map(([, t]) => t)} who={who} />}
+        {!open && (
+          <BookPreview
+            title="평생 사주 풀이 책"
+            chapters={SECTIONS.slice(1).map(([k, t], i) => ({ h: `${i + 2}장. ${t}`, line: `${LIFE_HOOKS[k][0]} ${LIFE_HOOKS[k][1]}까지 짚어 드려요.`, hidden: call(blurText(t)), more: `이 장 전체 약 850자 · 풀이 ${LIFE_HOOKS[k].length + 1}개` }))}
+            after={['내가 왜 같은 자리에서 자꾸 지치는지 이유가 보여요.', '돈·일·사랑에서 힘을 쓸 때와 아낄 때를 알게 돼요.', '지금 서 있는 10년이 어떤 때인지, 다음 전환점이 언제인지 알 수 있어요.', 'PDF 책으로 저장해 두고 큰 결정 앞에서 다시 꺼내 볼 수 있어요.']}
+          />
+        )}
         {!open ? (
           <PayPackage
             dosa={host}

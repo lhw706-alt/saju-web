@@ -14,7 +14,7 @@ import Markdown from './Markdown.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { useUnlock } from '../lib/useUnlock.jsx';
-import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser } from './LifeVisuals.jsx';
+import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser, BookPreview, PrintCover } from './LifeVisuals.jsx';
 import { PairElements, PairGods, DayBond, PairYears, matchSummary } from './PairVisuals.jsx';
 import { forServer } from '../lib/callName.js';
 import { fmtWon } from '../lib/products.js';
@@ -240,6 +240,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
     <div className="srep nm-rep" style={style}>
       {Top}
       <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
+        {open && <PrintCover item="match" dosa={host} title="사주 궁합 풀이 책" who={`${nameA}님과 ${nameB}님`} chart={meChart} />}
         <p className="srep-who">
           {nameA} · {nameB} · 사주 궁합
         </p>
@@ -265,7 +266,6 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
           const V = c.visual;
           return (
             <Fragment key={c.title}>
-            {i === 3 && !open && <BookTeaser item="match" dosa={host} art={productArtSrc('match')} title="사주 궁합 풀이 책" chapters={M_CH.map((x) => x.title)} who={`${nameA}님과 ${nameB}님`} />}
             <section id={i === 3 ? 'mt-rest' : undefined} className="srep-sec lfv-sec">
               <ChapterCard no={i + 1} title={c.title} items={c.items} say={c.say} dosa="wolha" />
               {V && <V a={meChart} b={partnerChart} nameA={nameA} nameB={nameB} open={open} onOpen={openAll} />}
@@ -290,6 +290,15 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
         <EndNote part={p1} id="match1" />
         {open && <EndNote part={p2} id="match2" />}
         <SummaryBox title={`${nameA}님과 ${nameB}님의 궁합 요약`} groups={matchSummary(meChart, partnerChart, nameA, nameB)} open={open} />
+        {/* 맛보기 끝 — 연애·재회와 같은 순서 (2026-12-03) */}
+        {!open && <BookTeaser item="match" dosa={host} art={productArtSrc('match')} title="사주 궁합 풀이 책" chapters={M_CH.map((x) => x.title)} who={`${nameA}님과 ${nameB}님`} />}
+        {!open && (
+          <BookPreview
+            title="사주 궁합 풀이 책"
+            chapters={M_CH.slice(3).map((c, i) => ({ h: `${i + 4}장. ${c.title}`, line: `${c.hooks[0]}${c.hooks[1] ? `, ${c.hooks[1]}` : ''}까지 짚어 드려요.`, hidden: `${nameA}님의 ${EASY[strongest(meChart)]} 기운과 ${nameB}님의 ${EASY[strongest(partnerChart)]} 기운이 만나는 자리에서 ‘${c.title}’의 결이 분명하게 드러나요. 월하 아씨가 두 사람의 여덟 글자를 근거로 장면처럼 짚어 드려요.`, more: `이 장 전체 약 450자 · 풀이 ${c.items.length}개` }))}
+            after={['같은 일로 되풀이되는 다툼의 이유가 보여요.', '서로 서운했던 부분을 말로 꺼낼 실마리가 생겨요.', '함께 큰일을 정하기 좋은 해를 미리 알 수 있어요.', 'PDF 책으로 저장해 두 사람이 함께 읽을 수 있어요.']}
+          />
+        )}
         {!open ? (
           <PayPackage
             dosa={host}

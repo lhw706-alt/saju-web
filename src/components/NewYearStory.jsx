@@ -17,9 +17,9 @@ import Markdown from './Markdown.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { splitSections } from './NewYearMonthly.jsx';
-import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser } from './LifeVisuals.jsx';
+import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser, BookPreview, PrintCover } from './LifeVisuals.jsx';
 import { MonthsFlow } from './PairVisuals.jsx';
-import { HardMonths, GradeView, WealthGauge, LoveLine, GwiinView, ConditionView, newyearSummary2 } from './NewYearVisuals.jsx';
+import { HardMonths, GradeView, WealthGauge, LoveLine, GwiinView, ConditionView, newyearSummary2, newyearPreview } from './NewYearVisuals.jsx';
 
 const KEY = 'newyearMonth';
 const PREVIEW = ['newyear'];
@@ -200,6 +200,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
     <div className="srep nm-rep" style={style}>
       {Top}
       <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
+        {open && <PrintCover item="newyear" dosa={host} title={`${NEXT_YEAR} 신년운세 풀이 책`} who={who} chart={chart} />}
         <p className="srep-who">
           {name ? `${name} · ` : ''}
           {NEXT_YEAR} 신년운세
@@ -225,7 +226,6 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
           const st = c.part === 'nyq' ? parts.nyq1 : parts[c.part];
           return (
             <Fragment key={c.title}>
-            {i === 2 && !open && <BookTeaser item="newyear" dosa={host} art={productArtSrc('newyear')} title={`${NEXT_YEAR} 신년운세 풀이 책`} chapters={CH.map((x) => x.title)} who={who} />}
             <section id={i === 2 ? 'ny-rest' : undefined} className="srep-sec lfv-sec">
               <ChapterCard no={i + 1} title={c.title} items={c.items} say={c.say} dosa="cheongmyeong" />
               {c.visual === 'hard' && <HardMonths chart={chart} year={NEXT_YEAR - 1} open={open} />}
@@ -281,6 +281,13 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
         )}
 
         <SummaryBox title={`${who}의 ${NEXT_YEAR}년 요약`} groups={newyearSummary2(chart, NEXT_YEAR)} open={open} />
+        {/* 맛보기 끝 — 연애·재회와 같은 순서: 요약 → PDF 모자이크 → 풀이 책 미리 보기 → 읽고 나면 → 결제 영역 (2026-12-03) */}
+        {!open && <BookTeaser item="newyear" dosa={host} art={productArtSrc('newyear')} title={`${NEXT_YEAR} 신년운세 풀이 책`} chapters={CH.map((x) => x.title)} who={who} />}
+        {!open &&
+          (() => {
+            const pv = newyearPreview(chart, NEXT_YEAR, who);
+            return <BookPreview title={`${NEXT_YEAR} 신년운세 풀이 책`} chapters={pv.chapters.map((c) => ({ ...c, line: call(c.line), hidden: call(c.hidden), more: `이 장 전체 약 1,000자 · 풀이 ${c.n}개` }))} after={pv.after} />;
+          })()}
         {!open ? (
           <PayPackage
             dosa={host}

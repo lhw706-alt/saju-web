@@ -7,6 +7,7 @@ import { iljooInfo } from '../lib/iljoo.js';
 import { useEffect, useRef, useState } from 'react';
 import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
+import { useBookTheme, BookCoverArt } from './StoryBook.jsx';
 
 // ── 장 구성 (topics.js REPORT_PARTS 의 ### 제목과 같은 순서) ──
 export const CHAPTERS = {
@@ -394,8 +395,8 @@ export function lifeSummary(chart) {
 // 실제 책 쪽을 흉내 낸 종이(글 줄·장 머리·그림·막대)를 여러 장 흩어 놓고 흐리게. 글은 읽을 수 없음(일부러).
 // 실제 풀이 책 PDF 쪽 캡처(public/book/<이야기>-1~4.jpg, 2026-12-03 사용자 지시) — 이름·글은 미리보기용 예시 글이라 실제 개인 정보 없음.
 // 아직 책이 없는 평생 사주·궁합·신년운세는 같은 도사의 이야기 책으로 임시(천둥도사 → 건강, 월하 아씨 → 결혼, 청명 선생 → 올해). 실제 예시가 생기면 여기만 바꿈.
-const BOOK_SHOT = { life: 'health', match: 'marriage', newyear: 'year' };
-const SHOT_ITEMS = new Set(['love', 'reunion', 'health', 'spirit', 'marriage', 'remarry', 'child', 'family', 'money', 'career', 'year', 'month']);
+const BOOK_SHOT = {}; // 2026-12-03: 평생 사주·궁합·신년운세도 실제로 펼친 책을 찍음 (예전엔 같은 도사의 이야기 책으로 임시)
+const SHOT_ITEMS = new Set(['love', 'reunion', 'health', 'spirit', 'marriage', 'remarry', 'child', 'family', 'money', 'career', 'year', 'month', 'life', 'match', 'newyear']);
 const shotOf = (item) => {
   const k = BOOK_SHOT[item] || item;
   return SHOT_ITEMS.has(k) ? k : null;
@@ -454,5 +455,79 @@ export function BookTeaser({ item, dosa, art, title, chapters = [], who = '당�
         <p>전체 보기를 누르면 바로 펼쳐지고, PDF 책으로 저장해 두고 언제든 다시 볼 수 있어요.</p>
       </div>
     </section>
+  );
+}
+
+// 맛보기 끝 '풀이 책 미리 보기' + '풀이 책을 읽고 나면' — 연애·재회 이야기 레포트(StoryReport)와 같은 모양 (2026-12-03 사용자 지시)
+// chapters = [{ h, line, hidden, more }] — line 은 보이는 한 줄, hidden 은 흐리게 가린 실제 계산값 문장(결제 영역으로 이동 버튼)
+const LockIc = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M8.2 10.5V8a3.8 3.8 0 017.6 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+  </svg>
+);
+const NUM_KO = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+export function BookPreview({ title, chapters, after = [] }) {
+  const toPay = () => document.getElementById('srep-pay')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return (
+    <>
+      <section className="srep-sec srep-chapters" aria-label="풀이 책 미리 보기">
+        <p className="srep-tag">풀이 책 미리 보기</p>
+        <h2>
+          {title}에 담긴 {NUM_KO[chapters.length] || chapters.length} 장
+        </h2>
+        {chapters.map((c) => (
+          <div key={c.h} className="srep-ch">
+            <h3>{c.h}</h3>
+            <p>{c.line}</p>
+            <div className="srep-hide">
+              <p className="srep-blur" aria-hidden="true">
+                {c.hidden}
+              </p>
+              <button type="button" className="srep-hide-btn" onClick={toPay}>
+                <span className="srep-hide-top">
+                  <LockIc /> 풀이 책에서 이어져요
+                </span>
+                <span className="srep-hide-more">{c.more}</span>
+              </button>
+            </div>
+          </div>
+        ))}
+      </section>
+      {after.length > 0 && (
+        <section className="srep-sec srep-after">
+          <h2>풀이 책을 읽고 나면</h2>
+          <ul>
+            {after.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+export const LIFE_HOOKS = HOOKS;
+
+// PDF 표지 (인쇄할 때만) — 이야기 풀이 책(StoryBook)과 같은 도사 색 표지 (2026-12-03)
+export function PrintCover({ item, dosa, title, who, chart }) {
+  const vars = useBookTheme(dosa);
+  const dm = chart.dayMaster;
+  const inp = chart.input;
+  const d = new Date();
+  return (
+    <header className="sbook-cover print-only" style={vars}>
+      <BookCoverArt item={item} d={dosa} />
+      <p className="sbook-by">
+        {dosa.name} <span>{dosa.hanja}</span>
+      </p>
+      <h1>{title}</h1>
+      <p className="sbook-who">
+        {who} · {inp.year}년생 · {inp.gender === 'female' ? '여성' : '남성'} · {dm.ko}{ELEMENT_KO[dm.element]} 일간
+      </p>
+      <p className="sbook-date">
+        {d.getFullYear()}년 {d.getMonth() + 1}월 {d.getDate()}일 · 사주천문
+      </p>
+    </header>
   );
 }

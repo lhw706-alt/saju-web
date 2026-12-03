@@ -1,5 +1,6 @@
 // 신년운세 장마다의 계산 그림 (2026-12-03 사용자 참고 이미지 — 그대로 따라 하지 않고 먹 바탕 + 청명 선생 색)
 // 값은 모두 src/lib/newyearCalc.js (서버 풀이에도 같은 값이 들어감). 잠긴 동안은 일부만 보이고 나머지는 흐림.
+import { monthFlowOf } from './PairVisuals.jsx';
 import { hardMonths, yearGrade, areaScores, samjaeOf, wealthOf, WEALTH_KIND, loveMonths, gwiinOf, conditionMonths, GRADES, EASY_EL } from '../lib/newyearCalc.js';
 
 const Blur = ({ on, children }) => (
@@ -299,4 +300,33 @@ export function newyearSummary2(chart, year) {
     { h: '돈과 마음', items: [`재물 ${w.score}점 · ${WEALTH_KIND[w.kind].name}`], lock: { label: '마음이 열리는 달', value: top.map((m) => `${m.month}월`).join(' · ') } },
     { h: '사람', items: [`귀인의 띠: ${gw.animals.join('·')}띠`], lock: { label: '도움 받기 쉬운 달', value: gw.months.map((m) => `${m}월`).join(' · ') || '고르게' } },
   ];
+}
+
+// 맛보기 끝 '풀이 책 미리 보기' (BookPreview) — 장마다 보이는 한 줄 + 흐린 실제 계산값 문장
+export function newyearPreview(chart, year, who) {
+  const a = Object.fromEntries(areaScores(chart, year).map((x) => [x.key, x.v]));
+  const w = wealthOf(chart, year);
+  const lm = loveMonths(chart, year);
+  const top = [...lm].sort((x, y) => y.v - x.v).slice(0, 2).sort((x, y) => x.month - y.month).map((m) => `${m.month}월`);
+  const gw = gwiinOf(chart, year);
+  const cm = conditionMonths(chart, year);
+  const ms = monthFlowOf(chart, year);
+  const up = ms.filter((m) => m.kind === 'up').map((m) => `${m.month}월`);
+  const down = ms.filter((m) => m.kind === 'down').map((m) => `${m.month}월`);
+  const g = yearGrade(chart, year);
+  const care = cm.filter((m) => m.kind !== 'mid' && m.kind !== 'good').map((m) => `${m.month}월`);
+  const mo = (list, none) => (list.length ? list.join('·') : none);
+  return {
+    chapters: [
+      { h: '3장. 재물운', line: `${who}의 ${year}년 재물 점수는 ${w.score}점, ${WEALTH_KIND[w.kind].name}예요.`, hidden: `${WEALTH_KIND[w.kind].line} 3년을 이어 보면 ${w.years.map((y) => `${y.year}년 ${y.score}점`).join(', ')}이라, 돈을 크게 움직일 해와 지켜야 할 해가 갈려요.`, n: 5 },
+      { h: '4장. 직업운', line: `일·명예운은 5점 중 ${a.work}점이에요.`, hidden: `일이 풀리는 달은 ${mo(up, '고르게 이어지고')}, 숨을 고를 달은 ${mo(down, '따로 없어요')}. 자리를 옮기거나 새로 시작할지 이 흐름에 맞춰 짚어 드려요.`, n: 5 },
+      { h: '5장. 합격운과 당첨운', line: `학업·계약운은 5점 중 ${a.study}점이에요.`, hidden: `시험·응모·계약은 ${mo(up, '고른 달')}에 힘을 받아요. 실력으로 붙는 쪽인지 때를 타는 쪽인지도 여덟 글자로 갈려요.`, n: 5 },
+      { h: '6장. 연애운', line: `연애운은 5점 중 ${a.love}점, 마음이 열리는 달이 따로 있어요.`, hidden: `${year}년 마음이 열리는 달은 ${top.join('·')}이에요. 이때 다가오는 인연의 모습과, 피하면 좋은 인연의 신호를 같이 짚어 드려요.`, n: 5 },
+      { h: '7장. 가족과 귀인', line: `${year}년 ${who}을 도울 귀인은 ${EASY_EL[gw.el]} 기운의 사람이에요.`, hidden: `${gw.vibe}이고, ${gw.place}에서 만나기 쉬워요. 도움 받기 쉬운 달은 ${mo(gw.months.map((m) => `${m}월`), '한 해 고르게')}이에요.`, n: 5 },
+      { h: '8장. 건강과 컨디션', line: `건강운은 5점 중 ${a.health}점이에요.`, hidden: `컨디션을 아껴 써야 할 달은 ${mo(care, '따로 없고')}예요. 무리하기 쉬운 습관과 나에게 맞는 쉬는 법을 짚어 드려요.`, n: 3 },
+      { h: '9장. 분기별 운세', line: `열두 달 중 힘 받는 달이 ${up.length}개, 쉬어 갈 달이 ${down.length}개예요.`, hidden: `힘 받는 달은 ${mo(up, '없고')}, 쉬어 갈 달은 ${mo(down, '없어요')}. 분기마다 힘을 쓸 일과 조심할 일을 나눠 드려요.`, n: 6 },
+      { h: '10장. 길흉육조', line: `${year}년은 ${g.grade} — ${g.line}예요.`, hidden: `올해 찾아올 좋은 일 세 가지와 조심할 일 세 가지, 복을 부르는 작은 습관, 그리고 마음에 품은 질문에 대한 답까지 청명 선생이 적어 드려요.`, n: 4 },
+    ],
+    after: ['언제 달리고 언제 쉬어야 할지, 열두 달이 달력처럼 손에 잡혀요.', '돈이 새는 곳과 들어오는 때를 알고 한 해 쓸 돈을 미리 정할 수 있어요.', '도와줄 사람과 거리를 둘 사람을 미리 알아볼 수 있어요.', 'PDF 책으로 저장해 두고 새해 내내 다시 꺼내 볼 수 있어요.'],
+  };
 }

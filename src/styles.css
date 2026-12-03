@@ -4757,3 +4757,32 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 @media print {
   .nyv-moon i { animation: none; }
 }
+/* 신년운세 계산 그림 — PDF(종이)에서도 읽히게 (2026-12-03) */
+@media print {
+  .lfv-print .nyv-lead, .lfv-print .nyv-grade-line, .lfv-print .nyv-hard li span, .lfv-print .nyv-score, .lfv-print .nyv-kind-line b, .lfv-print .nyv-3y span, .lfv-print .nyv-cond b, .lfv-print .lfv-sub, .lfv-print .lfv-hero-intro { color: #1b1612 !important; }
+  .lfv-print .nyv-lead { margin-top: 0; }
+  .lfv-print .nyv-hard-card { background: color-mix(in srgb, var(--seal, #b3261e) 8%, #fff); break-inside: avoid; }
+  .lfv-print .nyv-hard li b { color: var(--seal, #b3261e); }
+  .lfv-print .nyv-hard-h, .lfv-print .lfv-note, .lfv-print .nyv-gauge-end, .lfv-print .nyv-3y small, .lfv-print .nyv-cond span { color: #6f655c !important; fill: #6f655c; }
+  .lfv-print .nyv-chips li { background: rgba(0, 0, 0, 0.05); color: #8a8178; }
+  .lfv-print .nyv-chips li.is-on { background: var(--bk-a, var(--ring)); color: #fff; }
+  .lfv-print .nyv-grade, .lfv-print .nyv-wealth, .lfv-print .nyv-love, .lfv-print .nyv-gwiin, .lfv-print .nyv-scroll { break-inside: avoid; }
+  .lfv-print .nyv-wealth, .lfv-print .nyv-love { background: color-mix(in srgb, var(--bk-a, #6f8fc0) 6%, #fff); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+  .lfv-print .nyv-gauge-bg { stroke: rgba(0, 0, 0, 0.08); }
+  .lfv-print .nyv-tick { stroke: rgba(0, 0, 0, 0.3); }
+  .lfv-print .nyv-hub { fill: #fff; }
+  .lfv-print .nyv-kinds li { color: #8a8178; }
+  .lfv-print .nyv-kinds li.is-on { color: #1b1612; }
+  .lfv-print .nyv-kinds i { border-color: rgba(0, 0, 0, 0.15); }
+  .lfv-print .nyv-kind-line { color: #3a332d !important; }
+  .lfv-print .nyv-grid { stroke: rgba(0, 0, 0, 0.08); }
+  .lfv-print .nyv-dot { fill: #fff; stroke: #1b1612; }
+  .lfv-print .nyv-mon { fill: #6f655c; }
+  .lfv-print .nyv-cond li { background: rgba(0, 0, 0, 0.04); }
+  .lfv-print .lfv-keys li { border-color: rgba(0, 0, 0, 0.12); }
+  .lfv-print .lfv-keys span, .lfv-print .lfv-keys small { color: #3a332d !important; }
+}
+@media print {
+  .lfv-print .sbook-cover { margin-top: -14mm; }
+  .lfv-print .sbook-cover h1 { color: #fff !important; }
+}
