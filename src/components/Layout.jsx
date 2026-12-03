@@ -249,7 +249,7 @@ export default function Layout() {
       </div>
 
       <main className="main">
-        <Outlet context={{ auth, openLogin: (reason) => askLogin(typeof reason === 'string' ? reason : ''), notify: showNotice, openContact, inquiryVer, logout, withdraw, setNick: (nick) => setAuth((a) => ({ ...a, user: a.user ? { ...a.user, nick } : a.user })) }} />
+        <Outlet context={{ auth, openLogin: (reason) => askLogin(typeof reason === 'string' ? reason : ''), notify: showNotice, openContact, inquiryVer, logout, withdraw, setNick: (nick) => setAuth((a) => ({ ...a, user: a.user ? { ...a.user, nick, nameSet: true } : a.user })) }} />
       </main>
 
       {/* 푸터 (2026-12-03 사용자 지시: 하단 탭과 같은 결로 더 아름답게, 약관 개정 공지 줄 뺌) — 로고·한 줄 소개 → 링크 알약 → 사업자 정보 두 칸 표 → © */}
@@ -304,8 +304,8 @@ export default function Layout() {
       {auth.user && auth.user.ageOk !== false && auth.user.nickOk === false && (
         <NickSetModal
           onDone={(nick) => {
-            setAuth((a) => ({ ...a, user: a.user ? { ...a.user, nick, nickOk: true } : a.user }));
-            showNotice('닉네임을 정했어요.', 'positive');
+            setAuth((a) => ({ ...a, user: a.user ? { ...a.user, nick, nickOk: true, nameSet: true } : a.user }));
+            showNotice('이름을 저장했어요.', 'positive');
           }}
         />
       )}

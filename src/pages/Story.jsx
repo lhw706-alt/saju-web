@@ -51,6 +51,8 @@ export default function Story() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { auth, openLogin } = useOutletContext() || {};
+  // 회원 이름(가입 때 받은 이름)을 '불러 드릴 이름' 칸에 미리 채움 (2026-12-03 — 처리방침 ③). 예전 닉네임 회원은 비워 둠
+  const memberName = auth?.user?.nameSet ? auth.user.nick : '';
   // 입력도 이 어두운 도사 화면 안에서 (2026-12-03 사용자 지시 — 흰 /start 화면으로 나가지 않음)
   const [asking, setAsking] = useState(false);
   const [pending, setPending] = useState(null); // 생년월일까지 받고 추가 질문을 기다리는 입력 (2026-12-03)
@@ -201,7 +203,7 @@ export default function Story() {
               ) : !pairMe ? (
                 <>
                   <p className="dtalk-step">1 / 2 · 먼저 당신의 생년월일시를 알려 주세요</p>
-                  <StepForm key="me" preview askName initial={pairNames.me ? { name: pairNames.me } : undefined} onSubmit={(x) => setPairMe(x)} submitLabel="다음" />
+                  <StepForm key="me" preview askName initial={pairNames.me ? { name: pairNames.me } : memberName ? { name: memberName } : undefined} onSubmit={(x) => setPairMe(x)} submitLabel="다음" />
                 </>
               ) : (
                 <>
@@ -243,7 +245,7 @@ export default function Story() {
             ) : pending ? (
               <AskStep set={item} onDone={(ask) => finishIn(ask ? { ...pending, ask } : pending)} />
             ) : (
-              <StepForm preview askName onSubmit={submitIn} submitLabel="다음" />
+              <StepForm preview askName initial={memberName ? { name: memberName } : undefined} onSubmit={submitIn} submitLabel="다음" />
             )}
           </div>
           <button type="button" className="dtalk-skip" onClick={() => setAsking(false)}>
