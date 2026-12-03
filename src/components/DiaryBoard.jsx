@@ -60,7 +60,11 @@ export default function DiaryBoard() {
 
   const save = async (e) => {
     e.preventDefault();
-    if (!form.mood) return setMsg('오늘 하루가 어땠는지 골라 주세요.');
+    if (!form.mood) {
+      setMsg('mood');
+      document.querySelector('.diary-moods')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     setBusy(true);
     const r = await fetch('/api/diary', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date, ...form }) }).catch(() => null);
     const d = await r?.json().catch(() => ({}));
@@ -116,14 +120,15 @@ export default function DiaryBoard() {
         </div>
         <p className="diary-q">하루가 어땠나요?</p>
         {/* 하루 기분은 다섯 칸 진행 막대 (2026-11-19 사용자 지시) — 고른 칸까지 그 기분 색으로 채움 */}
-        <div className={`diary-moods m${form.mood}`} role="radiogroup" aria-label="오늘 하루">
+        <div className={`diary-moods m${form.mood}${msg === 'mood' ? ' is-need' : ''}`} role="radiogroup" aria-label="오늘 하루">
           {[1, 2, 3, 4, 5].map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={form.mood === v} aria-label={MOODS[v]} className={`diary-seg${form.mood >= v ? ' is-fill' : ''}${form.mood === v ? ' on' : ''}`} onClick={() => setForm((f) => ({ ...f, mood: v }))}>
+            <button key={v} type="button" role="radio" aria-checked={form.mood === v} aria-label={MOODS[v]} className={`diary-seg${form.mood >= v ? ' is-fill' : ''}${form.mood === v ? ' on' : ''}`} onClick={() => { setForm((f) => ({ ...f, mood: v })); setMsg((m) => (m === 'mood' ? '' : m)); }}>
               <span className="diary-seg-bar" aria-hidden="true" />
               <span className="diary-seg-label">{MOOD_SHORT[v]}</span>
             </button>
           ))}
         </div>
+        {msg === 'mood' && <p className="diary-need" role="alert">위 다섯 칸 중 오늘 기분에 가까운 칸을 눌러 주세요.</p>}
         <p className="diary-q">운세는 맞았나요?</p>
         <div className="diary-hits" role="radiogroup" aria-label="운세가 맞았는지">
           {HITS.map((t, v) => (
@@ -136,7 +141,7 @@ export default function DiaryBoard() {
           한 줄 기록 <small>{form.memo.length}/100</small>
         </label>
         <input id="diary-memo" className="contact-input" maxLength={100} placeholder="오늘 기억하고 싶은 한 가지" value={form.memo} onChange={(e) => setForm((f) => ({ ...f, memo: e.target.value }))} />
-        {msg && (
+        {msg && msg !== 'mood' && (
           <p className="diary-msg" role="status">
             {msg}
           </p>

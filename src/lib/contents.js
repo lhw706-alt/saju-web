@@ -114,15 +114,16 @@ export const CONCERN_TABS = [
 ];
 // 메인 '전체' 고민별 섹션 (2026-12-02 사용자 지시: 맨 위 큰 도사 배너 다음부터 사람들이 가장 많이 고민하는 순서로 섹션을 나눔 —
 //   나를 알아봐요 → 연애 → 결혼·궁합 → 돈과 일 → 가족 → 한 해 흐름 → 오늘 → 마음). sub = 이런 사람에게(고민 문장), dosa 가 없으면 도사 줄 없음.
+// 2026-12-03 사용자 지시 '흥미를 느낄 만한 섹션을 앞으로, 도사가 달라도 한 묶음으로': 도사별 묶음 대신 고민 주제별로 섞어서.
+// 처음 온 사람이 가장 손이 가는 '나' 묶음 → 연말이라 신년 → 마음 가는 사람 → 매일 보는 하루 → 일·가족·몸 → 밤.
+// menu = 전체 메뉴(AllMenu)의 묶음 이름 — 메뉴도 이 묶음을 그대로 따름.
 export const HOME_SECTIONS = [
-  { id: 'hs-me', anchor: 'saju', seal: '我', title: '남 말 말고, 진짜 나부터 알아봐요', sub: '남들 말 말고, 내 기준이 궁금할 때', dosa: 'cheondung', items: ['free', 'life', 'health'] },
-  { id: 'hs-love', anchor: 'love', seal: '戀', title: '좋아하는 마음, 어디까지 왔을까요', sub: '좋아요 하나에도 마음이 흔들린다면', dosa: 'hongseon', items: ['love', 'reunion', 'namematch'] },
-  { id: 'hs-marriage', anchor: 'marriage', seal: '婚', title: '평생 함께할 사람, 미리 만나 볼까요', sub: '평생 같이 걸을 사람을 찾고 있다면', dosa: 'wolha', items: ['marriage', 'match', 'remarry'] },
-  { id: 'hs-money', anchor: 'money', seal: '財', title: '통장이 조용하다면 여기부터', sub: '월급날이 지나면 통장이 금세 조용해진다면', dosa: 'mansuk', items: ['money', 'career'] },
-  { id: 'hs-family', anchor: 'family', seal: '家', title: '가까워서 더 어려운 우리 집 이야기', sub: '가족에게만은 말이 곱게 안 나간다면', dosa: 'jaun', items: ['child', 'family'] },
-  { id: 'hs-year', anchor: 'newyear', seal: '年', title: '다가올 해, 미리 펼쳐 봐요', sub: '달력 마지막 장 앞에서 한숨이 나온다면', dosa: 'cheongmyeong', items: ['newyear', 'year', 'month'] },
-  { id: 'hs-today', anchor: 'fortune', seal: '日', title: '오늘 하루, 한 장씩 넘겨 봐요', sub: '출근길 1분이면 충분해요', dosa: 'seorin', items: ['today', 'tomorrow', 'tti', 'date'] },
-  { id: 'hs-mind', anchor: 'mind', seal: '影', title: '생각 많은 밤이라면 잠깐 들러요', sub: '생각이 많아지고 꿈이 생생해질 때', items: ['spirit', 'tarot'] },
+  { id: 'hs-me', anchor: 'saju', seal: '我', menu: '나를 읽는 사주', title: '처음이라면, 나부터 읽어 봐요', sub: '타고난 성향·사랑·돈 — 나를 아는 네 갈래', items: ['free', 'life', 'love', 'money'] },
+  { id: 'hs-year', anchor: 'newyear', seal: '年', menu: '한 해 흐름', title: '다가올 해, 미리 펼쳐 봐요', sub: '달력 마지막 장 앞에서 한숨이 나온다면', items: ['newyear', 'year', 'month'] },
+  { id: 'hs-heart', anchor: 'love', seal: '緣', menu: '인연·궁합', title: '마음이 가는 사람이 있다면', sub: '다시 만날지, 함께 걸을지 궁금할 때', items: ['reunion', 'marriage', 'match', 'remarry', 'namematch'] },
+  { id: 'hs-today', anchor: 'fortune', seal: '日', menu: '하루 운세', title: '오늘 하루, 한 장씩 넘겨 봐요', sub: '출근길 1분이면 충분해요', dosa: 'seorin', items: ['today', 'tomorrow', 'tti', 'date'] },
+  { id: 'hs-life', anchor: 'family', seal: '家', menu: '일·가족·몸', title: '일·가족·몸, 매일 부딪히는 자리', sub: '가까워서 더 어려운 것들을 차분히', items: ['career', 'family', 'child', 'health'] },
+  { id: 'hs-mind', anchor: 'mind', seal: '影', menu: '마음·타로', title: '생각 많은 밤이라면 잠깐 들러요', sub: '생각이 많아지고 꿈이 생생해질 때', items: ['spirit', 'tarot'] },
 ];
 // '내 얘기 같다면' — 고민 문장 카드 (누르면 그 풀이로)
 export const STORIES = [

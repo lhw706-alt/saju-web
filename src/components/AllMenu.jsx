@@ -4,10 +4,20 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { GROUPS, CONTENTS, SOON_MESSAGE } from '../lib/contents.js';
+import { HOME_SECTIONS, CONTENTS, SOON_MESSAGE, contentById } from '../lib/contents.js';
+import { dosaOfItem } from '../lib/dosas.js';
 import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import MenuIcon from './MenuIcon.jsx';
+
+// 메뉴 묶음 = 메인 고민 묶음 + 내 기록(운세 일기 등, 메인 묶음에 없는 쓸 수 있는 것)
+function GROUPS_MENU() {
+  const groups = HOME_SECTIONS.map((h) => ({ id: h.id, seal: h.seal, label: h.menu || h.title, items: h.items.map(contentById).filter((c) => c?.status === 'live') }));
+  const used = new Set(groups.flatMap((g) => g.items.map((c) => c.id)));
+  const rest = CONTENTS.filter((c) => c.status === 'live' && !used.has(c.id) && !c.feature);
+  if (rest.length) groups.push({ id: 'mine', seal: '記', label: '내 기록', items: rest });
+  return groups.filter((g) => g.items.length);
+}
 
 export default function AllMenu({ onClose, notify }) {
   const navigate = useNavigate();
@@ -39,28 +49,34 @@ export default function AllMenu({ onClose, notify }) {
             </svg>
           </button>
         </div>
-        {GROUPS.map((g) => {
-          const all = CONTENTS.filter((c) => c.group === g.id);
-          const items = all.filter((c) => c.status === 'live');
-          return (
-            <section key={g.id} className="am-group" aria-labelledby={`am-${g.id}`}>
-              <h3 id={`am-${g.id}`}>{g.label}</h3>
-              <ul className="am-grid">
-                {items.map((c) => (
+        {/* 2026-12-03 사용자 지시 '없는 것들이 많아, 정돈 + 고급스럽게': 준비 중 목록을 빼고 메인 묶음(HOME_SECTIONS)과 같은 묶음으로,
+            칸마다 선 아이콘 타일 · 이름 · 맡은 도사 */}
+        {GROUPS_MENU().map((g) => (
+          <section key={g.id} className="am-group" aria-labelledby={`am-${g.id}`}>
+            <h3 id={`am-${g.id}`}>
+              <span className="am-seal" aria-hidden="true">{g.seal}</span>
+              {g.label}
+            </h3>
+            <ul className="am-grid">
+              {g.items.map((c) => {
+                const d = dosaOfItem(c.id);
+                return (
                   <li key={c.id}>
-                    <button type="button" onClick={() => open(c)}>
-                      <MenuIcon id={c.id} size={18} className="am-ic" />
-                      <b>{c.title}</b>
+                    <button type="button" onClick={() => open(c)} style={d ? { '--tone': d.tone[0] } : undefined}>
+                      <span className="am-tile" aria-hidden="true">
+                        <MenuIcon id={c.id} size={18} className="am-ic" />
+                      </span>
+                      <span className="am-txt">
+                        <b>{c.title}</b>
+                        {d && !d.supporting && <small>{d.name}</small>}
+                      </span>
                     </button>
                   </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-        <p className="am-soon">
-          준비 중 — {CONTENTS.filter((c) => c.status !== 'live' && c.status !== 'off').map((c) => c.title).join(' · ')}
-        </p>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
     </div>,
     document.body
