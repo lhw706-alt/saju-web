@@ -270,8 +270,8 @@ export function SummaryBox({ title, groups, open }) {
         <div key={g.h} className="srep-sum-group">
           <h3>{g.h}</h3>
           <ul>
-            {g.items.map((t) => (
-              <li key={t}>{t}</li>
+            {g.items.map((t, i) => (
+              <li key={`${i}-${t}`}>{t}</li>
             ))}
             {g.lock && (
               <li className="is-lock">
