@@ -561,13 +561,8 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
           </section>
         )}
 
-        {open && (<>
-        <section className="srep-sec nm-rep-next">
-          <h2>더 알고 싶다면</h2>
-          <button type="button" className="nm-rep-main" onClick={() => go('newyear', '/story/newyear')}>
-            {NEXT_YEAR} 신년운세 — 한 해의 흐름과 달마다의 운
-          </button>
-        </section>
+        {/* 2026-12-03 사용자 지시: 유료 풀이 끝에서 다른 풀이로 보내지 않음. 공유는 모든 장을 다 받은 뒤에만 */}
+        {open && REPORT_PARTS.every((pt) => parts[pt.id] && parts[pt.id].status !== 'loading') && (<>
         <ResultShare
           title="내 평생 사주를 나눠 보세요"
           path="/story/life"

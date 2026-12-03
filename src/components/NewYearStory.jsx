@@ -176,17 +176,12 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
           </div>
         )}
 
-        <section className="srep-sec nm-rep-next">
-          <h2>더 알고 싶다면</h2>
-          <button type="button" className="nm-rep-main" onClick={() => navigate('/story/life')}>
-            평생 사주 — 성향·재물·직업·연애와 10년마다 바뀌는 흐름
-          </button>
-        </section>
-        <ResultShare
+        {/* 2026-12-03 사용자 지시: 유료 풀이 끝에서 다른 풀이로 보내지 않음. 공유는 모든 장을 다 받은 뒤에만 */}
+        {!loading && <ResultShare
           title="신년운세를 나눠 보세요"
           path="/story/newyear"
           kakao={{ title: `청명 선생이 본 나의 ${NEXT_YEAR} 신년운세`, description: '내 사주로 본 한 해의 흐름과 달마다의 운이에요. 나도 볼까요?', button: '신년운세 보기' }}
-        />
+        />}
       </article>
     </div>
   );
