@@ -4191,3 +4191,18 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .tti-dk-lucky { margin-top: 12px; color: var(--srep-sub); }
 .tti-dk-note { margin: 0 0 6px; font-size: 14px; color: var(--srep-sub); text-align: left; }
 .nm-rep .tti-dk-sec p { margin: 0 0 6px; } .nm-rep .tti-dk-sec .tti-dk-sum { margin-bottom: 10px; } .nm-rep .tti-dk-sec .tti-dk-lucky { margin-top: 10px; }
+/* 이야기 레포트 아래 '풀이 책' 칸도 어둡게 (2026-12-03 사용자 지시 — 이달의 운세 등 모든 이야기 레포트, 흰 판 없이 한 화면으로) */
+.srep .srep-pay { margin: 34px 0 0; padding: 30px 0 34px; background: none; color: var(--srep-text); border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: left; }
+.srep .srep-pay-eyebrow { color: var(--srep-sub); letter-spacing: 0.08em; }
+.srep .srep-pay h2 { color: #fff; }
+.srep .srep-pay-lead, .srep .srep-pay-note { color: var(--srep-sub); }
+.srep .srep-pkg { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: none; }
+.srep .srep-pkg-list li { color: var(--srep-text); border-bottom-color: rgba(255, 255, 255, 0.08); }
+.srep .srep-pkg-no { color: color-mix(in srgb, var(--ring) 55%, #fff); }
+.srep .srep-pkg-extra li { background: rgba(255, 255, 255, 0.06); color: var(--srep-sub); }
+.srep .srep-pkg-extra li svg { color: color-mix(in srgb, var(--ring) 55%, #fff); }
+.srep .srep-pkg-price { border-top-color: rgba(255, 255, 255, 0.12); }
+.srep .srep-pkg-price span { color: var(--srep-sub); }
+.srep .srep-pkg-price strong { color: #fff; }
+.srep .srep-pay .pay-cta { background: #f3ede3; color: #1a1714; border-radius: 14px; }
+.srep .srep-pay .pay-cta-price b { color: #1a1714; }
