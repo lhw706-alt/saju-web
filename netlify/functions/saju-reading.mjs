@@ -16,6 +16,7 @@ import { PAID_ITEMS, FREE_ALL } from '../../src/lib/products.js';
 import { smsEnv } from '../lib/sms.mjs';
 import { STORIES_BY_ITEM, storyFacts } from '../../src/lib/storyScripts.js';
 import { askLines } from '../../src/lib/asks.js';
+import { yearFacts } from '../../src/lib/newyearCalc.js';
 
 const MODEL = process.env.SAJU_MODEL || 'claude-opus-5-5';
 // 연애·재회 풀이 책: 맛보기에서 흐리게 가린 계산값(잘 맞는 사람·달 목록 — 생년월일 아님)을 기록에 같이 둠 → 마이페이지 /my/book 에서 그대로
@@ -175,7 +176,7 @@ ${chartSummary(chart)}
 [풀이 주제] ${topic.label}
 다룰 내용: ${topic.focus}
 ${day ? `[보는 날 — 서버 계산 결과]
-${dayLuckSummary(day)}${topic.id === 'tti' ? `\n같은 띠 출생 연도(나이별로 쓸 것, 이 순서대로): ${ttiYears(chart.animal, day.date).map((y) => `${String(y).slice(2)}년생`).join(', ')}` : ''}` :`기준 연도: ${topic.year === 'next' ? chart.nextSeun.year : chart.seun.year}년`}
+${dayLuckSummary(day)}${topic.id === 'tti' ? `\n같은 띠 출생 연도(나이별로 쓸 것, 이 순서대로): ${ttiYears(chart.animal, day.date).map((y) => `${String(y).slice(2)}년생`).join(', ')}` : ''}` :`기준 연도: ${topic.year === 'next' ? chart.nextSeun.year : chart.seun.year}년`}${topic.paid === 'newyearMonth' ? '\n\n' + yearFacts(chart, chart.nextSeun.year) : ''}
 
 ${topic.format || TOPIC_FORMAT}`);
 

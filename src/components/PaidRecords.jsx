@@ -28,7 +28,7 @@ function sectionsOf(r) {
   if (r.kind === 'life') return ['life1', 'life2', 'life3', 'life4'].flatMap((id) => splitSections((p[id] || '').replace(JSON_BLOCK, '')));
   if (isBook(r.kind)) return [r.kind, ...BOOK_PART_IDS[r.kind]].flatMap((id) => splitSections(p[id] || ''));
   if (r.kind === 'match') return ['match1', 'match2'].flatMap((id) => splitSections((p[id] || '').replace(JSON_BLOCK, '')));
-  return [...(p.newyear ? [{ title: '한 해의 흐름', text: p.newyear.replace(JSON_BLOCK, '') }] : []), ...splitSections(p.ny2), ...splitSections(p.ny3), ...splitSections(p.nym1), ...splitSections(p.nym2)].map((m) => ({ ...m, title: m.title.replace(/^\d{4}년\s*/, '') }));
+  return [...(p.newyear ? [{ title: '한 해의 흐름', text: p.newyear.replace(JSON_BLOCK, '') }] : []), ...splitSections(p.ny2), ...splitSections(p.ny3), ...splitSections(p.nym1), ...splitSections(p.nym2), ...['nyw', 'nyl', 'nyf', 'nyq1', 'nyq2'].flatMap((k) => splitSections(p[k]))].map((m) => ({ ...m, title: m.title.replace(/^\d{4}년\s*/, '') }));
 }
 
 function Body({ r }) {

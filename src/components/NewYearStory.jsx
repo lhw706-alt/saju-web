@@ -1,5 +1,5 @@
 // 신년운세 결과 — 청명 선생이 읽어 주는 어두운 긴 글 (2026-12-03 사용자 지시: 평생 사주와 같은 방식)
-// 맛보기(newyear — 돌아보기·미리보기·올해의 한 줄)는 누구나 → 나머지 장(ny2·ny3·nym1·nym2)은 '전체 보기' → 로그인 → 처음 한 번 휴대폰 인증 → 열림.
+// 맛보기(newyear — 지난해 돌아보기·총운)는 누구나 → 나머지 장(nyw·nyl·nyf·nyq1·nyq2, 2026-12-03 참고 이미지로 10장)은 '전체 보기' → 로그인 → 처음 한 번 휴대폰 인증 → 열림.
 // 장마다 '제N장 · 풀이 목록 · 청명 선생 한마디' + 계산값 그림(올해의 기운 카드·열두 달 흐름). 전체 보기 칸이 보이면 나머지를 서버가 미리 만들어 둠.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,11 +18,12 @@ import StepsAnalyze from './StepsAnalyze.jsx';
 import ResultShare from './ShareRow.jsx';
 import { splitSections } from './NewYearMonthly.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser } from './LifeVisuals.jsx';
-import { YearCard, MonthsFlow, newyearSummary } from './PairVisuals.jsx';
+import { MonthsFlow } from './PairVisuals.jsx';
+import { HardMonths, GradeView, WealthGauge, LoveLine, GwiinView, ConditionView, newyearSummary2 } from './NewYearVisuals.jsx';
 
 const KEY = 'newyearMonth';
 const PREVIEW = ['newyear'];
-const PARTS = ['newyear', 'ny2', 'ny3', 'nym1', 'nym2'];
+const PARTS = ['newyear', 'nyw', 'nyl', 'nyf', 'nyq1', 'nyq2'];
 const REST = PARTS.filter((id) => !PREVIEW.includes(id));
 const clean = (t = '') => {
   let s = String(t).replace(/```(?:json)?[\s\S]*?```/g, '');
@@ -33,15 +34,16 @@ const EASY = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '
 
 // 장 구성 — title 은 풀이 글의 ## 제목과 같아야 그 글이 들어감
 const CH = [
-  { part: 'newyear', title: `${NEXT_YEAR - 1}년 돌아보기`, items: ['한 해 동안 나를 움직인 기운', '많았을 법한 순간', '남은 숙제'], say: '새해를 보기 전에, 지나온 한 해부터 짚어 봅시다.' },
-  { part: 'newyear', title: `${NEXT_YEAR}년 미리보기`, items: ['한 해의 큰 흐름', '계절마다의 흐름', '힘을 쓸 일과 조심할 일'], say: '내년 바람이 어느 쪽에서 부는지 함께 봅시다.', visual: 'year' },
-  { part: 'ny2', title: '재물운', items: ['들어오는 돈의 흐름', '돈이 붙는 때', '새는 곳 막기'], say: '돈은 들어올 때보다 머물 때를 알아야 합니다.', hooks: [`${NEXT_YEAR}년 돈이 들어오는 길`, '나도 모르게 새는 곳', '큰돈을 움직이기 좋은 때'] },
-  { part: 'ny2', title: '일·학업운', items: ['일에서 힘 받는 때', '자리를 옮길 기운', '실력을 쌓을 곳'], say: '한 해 동안 어디에 힘을 실을지 정해 봅시다.', hooks: ['인정받기 쉬운 때', '자리를 옮겨도 되는지', '올해 꼭 배워 둘 것'] },
-  { part: 'ny2', title: '연애·결혼운', items: ['인연이 드는 때', '관계가 깊어지는 때', '조심할 마음'], say: '인연도 때를 타고 옵니다.', hooks: ['새 인연이 들어오는 계절', '지금 관계가 깊어지는 때', '마음이 흔들리기 쉬운 달'] },
-  { part: 'ny3', title: '가족운', items: ['집안의 분위기', '챙겨야 할 사람', '가족과 함께할 일'], say: '가까운 사람일수록 한 해의 흐름을 같이 탑니다.', hooks: ['올해 더 챙겨야 할 가족', '집안에 생기기 쉬운 변화', '가족과 함께하면 좋은 일'] },
-  { part: 'ny3', title: '귀인과 악연', items: ['도움이 되는 사람', '만나기 쉬운 곳', '거리를 둘 관계'], say: '누구를 곁에 두느냐가 한 해를 바꿉니다.', hooks: ['나를 끌어 줄 사람의 모습', '그 사람을 만나기 쉬운 곳', '멀리해야 할 관계의 신호'] },
-  { part: 'ny3', title: '질문에 대한 답', items: ['지금 고민에 대한 답', '해 볼 일 두 가지'], say: '마음에 품은 질문에 답을 드리지요.', hooks: ['내 고민에 대한 청명 선생의 답', `${NEXT_YEAR}년에 해 볼 일 두 가지`] },
-  { part: 'nym', title: `${NEXT_YEAR}년 달마다의 흐름`, items: ['1월부터 12월까지', '힘 받는 달과 쉬어 갈 달', '그달에 할 일'], say: '열두 달을 하나씩 짚어 드리겠습니다.', visual: 'months', hooks: ['힘 받는 달 세 개', '쉬어 가야 할 달', '달마다 해 두면 좋은 일'] },
+  { part: 'newyear', title: `${NEXT_YEAR - 1}년 돌아보기`, items: ['한 해 동안 나를 움직인 기운', '유난히 버거웠던 때', '그래서 남은 것'], say: '새해를 보기 전에, 지나온 한 해부터 같이 짚어 봐요.', visual: 'hard' },
+  { part: 'newyear', title: `${NEXT_YEAR}년 총운`, alt: '미리보기', items: ['나의 총운 등급', '분야별 운 한눈에', '삼재와 한 해의 큰 흐름', '힘을 쓸 일과 조심할 일'], say: '내년 바람이 어느 쪽에서 부는지, 등급부터 알려 드릴게요.', visual: 'grade' },
+  { part: 'nyw', title: '재물운', items: [`${NEXT_YEAR}년, 내 재물운은 몇 점일까`, '돈이 들어오는 때와 모이는 방식', '나도 모르게 새는 곳', `${NEXT_YEAR}~${NEXT_YEAR + 2}년 재물 흐름`, '계약·문서 앞에서 볼 것'], say: '버는 것보다 새는 구멍부터 막아야 남아요. 지갑부터 들여다볼게요.', visual: 'wealth', hooks: ['돈이 들어오는 달', '나도 모르게 새는 곳', `${NEXT_YEAR}~${NEXT_YEAR + 2}년 3년 흐름`, '도장 찍기 전에 볼 것'] },
+  { part: 'nyw', title: '직업운', items: ['좋은 달과 조심할 달', '내가 인정받는 방식', '새로 시작해도 되는 해일까', '일에서 만나는 귀인과 악연', '평판과 자리'], say: '열심히 하는데 제자리 같다면, 인정받는 때가 따로 있어요.', hooks: ['일이 풀리는 달', '옮겨도 되는 해인지', '나를 끌어 줄 사람과 멀리할 사람'] },
+  { part: 'nyl', title: '합격운과 당첨운', items: ['도전해 볼 만한 시험과 응모', '실력파일까 운이 따르는 쪽일까', '학업·시험운', '붙기 좋은 달, 조심할 달', '운을 올리는 환경'], say: '시험도 응모도 운이 들어올 때 해야 해요. 붙기 좋은 달을 짚어 드릴게요.', hooks: ['나의 승부 스타일', '붙기 좋은 달', '운을 올리는 공부 환경'] },
+  { part: 'nyl', title: '연애운', items: ['나에게 오는 인연', '피하면 좋은 인연', '달마다의 연애 흐름', '마음이 열리는 달', '막히는 달과 그 이유'], say: '잡아야 할 인연과 걸러야 할 인연이 있어요. 미리 알려 드릴게요.', visual: 'love', hooks: ['나에게 오는 인연의 모습', '피하면 좋은 인연', '마음이 막히는 달과 이유'] },
+  { part: 'nyf', title: '가족과 귀인', items: ['집안의 분위기', '올해 더 챙길 사람', '나를 도울 귀인의 모습', '귀인을 만나기 쉬운 곳과 때', '거리를 둘 관계'], say: '누구를 곁에 두느냐가 한 해를 바꿔요.', visual: 'gwiin', hooks: ['올해 더 챙길 가족', '귀인을 만나기 쉬운 곳과 때', '거리를 둘 관계의 신호'] },
+  { part: 'nyf', title: '건강과 컨디션', items: ['컨디션이 떨어지기 쉬운 때', '무리하기 쉬운 습관', '나에게 맞는 쉬는 법'], say: '몸이 보내는 신호를 미리 알면 덜 지쳐요.', visual: 'cond', hooks: ['무리하기 쉬운 습관', '나에게 맞는 쉬는 법'] },
+  { part: 'nyq', title: '분기별 운세', items: ['1~3월, 1분기', '4~6월, 2분기', '7~9월, 3분기', '10~12월, 4분기'], say: '열두 달, 언제 달리고 언제 쉴지 분기마다 짚어 드릴게요.', visual: 'months', hooks: ['분기마다 힘 받는 일', '분기마다 조심할 일'] },
+  { part: 'nyq2', title: '길흉육조', items: ['올해 찾아올 좋은 일 세 가지', '조심할 일 세 가지', '복을 부르는 작은 습관', '마음에 품은 질문에 대한 답'], say: '좋은 일과 조심할 일, 달력에 적어 두고 자주 꺼내 보세요.', hooks: ['올해 찾아올 좋은 일 세 가지', '조심할 일 세 가지', '내 질문에 대한 청명 선생의 답'] },
 ];
 
 export default function NewYearStory({ chart, input, member, openLogin }) {
@@ -117,9 +119,9 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
     wasOpen.current = open;
   }, [open, gate]);
 
-  const secs = useMemo(() => Object.fromEntries(['newyear', 'ny2', 'ny3'].map((id) => [id, splitSections(clean(parts[id]?.text))])), [parts]);
+  const secs = useMemo(() => Object.fromEntries(['newyear', 'nyw', 'nyl', 'nyf', 'nyq2'].map((id) => [id, splitSections(clean(parts[id]?.text))])), [parts]);
   const yearLead = useMemo(() => clean(parts.newyear?.text).split(/^##\s+/m)[0].trim(), [parts.newyear?.text]);
-  const months = useMemo(() => ['nym1', 'nym2'].flatMap((id) => splitSections(clean(parts[id]?.text))).map((m) => ({ ...m, title: m.title.replace(/^\d{4}년\s*/, '') })), [parts]);
+  const months = useMemo(() => ['nyq1', 'nyq2'].flatMap((id) => splitSections(clean(parts[id]?.text))).filter((m) => /분기/.test(m.title)), [parts]);
   const oneLine = (secs.newyear || []).find((x) => /한 줄/.test(x.title))?.text || '';
   const shown = open ? PARTS : PREVIEW;
   const loading = shown.some((id) => parts[id]?.status === 'loading');
@@ -164,9 +166,10 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
           who="청명 선생이 나머지 장을 펼치고 있어요"
           maxMs={50000}
           list={[
-            { doing: '재물·일·연애 펼치는 중', done: <>재물·일·연애</> },
-            { doing: '가족·귀인·질문 펼치는 중', done: <>가족·귀인·질문에 대한 답</> },
-            { doing: '열두 달 펼치는 중', done: <>달마다의 흐름</> },
+            { doing: '재물·직업 펼치는 중', done: <>재물운·직업운</> },
+            { doing: '합격·연애 펼치는 중', done: <>합격운·연애운</> },
+            { doing: '가족·귀인·건강 펼치는 중', done: <>가족과 귀인·건강</> },
+            { doing: '분기별 운세와 길흉육조 펼치는 중', done: <>분기별 운세·길흉육조</> },
           ]}
           ready={restDone}
           onDone={() => {
@@ -187,8 +190,10 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
   }
 
   const textOf = (c) => {
-    if (c.part === 'nym') return null;
-    return (secs[c.part] || []).find((x) => x.title.replace(/\s/g, '') === c.title.replace(/\s/g, ''))?.text || '';
+    if (c.part === 'nyq') return null;
+    const list = secs[c.part] || [];
+    const norm = (t) => t.replace(/\s/g, '');
+    return (list.find((x) => norm(x.title) === norm(c.title)) || (c.alt && list.find((x) => x.title.includes(c.alt))))?.text || '';
   };
 
   return (
@@ -217,13 +222,18 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
         {CH.map((c, i) => {
           const locked = c.part !== 'newyear' && !open;
           const txt = textOf(c);
-          const st = c.part === 'nym' ? parts.nym1 : parts[c.part];
+          const st = c.part === 'nyq' ? parts.nyq1 : parts[c.part];
           return (
             <Fragment key={c.title}>
             {i === 2 && !open && <BookTeaser item="newyear" dosa={host} art={productArtSrc('newyear')} title={`${NEXT_YEAR} 신년운세 풀이 책`} chapters={CH.map((x) => x.title)} who={who} />}
             <section id={i === 2 ? 'ny-rest' : undefined} className="srep-sec lfv-sec">
               <ChapterCard no={i + 1} title={c.title} items={c.items} say={c.say} dosa="cheongmyeong" />
-              {c.visual === 'year' && <YearCard chart={chart} year={NEXT_YEAR} />}
+              {c.visual === 'hard' && <HardMonths chart={chart} year={NEXT_YEAR - 1} open={open} />}
+              {c.visual === 'grade' && <GradeView chart={chart} year={NEXT_YEAR} who={who} />}
+              {c.visual === 'wealth' && <WealthGauge chart={chart} year={NEXT_YEAR} open={open} onOpen={openAll} />}
+              {c.visual === 'love' && <LoveLine chart={chart} year={NEXT_YEAR} open={open} onOpen={openAll} />}
+              {c.visual === 'gwiin' && <GwiinView chart={chart} year={NEXT_YEAR} open={open} />}
+              {c.visual === 'cond' && <ConditionView chart={chart} year={NEXT_YEAR} open={open} />}
               {c.visual === 'months' && <MonthsFlow chart={chart} year={NEXT_YEAR} open={open} onOpen={openAll} />}
               {locked ? (
                 <div className="lfv-peek">
@@ -232,8 +242,8 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
                   </p>
                   <LockCard hooks={c.hooks} label={`${c.title} 펼쳐 보기`} onOpen={openAll} />
                 </div>
-              ) : c.part === 'nym' ? (
-                months.length > 0 && parts.nym1?.status !== 'loading' && parts.nym2?.status !== 'loading' ? (
+              ) : c.part === 'nyq' ? (
+                months.length > 0 && parts.nyq1?.status !== 'loading' && parts.nyq2?.status !== 'loading' ? (
                   months.map((m) => (
                     <div key={m.title} className="srep-month">
                       <h3>{m.title}</h3>
@@ -270,15 +280,15 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
           </div>
         )}
 
-        <SummaryBox title={`${who}의 ${NEXT_YEAR}년 요약`} groups={newyearSummary(chart, NEXT_YEAR)} open={open} />
+        <SummaryBox title={`${who}의 ${NEXT_YEAR}년 요약`} groups={newyearSummary2(chart, NEXT_YEAR)} open={open} />
         {!open ? (
           <PayPackage
             dosa={host}
             eyebrow={won > 0 ? `${NEXT_YEAR} 신년운세 전체 풀이` : `${NEXT_YEAR} 신년운세 전체 풀이 · 지금은 무료`}
             title={`청명 선생의 ${NEXT_YEAR} 신년운세 풀이 책`}
-            lead={`여기까지는 맛보기예요. 풀이 책에서는 청명 선생이 ${NEXT_YEAR}년의 기운과 ${who}의 여덟 글자를 함께 놓고, 재물·일·연애·가족·귀인부터 열두 달까지 끝까지 써 드려요.`}
+            lead={`여기까지는 맛보기예요. 풀이 책에서는 청명 선생이 ${NEXT_YEAR}년의 기운과 ${who}의 여덟 글자를 함께 놓고, 재물·직업·합격·연애·가족과 귀인·건강부터 분기별 운세와 길흉육조까지 열 장으로 끝까지 써 드려요.`}
             chapters={CH.map((c) => c.title)}
-            perChar={700}
+            perChar={1000}
             won={won}
             cta={`내 ${NEXT_YEAR}년 끝까지 읽기`}
             onPay={openAll}
