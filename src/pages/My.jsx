@@ -17,6 +17,23 @@ import PasswordInput from '../components/PasswordInput.jsx';
 import { passwordOk } from '../lib/password.js';
 import { iljooInfo } from '../lib/iljoo.js';
 import MyIcon from '../components/MyIcon.jsx';
+import { DOSAS, portraitSrc } from '../lib/dosas.js';
+
+// 프로필 기본 그림 = 도사 얼굴 하나 (2026-12-03 사용자 지시 '아무 도사 이미지나 디폴트로') — 회원번호로 골라 늘 같은 도사
+const AVATAR_DOSAS = DOSAS.filter((d) => d.art && !d.supporting);
+const avatarOf = (id) => {
+  let h = 0;
+  for (const ch of String(id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_DOSAS[h % AVATAR_DOSAS.length];
+};
+function MyAvatar({ id, size }) {
+  const d = avatarOf(id);
+  return (
+    <span className="my-avatar-img" style={{ width: size, height: size, background: d?.tone?.[1] }} aria-hidden="true">
+      {d && <img src={portraitSrc(d, 'face')} alt="" decoding="async" />}
+    </span>
+  );
+}
 import { nameError } from '../components/NickSetModal.jsx';
 import { loadPresets, removePreset, saveInput, savePartner, savePartnerName } from '../lib/storage.js';
 import { copyText, displayLink } from '../lib/share.js';
@@ -240,7 +257,7 @@ export default function My() {
           <span className="my-row-label">이미지</span>
           <span className="my-row-value">
             <span className="my-avatar" aria-hidden="true">
-              <span className="seal-mark" style={{ width: 56, height: 56, fontSize: 28 }} aria-hidden="true">天</span>
+              <MyAvatar id={p.id || p.joinedAt || p.nick} size={64} />
             </span>
           </span>
         </div>
@@ -621,7 +638,7 @@ function MyHub({ p, chart, phone, onLogout, onWithdraw }) {
       )}
       <div className="my-pcard">
         <div className="my-pcard-top">
-          <span className="seal-mark my-pcard-av" aria-hidden="true">{chart ? chart.dayMaster.stem : '天'}</span>
+          <MyAvatar id={p.id || p.joinedAt || p.nick} size={76} />
           <div className="my-pcard-id">
             <p className="my-pcard-name">
               <b>{p.nick}</b>

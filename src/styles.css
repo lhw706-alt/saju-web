@@ -4315,3 +4315,7 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .kakao-wide.is-off { opacity: 0.45; }
 .login-email-toggle { display: block; margin: 18px auto 0; padding: 6px 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .login-email-toggle + .login-form { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+
+/* 마이페이지 프로필 그림 = 도사 얼굴 (2026-12-03) */
+.my-avatar-img { flex: none; display: block; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-soft); }
+.my-avatar-img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
