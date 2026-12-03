@@ -37,6 +37,8 @@ const sectionsOf = (text) => {
   return out;
 };
 
+const SPARKS = [[8, 20, 0], [22, 70, 0.6], [80, 14, 0.3], [90, 62, 1.1], [50, 6, 0.9], [14, 46, 1.4], [70, 86, 0.2], [36, 92, 1.7], [62, 30, 1.2], [94, 38, 0.5], [4, 84, 0.8], [30, 10, 1.9]];
+
 export default function Tarot() {
   const { auth, openLogin, notify } = useOutletContext();
   const [ticket, setTicket] = useState(''); // 이번 판에 쓸 결제 주문번호(1회권)
@@ -135,7 +137,7 @@ export default function Tarot() {
         const el = fanRef.current;
         if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
       });
-    }, 2400);
+    }, 3500);
   };
 
   const pick = (k) => {
@@ -167,8 +169,8 @@ export default function Tarot() {
   const reveal = (ks) => {
     setPhase('reveal');
     window.scrollTo({ top: 0 });
-    ks.forEach((_, i) => setTimeout(() => setShown(i + 1), 600 + i * 750));
-    setTimeout(() => setFlipDone(true), 600 + ks.length * 750 + 900);
+    ks.forEach((_, i) => setTimeout(() => setShown(i + 1), 1100 + i * 1500));
+    setTimeout(() => setFlipDone(true), 1100 + ks.length * 1500 + 700);
   };
   const readWith = async (orderId, d) => {
     const cards = d.chosen.map((k) => ({ id: d.deck[k].id, rev: d.deck[k].rev }));
@@ -274,9 +276,14 @@ export default function Tarot() {
         <section className="tdraw" aria-live="polite">
           <p className="srep-who">{topicLabel}</p>
           <h1 className="srep-title">서아가 카드를 섞고 있어요</h1>
-          <div className="tdraw-shuffle" aria-hidden="true">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <span key={i} style={{ '--i': i }}>
+          <div className="tshuf" aria-hidden="true">
+            <span className="tshuf-glow" />
+            <span className="tshuf-ring" />
+            {SPARKS.map(([x, y, d], i) => (
+              <i key={i} className="tshuf-spark" style={{ left: x + '%', top: y + '%', animationDelay: d + 's' }} />
+            ))}
+            {Array.from({ length: 10 }, (_, i) => (
+              <span key={i} className="tshuf-card" style={{ '--i': i, '--a': `${i * 36}deg`, '--d': i % 2 ? 1 : -1 }}>
                 <Back />
               </span>
             ))}
@@ -287,14 +294,14 @@ export default function Tarot() {
 
       {/* 뽑기 화면 (2026-12-03 사용자 지시): 부채꼴로 펼친 22장 중 고르면 위 자리(과거·현재·미래)로 들어감 */}
       {phase === 'pick' && (
-        <section className="tdraw">
+        <section className="tdraw is-pick">
           <p className="srep-who">
             {topicLabel} · {spread.label}
           </p>
           <h1 className="srep-title">마음이 가는 카드를 {count}장 골라 주세요</h1>
           <ol className={`tdraw-slots n${count}`}>
             {spread.pos.map((pos, i) => (
-              <li key={pos} className={chosen[i] != null ? 'is-in' : ''}>
+              <li key={pos} className={chosen[i] != null ? 'is-in' : i === chosen.length ? 'is-next' : ''}>
                 <span className="tdraw-slot">{chosen[i] != null && <Back />}</span>
                 <small>{pos}</small>
               </li>
@@ -345,11 +352,14 @@ export default function Tarot() {
           <h1 className="srep-title">{question.trim() ? `“${question.trim()}”` : `${topicLabel}, 카드가 건넨 이야기`}</h1>
           <ul className={`tarot-table n${count}`}>
             {picks.map((p, i) => (
-              <li key={p.id}>
+              <li key={p.id} className={i < shown ? 'is-open' : i === shown && !flipDone ? 'is-next' : ''}>
                 <span className="tarot-pos">{spread.pos[i]}</span>
-                <div className={`tarot-flip${i < shown ? ' is-open' : ''}`}>
-                  <Back />
-                  <Face c={p.card} rev={p.rev} />
+                <div className="tarot-cardwrap">
+                  <span className="tarot-burst" aria-hidden="true" />
+                  <div className={`tarot-flip${i < shown ? ' is-open' : ''}`}>
+                    <Back />
+                    <Face c={p.card} rev={p.rev} />
+                  </div>
                 </div>
                 <span className={`tarot-name${i < shown ? ' is-open' : ''}`}>
                   {p.card.ko} <small>{p.rev ? '역방향' : '정방향'}</small>
