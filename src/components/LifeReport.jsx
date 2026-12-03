@@ -483,10 +483,7 @@ function LifeReportBody({ chart, input, member, fresh, onRead, host, style, Top,
 
         <section className="srep-sec nm-rep-next">
           <h2>더 알고 싶다면</h2>
-          <button type="button" className="nm-rep-main" onClick={() => go('today', '/story/today')}>
-            오늘의 운세 보기
-          </button>
-          <button type="button" className="nm-rep-sub" onClick={() => go('newyear', '/story/newyear')}>
+          <button type="button" className="nm-rep-main" onClick={() => go('newyear', '/story/newyear')}>
             {NEXT_YEAR} 신년운세 — 한 해의 흐름과 달마다의 운
           </button>
         </section>

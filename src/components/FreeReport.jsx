@@ -179,10 +179,7 @@ export default function FreeReport({ chart, input, member, image }) {
 
         <section className="srep-sec nm-rep-next">
           <h2>더 알고 싶다면</h2>
-          <button type="button" className="nm-rep-main" onClick={() => go('today', '/story/today')}>
-            오늘의 운세 보기
-          </button>
-          <button type="button" className="nm-rep-sub" onClick={() => go('overall', '/story/life')}>
+          <button type="button" className="nm-rep-main" onClick={() => go('overall', '/story/life')}>
             평생 사주 — 성향·재물·직업·연애와 10년마다 바뀌는 흐름
           </button>
           <button type="button" className="nm-rep-sub" onClick={() => go('newyear', '/story/newyear')}>

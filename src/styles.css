@@ -4456,3 +4456,6 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
   .tshuf-card, .tshuf-glow, .tshuf-ring, .tshuf-spark, .tdraw.is-pick::before, .tdraw.is-pick li.is-next .tdraw-slot, .tdraw.is-pick li.is-in::after, .tdraw.is-pick .tdraw-slots.n1 li::before,
   .tarot-table li .tarot-burst, .tarot-table li .tarot-burst::after, .tarot-table li .tarot-flip, .tarot-name.is-open, .tdraw.is-pick .tdraw-hint { animation: none !important; }
 }
+
+/* 더 알고 싶다면 — 주 버튼에 긴 글(평생 사주·신년운세)이 들어가도 넘치지 않게 (2026-12-03) */
+.nm-rep-next .nm-rep-main { height: auto; min-height: 54px; padding: 14px 18px; line-height: 1.45; word-break: keep-all; }
