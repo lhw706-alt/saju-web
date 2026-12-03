@@ -1,0 +1,142 @@
+// 이 컴퓨터의 미리보기(npm run dev) 전용 — 가짜 풀이 서버 (2026-12-03 사용자 지시: 레이아웃을 볼 때 토큰을 쓰지 않게).
+// /api/reading·/api/tarot·/api/name-match·/api/tti-daily 를 흉내 내 '미리보기용 예시 글'을 실제처럼 조금씩 흘려 보냄.
+// 제목(##·###)과 맨 앞/끝 json 은 topics.js 의 형식(format)을 그대로 읽어 만들어서, 화면이 실제 풀이와 같은 모양으로 그려짐.
+// Claude API 를 부르지 않음(비용 0원). 빌드(실제 사이트)에는 들어가지 않음 — vite.config.js 에서 apply: 'serve'.
+// 끄고 싶으면 FAKE_READING=0 npm run dev (그러면 /api/* 는 예전처럼 404).
+
+const SENT = [
+  '이 부분은 미리보기용 예시 글이에요. 실제 풀이에서는 그 사람의 여덟 글자에 맞춘 문장이 들어가요.',
+  '겉으로는 차분해 보여도 속으로는 생각이 많은 편이에요. 한번 마음먹은 일은 끝까지 해내려는 힘이 있어요.',
+  '다만 혼자 다 떠안으려는 버릇이 있어서, 지칠 때까지 티를 내지 않는 게 약한 곳이에요.',
+  '예를 들어 약속이 겹친 날에도 거절하지 못하고 둘 다 가려다 정작 나는 쉬지 못하는 식이에요.',
+  '올해는 새로 시작하는 일보다 이미 해 둔 일을 다듬을 때 결과가 잘 보이는 흐름이에요.',
+  '사람을 대할 때는 처음엔 거리를 두지만, 한번 가까워지면 오래 가는 관계를 만들어요.',
+  '돈은 크게 벌기보다 새는 곳을 막을 때 모이는 편이라, 작은 지출부터 적어 보면 좋아요.',
+  '마음이 복잡할 땐 몸을 먼저 움직여 보세요. 걷기나 정리처럼 손에 잡히는 일이 머리를 맑게 해 줘요.',
+  '좋은 점과 조심할 점이 같이 보여요. 장점은 꾸준함, 약점은 바뀐 상황을 늦게 받아들이는 거예요.',
+  '가까운 사람에게 먼저 고맙다는 말을 건네면, 생각보다 큰 도움으로 돌아오는 해예요.',
+];
+const sent = (i, n) => Array.from({ length: n }, (_, k) => SENT[(i * 3 + k) % SENT.length]).join(' ');
+const json = (o) => '```json\n' + JSON.stringify(o) + '\n```\n\n';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function bodyFromFormat(format, extra = {}) {
+  const lines = String(format || '').split('\n').map((l) => l.trim()).filter((l) => /^#{2,3} /.test(l));
+  if (!lines.length) return `## 미리보기\n\n${sent(0, 4)}\n\n## 한 줄 조언\n\n${SENT[9]}`;
+  let out = '';
+  lines.forEach((h, i) => {
+    out += `${h}\n\n`;
+    if (/나이별/.test(h) && extra.ages) out += extra.ages.map((y, k) => `- ${String(y).slice(2)}년생: ${SENT[(k + 1) % SENT.length].split('.')[0]}.`).join('\n') + '\n\n';
+    else if (/이렇게 해 보세요|해 볼 것/.test(h)) out += `- ${SENT[7].split('.')[0]}.\n- 하루 한 번 내 마음을 한 줄로 적어 보세요.\n- ${SENT[9].split(',')[0]}.\n\n`;
+    else out += `${sent(i, h.startsWith('###') ? 2 : 3)}\n\n`;
+  });
+  return out;
+}
+
+function jsonFor(format, id) {
+  const f = String(format || '');
+  if (!/json/.test(f)) return { head: '', tail: '' };
+  if (/"times"/.test(f)) return { head: json({ score: 78, summary: '천천히 가도 다 닿는 하루예요', scores: { 총운: 78, 재물운: 64, 연애운: 82, 사업운: 70, 건강운: 58, 학업운: 74 }, times: { 오전: 62, 오후: 85, 밤: 70 } }) };
+  if (/"lucky"/.test(f)) return { head: json({ summary: '작은 친절이 크게 돌아오는 하루예요', lucky: { 색: '초록색', 숫자: '7', 방향: '동남' } }) };
+  if (/"daeun"/.test(f)) return { tail: '\n' + json({ daeun: [3, 13, 23, 33, 43, 53, 63, 73].map((age, i) => ({ age, score: [45, 58, 52, 70, 82, 66, 74, 60][i], keyword: ['배움', '도전', '흔들림', '자리잡기', '전성기', '정리', '여유', '나눔'][i] })), turning: [33, 53] }) };
+  if (/"line"/.test(f) && /"keywords"/.test(f)) return { head: json({ score: 81, keywords: ['든든함', '대화', '속도 차이'], line: '서로의 빈칸을 채워 주는 두 사람이에요' }) };
+  if (/"line"/.test(f)) return { head: json({ keyword: '다져 가는 한 해', line: '서두르지 않을수록 단단해지는 한 해예요' }) };
+  if (/"keywords"/.test(f)) {
+    const j = json({ score: 81, keywords: ['든든함', '대화', '속도 차이'] });
+    return /맨 처음|맨 앞/.test(f) ? { head: j } : { tail: '\n' + j };
+  }
+  if (/"keyword"/.test(f)) return { head: json({ keyword: '단단한 바위 같은 사람', color: '초록색', number: '7' }) };
+  if (/"title"/.test(f) && /"areas"/.test(f)) return { head: json({ score: 86, title: '서로에게 스며드는 두 사람', subtitle: '말하지 않아도 통하는 사이예요', areas: { 성격: 80, 대화: 88, 감정: 76, 지속력: 84 }, type: { name: '천천히 깊어지는 관계', desc: '처음엔 조심스럽지만 시간이 갈수록 편해지는 사이예요. 서로의 속도를 존중할 때 가장 좋아요.' } }) };
+  return { head: '' };
+}
+
+async function stream(res, text) {
+  res.statusCode = 200;
+  res.setHeader('content-type', 'text/plain; charset=utf-8');
+  res.setHeader('cache-control', 'no-store');
+  const step = 40;
+  for (let i = 0; i < text.length; i += step) {
+    if (res.destroyed) return;
+    res.write(text.slice(i, i + step));
+    await sleep(25);
+  }
+  res.end();
+}
+
+const readBody = (req) =>
+  new Promise((resolve) => {
+    let raw = '';
+    req.on('data', (c) => (raw += c));
+    req.on('end', () => {
+      try {
+        resolve(JSON.parse(raw || '{}'));
+      } catch {
+        resolve({});
+      }
+    });
+  });
+const send = (res, status, body) => {
+  res.statusCode = status;
+  res.setHeader('content-type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(body));
+};
+
+export function devFakeReading() {
+  return {
+    name: 'dev-fake-reading',
+    apply: 'serve',
+    configureServer(server) {
+      if (process.env.FAKE_READING === '0') return;
+      const load = (p) => server.ssrLoadModule(p);
+      server.middlewares.use(async (req, res, next) => {
+        const path = new URL(req.url, 'http://localhost').pathname;
+        try {
+          if (path === '/api/reading' && req.method === 'POST') {
+            const body = await readBody(req);
+            if (body.prefetch) return send(res, 200, { ok: true });
+            const { topicById, ttiYears } = await load('/src/lib/topics.js');
+            const t = topicById(body.topic);
+            if (!t) return send(res, 400, { error: '알 수 없는 주제예요.' });
+            const fmt = typeof t.format === 'function' ? t.format() : t.format;
+            const j = jsonFor(fmt, t.id);
+            const ages = t.id === 'tti' ? ttiYears('말', body.date || new Date().toISOString().slice(0, 10)) : null;
+            return stream(res, (j.head || '') + bodyFromFormat(fmt, { ages }) + (j.tail || ''));
+          }
+          if (path === '/api/name-match' && req.method === 'POST') {
+            const body = await readBody(req);
+            const { namePartById } = await load('/src/lib/nameTopics.js');
+            const p = namePartById(body.part);
+            if (!p) return send(res, 400, { error: '잘못된 요청이에요.' });
+            const fmt = p.format(body.relation || '연인', true);
+            const j = jsonFor(fmt, p.id);
+            return stream(res, (j.head || '') + bodyFromFormat(fmt));
+          }
+          if (path === '/api/tarot') {
+            if (req.method === 'GET') return send(res, 200, { prices: { one: 0, three: 0 }, left: 5 });
+            const body = await readBody(req);
+            const { tarotById, TAROT_SPREADS } = await load('/src/lib/tarot.js');
+            const sp = TAROT_SPREADS[body.spread] || TAROT_SPREADS[1];
+            const cards = (body.cards || []).map((c) => tarotById(c?.id)).filter(Boolean);
+            const one = sp.pos.length === 1;
+            const heads = one ? [`## ${cards[0]?.ko || '카드'} 카드가 보여 주는 것`, '## 지금 상황에 비춰 보면'] : sp.pos.map((pos, i) => `## ${pos} · ${cards[i]?.ko || '카드'}`).concat('## 세 장을 이어 보면');
+            return stream(res, bodyFromFormat([...heads, '## 이렇게 해 보세요', '## 서아의 한마디'].join('\n')));
+          }
+          if (path === '/api/tti-daily') {
+            const { ttiYears } = await load('/src/lib/topics.js');
+            const date = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+            const A = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+            const data = Object.fromEntries(A.map((a, i) => [a, { summary: `${a}띠는 ${SENT[(i % 8) + 1].split('.')[0].slice(0, 30)}…`, lucky: { 색: '초록색', 숫자: String(i + 3), 방향: '동남' }, ages: Object.fromEntries(ttiYears(a, date).map((y, k) => [String(y).slice(2), SENT[(k + i) % SENT.length].split('.')[0] + '.'])) }]));
+            return send(res, 200, { date, day: { ganzhi: '甲子', ko: '갑자' }, status: 'ready', data });
+          }
+          if (path === '/api/wallet/owned') return send(res, 200, { owned: true });
+          if (path === '/api/records') return send(res, 200, { records: [] });
+          if (path === '/api/review') return send(res, 200, req.method === 'GET' ? { reviews: [], count: 0 } : { ok: true });
+        } catch (e) {
+          console.error('[dev-fake-reading]', e);
+          return send(res, 500, { error: '미리보기 가짜 풀이에서 오류가 났어요.' });
+        }
+        next();
+      });
+    },
+  };
+}

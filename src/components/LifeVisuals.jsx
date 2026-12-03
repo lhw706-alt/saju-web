@@ -392,7 +392,17 @@ export function lifeSummary(chart) {
 
 // ── 풀이 책 미리 보기 — 모자이크 (2026-12-03 사용자 지시: 유료 풀이 중간에 'PDF 책이 이미 준비되어 있다'는 섹션) ──
 // 실제 책 쪽을 흉내 낸 종이(글 줄·장 머리·그림·막대)를 여러 장 흩어 놓고 흐리게. 글은 읽을 수 없음(일부러).
-export function BookTeaser({ dosa, art, title, chapters = [], who = '당신' }) {
+// 실제 풀이 책 PDF 쪽 캡처(public/book/<이야기>-1~4.jpg, 2026-12-03 사용자 지시) — 이름·글은 미리보기용 예시 글이라 실제 개인 정보 없음.
+// 아직 책이 없는 평생 사주·궁합·신년운세는 같은 도사의 이야기 책으로 임시(천둥도사 → 건강, 월하 아씨 → 결혼, 청명 선생 → 올해). 실제 예시가 생기면 여기만 바꿈.
+const BOOK_SHOT = { life: 'health', match: 'marriage', newyear: 'year' };
+const SHOT_ITEMS = new Set(['love', 'reunion', 'health', 'spirit', 'marriage', 'remarry', 'child', 'family', 'money', 'career', 'year', 'month']);
+const shotOf = (item) => {
+  const k = BOOK_SHOT[item] || item;
+  return SHOT_ITEMS.has(k) ? k : null;
+};
+
+export function BookTeaser({ item, dosa, art, title, chapters = [], who = '당신' }) {
+  const shot = shotOf(item);
   const pics = [art, portraitSrc(dosa, 'card'), portraitSrc(dosa, 'face')].filter(Boolean);
   const kinds = ['head', 'text', 'pic', 'pic', 'text', 'chart', 'text', 'head', 'text', 'chart', 'pic', 'text', 'head', 'text', 'pic'];
   const cols = [0, 1, 2, 3, 4].map((c) => kinds.slice(c * 3, c * 3 + 3));
@@ -405,6 +415,11 @@ export function BookTeaser({ dosa, art, title, chapters = [], who = '당신' }) 
             {col.map((k, i) => {
               const n = c * 3 + i;
               return (
+                shot ? (
+                  <div key={i} className="lbt-page is-shot">
+                    <img src={`/book/${shot}-${((n * 3) % 4) + 1}.jpg`} alt="" decoding="async" loading="lazy" />
+                  </div>
+                ) : (
                 <div key={i} className={`lbt-page is-${k}`}>
                   {k === 'head' && (
                     <>
@@ -422,6 +437,7 @@ export function BookTeaser({ dosa, art, title, chapters = [], who = '당신' }) 
                   )}
                   <span className="lbt-lines" />
                 </div>
+                )
               );
             })}
           </div>

@@ -256,7 +256,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
           ))}
         </section>
 
-        <BookTeaser dosa={dosa} art={productArtSrc(item)} title={st.book.title} chapters={st.book.points.map((x) => x.replace(/^d+장.s*/, ''))} who={name ? `${name}님` : '당신'} />
+        <BookTeaser item={item} dosa={dosa} art={productArtSrc(item)} title={st.book.title} chapters={st.book.points.map((x) => x.replace(/^\d+장\.?\s*/, ''))} who={name ? `${name}님` : '당신'} />
         <section className="srep-sec srep-chapters" aria-label="풀이 책 미리 보기">
           <p className="srep-tag">풀이 책 미리 보기</p>
           <h2>{st.book.title}에 담긴 {['', '한', '두', '세', '네', '다섯', '여섯'][rep.chapters.length] || rep.chapters.length} 장</h2>

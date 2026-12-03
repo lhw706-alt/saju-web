@@ -556,7 +556,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
         {SECTIONS.map(([key, title]) => (
           <Fragment key={key}>
             {open || key === 's1' ? <Sec k={key} title={title} /> : <LockSec k={key} title={title} />}
-            {key === 's3' && !open && <BookTeaser dosa={host} art={productArtSrc('life')} title="평생 사주 풀이 책" chapters={SECTIONS.map(([, t]) => t)} who={who} />}
+            {key === 's3' && !open && <BookTeaser item="life" dosa={host} art={productArtSrc('life')} title="평생 사주 풀이 책" chapters={SECTIONS.map(([, t]) => t)} who={who} />}
           </Fragment>
         ))}
 

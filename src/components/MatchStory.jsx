@@ -265,7 +265,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
           const V = c.visual;
           return (
             <Fragment key={c.title}>
-            {i === 3 && !open && <BookTeaser dosa={host} art={productArtSrc('match')} title="사주 궁합 풀이 책" chapters={M_CH.map((x) => x.title)} who={`${nameA}님과 ${nameB}님`} />}
+            {i === 3 && !open && <BookTeaser item="match" dosa={host} art={productArtSrc('match')} title="사주 궁합 풀이 책" chapters={M_CH.map((x) => x.title)} who={`${nameA}님과 ${nameB}님`} />}
             <section id={i === 3 ? 'mt-rest' : undefined} className="srep-sec lfv-sec">
               <ChapterCard no={i + 1} title={c.title} items={c.items} say={c.say} dosa="wolha" />
               {V && <V a={meChart} b={partnerChart} nameA={nameA} nameB={nameB} open={open} onOpen={openAll} />}

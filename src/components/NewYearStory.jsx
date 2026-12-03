@@ -220,7 +220,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
           const st = c.part === 'nym' ? parts.nym1 : parts[c.part];
           return (
             <Fragment key={c.title}>
-            {i === 2 && !open && <BookTeaser dosa={host} art={productArtSrc('newyear')} title={`${NEXT_YEAR} 신년운세 풀이 책`} chapters={CH.map((x) => x.title)} who={who} />}
+            {i === 2 && !open && <BookTeaser item="newyear" dosa={host} art={productArtSrc('newyear')} title={`${NEXT_YEAR} 신년운세 풀이 책`} chapters={CH.map((x) => x.title)} who={who} />}
             <section id={i === 2 ? 'ny-rest' : undefined} className="srep-sec lfv-sec">
               <ChapterCard no={i + 1} title={c.title} items={c.items} say={c.say} dosa="cheongmyeong" />
               {c.visual === 'year' && <YearCard chart={chart} year={NEXT_YEAR} />}

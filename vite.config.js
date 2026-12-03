@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { devFakeReading } from './dev/fakeReading.mjs';
 
 // 이 컴퓨터의 미리보기(npm run dev) 전용 가짜 로그인 — 실제 사이트(빌드)에는 들어가지 않음.
 // 로그인 서버(netlify/functions/auth.mjs)와 카카오 키가 Netlify 에만 있어서, 미리보기에서도 로그인한 화면을
@@ -191,5 +192,5 @@ function devFakeLogin() {
 }
 
 export default defineConfig({
-  plugins: [react(), devFakeLogin()],
+  plugins: [react(), devFakeLogin(), devFakeReading()],
 });
