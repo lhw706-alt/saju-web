@@ -3,7 +3,11 @@
 // 예전 결제 연동(스마트로 결제창·휴대폰 인증·약관 동의·청약철회 안내)은 git 기록에 있음 — 새 결제대행사를 붙일 때 다시 만듦.
 import { useEffect, useRef } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { fmtWon } from '../lib/products.js';
+import { fmtWon, PAY_READY } from '../lib/products.js';
+import { showAlert } from './ConfirmHost.jsx';
+
+// 결제(PG) 연동 전: 가격은 보여 주고 누르면 안내만 (2026-12-03 사용자 지시)
+export const paySoon = () => showAlert({ title: '결제 준비 중이에요', message: '결제를 곧 열어 드릴게요. 조금만 기다려 주세요.' });
 import { trackEvent } from '../lib/analytics.js';
 
 export const clearPayStatus = () => {};
@@ -28,6 +32,7 @@ export function usePayReturn(onReturn) {
 
 export default function PayButton({ order, won = 0, label, member, openLogin, loginReason, onOwned, onFree, disabled = false, className = '' }) {
   const click = () => {
+    if (won > 0 && !PAY_READY) return paySoon();
     if (!member) return openLogin?.(loginReason || '로그인하면 무료로 볼 수 있어요.');
     trackEvent('free_open', { kind: order?.kind || '', item: order?.item || '' });
     (onFree || onOwned)?.();

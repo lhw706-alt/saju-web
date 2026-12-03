@@ -153,6 +153,21 @@ export const BANNERS = [ // 도사마다 한 장 (2026-12-03: 아래 캡션에 �
 ];
 // 카드 아래 한 줄: 도사가 직접 말 거는 문장 (2026-12-03 사용자 지시 '워딩 참고' — 문장은 새로 씀)
 // 카드 한 줄 (2026-12-03 사용자 지시로 다시 기획): 도사 말투 대신 '무엇을 알 수 있는지 / 언제 필요한지'를 바로 알게
+// 카드 위 배지 (2026-12-03 사용자 지시): 무료 풀이는 '무료', 많이 찾을 만한 풀이는 궁금증을 건드리는 한마디.
+// 지어낸 숫자·'○○명이 봤어요' 같은 말은 쓰지 않음(표시광고법) — 질문·약속 말투로만.
+export const CARD_BADGE = {
+  free: { kind: 'free', text: '무료' },
+  today: { kind: 'free', text: '무료' },
+  tomorrow: { kind: 'free', text: '무료' },
+  tti: { kind: 'free', text: '무료' },
+  date: { kind: 'free', text: '무료' },
+  namematch: { kind: 'free', text: '무료' },
+  life: { kind: 'hot', label: '추천', text: '내 인생, 어디쯤 와 있을까?' },
+  love: { kind: 'hot', label: '추천', text: '내 인연은 언제 올까?' },
+  reunion: { kind: 'hot', label: '추천', text: '그 사람, 다시 돌아올까?' },
+  newyear: { kind: 'hot', label: '추천', text: '2027년, 나에게 무슨 일이?' },
+};
+
 export const CARD_SAY = {
   free: '타고난 성격·강점·올해 한마디를 무료로',
   life: '성격·재물·일·인연·10년 흐름까지 한 번에',

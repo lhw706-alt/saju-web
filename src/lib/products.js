@@ -33,6 +33,9 @@ if (FREE_ALL) for (const p of Object.values(PRODUCTS)) {
   p.listWon = p.won;
   p.won = 0;
 }
+// 2026-12-03 사용자 지시: 결제 칸에 실제 가격을 적고, 누르면 '결제 준비 중' (페이업 연동 전). 연동하면 PAY_READY true
+export const PAY_READY = false;
+export const shownWon = (id) => PRODUCTS[id]?.won || PRODUCTS[id]?.listWon || 0;
 export const productById = (id) => (Object.hasOwn(PRODUCTS, id) ? PRODUCTS[id] : null);
 
 // 사람마다 한 번 사는 상품. perYear 면 해마다 따로(신년운세), pair 면 두 사람 조합마다(궁합)

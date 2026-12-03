@@ -8,7 +8,7 @@ import { useNavigate, useOutletContext } from 'react-router-dom';
 import { portraitSrc, productArtSrc } from '../lib/dosas.js';
 import { storyFacts } from '../lib/storyScripts.js';
 import { BOOK_PART_IDS, topicById } from '../lib/topics.js';
-import { PRODUCTS } from '../lib/products.js';
+import { PRODUCTS, shownWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
 import { myName, nameDeep } from '../lib/callName.js';
 import PayButton from './PayButton.jsx';
@@ -199,7 +199,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
   const name = myName();
   const who = name ? `${name}님` : '당신';
   const rep = nameDeep(st.report(f), name);
-  const won = PRODUCTS[ITEM].won;
+  const won = shownWon(ITEM);
   const inp = chart.input;
   const bookUrl = `/result?v=book&t=${ITEM}`;
   const cta = st.cta || `${st.book.title} 받기`;

@@ -2,6 +2,8 @@
 // 맛보기(newyear — 지난해 돌아보기·총운)는 누구나 → 나머지 장(nyw·nyl·nyf·nyq1·nyq2, 2026-12-03 참고 이미지로 10장)은 '전체 보기' → 로그인 → 처음 한 번 휴대폰 인증 → 열림.
 // 장마다 '제N장 · 풀이 목록 · 청명 선생 한마디' + 계산값 그림(올해의 기운 카드·열두 달 흐름). 전체 보기 칸이 보이면 나머지를 서버가 미리 만들어 둠.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { PAY_READY } from '../lib/products.js';
+import { paySoon } from './PayButton.jsx';
 import { useNavigate } from 'react-router-dom';
 import { ELEMENT_KO } from '../lib/saju.js';
 import { NEXT_YEAR } from '../lib/topics.js';
@@ -93,6 +95,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
   // 전체 보기 칸이 보이면 나머지 장을 서버가 미리 만들어 둠 (글은 안 옴)
   const prefetched = useRef(false);
   const prefetch = () => {
+    if (!PAY_READY) return; // 결제 준비 중엔 미리 만들지 않음(토큰 아낌)
     if (prefetched.current || open) return;
     prefetched.current = true;
     const memo = localParts(input, KEY);
@@ -110,6 +113,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gate, fresh]);
   const openAll = () => {
+    if (!PAY_READY) return paySoon(); // 결제 준비 중 (2026-12-03)
     prefetch();
     unlock();
   };

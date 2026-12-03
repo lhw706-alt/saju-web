@@ -5,7 +5,8 @@
 // 결제(PG)가 다시 붙으면 인증 뒤 결제로 이음. 문자 인증을 못 쓰면(smsOn false) 로그인만으로 열림.
 import { useEffect, useState } from 'react';
 import PhoneVerifyModal from '../components/PhoneVerifyModal.jsx';
-import { PRODUCTS } from './products.js';
+import { PRODUCTS, shownWon, PAY_READY } from './products.js';
+import { paySoon } from '../components/PayButton.jsx';
 import { trackEvent } from './analytics.js';
 
 const hash = (s) => {
@@ -28,7 +29,7 @@ export function useUnlock({ member, openLogin, item, input, loginReason }) {
   const [gate, setGate] = useState(null); // null 확인 중 | 'locked' | 'open'
   const [phoneOk, setPhoneOk] = useState(false);
   const [phoneOpen, setPhoneOpen] = useState(false);
-  const won = PRODUCTS[item]?.won || 0;
+  const won = shownWon(item); // 보여 줄 가격(결제 준비 중이어도 실제 가격)
   const claim = () => {
     try {
       const list = readClaimed().filter((x) => x !== ck);
@@ -67,6 +68,7 @@ export function useUnlock({ member, openLogin, item, input, loginReason }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member]);
   const unlock = () => {
+    if (won > 0 && !PAY_READY) return paySoon(); // 결제 준비 중 (2026-12-03 사용자 지시)
     trackEvent('pay_start', { kind: 'product', item, won });
     if (!member) {
       try {

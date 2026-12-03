@@ -2,6 +2,8 @@
 // 점수 원·키워드 칩·두 사람 카드 같은 '결과값' 없이 이야기 레포트(.srep) 모양. 풀이 받기는 MatchReport 와 같음(match1·match2 동시, 기억한 풀이 재사용).
 // 들어올 때 한 번 '읽는 중' 화면(StepsAnalyze) — 단계 글은 두 사람의 실제 계산값.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { PAY_READY } from '../lib/products.js';
+import { paySoon } from './PayButton.jsx';
 import { useNavigate } from 'react-router-dom';
 import { ELEMENT_KO, ELEMENTS } from '../lib/saju.js';
 import { streamReading, END_MESSAGES } from '../lib/stream.js';
@@ -139,6 +141,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
   // 2026-12-03: 로그인·인증 뒤 또 기다리지 않게 — 전체 보기 칸이 보이면 뒷부분을 서버가 미리 만들어 둠(글은 안 옴)
   const prefetched = useRef(false);
   const prefetch = () => {
+    if (!PAY_READY) return; // 결제 준비 중엔 미리 만들지 않음(토큰 아낌)
     if (prefetched.current || open || parts.match2) return;
     prefetched.current = true;
     fetch('/api/reading', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: forServer(me), partner, topic: 'match2', prefetch: true }) }).catch(() => {});
@@ -153,6 +156,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gate, reading]);
   const openAll = () => {
+    if (!PAY_READY) return paySoon(); // 결제 준비 중 (2026-12-03)
     prefetch();
     unlock();
   };

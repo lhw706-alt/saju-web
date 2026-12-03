@@ -3,7 +3,7 @@
 // 그림이 생기면 dosas.js 의 art: true → public/dosa/<id>@540.webp 를 같은 자리에 깔고 제목만 위에 얹음.
 import { dosaById, dosaOfItem, portraitSrc, productArtSrc } from '../lib/dosas.js';
 import MenuIcon from './MenuIcon.jsx';
-import { CARD_SAY } from '../lib/contents.js';
+import { CARD_SAY, CARD_BADGE } from '../lib/contents.js';
 
 // 도사가 없는 콘텐츠(부적·번호 등)는 오행 색으로
 const EL_TONE = {
@@ -88,12 +88,19 @@ export function DosaPortrait({ dosa, size = 'card', className = '' }) {
 export function DosaCard({ c, dosaId, onOpen, id, variant = 'card', byline = false }) {
   const d = dosaOfItem(c?.id) || dosaById(dosaId); // 상품마다 맡은 도사 그림 (묶음 도사는 맡은 도사가 없을 때만)
   const soon = c.status !== 'live';
+  const badge = !soon && variant === 'card' ? CARD_BADGE[c.id] : null;
   return (
     <button type="button" id={id} className={`dcard is-${variant}${soon ? ' is-soon' : ''}`} onClick={() => onOpen(c)}>
       <DosaArt c={c} dosa={d} size={variant} kicker={variant === 'wide' ? (soon ? '준비중이에요' : c.hook || c.desc) : undefined} />
+      {badge && (
+        <span className={`dcard-badge is-${badge.kind}`}>
+          {badge.label || badge.text}
+        </span>
+      )}
       {(variant !== 'wide' || d?.art) && (
         <>
           <strong className="dcard-title">{c.title}</strong>
+          {badge?.label && <span className="dcard-tease">{badge.text}</span>}
           <span className="dcard-hook">{soon ? '준비중이에요' : (byline && CARD_SAY[c.id]) || c.hook || c.desc}</span>
         </>
       )}

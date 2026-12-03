@@ -1,6 +1,8 @@
 // 평생 사주 리포트: 맨 위 요약 → 1~6 항목 → 7 인생의 흐름(대운 그래프 타임라인).
 // 풀이는 네 부분(REPORT_PARTS)을 동시에 받아 '## ' 제목 단위로 각 섹션에 나눠 넣는다.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { PAY_READY } from '../lib/products.js';
+import { paySoon } from './PayButton.jsx';
 import { ELEMENTS, ELEMENT_KO, ELEMENT_HANJA } from '../lib/saju.js';
 import { REPORT_PARTS, NEXT_YEAR } from '../lib/topics.js';
 import { streamReading } from '../lib/stream.js';
@@ -21,7 +23,7 @@ import { useUnlock } from '../lib/useUnlock.jsx';
 import { ChapterHead, LockBox, TypeHero, GodsBoard, WealthFlow, HealthFlow, SummaryBox, PayPackage, SaveRow, lifeSummary, BookTeaser, BookPreview, LIFE_HOOKS, PrintCover } from './LifeVisuals.jsx';
 import { forServer } from '../lib/callName.js';
 import AskMore from './AskMore.jsx';
-import { PRODUCTS, fmtWon } from '../lib/products.js';
+import { PRODUCTS, shownWon, fmtWon } from '../lib/products.js';
 
 // 2026-12-03 사용자 지시: 맛보기(요약 + 1장)는 누구나 → 전체는 로그인(없으면 가입) → 처음 한 번 휴대폰 인증 → 열림.
 // 로그인하러 카카오에 다녀오는 동안 '전체 보기를 눌렀음'을 기억해 두었다가 돌아오면 휴대폰 인증 창을 바로 엶
@@ -366,6 +368,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   // (글은 오지 않음, 열린 뒤 요청에서 한 번에 받음)
   const prefetched = useRef(false);
   const prefetch = () => {
+    if (!PAY_READY) return; // 결제 준비 중엔 미리 만들지 않음(토큰 아낌)
     if (prefetched.current || open) return;
     prefetched.current = true;
     const saved = known();
@@ -454,7 +457,11 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
     );
   }
 
-  const openAll = () => { prefetch(); onUnlock(); };
+  const openAll = () => {
+    if (!PAY_READY) return paySoon(); // 결제 준비 중 (2026-12-03)
+    prefetch();
+    onUnlock();
+  };
   const Visual = ({ k }) =>
     k === 's1' ? <GodsBoard chart={chart} /> : k === 's2' ? <WealthFlow chart={chart} open={open} onOpen={openAll} /> : k === 's5' ? <HealthFlow chart={chart} open={open} onOpen={openAll} /> : k === 's7' && open && split.life4?.data?.daeun?.length ? <LifeTimeline chart={chart} data={split.life4.data} /> : null;
   const Sec = ({ k }) => {
@@ -496,7 +503,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
       </div>
     </section>
   );
-  const won = PRODUCTS.life.won;
+  const won = shownWon('life');
   const go = (topic, path) => {
     trackEvent('content_click', { content: topic, from: 'life_saju' });
     navigate(path);

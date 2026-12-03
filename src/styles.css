@@ -4905,3 +4905,34 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 /* 전체 메뉴 — 아이콘 대신 도사 얼굴 (2026-12-03 사용자 지시) */
 .am-tile.is-face { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: color-mix(in srgb, var(--tone, #9a7328) 25%, #fff); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--tone, #9a7328) 55%, #fff), 0 2px 6px rgba(31, 27, 22, 0.12); }
 .am-tile.is-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }
+
+/* 풀이 책 결제 버튼 — 도사 색 그라데이션 + 흐르는 빛 (2026-12-03 사용자 지시, 모든 유료 풀이 일괄) */
+.srep-pay .srep-paybtn .pay-cta {
+  position: relative; overflow: hidden; isolation: isolate; min-height: 60px; border-radius: 16px;
+  background: linear-gradient(115deg, var(--t1, #1f1b16) 0%, var(--t0, #9a7328) 45%, color-mix(in srgb, var(--t2, #ffe2a0) 55%, var(--t0, #9a7328)) 75%, var(--t0, #9a7328) 100%);
+  background-size: 220% 100%; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--t0, #9a7328) 75%, transparent), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  animation: paycta-flow 6s ease-in-out infinite; transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.srep-pay .srep-paybtn .pay-cta::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.32) 50%, transparent 65%);
+  transform: translateX(-120%); animation: paycta-shine 3.2s ease-in-out infinite;
+}
+.srep-pay .srep-paybtn .pay-cta:hover:not(:disabled) { background: linear-gradient(115deg, var(--t1, #1f1b16) 0%, var(--t0, #9a7328) 45%, color-mix(in srgb, var(--t2, #ffe2a0) 55%, var(--t0, #9a7328)) 75%, var(--t0, #9a7328) 100%); background-size: 220% 100%; transform: translateY(-2px); box-shadow: 0 14px 34px -8px color-mix(in srgb, var(--t0, #9a7328) 90%, transparent), inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+.srep-pay .srep-paybtn .pay-cta:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+.srep-pay .srep-paybtn .pay-cta-price b { color: #fff; font-size: 17px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+@keyframes paycta-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes paycta-shine { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .srep-pay .srep-paybtn .pay-cta, .srep-pay .srep-paybtn .pay-cta::after { animation: none; } }
+
+/* 메인 카드 배지 (2026-12-03 사용자 지시) — 무료 / 추천 + 한마디 */
+.dcard { position: relative; }
+.dcard-badge { position: absolute; z-index: 2; top: 8px; left: 8px; right: 8px; width: max-content; max-width: calc(100% - 16px); display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; pointer-events: none; word-break: keep-all; }
+.dcard-badge.is-free { padding: 4px 11px; background: #fff; color: #00863a; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), inset 0 0 0 1.5px #00bf40; }
+.dcard-badge.is-hot { padding: 4px 11px; background: linear-gradient(120deg, #b3261e, #e0533e 60%, #f08a3c); color: #fff; box-shadow: 0 4px 14px -4px rgba(179, 38, 30, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.25); animation: dbadge-bob 2.8s ease-in-out infinite; }
+@keyframes dbadge-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .dcard-badge.is-hot { animation: none; } }
+.dcard-tease { display: block; margin: 3px 0 0; font-size: 13px; font-weight: 600; line-height: 1.35; color: #b3261e; word-break: keep-all; }
+.dcard-tease::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 6px 2px 0; border-radius: 50%; background: currentColor; animation: dtease-pulse 1.6s ease-in-out infinite; }
+@keyframes dtease-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }

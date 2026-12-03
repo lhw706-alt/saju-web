@@ -12,7 +12,7 @@ import { storyFacts } from '../lib/storyScripts.js';
 import { GROUP_OF, topGroup } from '../lib/storyLong.js';
 import { BOOK_PART_IDS, topicById } from '../lib/topics.js';
 import { ELEMENT_KO } from '../lib/saju.js';
-import { PRODUCTS, fmtWon } from '../lib/products.js';
+import { PRODUCTS, shownWon, fmtWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
 import PayButton from './PayButton.jsx';
 import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
@@ -115,7 +115,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
   const f = storyFacts(chart);
   const name = myName();
   const rep = nameDeep(st.report(f), name);
-  const won = PRODUCTS[item].won;
+  const won = shownWon(item);
   const payRef = useRef(null);
   const [payVisible, setPayVisible] = useState(false);
   const inp = chart.input;
@@ -280,7 +280,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
           </ul>
         </section>
 
-        <section className="srep-pay" ref={payRef} id="srep-pay" aria-labelledby="srep-pay-title">
+        <section style={{ '--t0': dosa.tone[0], '--t1': dosa.tone[1], '--t2': dosa.tone[2] }} className="srep-pay" ref={payRef} id="srep-pay" aria-labelledby="srep-pay-title">
           <p className="srep-pay-eyebrow">{won > 0 ? '전체 풀이' : '전체 풀이 · 지금은 무료'}</p>
           <h2 id="srep-pay-title">
             {dosa.name}의 {st.book.title}
@@ -338,7 +338,6 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             onBefore={() => trackEvent('story_book', { item, from: 'pay' })}
             className="srep-paybtn"
           />
-          <p className="srep-pay-note">{won > 0 ? '한 번 결제하면 같은 사람의 풀이 책은 다시 볼 때 결제가 들지 않고, 마이페이지 ‘풀이 기록’에 남아요.' : '지금은 결제 없이 무료로 받을 수 있어요. 로그인하면 마이페이지 ‘풀이 기록’에 남아 언제든 다시 보고 PDF로 저장할 수 있어요.'}</p>
         </section>
       </article>
 
