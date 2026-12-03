@@ -402,6 +402,8 @@ export default function NameMatch() {
             <ResultShare
               title="이름 궁합을 나눠 보세요"
               path="/story/namematch"
+              item="namematch"
+              names={[sent.me, sent.partner]}
               kakao={{ title: '홍선 도령의 이름 궁합', description: '이름 두 개로 알아보는 우리 사이의 케미. 너도 해 볼래?', button: '이름 궁합 보기' }}
             />
           </article>

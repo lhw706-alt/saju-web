@@ -295,7 +295,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
         {!open && (
           <BookPreview
             title="사주 궁합 풀이 책"
-            chapters={M_CH.slice(3).map((c, i) => ({ h: `${i + 4}장. ${c.title}`, line: `${c.hooks[0]}${c.hooks[1] ? `, ${c.hooks[1]}` : ''}까지 짚어 드려요.`, hidden: `${nameA}님의 ${EASY[strongest(meChart)]} 기운과 ${nameB}님의 ${EASY[strongest(partnerChart)]} 기운이 만나는 자리에서 ‘${c.title}’의 결이 분명하게 드러나요. 월하 아씨가 두 사람의 여덟 글자를 근거로 장면처럼 짚어 드려요.`, more: `이 장 전체 약 450자 · 풀이 ${c.items.length}개` }))}
+            chapters={M_CH.slice(3).map((c, i) => ({ h: `${i + 4}장. ${c.title}`, line: `${c.hooks[0]}${c.hooks[1] ? `, ${c.hooks[1]}` : ''}까지 짚어 드려요.`, hidden: `${nameA}님의 ${EASY[strongest(meChart)]} 기운과 ${nameB}님의 ${EASY[strongest(partnerChart)]} 기운이 만나는 자리에서 ‘${c.title}’의 결이 분명하게 드러나요. 월하 아씨가 두 사람의 여덟 글자를 근거로 장면처럼 짚어 드려요.`, more: `이 장 전체 약 850자 · 풀이 ${c.items.length}개` }))}
             after={['같은 일로 되풀이되는 다툼의 이유가 보여요.', '서로 서운했던 부분을 말로 꺼낼 실마리가 생겨요.', '함께 큰일을 정하기 좋은 해를 미리 알 수 있어요.', 'PDF 책으로 저장해 두 사람이 함께 읽을 수 있어요.']}
           />
         )}
@@ -306,7 +306,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
             title="월하 아씨의 사주 궁합 풀이 책"
             lead={`여기까지는 맛보기예요. 풀이 책에서는 월하 아씨가 두 사람의 여덟 글자를 나란히 놓고, 잘 맞는 점·조심할 점·함께하면 좋은 때까지 끝까지 써 드려요.`}
             chapters={M_CH.map((c) => c.title)}
-            perChar={450}
+            perChar={600}
             won={won}
             cta="두 사람의 이야기 끝까지 읽기"
             onPay={openAll}
@@ -320,6 +320,8 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
         {open && p2.status === 'done' && <ResultShare
           title="궁합을 나눠 보세요"
           path="/story/match"
+          item="match"
+          names={[nameA, nameB]}
           kakao={{ title: '월하 아씨의 사주 궁합', description: '두 사람의 생년월일로 보는 궁합. 우리 궁합도 볼까요?', button: '궁합 보러 가기' }}
         />}
         {modal}

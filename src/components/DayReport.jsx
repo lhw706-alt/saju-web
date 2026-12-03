@@ -386,19 +386,15 @@ export default function DayReport({ input, member = false, initial = 'today', pi
 
         <section className="srep-sec nm-rep-next">
           <h2>더 알고 싶다면</h2>
+          {/* 2026-12-03 사용자 지시: 추천은 내일 운세 / 오늘 운세 다시 보기 하나만 */}
           <button type="button" className="nm-rep-main" onClick={() => navigate(topic === 'today' ? '/story/tomorrow' : '/story/today')}>
-            {topic === 'today' ? '내일의 운세 보기' : '오늘의 운세 보기'}
-          </button>
-          <button type="button" className="nm-rep-sub" onClick={() => navigate('/story/date')}>
-            지정일 운세 — 중요한 날의 기운 미리 보기
-          </button>
-          <button type="button" className="nm-rep-sub" onClick={() => navigate('/story/life')}>
-            평생 사주 — 성향·재물·직업·연애와 10년마다 바뀌는 흐름
+            {topic === 'today' ? '내일의 운세 보기' : '오늘의 운세 다시 보기'}
           </button>
         </section>
         <ResultShare
           title="운세를 나눠 보세요"
           path={`/story/${topic}`}
+          item={topic}
           kakao={{ title: `서린 천기가 본 나의 ${label}`, description: '그날 하늘의 기운과 내 사주로 본 하루 운세예요. 나도 볼까요?', button: '내 운세 보기' }}
         />
       </article>

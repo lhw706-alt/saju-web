@@ -8,7 +8,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
 import { computeSaju, chartSummary, dayLuck, dayLuckSummary, SajuInputError, normalizeInput } from '../../src/lib/saju.js';
 import { getStore } from '@netlify/blobs';
-import { topicById, TOPIC_FORMAT, ttiYears } from '../../src/lib/topics.js';
+import { topicById, TOPIC_FORMAT, ttiYears, splitFormat } from '../../src/lib/topics.js';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { owned, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
@@ -182,15 +182,42 @@ ${topic.format || TOPIC_FORMAT}`);
 
   const client = new Anthropic({ apiKey, timeout: TIME_LIMIT_MS, maxRetries: 0 });
   const encoder = new TextEncoder();
-  const request = () => client.beta.messages.stream({
+  // 2026-12-03 유료 풀이 나눠 쓰기(topics.js splitFormat): 앞·뒤 두 글을 동시에 요청 → 앞 글은 바로 흘려 보내고,
+  // 뒤 글은 앞 글이 끝날 때까지 모아 두었다가 이어서 보냄. 걸리는 시간은 한 글과 비슷하고 분량은 약 2배.
+  const fmt = topic.format || TOPIC_FORMAT;
+  const at = userText.lastIndexOf(fmt);
+  const textFor = (f) => (at >= 0 ? userText.slice(0, at) + f + userText.slice(at + fmt.length) : userText);
+  const stream1 = (content, signal) => client.beta.messages.stream({
     model: MODEL,
-    max_tokens: topic.maxTokens || 6000,
+    max_tokens: topic.maxTokens || 6000, // 무료 사주는 1500 (비용 최소)
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     output_config: { effort: 'low' },
     system: SYSTEM,
-    messages: [{ role: 'user', content: userText }],
-  });
+    messages: [{ role: 'user', content }],
+  }, signal ? { signal } : undefined);
+  const halves = topic.split ? splitFormat(fmt) : null;
+  // onText 로 글을 흘려 보내고, 끝난 이유(stop_reason)를 돌려줌 — 둘 중 하나라도 end_turn 이 아니면 그 이유
+  async function generate(onText, signal) {
+    const drain = async (ms, on) => {
+      for await (const ev of ms) if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') on(ev.delta.text);
+      return (await ms.finalMessage()).stop_reason;
+    };
+    if (!halves) return drain(stream1(userText, signal), onText);
+    const a = stream1(textFor(halves[0]), signal);
+    const b = stream1(textFor(halves[1]), signal);
+    let live = false;
+    let buf = '';
+    const bDone = drain(b, (t) => (live ? onText(t) : (buf += t)));
+    bDone.catch(() => {});
+    let sa;
+    try { sa = await drain(a, onText); } catch (e) { try { b.abort(); } catch {} throw e; }
+    if (sa !== 'end_turn') { try { b.abort(); } catch {} return sa; }
+    onText('\n\n' + buf);
+    buf = '';
+    live = true;
+    return bDone;
+  }
 
   if (isPrefetch) {
     if (!preKey) return json({ ok: false }, 400);
@@ -208,13 +235,12 @@ ${topic.format || TOPIC_FORMAT}`);
       }).catch(() => {});
     }
     try {
-      const ms = request();
-      const killer = setTimeout(() => ms.abort(), TIME_LIMIT_MS);
+      const ac = new AbortController();
+      const killer = setTimeout(() => ac.abort(), TIME_LIMIT_MS);
       let full = '';
-      for await (const ev of ms) if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') full += ev.delta.text;
-      const final = await ms.finalMessage();
+      const stop = await generate((t) => { full += t; }, ac.signal);
       clearTimeout(killer);
-      if (final.stop_reason === 'end_turn' && full.trim()) await st.setJSON(preKey, { at: Date.now(), text: full });
+      if (stop === 'end_turn' && full.trim()) await st.setJSON(preKey, { at: Date.now(), text: full });
       else await st.delete(preKey).catch(() => {});
     } catch {
       await st.delete(preKey).catch(() => {});
@@ -253,20 +279,8 @@ ${topic.format || TOPIC_FORMAT}`);
       const timer = setTimeout(() => abort.abort(), TIME_LIMIT_MS);
       req.signal?.addEventListener('abort', () => abort.abort()); // 방문자가 창을 닫으면 생성도 멈춤
       try {
-        const ms = client.beta.messages.stream({
-          model: MODEL,
-          max_tokens: topic.maxTokens || 6000, // 무료 사주는 1500 (비용 최소)
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
-          output_config: { effort: 'low' },
-          system: SYSTEM,
-          messages: [{ role: 'user', content: userText }],
-        }, { signal: abort.signal });
-        for await (const event of ms) {
-          if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send(event.delta.text);
-        }
-        const final = await ms.finalMessage();
-        if (paidRec && final.stop_reason === 'end_turn' && full.trim()) {
+        const stop = await generate(send, abort.signal);
+        if (paidRec && stop === 'end_turn' && full.trim()) {
           // 마이페이지 '풀이 기록': 같은 상품 한 건에 부분(신년운세 newyear·nym1·nym2 / 평생 사주 life1~4)을 모음
           const prev = (await getRecord(paidRec.uid, paidRec.id)) || {};
           await putRecord(paidRec.uid, paidRec.id, {
@@ -278,8 +292,8 @@ ${topic.format || TOPIC_FORMAT}`);
             parts: { ...(prev.parts || {}), [topic.id]: full },
           }).catch(() => {});
         }
-        if (final.stop_reason === 'refusal') send('\n\n[[END:refusal]]');
-        else if (final.stop_reason === 'max_tokens') send('\n\n[[END:truncated]]');
+        if (stop === 'refusal') send('\n\n[[END:refusal]]');
+        else if (stop === 'max_tokens') send('\n\n[[END:truncated]]');
       } catch (error) {
         const kind =
           abort.signal.aborted || error instanceof Anthropic.APIUserAbortError ? 'timeout'

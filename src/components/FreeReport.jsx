@@ -189,6 +189,7 @@ export default function FreeReport({ chart, input, member, image }) {
         <ResultShare
           title="무료 사주를 나눠 보세요"
           path="/story/free"
+          item="free"
           kakao={{ title: `나는 ${dm.ko}${ELEMENT_KO[dm.element]} 일간이래요`, description: `${image}의 기운을 타고났대요. 나도 무료로 내 사주를 볼까요?`, button: '무료 사주 보기' }}
         />
       </article>

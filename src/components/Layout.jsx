@@ -201,7 +201,7 @@ export default function Layout() {
       el.href = SITE.url + pathname;
     });
     setHeadTag('meta[name="robots"]', () => Object.assign(document.createElement('meta'), { name: 'robots' }), (el) => {
-      el.content = pathname.startsWith('/result') || pathname.startsWith('/admin') || pathname.startsWith('/my') || pathname.startsWith('/reset') || pathname.startsWith('/match/') ? 'noindex,nofollow' : 'index,follow';
+      el.content = pathname.startsWith('/result') || pathname.startsWith('/admin') || pathname.startsWith('/my') || pathname.startsWith('/reset') || pathname.startsWith('/match/') || pathname.startsWith('/s/') ? 'noindex,nofollow' : 'index,follow';
     });
   }, [pathname]);
   // 메인 상단 메뉴(?c=)를 바꾸면 맨 위로

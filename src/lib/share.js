@@ -92,3 +92,55 @@ export async function sendKakao({ title, description, path = '/', button = '사�
 
 // 링크 복사용 읽기 쉬운 주소 (sajucheonmun.com/…)
 export const displayLink = (path = '/') => `${SITE.displayUrl}${path === '/' ? '' : path}`;
+
+// ── 결과 공유 링크 (2026-12-03 사용자 지시: 카톡으로 '결과'를 그대로 보여 주기) ──
+// 화면에 보이는 풀이 글을 모아(흐린 글·버튼·결제 칸 제외) 서버에 저장 → /s/:id. 이름은 첫 글자만 남기고 가림.
+const SKIP = '.srep-blur, .is-blur, [aria-hidden="true"], button, form, .result-share, .nm-rep-next, .srep-pay, .srep-sticky, .lbt, .lfv-lock, .srep-hide, .srep-chapters, .notice, .print-only, .no-print, .lfv-ch ol, .lfv-say, .srep-wait, .review-form, nav';
+const TAGS = new Set(['H1', 'H2', 'H3', 'H4', 'P', 'LI', 'BLOCKQUOTE', 'DT', 'DD']);
+const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+export function maskNames(text, names = []) {
+  let t = text;
+  for (const n of names.filter((x) => x && x.length >= 2)) t = t.split(n).join(n[0] + '○'.repeat(n.length - 1));
+  return t;
+}
+export function snapshotOf(root, { item, names = [] }) {
+  const m = (s) => maskNames(clean(s), names);
+  const snap = { item, title: '', sub: '', quote: '', blocks: [] };
+  let cur = { h: '', md: '' };
+  const push = () => {
+    if (cur.h || cur.md.trim()) snap.blocks.push({ h: cur.h, md: cur.md.trim() });
+  };
+  const add = (line) => {
+    cur.md += `${line}\n\n`;
+  };
+  const els = [...root.querySelectorAll('h1,h2,h3,h4,p,li,blockquote,dt,dd')];
+  for (const el of els) {
+    if (!TAGS.has(el.tagName) || el.closest(SKIP)) continue;
+    const parent = el.parentElement?.closest('p,li,blockquote,dd');
+    if (parent && root.contains(parent)) continue; // 이미 모은 글 안쪽
+    const txt = el.innerText || el.textContent;
+    const raw = el.tagName[0] === 'H' ? txt.replace(/\s*\n\s*/g, ' ') : txt;
+    const t = m(raw);
+    if (!t) continue;
+    if (el.tagName === 'H1' && !snap.title) snap.title = t;
+    else if (el.tagName === 'H2') {
+      push();
+      cur = { h: t, md: '' };
+    } else if (el.tagName === 'H3' || el.tagName === 'H4') add(`### ${t}`);
+    else if (el.tagName === 'LI') add(`- ${t}`);
+    else if (el.tagName === 'BLOCKQUOTE') {
+      if (!snap.quote) snap.quote = t;
+      else add(`> ${t}`);
+    } else if (el.tagName === 'DT') add(`**${t}**`);
+    else if (el.classList.contains('srep-who') && !snap.sub) snap.sub = t;
+    else add(t);
+  }
+  push();
+  return snap;
+}
+export async function makeShareLink(snap) {
+  const r = await fetch('/api/share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(snap) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.id) throw new Error(d.error || 'share');
+  return `/s/${d.id}`;
+}

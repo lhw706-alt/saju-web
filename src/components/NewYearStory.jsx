@@ -286,7 +286,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
         {!open &&
           (() => {
             const pv = newyearPreview(chart, NEXT_YEAR, who);
-            return <BookPreview title={`${NEXT_YEAR} 신년운세 풀이 책`} chapters={pv.chapters.map((c) => ({ ...c, line: call(c.line), hidden: call(c.hidden), more: `이 장 전체 약 1,000자 · 풀이 ${c.n}개` }))} after={pv.after} />;
+            return <BookPreview title={`${NEXT_YEAR} 신년운세 풀이 책`} chapters={pv.chapters.map((c) => ({ ...c, line: call(c.line), hidden: call(c.hidden), more: `이 장 전체 약 1,700자 · 풀이 ${c.n}개` }))} after={pv.after} />;
           })()}
         {!open ? (
           <PayPackage
@@ -295,7 +295,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
             title={`청명 선생의 ${NEXT_YEAR} 신년운세 풀이 책`}
             lead={`여기까지는 맛보기예요. 풀이 책에서는 청명 선생이 ${NEXT_YEAR}년의 기운과 ${who}의 여덟 글자를 함께 놓고, 재물·직업·합격·연애·가족과 귀인·건강부터 분기별 운세와 길흉육조까지 열 장으로 끝까지 써 드려요.`}
             chapters={CH.map((c) => c.title)}
-            perChar={1000}
+            perChar={1600}
             won={won}
             cta={`내 ${NEXT_YEAR}년 끝까지 읽기`}
             onPay={openAll}
@@ -310,6 +310,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
           <ResultShare
             title="신년운세를 나눠 보세요"
             path="/story/newyear"
+            item="newyear"
             kakao={{ title: `청명 선생이 본 나의 ${NEXT_YEAR} 신년운세`, description: '내 사주로 본 한 해의 흐름과 달마다의 운이에요. 나도 볼까요?', button: '신년운세 보기' }}
           />
         )}

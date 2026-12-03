@@ -361,7 +361,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
         <BookTeaser item={ITEM} dosa={dosa} art={productArtSrc(ITEM)} title={st.book.title} chapters={bookCh.map((c) => c.title)} who={who} />
         <BookPreview
           title={st.book.title}
-          chapters={bookCh.map((c, i) => ({ h: c.h, line: c.ps[0], hidden: c.hidden, more: `이 장 전체 약 1,800자 · 소제목 ${c.subs.length || 4}개` }))}
+          chapters={bookCh.map((c, i) => ({ h: c.h, line: c.ps[0], hidden: c.hidden, more: `이 장 전체 약 3,400자 · 소제목 ${c.subs.length || 4}개` }))}
           after={rep.after}
         />
         <PayPackage
@@ -370,7 +370,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
           title={`${dosa.name}의 ${st.book.title}`}
           lead={`여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 ${dosa.name}${(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 여덟 글자 전체와 10년·올해의 흐름을 함께 놓고, 아래 장들을 ${who}의 사주에 맞춰 처음부터 새로 써 드려요.`}
           chapters={bookCh.map((c) => c.title)}
-          perChar={1750}
+          perChar={3400}
           won={won}
           cta={cta}
           member={member}

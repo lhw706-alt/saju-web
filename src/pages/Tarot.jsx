@@ -441,7 +441,7 @@ export default function Tarot() {
             </section>
           )}
           {flipDone && reading.status === 'done' && (
-            <ResultShare title="타로 결과를 나눠 보세요" path="/story/tarot" kakao={{ title: '별아기 서아가 읽어 준 나의 타로', description: '카드를 골라 별아기 서아의 타로 풀이를 받아 보세요.', button: '타로 보기' }} />
+            <ResultShare title="타로 결과를 나눠 보세요" path="/story/tarot" item="tarot" kakao={{ title: '별아기 서아가 읽어 준 나의 타로', description: '카드를 골라 별아기 서아의 타로 풀이를 받아 보세요.', button: '타로 보기' }} />
           )}
         </section>
       )}

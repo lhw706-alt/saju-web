@@ -7,6 +7,7 @@ import Classic from './pages/Classic.jsx';
 import Result from './pages/Result.jsx';
 import Start from './pages/Start.jsx';
 import Story from './pages/Story.jsx';
+import SharedResult from './pages/SharedResult.jsx';
 import MyBook from './pages/MyBook.jsx';
 import CharmBook from './pages/CharmBook.jsx';
 import MatchInvite from './pages/MatchInvite.jsx';
@@ -46,6 +47,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/charms" element={<Navigate to="/" replace />} />
           <Route path="/match/:token" element={<MatchInvite />} />
           <Route path="/start" element={<Start />} />
+          <Route path="/s/:id" element={<SharedResult />} /> {/* 공유된 결과 (2026-12-03) */}
           <Route path="/story/:item" element={<Story />} /> {/* 이야기 맛보기 (2026-12-02) */}
           <Route path="/result" element={<Result />} />
           <Route path="/lucky" element={<Navigate to="/" replace />} />

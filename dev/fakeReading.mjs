@@ -81,6 +81,7 @@ const send = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
+const SHARES = new Map();
 export function devFakeReading() {
   return {
     name: 'dev-fake-reading',
@@ -91,6 +92,17 @@ export function devFakeReading() {
       server.middlewares.use(async (req, res, next) => {
         const path = new URL(req.url, 'http://localhost').pathname;
         try {
+          // 공유 링크 흉내 (메모리, 2026-12-03)
+          if (path === '/api/share' && req.method === 'POST') {
+            const body = await readBody(req);
+            const id = Math.random().toString(36).slice(2, 12);
+            SHARES.set(id, { ...body, at: Date.now() });
+            return send(res, 200, { ok: true, id });
+          }
+          if (path.startsWith('/api/share/')) {
+            const sh = SHARES.get(path.slice(11));
+            return sh ? send(res, 200, { ok: true, share: sh }) : send(res, 404, { error: '공유된 풀이를 찾지 못했어요.' });
+          }
           if (path === '/api/reading' && req.method === 'POST') {
             const body = await readBody(req);
             if (body.prefetch) return send(res, 200, { ok: true });
