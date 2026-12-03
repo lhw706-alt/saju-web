@@ -4788,17 +4788,32 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 }
 
 /* 궁합 PDF 표지 — 두 사람 (2026-12-03) */
-.sbook-pair { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
-.sbook-pair p { margin: 0; }
-.sbook-pair-name { font-family: var(--serif); font-size: 20px; color: var(--text-strong); }
-.sbook-pair-and { margin: 8px 0 6px !important; font-size: 13px; letter-spacing: 0.3em; opacity: 0.6; }
+.sbook-cpair { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.sbook-cpair p { margin: 0; }
+.sbook-cpair-name { font-family: var(--serif); font-size: 20px; color: var(--text-strong); }
+.sbook-cpair-and { margin: 8px 0 6px !important; font-size: 13px; letter-spacing: 0.3em; opacity: 0.6; }
 @media print {
-  .sbook-cover .sbook-pair { gap: 1mm; }
-  .sbook-cover .sbook-pair-name { color: #fff !important; font-size: 17pt; }
-  .sbook-cover .sbook-pair-and { color: var(--bk-c) !important; font-size: 10pt; margin: 3mm 0 2mm !important; }
+  .sbook-cover .sbook-cpair { gap: 1mm; }
+  .sbook-cover .sbook-cpair-name { color: #fff !important; font-size: 17pt; }
+  .sbook-cover .sbook-cpair-and { color: var(--bk-c) !important; font-size: 10pt; margin: 3mm 0 2mm !important; }
 }
 
 /* 결혼운 계산 그림 (2026-12-03 — 월하 아씨, 궁합·신년운세 방식) */
 .mrv-seat { margin: 22px 0 28px; }
 .mrv-seat-big { margin: 2px 0 6px !important; font-family: var(--serif); font-size: 54px !important; line-height: 1.1; color: color-mix(in srgb, var(--ring, #c46a7a) 70%, #2a241d) !important; text-align: center; }
 .mrv-q { fill: rgba(255, 255, 255, 0.45); font-size: 14px; letter-spacing: 0.3em; }
+
+/* 풀이 책 계산 그림 (2026-12-03) — 화면은 어두운 책 그대로, PDF 는 종이 위 짙은 글자 */
+.sbook-charts { margin: 34px 0 10px; }
+.sbook-charts-h { margin: 0 0 6px; font-family: var(--serif); font-weight: 400; font-size: 24px; }
+.sbook-charts .srep-glance { padding-top: 10px; }
+@media print {
+  .sbook-charts { break-before: page; }
+  .sbook-charts, .sbook-charts * { color: #2a241d !important; }
+  .sbook-charts .lfv-eyebrow, .sbook-charts .srep-tag, .sbook-charts .glance-lb em { color: var(--bk-c, #9a7328) !important; }
+  .sbook-charts .glance-lb small, .sbook-charts .glance-note, .sbook-charts .lfv-note, .sbook-charts .lfv-keys small, .sbook-charts .lfv-yr, .sbook-charts .lfv-legend span { color: #6b6258 !important; }
+  .sbook-charts svg text { fill: #6b6258 !important; }
+  .sbook-charts .lfv-flow, .sbook-charts .nyv-love, .sbook-charts .glance-card { background: #fff !important; box-shadow: inset 0 0 0 1px rgba(42, 36, 29, 0.14) !important; break-inside: avoid; }
+  .sbook-charts .nyv-scroll { box-shadow: inset 0 0 0 1px rgba(42, 36, 29, 0.14) !important; break-inside: avoid; }
+  .sbook-charts .glance-track { background: rgba(42, 36, 29, 0.08) !important; }
+}

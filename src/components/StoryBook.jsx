@@ -14,6 +14,7 @@ import { sendKakao } from '../lib/share.js';
 import { forServer, myName, nameDeep, withName } from '../lib/callName.js';
 import { showAlert } from './ConfirmHost.jsx';
 import ReviewForm from './ReviewForm.jsx';
+import { DomainCharts } from './DomainStory.jsx';
 
 // PDF 책 색감 (2026-12-03 사용자 지시 — 도사마다 그 색으로 몰입되게): 도사 tone [진한 색, 어두운 색, 빛] 을 CSS 변수로.
 // 표지 = 어두운 색 한 장 + 풀이 그림, 본문 = 빛을 아주 옅게 섞은 종이 + 도사 색 제목. 인쇄할 때만(styles.css '풀이 책 PDF').
@@ -178,6 +179,7 @@ export default function StoryBook({ item, chart, member }) {
       </header>
       <ol className="sbook-toc">
         <li>맛보기에서 가려 둔 이야기</li>
+        <li>한눈에 보는 계산 그림</li>
         {st.book.points.map((p) => (
           <li key={p}>{chapterTitle(p)}</li>
         ))}
@@ -198,6 +200,7 @@ export default function StoryBook({ item, chart, member }) {
           </dl>
         </section>
       )}
+      <DomainCharts item={item} st={st} chart={chart} />
       {(BOOK_PART_IDS[item] || []).map((id, i) => (
         <Chapter key={id} id={id} n={i + 1} title={st.book.points[i]} input={inp} member={member} />
       ))}

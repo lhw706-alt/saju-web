@@ -170,6 +170,24 @@ const CFG = {
   },
 };
 export const DOMAIN_ITEMS = Object.keys(CFG);
+
+// 풀이 책(결제 뒤)·PDF 에 넣는 계산 그림 — 맛보기에서 가렸던 칸·나머지 해와 달까지 모두 펼침 (2026-12-03 사용자 지시)
+export function DomainCharts({ item, st, chart }) {
+  const cfg = CFG[item];
+  if (!cfg || !st?.report) return null;
+  const f = storyFacts(chart);
+  const md = cfg.monthDef ? cfg.monthDef(chart) : st.months;
+  const Seat = cfg.Seat;
+  return (
+    <section className="sbook-charts" aria-label="계산 그림">
+      <h2 className="sbook-charts-h">한눈에 보는 계산 그림</h2>
+      <Glance chart={chart} f={f} />
+      <Seat chart={chart} f={f} open {...(cfg.seatTitle ? { title: cfg.seatTitle } : {})} />
+      {cfg.years && <FlowYears chart={chart} score={cfg.years.score(chart)} eyebrow={cfg.years.eyebrow} title={cfg.years.title} kinds={cfg.years.kinds} note={cfg.years.note} open />}
+      {md && <FlowMonths f={f} months={md} title={cfg.months.title} goodLabel={md.goodLabel} goodWhy={cfg.months.goodWhy} careLabel={md.careLabel} careWhy={cfg.months.careWhy} note={cfg.months.note} open />}
+    </section>
+  );
+}
 const subsOf = (id) => (topicById(id)?.format.match(/^### .*/gm) || []).map((x) => x.replace(/^###\s*/, ''));
 
 export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {

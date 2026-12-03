@@ -523,11 +523,11 @@ export function PrintCover({ item, dosa, title, who, chart, people }) {
       </p>
       <h1>{title}</h1>
       {people ? (
-        <div className="sbook-pair">
+        <div className="sbook-cpair">
           {people.map((p, i) => (
             <Fragment key={i}>
-              {i > 0 && <p className="sbook-pair-and">그리고</p>}
-              <p className="sbook-pair-name">{p.name}님</p>
+              {i > 0 && <p className="sbook-cpair-and">그리고</p>}
+              <p className="sbook-cpair-name">{p.name}님</p>
               <p className="sbook-who">{whoLine(p.chart)}</p>
             </Fragment>
           ))}
