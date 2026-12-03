@@ -1,4 +1,4 @@
-// 타로 풀이 (/api/tarot, 2026-11-14) — 뽑은 카드(1장 또는 3장, 정/역방향)·궁금한 분야·질문(선택)으로 천둥도사가 풀이를 스트리밍.
+// 타로 풀이 (/api/tarot, 2026-11-14) — 뽑은 카드(1장 또는 3장, 정/역방향)·궁금한 분야·질문(선택)으로 별아기 서아가 풀이를 스트리밍.
 // 질문은 로그하지 않고, 다 받은 풀이와 함께 회원 본인의 '풀이 기록'(Blobs records)에만 저장. 카드는 화면에서 고르지만 서버가 번호·중복·장수를 다시 확인.
 import Anthropic from '@anthropic-ai/sdk';
 import { tarotById, TAROT_TOPICS, TAROT_SPREADS, TAROT_Q_MAX } from '../../src/lib/tarot.js';
@@ -22,9 +22,10 @@ const MODEL = process.env.SAJU_MODEL || 'claude-opus-5-5';
 const TIME_LIMIT_MS = 55_000;
 const rateLimited = createRateLimiter(6);
 
-const SYSTEM = `당신은 한국어로 타로 카드를 읽어 주는 '천둥도사'입니다. 서버가 알려 준 카드·방향·자리만 보고 풀이합니다.
+const SYSTEM = `당신은 한국어로 타로 카드를 읽어 주는 '별아기 서아'입니다(별을 읽는 밝고 다정한 소녀 점술가). 서버가 알려 준 카드·방향·자리만 보고 풀이합니다.
 글쓰기
-- 따뜻하고 차분한 해요체. 카드 이름을 들며 "현재 자리에 '별'이 정방향으로 나와서 …"처럼 근거를 밝힙니다.
+- 다정하지만 가볍지 않은 해요체. 사주를 모르는 사람도 읽히게 쉬운 말·짧은 문장·구체적인 장면 예시로 씁니다.
+- 듣기 좋은 말만 하지 말고, 카드가 보여 주는 약한 곳·조심할 점도 비슷한 무게로 솔직하게 짚습니다. 두루뭉술한 말 대신 '이번 주에 ~해 보세요'처럼 구체적으로. 카드 이름을 들며 "현재 자리에 '별'이 정방향으로 나와서 …"처럼 근거를 밝힙니다.
 - 단정 대신 가능성과 조언으로. 좋은 점과 조심할 점을 함께 씁니다.
 - 형식은 사용자 메시지를 따르고, 표·이모지·인사말·면책 문구는 쓰지 않습니다.
 하지 말 것
@@ -85,11 +86,15 @@ export default async (req, context) => {
 ${lines}
 
 아래 제목을 그대로, 이 순서대로 쓰세요.
-${one ? `## ${picked[0].card.ko}
-(4~6문장. 카드의 상징과 방향을 근거로 지금 상황과 메시지를 풉니다)` : picked.map((p, i) => `## ${spread.pos[i]} · ${p.card.ko}\n(2~3문장)`).join('\n')}
-${one ? '' : '## 세 장을 이어 보면\n(3~4문장. 흐름이 어떻게 이어지는지)\n'}## 천둥도사의 한마디
-(한두 문장의 조언)
-전체 ${one ? '350~500' : '550~800'}자.`;
+${one ? `## ${picked[0].card.ko} 카드가 보여 주는 것
+(4~5문장. 카드 그림의 상징과 ${picked[0].rev ? '역방향' : '정방향'}의 뜻을 쉬운 말로)
+## 지금 상황에 비춰 보면
+(5~7문장. 궁금한 분야·질문에 맞춰, 지금 마음과 상황이 어떤지 — 좋은 흐름과 조심할 점을 함께)` : picked.map((p, i) => `## ${spread.pos[i]} · ${p.card.ko}\n(4~5문장. 이 자리에서 카드가 말하는 것 — 상징·방향을 근거로, 구체적인 장면 예시 하나)`).join('\n')}
+${one ? '' : '## 세 장을 이어 보면\n(4~6문장. 과거에서 현재, 미래로 흐름이 어떻게 이어지는지와 갈림길)\n'}## 이렇게 해 보세요
+(바로 해 볼 수 있는 구체적인 행동 3가지, '- ' 목록)
+## 서아의 한마디
+(한두 문장)
+전체 ${one ? '900~1,200' : '1,400~1,900'}자.`;
 
   const client = new Anthropic({ apiKey, timeout: TIME_LIMIT_MS, maxRetries: 0 });
   const encoder = new TextEncoder();
@@ -109,7 +114,7 @@ ${one ? '' : '## 세 장을 이어 보면\n(3~4문장. 흐름이 어떻게 이�
       req.signal?.addEventListener('abort', () => abort.abort());
       try {
         const ms = client.beta.messages.stream(
-          { model: MODEL, max_tokens: 3000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low' }, system: SYSTEM, messages: [{ role: 'user', content: userText }] },
+          { model: MODEL, max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low' }, system: SYSTEM, messages: [{ role: 'user', content: userText }] },
           { signal: abort.signal }
         );
         for await (const event of ms) {

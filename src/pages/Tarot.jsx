@@ -3,7 +3,7 @@
 // 결제창으로 떠날 때 뽑은 카드를 이 탭(sessionStorage saju:tarot-draft)에 두고, 돌아오면(/tarot?pay=success&o=주문번호) 그대로 이어서 풀이. 카드 그림은 src/lib/tarot.js 창작 디자인. 질문은 저장하지 않음.
 // 디자인: 반짝임·유리·이모지 없이 종이 카드와 얇은 선, 글자 계층(사용자 지시 'AI 티 없이').
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 import { TAROT, TAROT_TOPICS, TAROT_SPREADS, TAROT_Q_MAX, tarotById, tarotFaceSvg, TAROT_BACK } from '../lib/tarot.js';
 import { wishProblem } from '../lib/wish.js';
@@ -50,9 +50,12 @@ export default function Tarot() {
   const [reading, setReading] = useState({ text: '', status: 'idle', error: '', end: null });
   const ctrl = useRef(null);
   const top = useRef(null);
+  const fanRef = useRef(null);
+  const navigate = useNavigate();
   useEffect(() => () => ctrl.current?.abort(), []);
 
   const spread = TAROT_SPREADS[count];
+  const topicLabel = TAROT_TOPICS.find((t) => t.id === topic)?.label || '타로';
   const picks = useMemo(() => chosen.map((k) => ({ ...deck[k], card: tarotById(deck[k].id) })), [chosen, deck]);
 
   // 단건결제 (2026-12-02 hanji-renewal) — 섞기·고르기·카드 이름은 무료, 풀이는 결제한 1회권으로
@@ -101,19 +104,25 @@ export default function Tarot() {
     setReading({ text: '', status: 'idle', error: '', end: null });
     setPhase('shuffle');
     top.current?.scrollIntoView({ block: 'start' });
-    setTimeout(() => setPhase('pick'), 2200);
+    setTimeout(() => {
+      setPhase('pick');
+      requestAnimationFrame(() => {
+        const el = fanRef.current;
+        if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+      });
+    }, 2400);
   };
 
   const pick = (k) => {
     if (chosen.includes(k) || chosen.length >= count) return;
     const next = [...chosen, k];
     setChosen(next);
-    if (next.length === count) setTimeout(() => reveal(next), 500);
+    if (next.length === count) setTimeout(() => reveal(next), 900); // 마지막 카드가 자리에 들어가는 것을 보고 넘어감
   };
 
   const reveal = async (ks) => {
     setPhase('reveal');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
     ks.forEach((_, i) => setTimeout(() => setShown(i + 1), 500 + i * 650));
     trackEvent('tarot_reveal', { topic, count });
     setReading({ text: '', status: 'idle', error: '', end: null });
@@ -123,6 +132,9 @@ export default function Tarot() {
       setTickets((a) => a.filter((x) => x.orderId !== t.orderId));
       setTicket(t.orderId);
       readWith(t.orderId, { topic, count, question, deck, chosen: ks });
+    } else if (won === 0 && auth?.user) {
+      setTicket('free');
+      readWith('', { topic, count, question, deck, chosen: ks });
     }
   };
   const readWith = async (orderId, d) => {
@@ -150,11 +162,11 @@ export default function Tarot() {
   const allShown = shown >= picks.length;
 
   return (
-    <DarkPage dosa="seoa">
+    <DarkPage dosa="seoa" className="nm-rep">
     <article className="tarot" ref={top}>
-      {(phase === 'setup' || phase === 'shuffle') && (
+      {phase === 'setup' && (
         <div className="tarot-stage">
-          <DosaFace id="seoa" busy={(phase === 'shuffle' ? 'drawing' : 'idle') === 'drawing'} />
+          <DosaFace id="seoa" busy={false} />
         </div>
       )}
 
@@ -228,31 +240,63 @@ export default function Tarot() {
         </section>
       )}
 
-      {phase === 'shuffle' && <p className="tarot-status">서아가 카드를 섞고 있어요…</p>}
+      {phase === 'shuffle' && (
+        <section className="tdraw" aria-live="polite">
+          <p className="srep-who">{topicLabel}</p>
+          <h1 className="srep-title">서아가 카드를 섞고 있어요</h1>
+          <div className="tdraw-shuffle" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <span key={i} style={{ '--i': i }}>
+                <Back />
+              </span>
+            ))}
+          </div>
+          <p className="tdraw-hint">{question.trim() ? `“${question.trim()}”을 떠올려 보세요` : '궁금한 것을 마음속으로 한 번 떠올려 보세요'}</p>
+        </section>
+      )}
 
+      {/* 뽑기 화면 (2026-12-03 사용자 지시): 부채꼴로 펼친 22장 중 고르면 위 자리(과거·현재·미래)로 들어감 */}
       {phase === 'pick' && (
-        <section className="tarot-pick">
-          <p className="tarot-kicker">{TAROT_TOPICS.find((t) => t.id === topic)?.label}</p>
-          <h1 className="tarot-title">마음이 가는 카드를 {count}장 골라 주세요</h1>
-          <p className="tarot-lead">
-            {chosen.length} / {count}
+        <section className="tdraw">
+          <p className="srep-who">
+            {topicLabel} · {spread.label}
           </p>
-          <ul className="tarot-spread">
-            {deck.map((d, k) => (
-              <li key={d.id} style={{ '--i': k }}>
-                <button type="button" className={`tarot-pickcard${chosen.includes(k) ? ' is-picked' : ''}`} onClick={() => pick(k)} aria-label={`${k + 1}번째 카드 고르기`} disabled={chosen.includes(k)}>
-                  <Back />
-                </button>
+          <h1 className="srep-title">마음이 가는 카드를 {count}장 골라 주세요</h1>
+          <ol className={`tdraw-slots n${count}`}>
+            {spread.pos.map((pos, i) => (
+              <li key={pos} className={chosen[i] != null ? 'is-in' : ''}>
+                <span className="tdraw-slot">{chosen[i] != null && <Back />}</span>
+                <small>{pos}</small>
               </li>
             ))}
-          </ul>
+          </ol>
+          <div className="tdraw-fan" ref={fanRef}>
+            <ul style={{ '--n': deck.length }}>
+              {deck.map((d, k) => {
+                const mid = (deck.length - 1) / 2;
+                const off = k - mid;
+                return (
+                  <li key={d.id} style={{ '--i': k, '--rot': `${off * 2.6}deg`, '--y': `${off * off * 0.55}px` }}>
+                    <button type="button" className={`tdraw-card${chosen.includes(k) ? ' is-picked' : ''}`} onClick={() => pick(k)} aria-label={`${k + 1}번째 카드 고르기`} disabled={chosen.includes(k) || chosen.length >= count}>
+                      <Back />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <p className="tdraw-hint">
+            옆으로 넘겨 보고, 끌리는 카드를 눌러 주세요 · {chosen.length} / {count}
+          </p>
         </section>
       )}
 
       {phase === 'reveal' && (
-        <section className="tarot-reveal" aria-live="polite">
-          <p className="tarot-kicker">{TAROT_TOPICS.find((t) => t.id === topic)?.label}</p>
-          <h1 className="tarot-title">{question.trim() ? `“${question.trim()}”` : ticket || reading.status !== 'idle' ? '서아가 카드를 읽고 있어요' : '고른 카드가 펼쳐졌어요'}</h1>
+        <section className="tres" aria-live="polite">
+          <p className="srep-who">
+            타로 · {topicLabel} · {spread.label}
+          </p>
+          <h1 className="srep-title">{question.trim() ? `“${question.trim()}”` : `${topicLabel}, 카드가 건넨 이야기`}</h1>
           <ul className={`tarot-table n${count}`}>
             {picks.map((p, i) => (
               <li key={p.id}>
@@ -268,22 +312,32 @@ export default function Tarot() {
             ))}
           </ul>
 
-          {allShown && !ticket && reading.status === 'idle' && (
-            <div className="tarot-paybox">
-              <ul className="tarot-keys">
+          {allShown && (
+            <section className="srep-sec">
+              <h2>고른 카드</h2>
+              <ul className="tres-keys">
                 {picks.map((p, i) => (
                   <li key={p.id}>
-                    <b>{spread.pos[i]} · {p.card.ko}</b> {p.rev ? p.card.rev : p.card.up}
+                    <span>{spread.pos[i]}</span>
+                    <b>
+                      {p.card.ko} <small>{p.card.en} · {p.rev ? '역방향' : '정방향'}</small>
+                    </b>
+                    <em>{p.rev ? p.card.rev : p.card.up}</em>
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {allShown && !ticket && reading.status === 'idle' && (
+            <div className="tres-pay">
               <PayButton
                 order={{ kind: 'tarot', item: itemId, returnTo: '/tarot' }}
                 won={won}
                 label={count === 3 ? '세 장 풀이 듣기' : '한 장 풀이 듣기'}
                 member={auth?.ready ? !!auth.user : null}
                 openLogin={openLogin}
-                loginReason="타로 풀이는 결제한 뒤 볼 수 있어요. 로그인해 주세요."
+                loginReason="로그인하면 서아가 고른 카드를 자세히 읽어 드려요."
                 onBefore={saveDraft}
                 onFree={() => {
                   setTicket('free');
@@ -291,43 +345,48 @@ export default function Tarot() {
                 }}
                 refundText="결제한 타로 풀이는 제공받은 후에는 청약철회(환불)가 어려워요. 풀이를 받지 못하면 이용권이 그대로 남아요."
               />
-              <button type="button" className="tarot-again" onClick={again}>
-                카드 다시 섞기
-              </button>
             </div>
           )}
           {allShown && (ticket || reading.status !== 'idle') && (
-            <div className="tarot-reading">
-              {sections.length === 0 && reading.status === 'loading' && <p className="tarot-status">서아가 카드를 들여다보고 있어요…</p>}
-              {sections.map((s) => (
-                <section key={s.title} className={`tarot-sec${s.title.includes('한마디') ? ' is-word' : ''}`}>
-                  <h2>{s.title}</h2>
-                  <Markdown text={s.text} />
-                </section>
-              ))}
+            <>
+              {sections.length === 0 && reading.status === 'loading' && <p className="srep-wait">서아가 카드를 들여다보고 있어요…</p>}
+              {sections.map((s) =>
+                s.title.includes('한마디') ? (
+                  <blockquote key={s.title} className="srep-quote">
+                    {s.text.replace(/^[-*>\s]+/, '')}
+                  </blockquote>
+                ) : (
+                  <section key={s.title} className="srep-sec">
+                    <h2>{s.title}</h2>
+                    <Markdown text={s.text} terms={false} />
+                  </section>
+                )
+              )}
+              {reading.status === 'loading' && sections.length > 0 && <p className="srep-wait">이어서 쓰고 있어요…</p>}
               {(reading.status === 'error' || (reading.status === 'done' && reading.end && reading.end !== 'refusal')) && (
                 <div className="notice">
                   <p>{reading.status === 'error' ? reading.error : END_MESSAGES[reading.end] || END_MESSAGES.error}</p>
-                </div>
-              )}
-              {reading.status !== 'loading' && (
-                <div className="tarot-after">
-                  {/* 다시 뽑기: 타로 카드 톤(보라 바탕·금 테두리·카드 아이콘) — 2026-11-14 사용자 지시로 금색 덩어리 버튼 대신 */}
-                  <button type="button" className="tarot-again" onClick={again}>
-                    <span className="tarot-count-ic n3" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    카드 다시 섞기
+                  <button type="button" className="btn-ghost" onClick={() => readWith(ticket === 'free' ? '' : ticket, { topic, count, question, deck, chosen })}>
+                    다시 받기
                   </button>
-                  <p className="tarot-note">타로는 지금의 마음을 비춰 보는 재미 콘텐츠예요. 중요한 결정은 스스로 판단해 주세요.</p>
                 </div>
               )}
-            </div>
+            </>
+          )}
+          {allShown && reading.status !== 'loading' && (
+            <section className="srep-sec nm-rep-next">
+              <h2>다시 물어볼까요?</h2>
+              <button type="button" className="nm-rep-main" onClick={again}>
+                카드 다시 섞기
+              </button>
+              <button type="button" className="nm-rep-sub" onClick={() => navigate('/story/today')}>
+                오늘의 운세 — 내 사주로 보는 하루
+              </button>
+              <p className="tarot-note">타로는 지금의 마음을 비춰 보는 재미 콘텐츠예요. 중요한 결정은 스스로 판단해 주세요.</p>
+            </section>
           )}
           {allShown && reading.status === 'done' && (
-            <ResultShare title="타로 결과를 나눠 보세요" path="/tarot" kakao={{ title: '별아기 서아가 읽어 준 나의 타로', description: '카드를 골라 별아기 서아의 타로 풀이를 받아 보세요.', button: '타로 보기' }} />
+            <ResultShare title="타로 결과를 나눠 보세요" path="/story/tarot" kakao={{ title: '별아기 서아가 읽어 준 나의 타로', description: '카드를 골라 별아기 서아의 타로 풀이를 받아 보세요.', button: '타로 보기' }} />
           )}
         </section>
       )}

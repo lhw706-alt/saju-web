@@ -4,11 +4,11 @@
 import { useNavigate } from 'react-router-dom';
 import { dosaById } from '../lib/dosas.js';
 
-export default function DarkPage({ dosa, children }) {
+export default function DarkPage({ dosa, className = '', children }) {
   const navigate = useNavigate();
   const d = dosaById(dosa);
   return (
-    <div className="srep theme-night dk" style={d ? { '--ring': d.tone[0], '--ring-deep': d.tone[1] } : undefined}>
+    <div className={`srep theme-night dk ${className}`} style={d ? { '--ring': d.tone[0], '--ring-deep': d.tone[1] } : undefined}>
       <div className="srep-top no-print">
         <button type="button" onClick={() => navigate('/')} aria-label="나가기">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
