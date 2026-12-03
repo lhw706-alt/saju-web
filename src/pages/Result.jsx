@@ -149,11 +149,8 @@ export default function Result() {
     const fdm = chart.dayMaster;
     return (
       <GlossaryProvider>
-        <FreshLoader />
-        <DosaHost dosa={dosaById('cheondung')} />
+        {/* 2026-12-03: 홍선 도령 레포트와 같은 어두운 긴 글 — 읽는 중·공유는 FreeReport 안에서 */}
         <FreeReport chart={chart} input={input} member={member} image={DAY_MASTER_IMAGE[fdm.stem]} />
-        <MemberCta place="free" title="이 풀이를 간직해 두세요" text="로그인하면 이 풀이를 계정에 간직해, 다른 기기에서 같은 정보로 볼 때도 그대로 보여 드려요." reason="로그인하면 이 풀이를 계정에 고이 간직해 드려요." />
-        <ResultShare kakao={{ title: `나는 ${fdm.ko}${ELEMENT_KO[fdm.element]} 일간이래요`, description: `${DAY_MASTER_IMAGE[fdm.stem]}의 기운을 타고났대요. 나도 무료로 내 사주를 볼까요?`, button: '무료 사주 보기' }} />
       </GlossaryProvider>
     );
   }
