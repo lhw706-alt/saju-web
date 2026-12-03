@@ -17,6 +17,7 @@ import { useUnlock } from '../lib/useUnlock.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser, BookPreview, PrintCover } from './LifeVisuals.jsx';
 import { PairElements, PairGods, DayBond, PairYears, matchSummary } from './PairVisuals.jsx';
 import { forServer } from '../lib/callName.js';
+import AskMore from './AskMore.jsx';
 import { fmtWon } from '../lib/products.js';
 
 // 2026-12-03 사용자 지시: 사주 궁합은 유료 — 앞부분(match1 맛보기)은 누구나, 뒷부분(match2)은 전체 보기 → 로그인 → 휴대폰 인증 뒤.
@@ -317,6 +318,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
         )}
 
         {/* 유료 풀이 끝에서 다른 곳으로 보내지 않음, 공유는 다 받은 뒤에만 (2026-12-03 사용자 지시) */}
+        {open && p2.status === 'done' && <AskMore paid="match" dosaId="wolha" input={me} partner={partner} who="두 사람" />}
         {open && p2.status === 'done' && <ResultShare
           title="궁합을 나눠 보세요"
           path="/story/match"

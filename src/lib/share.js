@@ -95,7 +95,7 @@ export const displayLink = (path = '/') => `${SITE.displayUrl}${path === '/' ? '
 
 // ── 결과 공유 링크 (2026-12-03 사용자 지시: 카톡으로 '결과'를 그대로 보여 주기) ──
 // 화면에 보이는 풀이 글을 모아(흐린 글·버튼·결제 칸 제외) 서버에 저장 → /s/:id. 이름은 첫 글자만 남기고 가림.
-const SKIP = '.srep-blur, .is-blur, [aria-hidden="true"], button, form, .result-share, .nm-rep-next, .srep-pay, .srep-sticky, .lbt, .lfv-lock, .srep-hide, .srep-chapters, .notice, .print-only, .no-print, .lfv-ch ol, .lfv-say, .srep-wait, .review-form, nav';
+const SKIP = '.srep-blur, .is-blur, [aria-hidden="true"], button, form, .result-share, .nm-rep-next, .srep-pay, .srep-sticky, .lbt, .lfv-lock, .srep-hide, .srep-chapters, .notice, .print-only, .no-print, .lfv-ch ol, .lfv-say, .srep-wait, .review-form, .askmore, nav';
 const TAGS = new Set(['H1', 'H2', 'H3', 'H4', 'P', 'LI', 'BLOCKQUOTE', 'DT', 'DD']);
 const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 export function maskNames(text, names = []) {

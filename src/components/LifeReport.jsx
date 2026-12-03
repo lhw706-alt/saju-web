@@ -20,6 +20,7 @@ import { myName, withName } from '../lib/callName.js';
 import { useUnlock } from '../lib/useUnlock.jsx';
 import { ChapterHead, LockBox, TypeHero, GodsBoard, WealthFlow, HealthFlow, SummaryBox, PayPackage, SaveRow, lifeSummary, BookTeaser, BookPreview, LIFE_HOOKS, PrintCover } from './LifeVisuals.jsx';
 import { forServer } from '../lib/callName.js';
+import AskMore from './AskMore.jsx';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 
 // 2026-12-03 사용자 지시: 맛보기(요약 + 1장)는 누구나 → 전체는 로그인(없으면 가입) → 처음 한 번 휴대폰 인증 → 열림.
@@ -589,6 +590,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
 
         {/* 2026-12-03 사용자 지시: 유료 풀이 끝에서 다른 풀이로 보내지 않음. 공유는 모든 장을 다 받은 뒤에만 */}
         {open && REPORT_PARTS.every((pt) => parts[pt.id] && parts[pt.id].status !== 'loading') && (<>
+        <AskMore paid="life" dosaId="cheondung" input={input} who={who} />
         <ResultShare
           title="내 평생 사주를 나눠 보세요"
           path="/story/life"

@@ -4821,3 +4821,59 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 /* 공유된 결과 /s/:id (2026-12-03) */
 .shared-cta { display: flex; align-items: center; justify-content: center; margin-top: 14px; text-decoration: none; }
 .shared-end { text-align: center; }
+
+/* 도사 대화 창 답 고르기 — 버튼 카드 (2026-12-03 사용자 지시 '버튼 식으로 트렌디하게', 모든 도사 공용) */
+.dtalk-asks ul { display: grid; gap: 8px; }
+.dtalk-asks li button {
+  position: relative; display: grid; gap: 2px; padding: 14px 44px 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+.dtalk-asks li button::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--ring, #c9a45c); opacity: 0; transition: opacity 0.2s; }
+.dtalk-asks li button::after {
+  content: ''; position: absolute; right: 14px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center no-repeat;
+  transition: background-color 0.2s, transform 0.2s;
+}
+.dtalk-asks li button:hover, .dtalk-asks li button:focus-visible {
+  border-color: color-mix(in srgb, var(--ring, #c9a45c) 70%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ring, #c9a45c) 22%, transparent), rgba(255, 255, 255, 0.04));
+  outline: none;
+}
+.dtalk-asks li button:hover::before, .dtalk-asks li button:focus-visible::before { opacity: 1; }
+.dtalk-asks li button:hover::after { background-color: var(--ring, #c9a45c); transform: translateX(2px); }
+.dtalk-asks li button:active { transform: scale(0.985); }
+.dtalk-asks li button:hover span { text-decoration: none; }
+.dtalk-asks li button small { display: inline-flex; width: fit-content; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-size: 12px; color: rgba(255, 255, 255, 0.65); }
+.dtalk-foot { border-top: 0; padding-top: 10px; gap: 8px; }
+.dtalk-foot button { flex: 1; height: 42px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: background 0.2s, border-color 0.2s; }
+.dtalk-foot button:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); }
+
+/* 더 묻고 싶은 고민 (2026-12-03) — 유료 풀이 끝 주관식 질문 */
+.askmore { margin-top: 28px; padding: 22px 18px 20px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px; background: linear-gradient(160deg, color-mix(in srgb, var(--ring, #c9a45c) 16%, transparent), rgba(255, 255, 255, 0.02)); }
+.askmore-head { display: flex; align-items: center; gap: 12px; }
+.askmore-head .dface { width: 52px; height: 52px; margin: 0; flex: none; }
+.askmore-head h2 { margin: 2px 0 0; font-size: 19px; }
+.askmore-eyebrow { margin: 0; font-size: 13px; color: var(--ring, #c9a45c); filter: brightness(1.4); }
+.askmore-lead { margin: 12px 0 14px; font-size: 15px; line-height: 1.65; color: rgba(255, 255, 255, 0.75); }
+.askmore-ex { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.askmore-ex button { width: 100%; padding: 10px 12px; border: 1px dashed rgba(255, 255, 255, 0.2); border-radius: 12px; background: none; color: rgba(255, 255, 255, 0.78); font-size: 14px; line-height: 1.45; text-align: left; word-break: keep-all; cursor: pointer; }
+.askmore-ex button:hover { border-style: solid; border-color: color-mix(in srgb, var(--ring, #c9a45c) 70%, transparent); color: #fff; }
+.askmore textarea { display: block; width: 100%; min-height: 108px; padding: 14px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px; background: rgba(0, 0, 0, 0.25); color: #fff; font: inherit; font-size: 15px; line-height: 1.6; resize: vertical; box-sizing: border-box; }
+.askmore textarea:focus { outline: none; border-color: color-mix(in srgb, var(--ring, #c9a45c) 80%, white 10%); }
+.askmore textarea::placeholder { color: rgba(255, 255, 255, 0.4); }
+.askmore-meta { display: flex; justify-content: space-between; margin: 6px 2px 0; font-size: 13px; color: rgba(255, 255, 255, 0.5); }
+.askmore-err { margin: 8px 0 0; font-size: 14px; color: #ff8a80; }
+.askmore-go { margin-top: 12px; }
+.askmore-wait, .askmore-done { margin: 10px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.6); text-align: center; }
+.askmore-qa { margin: 0 0 16px; padding: 0 0 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.askmore-q { margin: 0 0 10px; padding: 12px 14px; border-radius: 14px 14px 14px 4px; background: rgba(255, 255, 255, 0.08); font-size: 15px; line-height: 1.6; }
+.askmore-q span { font-weight: 600; color: var(--ring, #c9a45c); filter: brightness(1.4); }
+.askmore-a h2 { font-size: 18px; }
+@media print { .askmore { display: none !important; } }
+.dtalk-asks li button:hover, .dtalk-asks li button:focus-visible { border-color: color-mix(in srgb, var(--ring, #c9a45c) 55%, white 30%); }
+.dtalk-asks li button::before { background: color-mix(in srgb, var(--ring, #c9a45c) 65%, white 35%); }
+.dtalk-asks li button:hover::after { background-color: color-mix(in srgb, var(--ring, #c9a45c) 65%, white 25%); }

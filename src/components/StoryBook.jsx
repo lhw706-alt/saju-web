@@ -14,6 +14,7 @@ import { sendKakao } from '../lib/share.js';
 import { forServer, myName, nameDeep, withName } from '../lib/callName.js';
 import { showAlert } from './ConfirmHost.jsx';
 import ReviewForm from './ReviewForm.jsx';
+import AskMore from './AskMore.jsx';
 import { DomainCharts } from './DomainStory.jsx';
 
 // PDF 책 색감 (2026-12-03 사용자 지시 — 도사마다 그 색으로 몰입되게): 도사 tone [진한 색, 어두운 색, 빛] 을 CSS 변수로.
@@ -204,6 +205,7 @@ export default function StoryBook({ item, chart, member }) {
       {(BOOK_PART_IDS[item] || []).map((id, i) => (
         <Chapter key={id} id={id} n={i + 1} title={st.book.points[i]} input={inp} member={member} />
       ))}
+      <AskMore paid={item} dosaId={st.dosa} input={inp} />
       <BookActions item={item} link={`/my/book/${item}`} />
     </article>
   );

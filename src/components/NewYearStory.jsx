@@ -19,6 +19,7 @@ import ResultShare from './ShareRow.jsx';
 import { splitSections } from './NewYearMonthly.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser, BookPreview, PrintCover } from './LifeVisuals.jsx';
 import { MonthsFlow } from './PairVisuals.jsx';
+import AskMore from './AskMore.jsx';
 import { HardMonths, GradeView, WealthGauge, LoveLine, GwiinView, ConditionView, newyearSummary2, newyearPreview } from './NewYearVisuals.jsx';
 
 const KEY = 'newyearMonth';
@@ -306,14 +307,15 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
         )}
 
         {/* 2026-12-03 사용자 지시: 유료 풀이 끝에서 다른 풀이로 보내지 않음. 공유는 모든 장을 다 받은 뒤에만 */}
-        {open && !loading && restDone && (
+        {open && !loading && restDone && (<>
+          <AskMore paid="newyearMonth" dosaId="cheongmyeong" input={input} who={who} />
           <ResultShare
             title="신년운세를 나눠 보세요"
             path="/story/newyear"
             item="newyear"
             kakao={{ title: `청명 선생이 본 나의 ${NEXT_YEAR} 신년운세`, description: '내 사주로 본 한 해의 흐름과 달마다의 운이에요. 나도 볼까요?', button: '신년운세 보기' }}
           />
-        )}
+        </>)}
         {modal}
       </article>
     </div>

@@ -11,8 +11,8 @@ const END_RE = /\n*\[\[END:(\w+)\]\]\s*$/;
 
 // partner: 궁합일 때 상대 생년월일시
 // date: 하루 운세의 보는 날 (YYYY-MM-DD)
-export function streamReading({ input, topic, signal, onText, partner = null, date = null }) {
-  return streamPost('/api/reading', { input: forServer(input), topic, ...(partner ? { partner } : {}), ...(date ? { date } : {}) }, signal, onText);
+export function streamReading({ input, topic, signal, onText, partner = null, date = null, question = '' }) {
+  return streamPost('/api/reading', { input: forServer(input), topic, ...(partner ? { partner } : {}), ...(date ? { date } : {}), ...(question ? { question } : {}) }, signal, onText);
 }
 
 // 이름 궁합 (/api/name-match): 두 이름·관계·부분(name1|name2)

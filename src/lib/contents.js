@@ -121,7 +121,7 @@ export const HOME_SECTIONS = [
   { id: 'hs-money', anchor: 'money', seal: '財', title: '통장이 조용하다면 여기부터', sub: '월급날이 지나면 통장이 금세 조용해진다면', dosa: 'mansuk', items: ['money', 'career'] },
   { id: 'hs-family', anchor: 'family', seal: '家', title: '가까워서 더 어려운 우리 집 이야기', sub: '가족에게만은 말이 곱게 안 나간다면', dosa: 'jaun', items: ['child', 'family'] },
   { id: 'hs-year', anchor: 'newyear', seal: '年', title: '다가올 해, 미리 펼쳐 봐요', sub: '달력 마지막 장 앞에서 한숨이 나온다면', dosa: 'cheongmyeong', items: ['newyear', 'year', 'month'] },
-  { id: 'hs-today', anchor: 'fortune', seal: '日', title: '오늘 하루, 한 장씩 넘겨 봐요', sub: '출근길 1분이면 충분해요', dosa: 'seorin', items: ['today', 'tomorrow', 'tti', 'date'], grid: true },
+  { id: 'hs-today', anchor: 'fortune', seal: '日', title: '오늘 하루, 한 장씩 넘겨 봐요', sub: '출근길 1분이면 충분해요', dosa: 'seorin', items: ['today', 'tomorrow', 'tti', 'date'] },
   { id: 'hs-mind', anchor: 'mind', seal: '影', title: '생각 많은 밤이라면 잠깐 들러요', sub: '생각이 많아지고 꿈이 생생해질 때', items: ['spirit', 'tarot'] },
 ];
 // '내 얘기 같다면' — 고민 문장 카드 (누르면 그 풀이로)
