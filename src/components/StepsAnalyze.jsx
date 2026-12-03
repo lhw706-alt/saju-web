@@ -5,6 +5,8 @@ import { dosaById } from '../lib/dosas.js';
 import DosaStage from './DosaStage.jsx';
 
 const STEP_MS = 700;
+// 마지막 단계에서 풀이를 기다리는 동안(99%) — '○○ 적는 중' 대신 거의 다 됐다는 말로 (2026-12-03 사용자 지시: 너무 오래 기다리는 느낌)
+const NEAR = ['거의 다 준비됐어요', '마지막 문장을 다듬고 있어요', '곧 펼쳐 드릴게요'];
 const Done = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -37,6 +39,13 @@ export default function StepsAnalyze({ dosaId, who, list, ready, onDone, classNa
     return () => clearInterval(id);
   }, [target]);
   const shown = at > last ? 100 : Math.min(pct, 99);
+  const waiting = at === last && shown >= 99;
+  const [near, setNear] = useState(0);
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const id = setInterval(() => setNear((n) => Math.min(n + 1, NEAR.length - 1)), 7000);
+    return () => clearInterval(id);
+  }, [waiting]);
 
   return (
     <div className={`sana ${className}`} style={{ '--ring': dosa.tone[0] }} role="status" aria-live="polite">
@@ -56,7 +65,7 @@ export default function StepsAnalyze({ dosaId, who, list, ready, onDone, classNa
             return (
               <li key={i} className={done ? 'is-done' : 'is-now'}>
                 <span className="sana-ic">{done ? <Done /> : <span className="sana-spin" />}</span>
-                <span className="sana-tx">{done ? s.done : `${s.doing}…`}</span>
+                <span className="sana-tx">{done ? s.done : waiting && i === last ? `${NEAR[near]}…` : `${s.doing}…`}</span>
               </li>
             );
           })}
