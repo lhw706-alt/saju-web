@@ -444,7 +444,7 @@ INTRO_ONLY.tarot = {
   dosa: 'seoa',
   title: '타로',
   startCta: '별아기 서아에게 타로 보기',
-  startPath: '/tarot',
+  tarotForm: true, // 2026-12-03: 분야·장수·질문을 대화 창 안에서 고른 뒤 /tarot?go=1 (Story.jsx)
   intro: ['안녕하세요! 오늘은 어떤 마음으로 왔어요?', '카드는 정답을 정해 주진 않아요. 지금 마음이 어디로 기울어 있는지 비춰 줄 뿐이에요.', '궁금한 걸 하나 떠올리고, 카드를 골라 봐요.'],
   beats: () => [],
 };

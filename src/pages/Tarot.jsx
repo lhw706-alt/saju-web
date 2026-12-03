@@ -3,7 +3,8 @@
 // 결제창으로 떠날 때 뽑은 카드를 이 탭(sessionStorage saju:tarot-draft)에 두고, 돌아오면(/tarot?pay=success&o=주문번호) 그대로 이어서 풀이. 카드 그림은 src/lib/tarot.js 창작 디자인. 질문은 저장하지 않음.
 // 디자인: 반짝임·유리·이모지 없이 종이 카드와 얇은 선, 글자 계층(사용자 지시 'AI 티 없이').
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { TAROT_SETUP } from '../components/TarotAskForm.jsx';
 import { PRODUCTS, fmtWon } from '../lib/products.js';
 import { TAROT, TAROT_TOPICS, TAROT_SPREADS, TAROT_Q_MAX, tarotById, tarotFaceSvg, TAROT_BACK } from '../lib/tarot.js';
 import { wishProblem } from '../lib/wish.js';
@@ -52,6 +53,26 @@ export default function Tarot() {
   const top = useRef(null);
   const fanRef = useRef(null);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // 고르기는 별아기 서아 대화 창(/story/tarot)에서 (2026-12-03) — 고른 값을 받아 바로 섞음. 그냥 들어오면 대화 창으로
+  const [boot, setBoot] = useState(null);
+  useEffect(() => {
+    if (params.get('pay')) return; // 결제창에서 돌아온 경우는 usePayReturn 이 이어 감
+    let v = null;
+    try {
+      v = params.get('go') === '1' ? JSON.parse(sessionStorage.getItem(TAROT_SETUP) || 'null') : null;
+    } catch {}
+    if (!v) return navigate('/story/tarot', { replace: true });
+    setTopic(v.topic || 'today');
+    setCount(v.count === 3 ? 3 : 1);
+    setQuestion(v.question || '');
+    setBoot(Date.now());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (boot) start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boot]);
   useEffect(() => () => ctrl.current?.abort(), []);
 
   const spread = TAROT_SPREADS[count];
@@ -152,10 +173,8 @@ export default function Tarot() {
 
   const again = () => {
     ctrl.current?.abort();
-    setPhase('setup');
-    setChosen([]);
-    setShown(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
+    start();
   };
 
   const sections = sectionsOf(reading.text);
@@ -164,13 +183,13 @@ export default function Tarot() {
   return (
     <DarkPage dosa="seoa" className="nm-rep">
     <article className="tarot" ref={top}>
-      {phase === 'setup' && (
+      {phase === 'setup' && false && (
         <div className="tarot-stage">
           <DosaFace id="seoa" busy={false} />
         </div>
       )}
 
-      {phase === 'setup' && (
+      {phase === 'setup' && false && (
         <section className="tarot-setup">
           <p className="tarot-kicker">타로</p>
           <h1 className="tarot-title">별아기 서아가 카드를 읽어 드려요</h1>
@@ -251,7 +270,7 @@ export default function Tarot() {
               </span>
             ))}
           </div>
-          <p className="tdraw-hint">{question.trim() ? `“${question.trim()}”을 떠올려 보세요` : '궁금한 것을 마음속으로 한 번 떠올려 보세요'}</p>
+          <p className="tdraw-hint">{question.trim() ? `“${question.trim()}” — 이 질문을 마음속으로 떠올려 보세요` : '궁금한 것을 마음속으로 한 번 떠올려 보세요'}</p>
         </section>
       )}
 
@@ -378,6 +397,9 @@ export default function Tarot() {
               <h2>다시 물어볼까요?</h2>
               <button type="button" className="nm-rep-main" onClick={again}>
                 카드 다시 섞기
+              </button>
+              <button type="button" className="nm-rep-sub" onClick={() => navigate('/story/tarot')}>
+                다른 고민으로 다시 보기
               </button>
               <button type="button" className="nm-rep-sub" onClick={() => navigate('/story/today')}>
                 오늘의 운세 — 내 사주로 보는 하루

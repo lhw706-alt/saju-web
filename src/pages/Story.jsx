@@ -19,6 +19,7 @@ import DosaStage from '../components/DosaStage.jsx';
 import StepForm from '../components/StepForm.jsx';
 import AskStep from '../components/AskStep.jsx';
 import NameAskForm from '../components/NameAskForm.jsx';
+import TarotAskForm, { TAROT_SETUP } from '../components/TarotAskForm.jsx';
 import { ASKS } from '../lib/asks.js';
 import { saveInput, markFresh, savePartner } from '../lib/storage.js';
 import { loadMatchNames, saveMatchNames } from '../components/MatchStory.jsx';
@@ -118,7 +119,7 @@ export default function Story() {
   const begin = () => {
     trackEvent('story_cta', { item });
     if (st.startPath) return navigate(st.startPath); // 이름 궁합처럼 생년월일이 필요 없는 풀이
-    if (!st.nameForm) saveTopic(st.topic);
+    if (!st.nameForm && !st.tarotForm) saveTopic(st.topic);
     setAsking(true);
   };
   const submitIn = (input) => {
@@ -176,7 +177,16 @@ export default function Story() {
             {dosa.name} <span>{dosa.hanja}</span>
           </p>
           <div className="dtalk-form">
-            {st.nameForm ? (
+            {st.tarotForm ? (
+              <TarotAskForm
+                onSubmit={(v) => {
+                  try {
+                    sessionStorage.setItem(TAROT_SETUP, JSON.stringify(v));
+                  } catch {}
+                  navigate('/tarot?go=1');
+                }}
+              />
+            ) : st.nameForm ? (
               <NameAskForm
                 onSubmit={(info) => {
                   try {
@@ -270,7 +280,7 @@ export default function Story() {
 
         {done && (
           <div className="dtalk-asks">
-            <p className="dtalk-honest">{st.nameForm ? HONEST_NOTE.replace('여덟 글자에', '이름 소리에') : HONEST_NOTE}</p>
+            <p className="dtalk-honest">{st.nameForm ? HONEST_NOTE.replace('여덟 글자에', '이름 소리에') : st.tarotForm ? HONEST_NOTE.replace('여덟 글자에', '카드에') : HONEST_NOTE}</p>
             <button type="button" className="dstory-cta" onClick={begin}>
               {st.startCta || st.cta}
             </button>
