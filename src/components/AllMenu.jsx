@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { HOME_SECTIONS, CONTENTS, SOON_MESSAGE, contentById } from '../lib/contents.js';
-import { dosaOfItem } from '../lib/dosas.js';
+import { dosaOfItem, portraitSrc } from '../lib/dosas.js';
 import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import MenuIcon from './MenuIcon.jsx';
@@ -60,11 +60,12 @@ export default function AllMenu({ onClose, notify }) {
             <ul className="am-grid">
               {g.items.map((c) => {
                 const d = dosaOfItem(c.id);
+                const face = d && !d.supporting ? portraitSrc(d, 'face') : null; // 2026-12-03 사용자 지시: 아이콘 대신 맡은 도사 얼굴
                 return (
                   <li key={c.id}>
                     <button type="button" onClick={() => open(c)} style={d ? { '--tone': d.tone[0] } : undefined}>
-                      <span className="am-tile" aria-hidden="true">
-                        <MenuIcon id={c.id} size={18} className="am-ic" />
+                      <span className={`am-tile${face ? ' is-face' : ''}`} aria-hidden="true">
+                        {face ? <img src={face} alt="" loading="lazy" decoding="async" /> : <MenuIcon id={c.id} size={18} className="am-ic" />}
                       </span>
                       <span className="am-txt">
                         <b>{c.title}</b>
