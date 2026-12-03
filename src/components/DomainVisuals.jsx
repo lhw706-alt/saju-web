@@ -111,6 +111,46 @@ export function FamilySeat({ chart, f, open }) {
   );
 }
 
+// 자녀운 1장 · 자녀 자리 프로필 — 태어난 시(자녀 자리) + 자녀의 별(여성 식상·남성 관성, 흔한 기준) 개수
+const PARENT = {
+  self: '스스로 서도록 곁에서 지켜보는 부모',
+  give: '마음을 아낌없이 표현하고 챙기는 부모',
+  wealth: '생활을 꼼꼼히 꾸려 주는 부모',
+  power: '규칙과 바른 습관을 먼저 가르치는 부모',
+  mind: '아이 마음을 오래 들어 주는 부모',
+};
+const TALK = {
+  wood: '함께 계획을 세우듯 말할 때 잘 통해요',
+  fire: '먼저 웃고 칭찬으로 시작할 때 잘 통해요',
+  earth: '한결같이 기다려 줄 때 잘 통해요',
+  metal: '이유를 짧고 분명하게 말할 때 잘 통해요',
+  water: '먼저 들어 주고 나중에 말할 때 잘 통해요',
+};
+export function ChildSeat({ chart, f, open }) {
+  const h = chart.pillars.hour;
+  const g = chart.gods || {};
+  const male = chart.input.gender === 'male';
+  const star = male ? (g.정관 || 0) + (g.편관 || 0) : (g.식신 || 0) + (g.상관 || 0);
+  const db = chart.pillars.day.branch;
+  const bond = !h ? '태어난 시각을 몰라 이 자리는 비워 둬요' : HAP[h.branch] === db ? '가깝게 맞물려요 — 말이 잘 통해요' : isClash(h.branch, db) ? '가까울수록 부딪혀요 — 한 걸음 물러서면 편해요' : h.branch === db ? '닮아서 편하지만 고집도 닮아요' : '적당한 거리에서 편해요';
+  return (
+    <Profile
+      title="자녀 자리 프로필"
+      big={h ? `${h.stem}${h.branch}` : '時'}
+      open={open}
+      rows={[
+        ['자녀 자리', h ? `태어난 시 ${h.stem}${h.branch}(${h.stemKo}${h.branchKo}) — ${BRANCH_INFO[h.branch].scene}` : '태어난 시각을 몰라 비어 있어요', false],
+        ['그 자리의 기운', h ? (SEAT[GROUP_OF[h.branchGod]] || SEAT.self).name : '시각을 알면 더 또렷해져요', false],
+        [`자녀의 별(${male ? '관성' : '식상'})`, star === 0 ? '여덟 글자엔 없어요 — 운에서 들어올 때 인연이 또렷해져요' : `${star}개 — ${star >= 2 ? '아이에게 마음과 시간을 많이 쓰는 결이에요' : '한 아이에게 깊이 마음을 두는 결이에요'}`, false],
+        ['아이를 품는 방식', PARENT[topGroup(f.gods)] || PARENT.self, false],
+        ['내 자리와 자녀 자리', bond, true],
+        ['아이와 잘 통하는 말투', TALK[chart.dayMaster.element], true],
+      ]}
+      note={`태어난 시를 자녀 자리로, 자녀의 별은 ${male ? '남성에게 관성(정관·편관)' : '여성에게 식상(식신·상관)'}으로 보는 흔한 기준이에요. 아이의 실제 성격이나 아이가 생기는 때를 정하는 건 아니에요.`}
+    />
+  );
+}
+
 // ── 앞으로 10년 막대 — score(seun) → { pt, why } ──
 export function FlowYears({ chart, score, eyebrow, title, kinds, open, onOpen, note }) {
   const y0 = new Date().getFullYear() + 1;
@@ -269,5 +309,17 @@ export const familyScore = (chart) => {
     const rob = (s.stemGod === '겁재' ? 2 : 0) + (s.branchGod === '겁재' ? 2 : 0);
     const cl = isClash(mb, yb);
     return { pt: n - rob - (cl ? 2 : 0), why: [n && '보살핌·형제의 기운이 들어와요', rob && '돈과 말로 부딪히기 쉬운 기운이에요', cl && '부모·형제 자리와 부딪혀요'].filter(Boolean).join(' · ') };
+  };
+};
+export const childScore = (chart) => {
+  const db = chart.pillars.day.branch;
+  const hb = chart.pillars.hour?.branch;
+  const give = ['식신', '상관'];
+  return (s) => {
+    const yb = s.ganzhi[1];
+    const n = (give.includes(s.stemGod) ? 2 : 0) + (give.includes(s.branchGod) ? 2 : 0);
+    const hap = hb && HAP[hb] === yb;
+    const cl = isClash(db, yb);
+    return { pt: n + (hap ? 2 : 0) - (cl ? 2 : 0), why: [n && '마음을 표현하는 기운이 들어와요', hap && '자녀 자리와 합이 돼요', cl && '내 자리가 흔들려 말다툼이 잦기 쉬워요'].filter(Boolean).join(' · ') };
   };
 };

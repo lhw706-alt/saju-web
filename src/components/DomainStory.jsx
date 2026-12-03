@@ -1,4 +1,4 @@
-// 이야기 맛보기 — 궁합·신년운세 방식 (2026-12-03 사용자 지시: 월하 아씨 결혼운 → 자운 할매 가족 사주)
+// 이야기 맛보기 — 궁합·신년운세 방식 (2026-12-03 사용자 지시: 월하 아씨 결혼운 → 자운 할매 가족 사주·자녀운)
 // 이야기마다 다른 것은 아래 CFG 하나(맛보기 장 제목·한마디·프로필 카드·10년·12달 계산). 새 이야기를 넣으려면 CFG 에 추가 + Story.jsx DOMAIN_ITEMS.
 // 장마다 '제N장 · 풀이 목록 · 도사 한마디' + 계산 그림(배우자 자리 프로필·앞으로 10년·앞으로 12달),
 // 풀이 책 네 장은 잠긴 장(LockCard)으로 → 끝은 사주 요약 → PDF 모자이크 → 풀이 책 미리 보기 → 읽고 나면 → 결제 영역.
@@ -15,7 +15,7 @@ import PayButton from './PayButton.jsx';
 import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
 import { Blur, Glance } from './StoryReport.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, BookTeaser, BookPreview } from './LifeVisuals.jsx';
-import { SpouseSeat, FamilySeat, FlowYears, FlowMonths, marriageScore, familyScore } from './DomainVisuals.jsx';
+import { SpouseSeat, FamilySeat, ChildSeat, FlowYears, FlowMonths, marriageScore, familyScore, childScore } from './DomainVisuals.jsx';
 
 const CFG = {
   marriage: {
@@ -29,6 +29,18 @@ const CFG = {
     Seat: SpouseSeat,
     years: { score: marriageScore, eyebrow: '婚 · 결혼 이야기가 움직이는 해', title: '앞으로 10년 결혼 흐름', kinds: { up: { label: '인연', line: '관계가 한 걸음 나아가기 쉬운 해' }, mid: { label: '다지기', line: '서두르지 않고 나를 정리하기 좋은 해' }, down: { label: '흔들림', line: '마음이 흔들려 큰 결정은 천천히 할 해' } }, note: '그해 간지에 인연의 별이 있는지, 태어난 날 아래 글자(배우자 자리)와 합·충이 생기는지로 계산했어요. 결혼 시기를 장담하는 숫자는 아니에요.' },
     months: { title: '달마다의 결혼 흐름', goodWhy: '약속의 기운이 들어와요', careWhy: '배우자 자리가 흔들려 오해가 생기기 쉬워요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 그달 기운에 인연·약속의 별이 들어오는지, 배우자 자리와 부딪치는지로 계산했어요.' },
+  },
+  child: {
+    free: (rep) => [
+      { title: '여덟 글자로 본 부모로서의 나', items: ['태어난 날의 기운', '부모로서 빛나는 점', '아이 앞에서 나도 모르게 나오는 습관', '자녀 자리와 자녀의 별'], say: '차 한잔 하면서 봐요. 아이보다 부모 마음이 먼저 보이거든요.' },
+      { say: '가장 많은 기운이 아이 앞에서 어떻게 드러나는지, 장면으로 짚어 줄게요.' },
+      { items: ['집 안에서의 나', '아이가 보는 나의 모습', '스스로에게 물어볼 질문'], say: '아이는 부모의 집 안 얼굴을 제일 먼저 배워요.' },
+      { items: ['이 기운이 아이 앞에서 만드는 장면', '아이 마음이 닫히기 전에 할 일'], say: '듣기 좋은 말만 하면 할매가 아니지. 약한 곳도 그대로 말할게요.' },
+      { title: '아이와 마음이 통하는 때', items: [rep.year.h, '앞으로 10년 아이와의 흐름', '앞으로 열두 달의 흐름'], say: '언제 다가가고 언제 기다릴지, 때를 알려 줄게요.' },
+    ],
+    Seat: ChildSeat,
+    years: { score: childScore, eyebrow: '子 · 아이와 마음이 통하는 해', title: '앞으로 10년 아이와의 흐름', kinds: { up: { label: '통함', line: '마음을 표현하고 함께 시작하기 좋은 해' }, mid: { label: '보통', line: '지금의 리듬을 지키면 편한 해' }, down: { label: '조심', line: '말다툼이 잦기 쉬워 한 박자 기다릴 해' } }, note: '그해 간지에 마음을 표현하는 기운(식신·상관)이 있는지, 자녀 자리(태어난 시)와 합이 되는지, 태어난 날 아래 글자와 부딪치는지로 계산했어요. 아이가 생기는 때를 장담하는 숫자는 아니에요.' },
+    months: { title: '달마다의 아이와의 흐름', goodWhy: '마음을 표현하는 기운이 들어와요', careWhy: '내 자리가 흔들려 말이 날카로워지기 쉬워요', note: '절기 기준이라 그달 초순(4~8일 무렵)부터 한 달이에요. 맛보기 요약의 잘 통하는 달·조심할 달과 같은 계산이에요.' },
   },
   family: {
     free: (rep) => [
