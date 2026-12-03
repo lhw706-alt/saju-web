@@ -7,7 +7,7 @@ import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { getStore } from '@netlify/blobs';
 import { putRecord, recordId, ticketOf, setTicket } from '../lib/purchases.mjs';
-import { PRODUCTS, FREE_ALL } from '../../src/lib/products.js';
+import { PRODUCTS, FREE_ALL, PAY_READY } from '../../src/lib/products.js';
 
 // 2026-11-15 사용자 지시: 타로는 처음부터 유료(한 장 10금전·세 장 20금전, 회원만). 하루 횟수 제한은 없앴고,
 // 'tarot-count' 는 활동 배지(타로 본 횟수) 셈용으로만 남김.
@@ -66,6 +66,8 @@ export default async (req, context) => {
   const itemId = three ? 'tarot3' : 'tarot1';
   const price = PRODUCTS[itemId];
   const member = sessionOf(req);
+  // 2026-12-03 사용자 지시: 타로도 유료(한 장 1,900 · 세 장 3,900) — 결제(페이업) 전까지 풀이는 '결제 준비 중'
+  if (!PAY_READY && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready', won: price.won }, 402);
   // 2026-12-03 사용자 지시: 무료인 동안은 비회원도 풀이까지. 비용 때문에 비회원은 같은 IP 하루 GUEST_DAILY 번까지(KST)
   if (!member && !FREE_ALL) return json({ error: '타로는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', reason: 'login', login: true, won: price.won }, 401);
   if (!member && used >= GUEST_DAILY) return json({ error: '오늘 볼 수 있는 타로를 다 봤어요. 로그인하면 더 볼 수 있어요.', reason: 'guest_daily', login: true }, 429);

@@ -5,7 +5,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { TAROT_SETUP } from '../components/TarotAskForm.jsx';
-import { PRODUCTS, fmtWon } from '../lib/products.js';
+import { PRODUCTS, fmtWon, shownWon } from '../lib/products.js';
 import { TAROT, TAROT_TOPICS, TAROT_SPREADS, TAROT_Q_MAX, tarotById, tarotFaceSvg, TAROT_BACK } from '../lib/tarot.js';
 import { wishProblem } from '../lib/wish.js';
 import { streamTarot, END_MESSAGES } from '../lib/stream.js';
@@ -85,7 +85,7 @@ export default function Tarot() {
 
   // 단건결제 (2026-12-02 hanji-renewal) — 섞기·고르기·카드 이름은 무료, 풀이는 결제한 1회권으로
   const itemId = count === 3 ? 'tarot3' : 'tarot1';
-  const won = PRODUCTS[itemId].won;
+  const won = shownWon(itemId); // 2026-12-03: 실제 가격(결제 준비 중이면 누르면 안내)
   const DRAFT = 'saju:tarot-draft';
   useEffect(() => {
     if (auth?.user) fetch('/api/pay/orders', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setTickets(d.tickets || [])).catch(() => {});

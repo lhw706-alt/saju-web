@@ -12,7 +12,7 @@ import { topicById, TOPIC_FORMAT, ttiYears, splitFormat } from '../../src/lib/to
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { owned, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
-import { PAID_ITEMS, FREE_ALL } from '../../src/lib/products.js';
+import { PAID_ITEMS, FREE_ALL, PAY_READY } from '../../src/lib/products.js';
 import { smsEnv } from '../lib/sms.mjs';
 import { STORIES_BY_ITEM, storyFacts } from '../../src/lib/storyScripts.js';
 import { askLines } from '../../src/lib/asks.js';
@@ -119,6 +119,9 @@ export default async (req, context) => {
       preKey = '';
     }
   }
+
+  // 2026-12-03 사용자 지시: 결제(페이업) 전까지 유료 풀이(맛보기 제외)는 서버에서도 막음. PAID_OPEN=1 은 속도 시험용(Netlify 에는 넣지 않음)
+  if (topic.paid && !topic.preview && !PAY_READY && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready' }, 402);
 
   let paidRec = null;
   // 2026-12-03 사용자 지시: 평생 사주 맛보기(life1 — 요약 + 1장)는 비회원도 받음. 나머지는 로그인 + 처음 한 번 휴대폰 인증 뒤
