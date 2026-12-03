@@ -191,7 +191,9 @@ async function claimNick(id, nick, oldNick) {
 // 로그인할 때 회원 정보 저장·갱신. 기존 값(내 사주 정보 birth, 사이트 닉네임 displayNick)은 그대로 둠.
 // 사이트 닉네임이 없으면(처음 가입 등) 카카오 이름(본명일 수 있음) 대신 겹치지 않는 랜덤 닉네임을 정해 줌
 // → { isNew, displayNick }
-async function upsertUser(id, nick) {
+// realName: 카카오 동의항목 '이름'(kakao_account.name — 비즈 앱 + 이름 항목 권한 승인 뒤에만 옴, 2026-12-03 사용자 지시).
+// 처음 가입이고 이름이 오면 그 이름으로 바로 가입(이름 입력 창 생략), 안 오면 needNick → 화면이 이름 입력 창.
+async function upsertUser(id, nick, realName = '') {
   const store = users();
   const now = new Date().toISOString();
   const prev = await store.get(id, { type: 'json' });
@@ -203,7 +205,7 @@ async function upsertUser(id, nick) {
     joinedAt: prev?.joinedAt || now,
     lastLoginAt: now,
     loginCount: (prev?.loginCount || 0) + 1,
-    ...(!prev ? { needNick: true } : {}),
+    ...(!prev ? (realName ? { displayNick: realName, nameSet: true } : { needNick: true }) : {}),
   };
   if (!rec.displayNick) {
     for (let i = 0; i < 3 && !rec.displayNick; i++) {
@@ -1434,11 +1436,13 @@ export default async (req, context) => {
       if (!meRes.ok) return fail(`me ${meRes.status}`);
       const me = await meRes.json();
       const nick = me?.kakao_account?.profile?.nickname || '';
+      const rawName = String(me?.kakao_account?.name || '').replace(/\s+/g, ' ').trim();
+      const realName = [...rawName].length >= 2 && [...rawName].length <= 10 && /^[가-힣a-zA-Z ]+$/u.test(rawName) ? rawName : '';
       const id = String(me.id);
       let isNew = false;
       let showNick = nick.slice(0, 40);
       try {
-        const r = await upsertUser(id, nick.slice(0, 40));
+        const r = await upsertUser(id, nick.slice(0, 40), realName);
         isNew = r.isNew;
         showNick = r.displayNick || showNick;
       } catch (e) {
