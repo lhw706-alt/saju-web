@@ -120,6 +120,8 @@ function monthsOf(f, now = new Date()) {
     return v >= cur && v < cur + 12;
   });
 }
+export const aheadMonths = (f, now) => monthsOf(f, now); // 결혼운 계산 그림이 같이 씀 (2026-12-03)
+export const isClash = CLASH;
 const monthText = (list) => {
   if (!list.length) return '앞으로 1년 안에는 뚜렷한 달이 없어요';
   return list.map((x, i) => (i === 0 || list[i - 1].y !== x.y ? `${x.y}년 ${x.m}월` : `${x.m}월`)).join(' · ');

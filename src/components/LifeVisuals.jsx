@@ -4,7 +4,7 @@
 // · 장 머리(제N장 · 풀이 목록 · 천둥도사 한마디)  · 잠긴 장 상자  · 10년 재물 흐름  · 10년 몸 컨디션 흐름
 import { ELEMENT_KO, seunOf } from '../lib/saju.js';
 import { iljooInfo } from '../lib/iljoo.js';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, Fragment } from 'react';
 import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
 import { useBookTheme, BookCoverArt } from './StoryBook.jsx';
@@ -27,11 +27,11 @@ export function ChapterHead({ k }) {
   return <ChapterCard {...CHAPTERS[k]} />;
 }
 // 공용 장 머리 (사주 궁합·신년운세도 씀 — 2026-12-03)
-export function ChapterCard({ no, title, items, say, dosa = 'cheondung' }) {
+export function ChapterCard({ no, title, items, say, dosa = 'cheondung', label }) {
   const c = { no, title, items, say };
   return (
     <header className="lfv-ch">
-      <span className="lfv-ch-no">제 {c.no}장</span>
+      <span className="lfv-ch-no">{label || `제 ${c.no}장`}</span>
       <h2>{c.title}</h2>
       <ol>
         {c.items.map((x, i) => (
@@ -287,7 +287,7 @@ export function SummaryBox({ title, groups, open }) {
 }
 
 // chapters: 장 이름 목록, perChar: 장마다 대략 글자 수
-export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900, won, cta, onPay, member }) {
+export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900, won, cta, onPay, member, button, note }) {
   const payRef = useRef(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -340,15 +340,15 @@ export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900
             <strong>{won > 0 ? `${won.toLocaleString()}원` : '무료'}</strong>
           </p>
         </div>
-        <div className="paybtn srep-paybtn">
+        {button || (<div className="paybtn srep-paybtn">
           <button type="button" className="pay-cta" onClick={onPay} disabled={member === null}>
             <span>{member ? cta : `로그인하고 ${cta}`}</span>
             <span className="pay-cta-price">
               <b>{won > 0 ? `${won.toLocaleString()}원` : '무료'}</b>
             </span>
           </button>
-        </div>
-        <p className="srep-pay-note">{member ? '처음 한 번만 휴대폰 인증을 하면 바로 열려요. 마이페이지 ‘풀이 기록’에 남아요.' : '로그인(계정이 없으면 가입)하고, 처음 한 번 휴대폰 인증을 하면 바로 열려요.'}</p>
+        </div>)}
+        <p className="srep-pay-note">{note || (member ? '처음 한 번만 휴대폰 인증을 하면 바로 열려요. 마이페이지 ‘풀이 기록’에 남아요.' : '로그인(계정이 없으면 가입)하고, 처음 한 번 휴대폰 인증을 하면 바로 열려요.')}</p>
       </section>
       <div className={`srep-sticky${seen ? ' is-hidden' : ''}`}>
         <button type="button" onClick={() => payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
@@ -510,10 +510,10 @@ export function BookPreview({ title, chapters, after = [] }) {
 export const LIFE_HOOKS = HOOKS;
 
 // PDF 표지 (인쇄할 때만) — 이야기 풀이 책(StoryBook)과 같은 도사 색 표지 (2026-12-03)
-export function PrintCover({ item, dosa, title, who, chart }) {
+// people = [{ name, chart }] 이면 두 사람을 한 줄씩 (사주 궁합)
+const whoLine = (c) => `${c.input.year}년생 · ${c.input.gender === 'female' ? '여성' : '남성'} · ${c.dayMaster.ko}${ELEMENT_KO[c.dayMaster.element]} 일간`;
+export function PrintCover({ item, dosa, title, who, chart, people }) {
   const vars = useBookTheme(dosa);
-  const dm = chart.dayMaster;
-  const inp = chart.input;
   const d = new Date();
   return (
     <header className="sbook-cover print-only" style={vars}>
@@ -522,9 +522,21 @@ export function PrintCover({ item, dosa, title, who, chart }) {
         {dosa.name} <span>{dosa.hanja}</span>
       </p>
       <h1>{title}</h1>
-      <p className="sbook-who">
-        {who} · {inp.year}년생 · {inp.gender === 'female' ? '여성' : '남성'} · {dm.ko}{ELEMENT_KO[dm.element]} 일간
-      </p>
+      {people ? (
+        <div className="sbook-pair">
+          {people.map((p, i) => (
+            <Fragment key={i}>
+              {i > 0 && <p className="sbook-pair-and">그리고</p>}
+              <p className="sbook-pair-name">{p.name}님</p>
+              <p className="sbook-who">{whoLine(p.chart)}</p>
+            </Fragment>
+          ))}
+        </div>
+      ) : (
+        <p className="sbook-who">
+          {who} · {whoLine(chart)}
+        </p>
+      )}
       <p className="sbook-date">
         {d.getFullYear()}년 {d.getMonth() + 1}월 {d.getDate()}일 · 사주천문
       </p>

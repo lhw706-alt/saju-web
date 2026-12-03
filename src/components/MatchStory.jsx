@@ -240,7 +240,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
     <div className="srep nm-rep" style={style}>
       {Top}
       <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
-        {open && <PrintCover item="match" dosa={host} title="사주 궁합 풀이 책" who={`${nameA}님과 ${nameB}님`} chart={meChart} />}
+        {open && <PrintCover item="match" dosa={host} title="사주 궁합 풀이 책" people={[{ name: nameA, chart: meChart }, { name: nameB, chart: partnerChart }]} />}
         <p className="srep-who">
           {nameA} · {nameB} · 사주 궁합
         </p>

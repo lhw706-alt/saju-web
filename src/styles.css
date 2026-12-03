@@ -4786,3 +4786,19 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
   .lfv-print .sbook-cover { margin-top: -14mm; }
   .lfv-print .sbook-cover h1 { color: #fff !important; }
 }
+
+/* 궁합 PDF 표지 — 두 사람 (2026-12-03) */
+.sbook-pair { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.sbook-pair p { margin: 0; }
+.sbook-pair-name { font-family: var(--serif); font-size: 20px; color: var(--text-strong); }
+.sbook-pair-and { margin: 8px 0 6px !important; font-size: 13px; letter-spacing: 0.3em; opacity: 0.6; }
+@media print {
+  .sbook-cover .sbook-pair { gap: 1mm; }
+  .sbook-cover .sbook-pair-name { color: #fff !important; font-size: 17pt; }
+  .sbook-cover .sbook-pair-and { color: var(--bk-c) !important; font-size: 10pt; margin: 3mm 0 2mm !important; }
+}
+
+/* 결혼운 계산 그림 (2026-12-03 — 월하 아씨, 궁합·신년운세 방식) */
+.mrv-seat { margin: 22px 0 28px; }
+.mrv-seat-big { margin: 2px 0 6px !important; font-family: var(--serif); font-size: 54px !important; line-height: 1.1; color: color-mix(in srgb, var(--ring, #c46a7a) 70%, #2a241d) !important; text-align: center; }
+.mrv-q { fill: rgba(255, 255, 255, 0.45); font-size: 14px; letter-spacing: 0.3em; }

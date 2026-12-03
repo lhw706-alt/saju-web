@@ -38,7 +38,7 @@ const Lock = () => (
 
 // 흐리게 가린 글 (실제 내용 — 결제하면 풀이 책에서)
 // 2026-12-02 사용자 지시: 결제하면 3~4줄뿐이라고 느끼지 않게 — 같은 영역 안에서 겹친 종이 모양 + '이어지는 분량'
-function Blur({ children, toPay, more = '풀이 책에서 더 길게 이어져요' }) {
+export function Blur({ children, toPay, more = '풀이 책에서 더 길게 이어져요' }) {
   return (
     <div className="srep-hide">
       <p className="srep-blur" aria-hidden="true">
@@ -57,7 +57,7 @@ function Blur({ children, toPay, more = '풀이 책에서 더 길게 이어져�
 // 한눈에 보기 (2026-12-02 사용자 지시: 그래프로 표현할 수 있는 건 그래프로) — 여덟 글자 속 개수 그대로
 const EL_ROWS = [['wood', '나무', '자라고 뻗는 힘'], ['fire', '불', '드러내고 달아오르는 힘'], ['earth', '흙', '버티고 감싸는 힘'], ['metal', '쇠', '자르고 정하는 힘'], ['water', '물', '스며들고 생각하는 힘']];
 const GROUP_ROWS = [['self', '나를 지키는 힘'], ['give', '표현하는 힘'], ['wealth', '현실 감각'], ['power', '책임감'], ['mind', '생각의 깊이']];
-function Glance({ chart, f }) {
+export function Glance({ chart, f }) {
   const els = chart.elements || {};
   const elMax = Math.max(1, ...Object.values(els));
   const sum = { self: 0, give: 0, wealth: 0, power: 0, mind: 0 };

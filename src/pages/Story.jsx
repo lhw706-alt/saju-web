@@ -15,6 +15,7 @@ import { computeSaju } from '../lib/saju.js';
 import { loadInput, saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import StoryReport from '../components/StoryReport.jsx';
+import MarriageStory from '../components/MarriageStory.jsx';
 import DosaStage from '../components/DosaStage.jsx';
 import StepForm from '../components/StepForm.jsx';
 import AskStep from '../components/AskStep.jsx';
@@ -102,6 +103,7 @@ export default function Story() {
   if (!st) return <Navigate to="/" replace />;
   if (params.get('s') === '1' && !chart) return <Navigate to={`/story/${item}`} replace />;
   if (chart && !st.report) return <Navigate to={st.startPath || '/'} replace />;
+  if (chart && item === 'marriage') return <MarriageStory st={st} dosa={dosa} chart={chart} input={input} />; // 2026-12-03: 궁합·신년운세 방식
   if (chart) return <StoryReport item={item} st={st} dosa={dosa} chart={chart} input={input} />;
 
   const next = () => {
