@@ -344,9 +344,6 @@ export default async (req, context) => {
   };
 
   if (path === '/api/auth/email/signup') {
-    return json({ error: '이메일 회원가입은 더 이상 받지 않아요. 카카오로 시작해 주세요.' }, 410); // 2026-12-03 사용자 지시
-  }
-  if (path === '/api/auth/email/signup-old') {
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
     if (!emailEnabled) return json({ error: '이메일 가입은 준비중이에요. 카카오로 가입해 주세요.' }, 503);
     if (signupLimited(ip)) return json({ error: '요청이 많아요. 10분 뒤 다시 시도해 주세요.' }, 429);
@@ -356,11 +353,10 @@ export default async (req, context) => {
     const pwErr = passwordError(body?.password);
     if (pwErr) return json({ error: pwErr, field: 'password' }, 400);
     if (body?.age14 !== true) return json({ error: '만 14세 이상만 가입할 수 있어요.', field: 'age' }, 400); // 개인정보보호법 제22조의2 (2026-11-16)
-    let nick = cleanNick(body?.nick); // 2026-12-03 이메일 가입은 닉네임 직접 입력 필수 (랜덤 없음)
-    if (nick.error) return json({ error: nick.error, field: 'nick' }, 400);
-    nick = nick.nick;
+    // 2026-12-03 사용자 지시: 닉네임 대신 이름 (한글·영문 2~10자, 겹쳐도 됨 — 카카오 가입과 같음)
+    const nick = String(body?.nick || '').replace(/\s+/g, ' ').trim();
+    if ([...nick].length < 2 || [...nick].length > 10 || !/^[가-힣a-zA-Z ]+$/u.test(nick)) return json({ error: '이름은 한글이나 영문 2~10자로 적어 주세요.', field: 'nick' }, 400);
     if (await emails().get(emailKey(email))) return json({ error: '이미 가입한 이메일이에요. 로그인해 주세요.', field: 'email' }, 409);
-    if (await nicknames().get(nickKey(nick))) return json({ error: '이미 사용 중인 닉네임이에요.', field: 'nick' }, 409);
     const token = randomBytes(32).toString('hex');
     await pending().setJSON(token, { email, passHash: hashPassword(body.password), nick, age14: true, exp: Date.now() + 24 * 3600_000 });
     try {
@@ -384,13 +380,9 @@ export default async (req, context) => {
     await pending().delete(token);
     if (await emails().get(emailKey(p.email))) return redirect('/?login=exists');
     const id = `e_${randomBytes(9).toString('hex')}`;
-    let nick = p.nick;
-    if (!(await claimNick(id, nick))) {
-      nick = await freeRandomNick(); // 기다리는 사이 다른 사람이 같은 닉네임을 가져갔으면 랜덤으로
-      await claimNick(id, nick);
-    }
+    const nick = p.nick; // 이름 (겹쳐도 됨)
     const now = new Date().toISOString();
-    await users().setJSON(id, { id, provider: 'email', email: p.email, passHash: p.passHash, displayNick: nick, joinedAt: now, lastLoginAt: now, loginCount: 1, ...(p.age14 ? { age14At: now } : {}) });
+    await users().setJSON(id, { id, provider: 'email', email: p.email, passHash: p.passHash, displayNick: nick, nameSet: true, joinedAt: now, lastLoginAt: now, loginCount: 1, ...(p.age14 ? { age14At: now } : {}) });
     await emails().set(emailKey(p.email), id);
     return redirect('/?login=new&via=email', [sessionCookie(id, nick)]);
   }

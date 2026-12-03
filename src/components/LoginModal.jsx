@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import PasswordInput from './PasswordInput.jsx';
 import { passwordOk } from '../lib/password.js';
-import { nickError } from './NickSetModal.jsx'; // 닉네임 규칙 (서버 cleanNick 과 같음)
+import { nameError as nickError } from './NickSetModal.jsx'; // 이름 규칙 (2026-12-03 — 닉네임 대신 이름, 서버와 같음)
 
 // 화면에 자리가 있는 칸의 오류만 칸 아래에, 나머지(서버가 새로 보낸 칸 등)는 버튼 위에 꼭 보이게 (2026-11-16: 예전 화면이 'age' 오류를 못 띄워 버튼이 조용히 돌아간 일)
 const SHOWN_FIELDS = { login: ['email', 'password'], signup: ['email', 'password', 'password2', 'nick', 'age'], find: ['email'] };
@@ -179,7 +179,12 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
               </button>
               {!emailEnabled && <p className="login-off-note">이메일 로그인은 준비중이에요.</p>}
             </form>
-            {/* 이메일 회원가입은 2026-12-03 사용자 지시로 없앰 — 새 가입은 아래 카카오로 */}
+            <p className="login-switch">
+              아직 회원이 아니신가요?
+              <button type="button" className="my-link" onClick={() => setView('signup')}>
+                회원가입
+              </button>
+            </p>
             <p className="login-or">
               <span>또는 간편 로그인</span>
             </p>
@@ -209,7 +214,7 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
               placeholder="한 번 더 입력"
               okText={pw2 && pw === pw2 && passwordOk(pw) ? '비밀번호가 같아요.' : ''}
             />
-            {field('su-nick', '닉네임', { value: nick, maxLength: 8, onChange: (e) => setNick(e.target.value), placeholder: '2~8자로 정해 주세요' }, 'nick')}
+            {field('su-nick', '이름', { value: nick, maxLength: 10, autoComplete: 'name', onChange: (e) => setNick(e.target.value), placeholder: '예: 김서연' }, 'nick')}
             <label className="login-keep login-age">
               <input type="checkbox" checked={age14} onChange={(e) => setAge14(e.target.checked)} />
               <span className="login-keep-box" aria-hidden="true" />
