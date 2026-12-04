@@ -162,3 +162,46 @@ export function trackSignup(method) {
   fetch('/api/auth/src', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ src, from }) }).catch(() => {});
   return method;
 }
+
+// ── 광고 성과용 결제 이벤트 (2026-12-04 사용자 지시 — 메타 광고 전에) ──
+// GA4 표준 이벤트: 결제창을 열 때 begin_checkout, 결제 뒤 돌아오면 purchase(주문번호·금액·상품). 개인 값은 넣지 않음.
+// 모바일 결제창은 같은 탭에서 페이지를 옮기므로 sessionStorage 로 주문을 기억해 둠. 같은 주문은 한 번만(새로고침·뒤로 가기).
+// 광고 픽셀(메타 등)을 붙이면 여기 두 함수에서 같이 보냄.
+const PENDING = 'saju:pay-pending';
+const SENT = 'saju:ga-tx';
+const gaItem = (o) => ({ item_id: o.item || '', item_name: o.name || o.item || '', price: o.won, quantity: 1 });
+export function trackCheckout(o) {
+  if (!o?.id || !(o.won > 0)) return;
+  try {
+    sessionStorage.setItem(PENDING, JSON.stringify({ ...o, at: Date.now() }));
+  } catch {}
+  if (typeof window.gtag === 'function') window.gtag('event', 'begin_checkout', { currency: 'KRW', value: o.won, items: [gaItem(o)] });
+}
+export async function trackPurchase(orderId) {
+  if (!orderId) return;
+  let sent = [];
+  try {
+    sent = JSON.parse(localStorage.getItem(SENT) || '[]');
+  } catch {}
+  if (sent.includes(orderId)) return;
+  let o = null;
+  try {
+    const p = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
+    if (p?.id === orderId) o = p;
+  } catch {}
+  if (!o) {
+    // 다른 탭에서 결제를 마치고 돌아온 경우 — 내 결제 내역에서 찾음
+    const r = await fetch('/api/pay/orders', { cache: 'no-store' }).catch(() => null);
+    const d = r?.ok ? await r.json().catch(() => null) : null;
+    const x = (d?.orders || []).find((v) => v.id === orderId && v.status === 'done');
+    if (x) o = { id: x.id, item: x.item || x.kind, name: x.goods, won: x.won };
+  }
+  if (!o || !(o.won > 0)) return;
+  try {
+    localStorage.setItem(SENT, JSON.stringify([orderId, ...sent].slice(0, 30)));
+    sessionStorage.removeItem(PENDING);
+  } catch {}
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', 'purchase', { transaction_id: o.id, currency: 'KRW', value: o.won, items: [gaItem(o)] });
+  }
+}

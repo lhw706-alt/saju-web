@@ -8,7 +8,7 @@ import { fmtWon } from '../lib/products.js';
 import { payOn, startPayment } from '../lib/pay.js';
 import { showAlert } from './ConfirmHost.jsx';
 import RefundNote from './RefundNote.jsx';
-import { trackEvent, pageKey } from '../lib/analytics.js';
+import { trackEvent, pageKey, trackPurchase } from '../lib/analytics.js';
 
 export { payOn };
 
@@ -66,6 +66,7 @@ export function usePayReturn(onReturn) {
     setParams(next, { replace: true });
     if (pay === 'success') {
       trackEvent('pay_done', {});
+      trackPurchase(orderId); // GA4 purchase — 주문번호·금액·상품, 같은 주문은 한 번만 (2026-12-04)
       ctx.notify?.('결제가 끝났어요. 풀이를 펼쳐 드릴게요.');
     } else {
       ctx.notify?.(message || '결제를 마치지 못했어요. 결제된 금액은 없어요.', 'negative');

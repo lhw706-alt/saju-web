@@ -5,6 +5,7 @@
 //   모바일: 결제창이 페이지를 옮기고, 끝나면 스마트로가 ReturnUrl 로 바로 POST (중단하면 StopUrl)
 //   → 서버 /api/pay/smartro/return 이 승인 → 주문의 returnTo?pay=success&o=주문번호 로 돌아옴(usePayReturn 이 받음)
 import { forServer } from './callName.js';
+import { trackCheckout } from './analytics.js';
 
 // 서버로 보내는 생년월일 입력에서 부를 이름은 뺌(이름은 이 브라우저에만 — callName.js). 궁합은 상대도
 export const cleanInput = (input) => (input && typeof input === 'object' ? { ...forServer(input), ...(input.partner ? { partner: forServer(input.partner) } : {}) } : input);
@@ -84,6 +85,7 @@ export async function startPayment(order) {
   if (r.status === 409 && d.owned) return { owned: true };
   if (r.status === 401) throw Object.assign(new Error(d.error || '로그인이 필요해요.'), { login: true });
   if (!r.ok || !d.orderId || !d.fields) throw new Error(d.error || '결제를 시작하지 못했어요.');
+  trackCheckout({ id: d.orderId, item: order.item || order.kind, name: String(d.fields.GoodsName || '').replace(/^사주천문 /, ''), won: Number(d.fields.Amt) || 0 }); // GA 광고 성과용 (2026-12-04)
   const mode = d.mode === 'REAL' ? 'REAL' : 'STG';
   const sp = await loadSmartro(mode);
   const mobile = isMobile();
