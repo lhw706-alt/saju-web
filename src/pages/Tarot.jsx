@@ -77,7 +77,15 @@ export default function Tarot() {
     if (boot) start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boot]);
-  useEffect(() => () => ctrl.current?.abort(), []);
+  // 화면을 정말 떠날 때만 풀이 요청을 끊음 — 개발 모드(StrictMode)의 잠깐 떼었다 붙이기에서 끊으면 결제 뒤 풀이가 '다듬는 중'에 멈췄음(2026-12-04 점검)
+  const alive = useRef(false);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      setTimeout(() => !alive.current && ctrl.current?.abort(), 0);
+    };
+  }, []);
 
   const spread = TAROT_SPREADS[count];
   const topicLabel = TAROT_TOPICS.find((t) => t.id === topic)?.label || '타로';
