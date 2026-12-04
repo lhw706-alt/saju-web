@@ -40,6 +40,7 @@ const TRACK = new Set([
   'story_open', 'story_cta', 'story_start', 'story_done', 'story_book', 'saju_submit', 'ask_done',
   'reading_start', 'reading_done', 'reading_fail', 'pay_soon', 'pay_start', 'pay_done', 'unlock_click',
   'sign_up', 'login', 'withdraw', 'result_share', 'fortune_share', 'shared_open', 'shared_cta', 'book_pdf', 'book_kakao',
+  'src', 'land', 'flow', 'join_src', 'signup_from',
   'review_post', 'qa_ask', 'qa_done', 'contact_submit', 'tarot_start', 'tarot_reveal', 'tti_pick', 'name_match_start', 'name_match_done', 'diary_save',
 ]);
 let queue = [];
@@ -58,7 +59,7 @@ function flush() {
 }
 function sendStat(name, value) {
   if (typeof window === 'undefined' || !TRACK.has(name) || isLocalAdmin()) return;
-  queue.push([name, String(value || '').slice(0, 48)]);
+  queue.push([name, String(value || '').slice(0, 64)]);
   if (queue.length >= 20) flush();
   else if (!timer) timer = setTimeout(flush, 3000);
 }
@@ -81,10 +82,58 @@ export function pageKey(pathname, search = '') {
   return seg[0];
 }
 
+// 들어온 경로 (2026-12-04 회원 경로 추적) — 개인 값 없이 종류만: 검색(네이버·구글…)·SNS·카카오톡·공유 링크·직접
+const SRC_HOSTS = [
+  [/(^|\.)blog\.naver\.com$/, 'naver-blog'], [/(^|\.)cafe\.naver\.com$/, 'naver-cafe'], [/(^|\.)naver\.com$/, 'naver'], [/(^|\.)google\./, 'google'], [/(^|\.)(daum\.net|kakao\.com)$/, 'daum-kakao'], [/(^|\.)bing\.com$/, 'bing'],
+  [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)(facebook\.com|fb\.com)$/, 'facebook'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube'],
+  [/(^|\.)threads\.(net|com)$/, 'threads'], [/(^|\.)(x\.com|twitter\.com|t\.co)$/, 'x'], [/(^|\.)band\.us$/, 'band'],
+];
+export function sourceOf(pathname = location.pathname, search = location.search, ref = document.referrer, ua = navigator.userAgent) {
+  const q = new URLSearchParams(search);
+  const utm = q.get('utm_source');
+  if (utm) return `utm-${utm.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20)}`;
+  if (pathname.startsWith('/s/')) return /KAKAOTALK/i.test(ua) ? 'share-kakao' : 'share-link';
+  let host = '';
+  try {
+    host = ref ? new URL(ref).hostname.replace(/^www\./, '') : '';
+  } catch {}
+  if (host && host === location.hostname.replace(/^www\./, '')) return ''; // 사이트 안 이동
+  if (host) return (SRC_HOSTS.find(([re]) => re.test(host)) || [, `site-${host.replace(/\./g, '_').slice(0, 30)}`])[1];
+  if (/KAKAOTALK/i.test(ua)) return 'kakaotalk';
+  if (/Instagram/i.test(ua)) return 'instagram';
+  if (/NAVER/.test(ua)) return 'naver-app';
+  return 'direct';
+}
+// 회원 가입 때 쓰려고 이 브라우저가 처음 들어온 경로만 기억 (종류 글자 하나)
+export const firstSource = () => {
+  try {
+    return localStorage.getItem('saju:first-src') || '';
+  } catch {
+    return '';
+  }
+};
+
 // 화면 이동마다 한 번 + 이 브라우저의 그날 첫 방문 한 번(처음 온 사람/다시 온 사람) — 브라우저에는 날짜만 남김
+// + 탭을 처음 열 때 들어온 경로(src)·첫 화면(land), 화면 이동 흐름(flow = 전 화면__지금 화면)
+let prevPage = '';
 export function trackPage(pathname, search) {
   if (typeof window === 'undefined' || pathname.startsWith('/admin')) return;
-  sendStat('pv', pageKey(pathname, search));
+  const pk = pageKey(pathname, search);
+  if (pk === prevPage) return; // 같은 화면에서 주소 뒷부분만 바뀐 것(?login= 지우기 등)은 한 번으로
+  sendStat('pv', pk);
+  try {
+    if (!sessionStorage.getItem('saju:src-done')) {
+      sessionStorage.setItem('saju:src-done', '1');
+      const src = sourceOf(pathname, search);
+      if (src) {
+        sendStat('src', src);
+        sendStat('land', pk);
+        if (!localStorage.getItem('saju:first-src')) localStorage.setItem('saju:first-src', src);
+      }
+    }
+  } catch {}
+  if (prevPage && prevPage !== pk) sendStat('flow', `${prevPage}__${pk}`);
+  prevPage = pk;
   try {
     const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     if (localStorage.getItem('saju:visit-day') !== day) {
@@ -93,4 +142,23 @@ export function trackPage(pathname, search) {
       sendStat('visit', first ? 'new' : 'return');
     }
   } catch {}
+}
+
+// 로그인 창을 연 화면 기억 → 가입하고 돌아오면 그 화면을 signup_from 으로 (어느 화면이 가입을 이끄는지)
+export function rememberLoginFrom(pathname, search) {
+  try {
+    sessionStorage.setItem('saju:login-from', pageKey(pathname, search));
+  } catch {}
+}
+export function trackSignup(method) {
+  let from = '';
+  try {
+    from = sessionStorage.getItem('saju:login-from') || '';
+  } catch {}
+  const src = firstSource() || 'unknown';
+  sendStat('join_src', src);
+  sendStat('signup_from', from || 'unknown');
+  // 회원 기록에도 가입 경로(종류 글자)만 남김 — 관리자 회원 목록용
+  fetch('/api/auth/src', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ src, from }) }).catch(() => {});
+  return method;
 }

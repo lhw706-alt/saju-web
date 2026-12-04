@@ -8,7 +8,7 @@ import { getStore } from '@netlify/blobs';
 
 const store = () => getStore({ name: 'stats', consistency: 'strong' });
 export const kstDay = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
-const part = (s) => String(s ?? '').normalize('NFC').replace(/[^0-9A-Za-z가-힣_:-]/g, '').slice(0, 48) || '-';
+const part = (s) => String(s ?? '').normalize('NFC').replace(/[^0-9A-Za-z가-힣_:-]/g, '').slice(0, 64) || '-';
 const rand = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 // 이벤트 하나 기록 (실패해도 조용히)

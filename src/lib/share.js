@@ -17,6 +17,8 @@ export function currentDosa() {
     if (pathname.startsWith('/story/')) item = pathname.split('/')[2];
     else if (pathname.startsWith('/my/book/')) item = STORY_ITEMS.includes(pathname.split('/')[3]) ? pathname.split('/')[3] : 'love';
     else if (pathname.startsWith('/tarot')) item = 'tarot';
+    else if (pathname.startsWith('/name-match')) item = 'namematch';
+    else if (pathname.startsWith('/tti')) item = 'tti';
     else if (pathname.startsWith('/result')) {
       if (v === 'book') item = t;
       else if (v === 'day') item = t || 'today';
@@ -137,6 +139,13 @@ export function snapshotOf(root, { item, names = [] }) {
   }
   push();
   return snap;
+}
+// 카톡 카드 설명에 넣을 실제 풀이 한 줄 (인용 → 첫 문단 첫 문장), 80자 안
+export function shareLine(snap) {
+  if (!snap) return '';
+  const first = snap.quote || (snap.blocks || []).map((b) => b.md.split(/\n+/).find((l) => l && !/^[#>-]|^\*\*/.test(l))).find(Boolean) || '';
+  const one = first.replace(/[“”"]/g, '').split(/(?<=[.!?])\s/)[0].trim();
+  return one.length > 80 ? `${one.slice(0, 78)}…` : one;
 }
 export async function makeShareLink(snap) {
   const r = await fetch('/api/share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(snap) });

@@ -96,6 +96,8 @@ const DEV_USERS = Array.from({ length: 12 }, (_, i) => ({
   phone: i % 4 === 0 ? '010-****-1234' : undefined,
   birthSet: i % 2 === 0,
   age14At: new Date().toISOString(),
+  joinSrc: ['naver', 'share-kakao', 'direct', 'instagram', undefined][i % 5],
+  joinFrom: i % 5 === 4 ? undefined : ['story-report:love', 'result:life', 'home', 'shared'][i % 4],
 }));
 let devUsers = [...DEV_USERS];
 function devAdmin(path, body) {
@@ -129,6 +131,11 @@ function devAdmin(path, body) {
         gen_fail: i % 4 ? {} : { 'life1:timeout': 1 },
         result_share: { today: wave(i, 3, 2), free: wave(i, 2, 1) },
         book_pdf: { love: wave(i, 1, 1) },
+        src: { naver: wave(i, 18, 6), direct: wave(i, 14, 4), 'share-kakao': wave(i, 9, 3), google: wave(i, 6, 2), instagram: wave(i, 4, 2), 'site-blog_naver_com': 1 },
+        land: { home: wave(i, 25, 8), shared: wave(i, 9, 3), 'story:love': wave(i, 6, 2), tti: wave(i, 4, 2) },
+        flow: { 'home__story:love': wave(i, 20, 6), 'story:love__story-report:love': wave(i, 14, 4), 'home__result:day:today': wave(i, 12, 4), 'shared__story:free': wave(i, 5, 2), 'story-report:love__my:home': wave(i, 2, 1) },
+        join_src: { naver: wave(i, 2, 1), 'share-kakao': wave(i, 1, 1), direct: 1 },
+        signup_from: { 'story-report:love': wave(i, 2, 1), 'result:life': 1 },
         dosa_talk_open: { hongseon: wave(i, 8, 3), cheondung: wave(i, 6, 2) },
       },
       tok: { free: { n: 20, i: 30000, o: 24000 }, life1: { n: 12, i: 30000, o: 30000 }, today: { n: 25, i: 40000, o: 25000 } },

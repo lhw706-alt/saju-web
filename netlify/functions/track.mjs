@@ -12,6 +12,7 @@ const EVENTS = new Set([
   'pay_soon', 'pay_start', 'pay_done', 'unlock_click',
   'sign_up', 'login', 'withdraw',
   'result_share', 'fortune_share', 'shared_open', 'shared_cta', 'book_pdf', 'book_kakao',
+  'src', 'land', 'flow', 'join_src', 'signup_from',
   'review_post', 'qa_ask', 'qa_done', 'contact_submit',
   'tarot_start', 'tarot_reveal', 'tti_pick', 'name_match_start', 'name_match_done', 'diary_save',
 ]);

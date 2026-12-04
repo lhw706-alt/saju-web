@@ -1160,6 +1160,19 @@ export default async (req, context) => {
     return json({ ok: true });
   }
 
+  // 가입 경로 (2026-12-04 회원 경로 추적) — 막 가입한 회원의 브라우저가 처음 들어온 경로 종류(naver·share-kakao 등)·가입한 화면 종류만. 가입 1시간 안 한 번
+  if (path === '/api/auth/src') {
+    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    const s = verify(cookies(req)[SESSION], secret);
+    if (!s) return json({ ok: false }, 401);
+    const body = await req.json().catch(() => null);
+    const clean = (v) => String(v || '').replace(/[^0-9A-Za-z_:-]/g, '').slice(0, 64);
+    const store = users();
+    const rec = await store.get(s.sub, { type: 'json' }).catch(() => null);
+    if (rec && !rec.joinSrc && Date.now() - Date.parse(rec.joinedAt || 0) < 3600e3) await store.setJSON(s.sub, { ...rec, joinSrc: clean(body?.src) || 'unknown', joinFrom: clean(body?.from) });
+    return json({ ok: true });
+  }
+
   // 이름 (2026-12-03 사용자 지시 — 카카오 가입 때 닉네임 대신 이름을 받음. 겹쳐도 됨 → 닉네임 주인 목록에서 빼 둠)
   if (path === '/api/auth/name') {
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
@@ -1537,4 +1550,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };

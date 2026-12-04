@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 import PasswordInput from './PasswordInput.jsx';
 import { passwordOk } from '../lib/password.js';
 import { nameError as nickError } from './NickSetModal.jsx'; // 이름 규칙 (2026-12-03 — 닉네임 대신 이름, 서버와 같음)
+import { rememberLoginFrom } from '../lib/analytics.js';
 
 // 화면에 자리가 있는 칸의 오류만 칸 아래에, 나머지(서버가 새로 보낸 칸 등)는 버튼 위에 꼭 보이게 (2026-11-16: 예전 화면이 'age' 오류를 못 띄워 버튼이 조용히 돌아간 일)
 const SHOWN_FIELDS = { login: ['email', 'password'], signup: ['email', 'password', 'password2', 'nick', 'age'], find: ['email'] };
@@ -37,6 +38,7 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
 
   useEffect(() => {
     if (!open) return undefined;
+    rememberLoginFrom(pathname, search);
     setView('login');
     setErr({ field: '', text: '' });
     setPw('');

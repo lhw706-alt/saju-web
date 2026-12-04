@@ -1,13 +1,30 @@
 // 공유 버튼 줄: 노란 카카오톡(누구나, 2026-11-14) · 링크 복사. 오늘의 운세 · 사주 결과 하단에서 함께 씀
 // kakao: sendKakao 에 넘길 카드 내용, path: 링크 복사·카드가 여는 사이트 안 경로
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { copyText, displayLink, sendKakao, snapshotOf, makeShareLink } from '../lib/share.js';
+import { copyText, displayLink, sendKakao, snapshotOf, makeShareLink, loadKakao, shareLine } from '../lib/share.js';
 import { myName } from '../lib/callName.js';
 import { trackEvent } from '../lib/analytics.js';
 
 // getPath: 누를 때 공유할 주소를 만들어 주는 함수(결과 공유 링크) — 없으면 path 그대로
 export function ShareButtons({ kakao, path = '/', getPath, loggedIn, onNeedLogin, onNotice, event = 'share', label }) {
+  // 브라우저는 누른 뒤 몇 초 안에만 카카오 창을 열어 줌 → 카카오 스크립트는 공유 칸이 보일 때 미리, 공유 링크는 손가락이 닿을 때(pointerdown) 미리 만들기 시작 (2026-12-04)
+  const row = useRef(null);
+  useEffect(() => {
+    const el = row.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) {
+        loadKakao().catch(() => {});
+        io.disconnect();
+      }
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const warm = () => {
+    if (getPath) getPath().catch(() => {});
+  };
   const resolve = async () => {
     if (!getPath) return path;
     try {
@@ -20,7 +37,8 @@ export function ShareButtons({ kakao, path = '/', getPath, loggedIn, onNeedLogin
     // 2026-11-14: 카카오톡 공유는 비회원도 (퍼지는 통로라 막지 않음). loggedIn·onNeedLogin 은 예전 호출과 맞추려고 남겨 둠
     try {
       const p = await resolve();
-      await sendKakao({ ...kakao, ...(p !== path ? { button: '결과 보기' } : {}), path: p });
+      const card = typeof kakao === 'function' ? kakao() : kakao;
+      await sendKakao({ ...card, ...(p !== path ? { button: '결과 보기' } : {}), path: p });
       trackEvent(event, { method: 'kakao' });
     } catch (e) {
       onNotice?.(e?.message === 'no key' ? '카카오톡 공유는 준비중이에요.' : '카카오톡 공유를 열지 못했어요. 잠시 뒤 다시 시도해 주세요.', e?.message === 'no key' ? undefined : 'negative');
@@ -32,7 +50,7 @@ export function ShareButtons({ kakao, path = '/', getPath, loggedIn, onNeedLogin
     if (ok) trackEvent(event, { method: 'link' });
   };
   return (
-    <div className="share-row" role="group" aria-label={label || '공유하기'}>
+    <div className="share-row" ref={row} onPointerDown={warm} onFocus={warm} role="group" aria-label={label || '공유하기'}>
       <button type="button" className="share-btn is-kakao" onClick={shareKakao} aria-label="카카오톡으로 공유하기">
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#000" d="M12 3C6.48 3 2 6.58 2 11c0 2.85 1.86 5.35 4.66 6.77l-.95 3.48c-.08.3.26.54.52.37l4.13-2.74c.54.08 1.08.12 1.64.12 5.52 0 10-3.58 10-8S17.52 3 12 3z" />
@@ -53,19 +71,27 @@ export function ShareButtons({ kakao, path = '/', getPath, loggedIn, onNeedLogin
 export default function ResultShare({ kakao, path = '/', title = '천둥도사의 풀이를 나눠 보세요', item, names = [] }) {
   const { auth, openLogin, notify } = useOutletContext();
   const ref = useRef(null);
-  const made = useRef(null);
+  const made = useRef(null); // 만드는 중인 약속(Promise) — 두 번 눌러도 링크는 하나
+  const snap = useRef(null);
   const getPath = item
-    ? async () => {
-        if (made.current) return made.current;
-        const root = ref.current?.closest('article') || ref.current?.closest('.srep') || document.body;
-        made.current = await makeShareLink(snapshotOf(root, { item, names: [myName(), ...names] }));
+    ? () => {
+        if (!made.current) {
+          const root = ref.current?.closest('article') || ref.current?.closest('.srep') || document.body;
+          snap.current = snapshotOf(root, { item, names: [myName(), ...names] });
+          made.current = makeShareLink(snap.current).catch((e) => {
+            made.current = null;
+            throw e;
+          });
+        }
         return made.current;
       }
     : undefined;
+  // 카톡 카드 설명 = 실제 풀이 한 줄 (이름은 가린 글에서) — 없으면 원래 문구
+  const card = item && kakao ? () => ({ ...kakao, description: shareLine(snap.current) || kakao.description }) : kakao;
   return (
     <section className="result-share" ref={ref}>
       <p className="result-share-title">{title}</p>
-      <ShareButtons kakao={kakao} path={path} getPath={getPath} loggedIn={!!auth.user} onNeedLogin={openLogin} onNotice={notify} event="result_share" />
+      <ShareButtons kakao={card} path={path} getPath={getPath} loggedIn={!!auth.user} onNeedLogin={openLogin} onNotice={notify} event="result_share" />
     </section>
   );
 }

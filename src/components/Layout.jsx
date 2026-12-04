@@ -13,7 +13,7 @@ import { growAction } from '../lib/grow.js';
 import { syncLocalToAccount } from '../lib/history.js';
 import { syncBook } from '../lib/fortunes.js';
 import { clearInput } from '../lib/storage.js';
-import { trackEvent, trackPage } from '../lib/analytics.js';
+import { trackEvent, trackPage, trackSignup } from '../lib/analytics.js';
 import ConfirmHost, { askConfirm, showAlert } from './ConfirmHost.jsx';
 
 function setHeadTag(selector, create, update) {
@@ -117,7 +117,7 @@ export default function Layout() {
     // 같은 로그인 복귀에 이벤트가 두 번 가지 않게 (개발 모드 이중 실행·뒤로 가기 대비)
     if ((kind === 'new' || kind === 'ok') && !window.__scLoginTracked) {
       window.__scLoginTracked = true;
-      if (kind === 'new') trackEvent('sign_up', { method });
+      if (kind === 'new') trackEvent('sign_up', { method: trackSignup(method) });
       trackEvent('login', { method });
     }
     if (kind === 'new' || kind === 'ok') {

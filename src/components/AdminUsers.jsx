@@ -2,7 +2,7 @@
 // 상세에도 생년월일·휴대폰 원문·비밀번호 해시는 없음(서버가 빼고 줌).
 import { useMemo, useState } from 'react';
 import { askConfirm, showAlert } from './ConfirmHost.jsx';
-import { itemName } from './AdminDashboard.jsx';
+import { itemName, srcName, pageName } from './AdminDashboard.jsx';
 
 const fmt = (iso) => {
   if (!iso) return '-';
@@ -18,13 +18,15 @@ const FILTERS = [
   ['phone', '휴대폰 인증'],
   ['birth', '내 사주 등록'],
   ['recent', '7일 안 로그인'],
+  ['search', '검색으로 가입'],
+  ['share', '공유로 가입'],
 ];
 const ST = { done: '결제 완료', refunded: '환불', mismatch: '확인 필요', fail: '실패', cancel: '취소' };
 
 function csvOf(users) {
-  const head = ['No', '이름', '가입 방법', '테스트', '회원번호', '가입', '마지막 로그인', '로그인 횟수', '휴대폰 인증', '내 사주 등록'];
+  const head = ['No', '이름', '가입 방법', '테스트', '회원번호', '가입', '마지막 로그인', '로그인 횟수', '휴대폰 인증', '내 사주 등록', '가입 경로', '가입한 화면'];
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = users.map((u) => [u.no, u.displayNick || '', u.provider === 'email' ? '이메일' : '카카오', u.test ? 'Y' : '', u.id, fmt(u.joinedAt), fmt(u.lastLoginAt), u.loginCount || 0, u.phone ? 'Y' : '', u.birthSet ? 'Y' : '']);
+  const rows = users.map((u) => [u.no, u.displayNick || '', u.provider === 'email' ? '이메일' : '카카오', u.test ? 'Y' : '', u.id, fmt(u.joinedAt), fmt(u.lastLoginAt), u.loginCount || 0, u.phone ? 'Y' : '', u.birthSet ? 'Y' : '', u.joinSrc ? srcName(u.joinSrc) : '', u.joinFrom ? pageName(u.joinFrom) : '']);
   return '﻿' + [head, ...rows].map((r) => r.map(esc).join(',')).join('\r\n');
 }
 
@@ -44,6 +46,8 @@ export default function AdminUsers({ pw, users, onRemoved }) {
       if (f === 'test' && !u.test) return false;
       if (f === 'phone' && !u.phone) return false;
       if (f === 'birth' && !u.birthSet) return false;
+      if (f === 'search' && !/^(naver|google|daum-kakao|bing)/.test(u.joinSrc || '')) return false;
+      if (f === 'share' && !/^share|kakaotalk/.test(u.joinSrc || '')) return false;
       if (f === 'recent' && !(Date.parse(u.lastLoginAt) > week)) return false;
       if (!k) return true;
       return [u.displayNick, u.nick, u.email, u.id].some((x) => String(x || '').toLowerCase().includes(k));
@@ -115,6 +119,7 @@ export default function AdminUsers({ pw, users, onRemoved }) {
                 <th>가입 방법</th>
                 <th>카카오 이름 / 이메일</th>
                 <th>가입</th>
+                <th>가입 경로</th>
                 <th>마지막 로그인</th>
                 <th>로그인</th>
                 <th>인증·등록</th>
@@ -130,13 +135,14 @@ export default function AdminUsers({ pw, users, onRemoved }) {
                     <td>{u.provider === 'email' ? '이메일' : '카카오'}{u.test ? ' · 테스트' : ''}</td>
                     <td>{(u.provider === 'email' ? u.email : u.nick) || '-'}</td>
                     <td>{fmt(u.joinedAt)}</td>
+                    <td>{u.joinSrc ? srcName(u.joinSrc) : '-'}</td>
                     <td>{fmt(u.lastLoginAt)}</td>
                     <td className="num">{u.loginCount || 0}</td>
                     <td>{[u.phone && '휴대폰', u.birthSet && '내 사주'].filter(Boolean).join(' · ') || '-'}</td>
                   </tr>,
                   open === u.id && (
                     <tr key={`${u.id}-d`} className="adu-detail">
-                      <td colSpan={8}>
+                      <td colSpan={9}>
                         {!d ? (
                           <p className="hint">불러오는 중이에요…</p>
                         ) : d.error ? (
@@ -145,6 +151,7 @@ export default function AdminUsers({ pw, users, onRemoved }) {
                           <div className="adu-box">
                             <dl className="adu-facts">
                               <div><dt>회원번호</dt><dd className="mono">{u.id}</dd></div>
+                              <div><dt>가입 경로</dt><dd>{u.joinSrc ? srcName(u.joinSrc) : '기록 전 가입'}{u.joinFrom ? ` · ${pageName(u.joinFrom)}에서` : ''}</dd></div>
                               <div><dt>휴대폰</dt><dd>{d.user.phone || '없음'}</dd></div>
                               <div><dt>만 14세 확인</dt><dd>{d.user.age14At ? fmt(d.user.age14At) : '아직'}</dd></div>
                               <div><dt>풀이 기록</dt><dd>{d.counts.records}건</dd></div>

@@ -39,6 +39,16 @@ export function pageName(k = '') {
   return PAGE[a] || a;
 }
 
+// 들어온 경로 이름 (src/lib/analytics.js sourceOf)
+const SRC = { naver: '네이버 검색', 'naver-blog': '네이버 블로그', 'naver-cafe': '네이버 카페', 'naver-app': '네이버 앱', google: '구글 검색', 'daum-kakao': '다음·카카오 검색', bing: '빙 검색', instagram: '인스타그램', facebook: '페이스북', youtube: '유튜브', threads: '스레드', x: 'X(트위터)', band: '밴드', kakaotalk: '카카오톡(링크)', 'share-kakao': '공유받은 풀이 · 카카오톡', 'share-link': '공유받은 풀이 · 링크', direct: '직접 입력·즐겨찾기', unknown: '알 수 없음' };
+export function srcName(k = '') {
+  if (SRC[k]) return SRC[k];
+  if (k.startsWith('utm-')) return `광고·캠페인 ${k.slice(4)}`;
+  if (k.startsWith('site-')) return `다른 사이트 ${k.slice(5).replace(/_/g, '.')}`;
+  return k || '-';
+}
+const flowName = (k) => k.split('__').map(pageName).join('  →  ');
+
 // 여러 날 합치기
 function merge(days) {
   const ev = {};
@@ -255,6 +265,32 @@ export default function AdminDashboard({ pw }) {
         )}
       </section>
 
+      <h3 className="adb-sec">회원 경로 — 어디서 와서 어디로 가는지</h3>
+      <div className="adb-grid">
+        <RankTable title="들어온 경로(방문)" rows={rank(ev.src, 15)} nameOf={srcName} />
+        <RankTable title="가입한 회원이 처음 들어온 경로" rows={rank(ev.join_src)} nameOf={srcName} empty="아직 이 기간에 가입한 회원이 없어요." />
+        <RankTable title="가입을 누른 화면" rows={rank(ev.signup_from)} nameOf={(k) => (k === 'unknown' ? '알 수 없음' : pageName(k))} empty="아직 이 기간에 가입한 회원이 없어요." />
+        <RankTable title="처음 도착한 화면" rows={rank(ev.land, 15)} nameOf={pageName} />
+      </div>
+      <section className="adb-rank adb-flow">
+        <h3>많이 지나간 화면 이동 (앞 화면 → 다음 화면)</h3>
+        {rank(ev.flow, 20).length === 0 ? (
+          <p className="hint">아직 기록이 없어요.</p>
+        ) : (
+          <table>
+            <tbody>
+              {rank(ev.flow, 20).map(([k, n]) => (
+                <tr key={k}>
+                  <th scope="row">{flowName(k)}</th>
+                  <td className="num">{n0(n)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <h3 className="adb-sec">풀이 · 행동</h3>
       <div className="adb-grid">
         <RankTable title="많이 본 화면" rows={rank(ev.pv, 15)} nameOf={pageName} />
         <RankTable title="많이 누른 풀이 카드" rows={rank(ev.content_click)} nameOf={itemName} />

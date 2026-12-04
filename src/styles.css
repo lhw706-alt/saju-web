@@ -3100,9 +3100,9 @@ body:has(.bm) .app { max-width: none; box-shadow: none; }
 .topbar .header { height: 56px; padding: 0 16px; flex-wrap: nowrap; }
 .topbar .header-actions { display: flex; align-items: center; gap: 6px; }
 .topbar .header-contact { height: 32px; padding: 0 14px; border-radius: 999px; border-color: var(--line); font-size: 13px; font-weight: 500; }
-.gnb { display: flex; gap: 20px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line-soft); }
+.gnb { display: flex; gap: 8px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line-soft); }
 .gnb::-webkit-scrollbar { display: none; }
-.gnb a { position: relative; flex: none; display: inline-flex; align-items: center; height: 44px; color: var(--muted); font-size: 15px; font-weight: 500; text-decoration: none; letter-spacing: var(--ls-body); white-space: nowrap; transition: color 0.15s ease; }
+.gnb a { position: relative; flex: none; display: inline-flex; align-items: center; height: 44px; padding: 0 6px; color: var(--muted); font-size: 15px; font-weight: 500; text-decoration: none; letter-spacing: var(--ls-body); white-space: nowrap; transition: color 0.15s ease; }
 .gnb a:hover { color: var(--text); }
 .gnb a.on { color: var(--text-strong); font-weight: 600; }
 .gnb a.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--text-strong); }
@@ -3312,7 +3312,7 @@ body:has(.classic) .app { max-width: 760px; }
 .dring-a:hover .dosa-ph img { transform: scale(1.08); }
 .dring-a:active .dring-ph { transform: scale(0.95); }
 .dring-a strong { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text-strong); white-space: nowrap; }
-.dring-a small { font-size: 11px; line-height: 1.3; color: var(--muted); word-break: keep-all; }
+.dring-a small { font-size: 12px; line-height: 1.3; color: var(--muted); word-break: keep-all; }
 @keyframes dring-spin { to { transform: rotate(1turn); } }
 
 /* 상품 카드: 그림이 살짝 다가오고 그림자 */
@@ -5008,3 +5008,7 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .adu-danger { color: var(--danger); border-color: var(--danger); }
 /* 관리자 화면에선 아래 탭 숨김 (넓은 표를 가림) */
 body:has(.admin) .bnav { display: none; }
+.adb-sec { margin: 8px 0 -6px; font-size: 16px; font-weight: 600; font-family: inherit; }
+.adb-flow table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.adb-flow th { text-align: left; font-weight: 400; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line-soft); word-break: keep-all; }
+.adb-flow td { padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
