@@ -5012,3 +5012,7 @@ body:has(.admin) .bnav { display: none; }
 .adb-flow table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .adb-flow th { text-align: left; font-weight: 400; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line-soft); word-break: keep-all; }
 .adb-flow td { padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+
+/* 결제 버튼 아래 환불·약관 한 줄 — 어두운 풀이 화면에서도 읽히게 (2026-12-04, 결제 확인 창 대신) */
+.srep .refund-note, .dk .refund-note { position: relative; z-index: 1; margin: 16px 4px 0; font-size: 13px; color: rgba(255, 255, 255, 0.72); text-align: center; }
+.srep .refund-note a, .dk .refund-note a { color: #fff; }

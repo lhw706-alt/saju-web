@@ -1,11 +1,9 @@
 // 결제창 (2026-12-04 사용자 지시 — 스마트로 단건결제, 신용카드 + 간편결제만). 매뉴얼 https://manual.smartropay.co.kr/module.do
 // 결제가 켜졌는지는 서버(/api/pay/config — 스마트로 키가 있을 때만 on, 실제 사이트는 REAL + PAY_LIVE=1)에 한 번 물어 둠. 꺼져 있으면 버튼은 '결제 준비 중'.
-// startPayment: 확인 창(금액·환불 안내·약관 동의) → /api/pay/order(금액은 서버 상품표, 결제창 값 + EncryptData) → 스마트로 결제창(tranMgr 폼)
+// startPayment: (확인 창 없이) /api/pay/order(금액은 서버 상품표, 결제창 값 + EncryptData) → 스마트로 결제창(tranMgr 폼)
 //   PC: 결제창이 Callback 으로 Tid·TrAuthKey 를 줌 → approvalForm 을 ReturnUrl 로 제출
 //   모바일: 결제창이 페이지를 옮기고, 끝나면 스마트로가 ReturnUrl 로 바로 POST (중단하면 StopUrl)
 //   → 서버 /api/pay/smartro/return 이 승인 → 주문의 returnTo?pay=success&o=주문번호 로 돌아옴(usePayReturn 이 받음)
-import { askConfirm } from '../components/ConfirmHost.jsx';
-import { fmtWon } from './products.js';
 import { forServer } from './callName.js';
 
 // 서버로 보내는 생년월일 입력에서 부를 이름은 뺌(이름은 이 브라우저에만 — callName.js). 궁합은 상대도
@@ -76,18 +74,11 @@ function makeForm(id, action, fields) {
   return f;
 }
 
-// order: { kind: 'product'|'tarot', item, input?, returnTo }, goods: 확인 창에 보일 이름, won: 보일 금액
+// order: { kind: 'product'|'tarot', item, input?, returnTo }
 // 돌려줌: { owned: true }(이미 산 상품) | { started: true } | { cancelled: true }. 로그인 필요면 err.login
-export async function startPayment(order, { goods = '', won = 0 } = {}) {
-  payConfig().then((c) => loadSmartro(c.mode).catch(() => {})); // 확인 창을 보는 동안 미리 불러 둠
-  const ok = await askConfirm({
-    title: '결제 전에 확인해 주세요',
-    message: `${goods ? `${goods} · ` : ''}${fmtWon(won)}`,
-    note: '결제하면 풀이를 바로 만들어 드려요. 디지털 콘텐츠라 풀이를 받은 뒤에는 청약철회(환불)가 어려워요. 결제하면 이용약관과 개인정보 처리방침에 동의한 것으로 봐요.',
-    ok: '결제하기',
-    cancel: '다음에 할게요',
-  });
-  if (!ok) return { cancelled: true };
+export async function startPayment(order) {
+  // 2026-12-04 사용자 지시: 확인 창 없이 바로 스마트로 결제창 — 금액·환불 안내·약관 동의는 결제 버튼 바로 아래 한 줄(RefundNote)로
+  payConfig().then((c) => loadSmartro(c.mode).catch(() => {})); // 주문을 만드는 동안 미리 불러 둠
   const r = await fetch('/api/pay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...order, input: cleanInput(order.input) }) });
   const d = await r.json().catch(() => ({}));
   if (r.status === 409 && d.owned) return { owned: true };

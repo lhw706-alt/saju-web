@@ -34,7 +34,7 @@ export default async (req) => {
   if (path === '/api/pay/smartro/stop') {
     const so = await findOrder(f.Moid);
     if (so && so.status === 'ready') await orders.setJSON(String(f.Moid), { ...so, status: 'failed', failCode: `stop:${String(f.ResultCode || '').slice(0, 10)}`, failMsg: String(f.ResultMsg || '').slice(0, 100), failedAt: now() });
-    return fail(f.ResultMsg && !/취소|cancel/i.test(String(f.ResultMsg)) ? `결제를 마치지 못했어요. (${String(f.ResultMsg).slice(0, 60)}) 결제된 금액은 없어요.` : '결제를 취소했어요. 결제된 금액은 없어요.', so);
+    return fail('결제를 취소했어요.', so); // 2026-12-04 사용자 지시: 간단하게만
   }
 
   const env = smartroEnv();
@@ -42,7 +42,7 @@ export default async (req) => {
   if (!payOn(req)) return fail('결제가 아직 준비되지 않았어요. 결제된 금액은 없어요.', pre);
   const Tid = String(f.Tid || '');
   const TrAuthKey = String(f.TrAuthKey || '');
-  if (!Tid || !TrAuthKey || Tid.length > 60 || TrAuthKey.length > 400) return fail('결제를 취소했어요. 결제된 금액은 없어요.', pre);
+  if (!Tid || !TrAuthKey || Tid.length > 60 || TrAuthKey.length > 400) return fail('결제를 취소했어요.', pre);
 
   // 같은 결과가 두 번 옴(새로고침·뒤로 가기) — 먼저 온 요청이 끝날 때까지 잠깐 기다리고, 끝났으면 승인을 다시 하지 않음
   let o0 = pre;

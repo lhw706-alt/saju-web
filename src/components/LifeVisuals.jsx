@@ -7,6 +7,7 @@ import { iljooInfo } from '../lib/iljoo.js';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
+import RefundNote from './RefundNote.jsx';
 import { useBookTheme, BookCoverArt } from './StoryBook.jsx';
 
 // ── 장 구성 (topics.js REPORT_PARTS 의 ### 제목과 같은 순서) ──
@@ -355,6 +356,7 @@ export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900
               <b>{won > 0 ? `${won.toLocaleString()}원` : '무료'}</b>
             </span>
           </button>
+          {won > 0 && <RefundNote />}
         </div>)}
       </section>
       <div className={`srep-sticky${seen || !far ? ' is-hidden' : ''}`} style={{ '--t0': dosa.tone[0], '--t1': dosa.tone[1], '--t2': dosa.tone[2] }}>

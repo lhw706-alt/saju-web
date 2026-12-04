@@ -4,9 +4,10 @@
 // 이미 산 상품이면(서버 409 owned) 결제 없이 onOwned.
 import { useEffect, useRef, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { fmtWon, productById } from '../lib/products.js';
+import { fmtWon } from '../lib/products.js';
 import { payOn, startPayment } from '../lib/pay.js';
 import { showAlert } from './ConfirmHost.jsx';
+import RefundNote from './RefundNote.jsx';
 import { trackEvent, pageKey } from '../lib/analytics.js';
 
 export { payOn };
@@ -27,10 +28,9 @@ export async function payFor({ order, won, member, openLogin, loginReason, onOwn
     onLogin?.();
     return openLogin?.(loginReason || '결제하려면 로그인해 주세요.');
   }
-  const p = productById(order?.item);
   trackEvent('pay_start', { kind: order?.kind || '', item: order?.item || '', won });
   try {
-    const r = await startPayment({ ...order, returnTo: order?.returnTo || here() }, { goods: p?.short || p?.label || '', won });
+    const r = await startPayment({ ...order, returnTo: order?.returnTo || here() });
     if (r?.owned) onOwned?.();
     if (r?.started) {
       onStart?.(); // 결제창이 뜸
@@ -75,7 +75,7 @@ export function usePayReturn(onReturn) {
   }, []);
 }
 
-export default function PayButton({ order, won = 0, label, member, openLogin, loginReason, onOwned, onFree, onBefore, disabled = false, className = '' }) {
+export default function PayButton({ order, won = 0, label, member, openLogin, loginReason, onOwned, onFree, onBefore, disabled = false, className = '', refundText }) {
   const [busy, setBusy] = useState(false);
   const click = async () => {
     if (!(won > 0)) {
@@ -103,6 +103,7 @@ export default function PayButton({ order, won = 0, label, member, openLogin, lo
           <b>{won > 0 ? fmtWon(won) : '무료'}</b>
         </span>
       </button>
+      {won > 0 && <RefundNote text={refundText} />}
     </div>
   );
 }
