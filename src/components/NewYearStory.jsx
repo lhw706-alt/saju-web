@@ -53,7 +53,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
   const [parts, setParts] = useState({});
   const [fresh, setFresh] = useState(peekFresh);
   useEffect(() => clearFresh(), []);
-  const { gate, open, unlock, modal, won } = useUnlock({ member, openLogin, item: KEY, input: { ...forServer(input), year: NEXT_YEAR }, loginReason: `로그인하면 ${NEXT_YEAR} 신년운세를 끝까지 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.` });
+  const { gate, open, unlock, modal, won } = useUnlock({ member, openLogin, item: KEY, input: forServer(input), loginReason: `로그인하면 ${NEXT_YEAR} 신년운세를 끝까지 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.` });
   const started = useRef(new Set());
 
   const load = async (ids) => {
