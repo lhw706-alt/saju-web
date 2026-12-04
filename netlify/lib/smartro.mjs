@@ -1,8 +1,9 @@
 // 스마트로페이 일반결제 연동 (2026-11-18 처음, 2026-12-02 해지, 2026-12-04 단건결제로 다시 — 사용자 지시: 신용카드 + 간편결제만)
 // 매뉴얼 https://manual.smartropay.co.kr/module.do
 // 환경 변수: SMARTRO_MID(상점 번호), SMARTRO_MERCHANT_KEY(상점키, Secret), SMARTRO_MODE(STG = 테스트 / REAL = 운영)
-// 결제 켜짐(payOn): 키가 있고 — 실제 사이트 주소(sajucheonmun.com 등)에서는 SMARTRO_MODE=REAL 이고 PAY_LIVE=1 일 때만.
-//   (테스트 키로 손님이 풀이를 여는 일, 예전 해지된 키가 남아 저절로 켜지는 일 막기). 미리보기·브랜치 주소에선 STG 로 시험.
+// 결제 켜짐(payOn): 키가 있고 — 실제 사이트 주소(sajucheonmun.com 등)에서는 PAY_LIVE=1 일 때만(예전 키가 남아 저절로 켜지는 일 막기).
+//   스마트로 심사(테스트 계정으로 실제 주소에서 결제창 확인)는 SMARTRO_MODE=STG + PAY_LIVE=1, 심사가 끝나면 운영 키 + REAL.
+//   미리보기·배포 고유 주소에선 PAY_LIVE 없이도 켜짐(시험용).
 // 흐름: /api/pay/order 가 주문 + EncryptData → 화면이 스마트로 결제창(tranMgr 폼, PayMethod CARD + ShowEasyPay Y)
 //   → 인증이 끝나면 ReturnUrl(/api/pay/smartro/return)로 Tid·TrAuthKey POST → 서버가 승인 API + SignValue·금액 확인 → 상품 열기
 // 결제 취소 API 는 공개 매뉴얼에 없어(2026-12-04 확인) 취소·환불은 스마트로 가맹점 관리자에서 직접.
@@ -26,7 +27,7 @@ const hostOf = (req) => {
 export function payOn(req) {
   const e = smartroEnv();
   if (!e.ready) return false;
-  if (req && PROD_HOSTS.has(hostOf(req))) return e.mode === 'REAL' && process.env.PAY_LIVE === '1';
+  if (req && PROD_HOSTS.has(hostOf(req))) return process.env.PAY_LIVE === '1';
   return true;
 }
 
