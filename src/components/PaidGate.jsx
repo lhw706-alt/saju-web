@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { shownWon } from '../lib/products.js';
 import PayButton, { usePayReturn } from './PayButton.jsx';
+import { cleanInput } from '../lib/pay.js';
 
 const post = (url, body) =>
   fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
@@ -14,7 +15,7 @@ export default function PaidGate({ item, input, member, openLogin, title, desc, 
   const [owned, setOwned] = useState(member === false ? false : null); // null = 확인 전 (member null = 로그인 확인 전)
 
   const check = () =>
-    post('/api/wallet/owned', { item, input }).then((r) => {
+    post('/api/wallet/owned', { item, input: cleanInput(input) }).then((r) => {
       const yes = r.ok && !!r.data.owned;
       setOwned(yes);
       return yes;

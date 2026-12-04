@@ -37,6 +37,7 @@ import { reviewProblem, maskNick } from '../../src/lib/review.js';
 import { STORIES_BY_ITEM } from '../../src/lib/storyScripts.js';
 import { smsEnv, sendSms } from '../lib/sms.mjs';
 import { hit, dayStats, kstDay } from '../lib/stats.mjs';
+import { smartroEnv, payOn as smartroOn, goodsNameOf, ediDate, encryptData } from '../lib/smartro.mjs';
 import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets } from '../lib/purchases.mjs';
 import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId } from '../lib/checkout.mjs';
 
@@ -807,10 +808,12 @@ export default async (req, context) => {
     return json({ owned: ownedIds, ...next, level });
   }
 
+  // 결제 켜짐 여부 (2026-12-04 스마트로) — 로그인 없이 물을 수 있음. 키가 없거나, 실제 사이트에서 REAL + PAY_LIVE=1 이 아니면 off
+  if (path === '/api/pay/config') return json({ on: smartroOn(req), mode: smartroOn(req) ? smartroEnv().mode : null });
   if (path === '/api/wallet' || path.startsWith('/api/pay/') || path.startsWith('/api/wallet/')) {
     const s = secret ? verify(cookies(req)[SESSION], secret) : null;
-    const sm = { ready: false, mode: null }; // 2026-12-02 스마트로 해지 — 결제 없음(모든 유료 무료, products.js FREE_ALL)
-    const payOn = false;
+    const sm = { ...smartroEnv(), ready: smartroOn(req) }; // 2026-12-04 스마트로 단건결제(신용카드 + 간편결제)
+    const payOn = sm.ready;
     if (!s) return json({ error: '로그인이 필요해요.', login: true, enabled: payOn }, 401);
     if (historyLimited(s.sub)) return json({ error: '요청이 많아요. 잠시 뒤 다시 시도해 주세요.' }, 429);
     const orders = getStore({ name: 'orders', consistency: 'strong' });
@@ -866,8 +869,48 @@ export default async (req, context) => {
       await otp.delete(s.sub).catch(() => {});
       return json({ ok: true, phone: maskTel(cur.tel) });
     }
-    // 단건결제 주문 — 2026-12-02 스마트로 해지로 결제 없음. 새 결제대행사를 붙이면 다시 만듦(git 기록에 예전 코드)
-    if (path === '/api/pay/order') return json({ error: '지금은 결제 없이 무료로 볼 수 있어요.', free: true }, 410);
+    // 단건결제 주문 (2026-12-04 스마트로) — {kind: product|tarot, item, input?, returnTo}. 금액·상품명은 서버 상품표(products.js)로만.
+    // 결제 수단은 신용카드 + 간편결제만(PayMethod CARD + ShowEasyPay Y). 응답 fields = 스마트로 결제창(tranMgr) 폼 값 + EncryptData
+    if (path === '/api/pay/order') {
+      if (!payOn) return json({ error: '결제가 아직 준비되지 않았어요.' }, 503);
+      if (!['product', 'tarot'].includes(String(body?.kind || ''))) return json({ error: '지금은 받지 않는 주문이에요.' }, 400);
+      const built = await buildOrder(s.sub, body);
+      if (built.error) return json({ error: built.error, ...(built.owned ? { owned: true } : {}) }, built.status || 400);
+      const orderId = newOrderId();
+      const order = built.order;
+      const p = productById(order.item);
+      await saveOrder(orderId, { ...order, pg: 'smartro', mode: sm.mode });
+      // 구매자 휴대폰(BuyerTel)은 스마트로 필수 값 — 인증한 번호가 있으면 그 번호, 없으면 매뉴얼이 허용하는 임의 값(01000000000)
+      const me = (await users().get(s.sub, { type: 'json' }).catch(() => null)) || {};
+      const tel = TEL_RE.test(me.phone || '') ? me.phone : '01000000000';
+      const edi = ediDate();
+      const amt = String(order.won);
+      const vat = Math.round(order.won / 11); // 디지털 콘텐츠는 과세 — MID 가 '부가세 직접계산'이면 Amt = TaxAmt + VatAmt + TaxFreeAmt 가 맞아야 함(2026-11-19 [1614])
+      return json({
+        mode: sm.mode,
+        orderId,
+        fields: {
+          PayMethod: 'CARD',
+          GoodsCnt: '1',
+          GoodsName: goodsNameOf(`사주천문 ${p?.short || built.goods || ''}`),
+          Amt: amt,
+          Moid: orderId,
+          Mid: sm.mid,
+          ReturnUrl: `${url.origin}/api/pay/smartro/return`,
+          StopUrl: `${url.origin}/api/pay/smartro/stop`,
+          BuyerName: '사주천문 회원',
+          BuyerTel: tel,
+          BuyerEmail: '',
+          MallUserId: s.sub.replace(/[^A-Za-z0-9]/g, '').slice(0, 20),
+          ShowEasyPay: 'Y',
+          EdiDate: edi,
+          EncryptData: encryptData(edi, sm.mid, amt, sm.key),
+          VatAmt: String(vat),
+          TaxAmt: String(order.won - vat),
+          TaxFreeAmt: '0',
+        },
+      });
+    }
     // POST /api/wallet/owned {item, input} → { owned, won } — 이름은 화면 호환으로 유지 (Design Ref: §4.1)
     if (path === '/api/wallet/owned') {
       const item = String(body?.item || '');
@@ -1301,7 +1344,7 @@ export default async (req, context) => {
 
   // 관리자: 주문 (2026-12-02 hanji-renewal — 예전 금전 탭·지급·회수 대신). Design Ref: §5.4 관리자
   //   POST /api/admin/orders {status?, days?} → { orders[{id, at, uid, nick, kind, goods, won, status, tid, method}] } (최근 순, 최대 300)
-  //   POST /api/admin/orders/refund {orderId, won?} → 주문에 '환불됨' 표시 + 산 상품 거둠(결제 취소는 스마트로 관리자에서 직접)
+  //   POST /api/admin/orders/refund {orderId, won?} → 주문에 '환불됨' 표시 + 산 상품 거둠(실제 결제 취소는 스마트로 가맹점 관리자에서)
   // ── 관리자 대시보드·회원 관리 (2026-12-04 사용자 지시) ──
   //   POST /api/admin/stats {days} → 날짜별 행동 숫자(netlify/lib/stats.mjs)·풀이·토큰 + 회원·주문·문의·후기 요약
   //   POST /api/admin/user {userId} → 회원 상세(생년월일·휴대폰 원문 없이 등록 여부만) + 그 회원의 풀이 기록·주문·문의·후기 수
@@ -1389,6 +1432,7 @@ export default async (req, context) => {
       if (o.status !== 'done' && o.status !== 'mismatch') return json({ error: '결제가 끝난 주문만 환불로 표시할 수 있어요.' }, 400);
       const won = body?.won === undefined || body?.won === '' ? o.won : Number(body.won);
       if (!Number.isInteger(won) || won < 0 || won > o.won) return json({ error: `0~${o.won.toLocaleString('ko-KR')}원 사이로 적어 주세요.` }, 400);
+      // 스마트로는 공개된 취소 API 가 없어, 실제 결제 취소는 스마트로 가맹점 관리자에서 먼저 하고 여기서는 상품 거두기 + 환불 표시만 (2026-12-04)
       // 산 상품 거두기 — 상품: purchases 키 삭제, 타로: 이용권 사용 처리, 소원: 숨김
       const pst = getStore({ name: 'purchases', consistency: 'strong' });
       if (o.kind === 'product' && o.pkey) await pst.delete(o.pkey).catch(() => {});
@@ -1550,4 +1594,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/config', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };

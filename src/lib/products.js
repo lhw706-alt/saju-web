@@ -9,8 +9,8 @@ export const fmtWon = (n) => `${Number(n || 0).toLocaleString('ko-KR')}원`;
 
 // 2026-12-02 사용자 결정: 스마트로가 승인을 안 해 줘서 결제를 없앰 → 모든 유료 상품을 결제 없이 0원으로 열어 둠.
 // 화면·서버가 같이 봄: 서버 owned() 는 늘 true(로그인만 필요), 타로 이용권 확인 생략, 정성·큰 등불 칸 숨김.
-// 새 결제대행사를 붙일 때 false 로 바꾸고 결제 연동(PayButton·/api/pay/order)을 다시 만듦. 원래 가격은 listWon 에 남김.
-export const FREE_ALL = true;
+// 2026-12-04 스마트로 단건결제 연동으로 false — 상품마다 실제 가격. 결제가 실제로 켜지는지는 서버 키로 정함(아래 PAY_READY 대신 src/lib/pay.js payOn).
+export const FREE_ALL = false;
 
 // once: 사람(·해·두 사람)마다 한 번 사면 다시 볼 때 결제 없음 / ticket: 한 번 쓰는 이용권(타로)
 // 2026-12-03 사용자 지시: 풀이를 만드는 데 드는 토큰 양에 비례해 가격, 가장 큰 풀이(신년운세) 14,900원 이하.
@@ -33,8 +33,8 @@ if (FREE_ALL) for (const p of Object.values(PRODUCTS)) {
   p.listWon = p.won;
   p.won = 0;
 }
-// 2026-12-03 사용자 지시: 결제 칸에 실제 가격을 적고, 누르면 '결제 준비 중' (페이업 연동 전). 연동하면 PAY_READY true
-export const PAY_READY = false;
+// 결제 칸에는 늘 실제 가격. 결제가 켜졌는지(스마트로 키)는 서버 /api/pay/config — 화면은 src/lib/pay.js payOn() 으로 물음.
+// 꺼져 있으면 버튼을 눌렀을 때 '결제 준비 중' (2026-12-03 사용자 지시 그대로)
 export const shownWon = (id) => PRODUCTS[id]?.won || PRODUCTS[id]?.listWon || 0;
 export const productById = (id) => (Object.hasOwn(PRODUCTS, id) ? PRODUCTS[id] : null);
 

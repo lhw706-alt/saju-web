@@ -1,0 +1,113 @@
+// 결제창 (2026-12-04 사용자 지시 — 스마트로 단건결제, 신용카드 + 간편결제만). 매뉴얼 https://manual.smartropay.co.kr/module.do
+// 결제가 켜졌는지는 서버(/api/pay/config — 스마트로 키가 있을 때만 on, 실제 사이트는 REAL + PAY_LIVE=1)에 한 번 물어 둠. 꺼져 있으면 버튼은 '결제 준비 중'.
+// startPayment: 확인 창(금액·환불 안내·약관 동의) → /api/pay/order(금액은 서버 상품표, 결제창 값 + EncryptData) → 스마트로 결제창(tranMgr 폼)
+//   PC: 결제창이 Callback 으로 Tid·TrAuthKey 를 줌 → approvalForm 을 ReturnUrl 로 제출
+//   모바일: 결제창이 페이지를 옮기고, 끝나면 스마트로가 ReturnUrl 로 바로 POST (중단하면 StopUrl)
+//   → 서버 /api/pay/smartro/return 이 승인 → 주문의 returnTo?pay=success&o=주문번호 로 돌아옴(usePayReturn 이 받음)
+import { askConfirm } from '../components/ConfirmHost.jsx';
+import { fmtWon } from './products.js';
+import { forServer } from './callName.js';
+
+// 서버로 보내는 생년월일 입력에서 부를 이름은 뺌(이름은 이 브라우저에만 — callName.js). 궁합은 상대도
+export const cleanInput = (input) => (input && typeof input === 'object' ? { ...forServer(input), ...(input.partner ? { partner: forServer(input.partner) } : {}) } : input);
+
+let cfg = null;
+export function payConfig() {
+  if (!cfg) {
+    cfg = fetch('/api/pay/config', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((d) => ({ on: Boolean(d?.on), mode: d?.mode || null }));
+  }
+  return cfg;
+}
+if (typeof window !== 'undefined') payConfig();
+let known = false;
+payConfig().then((c) => (known = c.on));
+// 지금 바로 알아야 할 때(미리 만들기 등) — 아직 모르면 false
+export const payReadyNow = () => known;
+export const payOn = async () => (await payConfig()).on;
+
+const DOMAINS = {
+  STG: { pc: 'https://tpay.smartropay.co.kr', mobile: 'https://tmpay.smartropay.co.kr' },
+  REAL: { pc: 'https://pay.smartropay.co.kr', mobile: 'https://mpay.smartropay.co.kr' },
+};
+const isMobile = () => /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const sdkSrc = (mode) => {
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  return `${DOMAINS[mode === 'REAL' ? 'REAL' : 'STG'][isMobile() ? 'mobile' : 'pc']}/asset/js/SmartroPAY-1.0.min.js?version=${today}`;
+};
+const sdk = {};
+function loadSmartro(mode) {
+  const src = sdkSrc(mode);
+  if (!sdk[src]) {
+    sdk[src] = new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = src;
+      sc.onload = () => (window.smartropay ? resolve(window.smartropay) : reject(new Error('결제창을 불러오지 못했어요.')));
+      sc.onerror = () => {
+        delete sdk[src];
+        reject(new Error('결제창을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'));
+      };
+      document.head.appendChild(sc);
+    });
+  }
+  return sdk[src];
+}
+
+// 숨은 폼 만들기 (id·name 은 매뉴얼대로 고정)
+function makeForm(id, action, fields) {
+  document.getElementById(id)?.remove();
+  const f = document.createElement('form');
+  f.id = id;
+  f.name = id;
+  f.method = 'post';
+  if (action) f.action = action;
+  f.acceptCharset = 'UTF-8';
+  f.style.display = 'none';
+  for (const [k, v] of Object.entries(fields)) {
+    const i = document.createElement('input');
+    i.type = 'hidden';
+    i.name = k;
+    i.value = v ?? '';
+    f.appendChild(i);
+  }
+  document.body.appendChild(f);
+  return f;
+}
+
+// order: { kind: 'product'|'tarot', item, input?, returnTo }, goods: 확인 창에 보일 이름, won: 보일 금액
+// 돌려줌: { owned: true }(이미 산 상품) | { started: true } | { cancelled: true }. 로그인 필요면 err.login
+export async function startPayment(order, { goods = '', won = 0 } = {}) {
+  payConfig().then((c) => loadSmartro(c.mode).catch(() => {})); // 확인 창을 보는 동안 미리 불러 둠
+  const ok = await askConfirm({
+    title: '결제 전에 확인해 주세요',
+    message: `${goods ? `${goods} · ` : ''}${fmtWon(won)}`,
+    note: '결제하면 풀이를 바로 만들어 드려요. 디지털 콘텐츠라 풀이를 받은 뒤에는 청약철회(환불)가 어려워요. 결제하면 이용약관과 개인정보 처리방침에 동의한 것으로 봐요.',
+    ok: '결제하기',
+    cancel: '다음에 할게요',
+  });
+  if (!ok) return { cancelled: true };
+  const r = await fetch('/api/pay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...order, input: cleanInput(order.input) }) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 409 && d.owned) return { owned: true };
+  if (r.status === 401) throw Object.assign(new Error(d.error || '로그인이 필요해요.'), { login: true });
+  if (!r.ok || !d.orderId || !d.fields) throw new Error(d.error || '결제를 시작하지 못했어요.');
+  const mode = d.mode === 'REAL' ? 'REAL' : 'STG';
+  const sp = await loadSmartro(mode);
+  const mobile = isMobile();
+  makeForm('tranMgr', '', mobile ? { ...d.fields, ClientType: 'WEB' } : d.fields);
+  sp.init({ mode });
+  if (mobile) {
+    sp.payment({ FormId: 'tranMgr' }); // 페이지가 결제창으로 넘어감
+    return { started: true };
+  }
+  sp.payment({
+    FormId: 'tranMgr',
+    Callback: (res) => {
+      if (!res?.Tid || !res?.TrAuthKey) return; // 손님이 결제창을 닫음 — 빠진 돈 없음
+      makeForm('approvalForm', d.fields.ReturnUrl, { Tid: res.Tid, TrAuthKey: res.TrAuthKey, Moid: d.orderId }).submit();
+    },
+  });
+  return { started: true };
+}

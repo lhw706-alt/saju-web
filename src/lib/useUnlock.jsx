@@ -1,43 +1,32 @@
-// 유료 풀이 열기 (2026-12-03 사용자 지시): 맛보기는 누구나 → 끝의 '풀이 책' 결제 영역에서 버튼 → 로그인(없으면 가입) → 처음 한 번 휴대폰 인증 → 열림.
-// 평생 사주·사주 궁합·신년운세가 같이 씀. 연애 사주처럼 회원이어도 결제 영역을 거쳐야 열림(사용자 지시 — 예전엔 인증한 회원은 바로 열려서 결제 영역이 안 보였음).
-// 연 기록은 localStorage saju:claimed 에 남기지만(입력 해시만), 다시 들어오면 늘 결제 영역부터 보여 줌 (2026-12-03).
-// 카카오 로그인은 페이지를 다녀오므로 '버튼을 눌렀음'을 sessionStorage 에 기억했다가 돌아오면 이어서 엶(인증이 필요하면 인증 창).
-// 결제(PG)가 다시 붙으면 인증 뒤 결제로 이음. 문자 인증을 못 쓰면(smsOn false) 로그인만으로 열림.
+// 유료 풀이 열기 — 평생 사주·사주 궁합·신년운세 공용 (2026-12-03 사용자 지시, 2026-12-04 스마트로 결제 연동)
+// 맛보기는 누구나 → 끝의 '풀이 책' 결제 영역 버튼 → (결제 꺼짐이면 '결제 준비 중') → 비회원은 로그인 → 결제창 → 돌아오면 열림.
+// 이미 산 사람(서버 owned — 회원 + 상품 + 그 사람 해시)은 들어오자마자 열림. 결제 한 번 = 한 사람.
+// 카카오 로그인은 페이지를 다녀오므로 '버튼을 눌렀음'을 sessionStorage 에 기억했다가 돌아오면 이어서 결제창을 엶.
 import { useEffect, useState } from 'react';
-import PhoneVerifyModal from '../components/PhoneVerifyModal.jsx';
-import { PRODUCTS, shownWon, PAY_READY } from './products.js';
-import { paySoon } from '../components/PayButton.jsx';
-import { trackEvent } from './analytics.js';
+import { shownWon, productById } from './products.js';
+import { payOn, cleanInput } from './pay.js';
+import { payFor, usePayReturn } from '../components/PayButton.jsx';
 
-const hash = (s) => {
-  let h = 5381;
-  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
-  return (h >>> 0).toString(36);
-};
-const CLAIMED = 'saju:claimed';
-const readClaimed = () => {
-  try {
-    return JSON.parse(localStorage.getItem(CLAIMED) || '[]');
-  } catch {
-    return [];
-  }
-};
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-export function useUnlock({ member, openLogin, item, input, loginReason }) {
+// input: 서버 itemKey 와 같은 모양 — 궁합은 { ...나, partner: 상대 }
+// onPayStart: 결제창이 뜰 때(손님이 확인 창에서 '결제하기'를 누른 뒤) — 나머지 장을 서버가 미리 만들기 시작하는 데 씀
+export function useUnlock({ member, openLogin, item, input, loginReason, onPayStart }) {
   const KEY = `saju:unlock-${item}`;
-  const ck = `${item}:${hash(JSON.stringify(input || {}))}`;
   const [gate, setGate] = useState(null); // null 확인 중 | 'locked' | 'open'
-  const [phoneOk, setPhoneOk] = useState(false);
-  const [phoneOpen, setPhoneOpen] = useState(false);
-  const won = shownWon(item); // 보여 줄 가격(결제 준비 중이어도 실제 가격)
-  const claim = () => {
+  const won = shownWon(item);
+  const order = { kind: 'product', item, input };
+  const pay = () => payFor({ order, won, member, openLogin, loginReason, onOwned: () => setGate('open'), onLogin: () => remember(), onStart: onPayStart });
+  const remember = () => {
     try {
-      const list = readClaimed().filter((x) => x !== ck);
-      localStorage.setItem(CLAIMED, JSON.stringify([ck, ...list].slice(0, 40)));
+      sessionStorage.setItem(KEY, '1');
     } catch {}
-    setGate('open');
-    trackEvent('pay_done', { kind: 'product', item, won });
   };
+  const check = async () => {
+    const d = await post('/api/wallet/owned', { item, input: cleanInput(input) });
+    return Boolean(d?.owned);
+  };
+
   useEffect(() => {
     if (member === null || member === undefined) return undefined;
     if (!member) {
@@ -45,51 +34,29 @@ export function useUnlock({ member, openLogin, item, input, loginReason }) {
       return undefined;
     }
     let off = false;
-    fetch('/api/pay/orders?brief=1')
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then((d) => {
-        if (off) return;
-        const ok = !d || !d.smsOn || Boolean(d.phone);
-        let asked = false;
-        try {
-          asked = sessionStorage.getItem(KEY) === '1';
-          sessionStorage.removeItem(KEY);
-        } catch {}
-        setPhoneOk(ok);
-        // 2026-12-03 사용자 지시: 한 번 열었어도 들어올 때마다 맛보기 + 끝의 '풀이 책' 결제 영역부터 (예전엔 이 브라우저에 기억해 바로 열었음).
-        // 결제(PG)가 붙으면 여기서 산 상품인지(서버 owned) 확인해 바로 열게 바꿈. 이미 받은 글은 풀이 기억에서 다시 꺼내 토큰을 다시 쓰지 않음.
-        setGate('locked');
-        if (asked) (ok ? claim() : setPhoneOpen(true));
-      });
+    (async () => {
+      let asked = false;
+      try {
+        asked = sessionStorage.getItem(KEY) === '1';
+        sessionStorage.removeItem(KEY);
+      } catch {}
+      const on = await payOn();
+      const yes = on && (await check());
+      if (off) return;
+      setGate(yes ? 'open' : 'locked');
+      if (!yes && asked && on) pay(); // 로그인하고 돌아옴 → 이어서 결제창
+    })();
     return () => {
       off = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member]);
-  const unlock = () => {
-    if (won > 0 && !PAY_READY) return paySoon(item); // 결제 준비 중 (2026-12-03 사용자 지시)
-    trackEvent('pay_start', { kind: 'product', item, won });
-    if (!member) {
-      try {
-        sessionStorage.setItem(KEY, '1');
-      } catch {}
-      return openLogin?.(loginReason);
-    }
-    if (phoneOk) return claim();
-    setPhoneOpen(true);
-  };
-  const modal = (
-    <PhoneVerifyModal
-      open={phoneOpen}
-      onClose={() => setPhoneOpen(false)}
-      onDone={() => {
-        setPhoneOpen(false);
-        setPhoneOk(true);
-        claim();
-      }}
-    />
-  );
-  return { gate, open: gate === 'open', unlock, modal, won };
-}
 
+  // 결제창에서 돌아옴 → 산 기록 확인 → 열기
+  usePayReturn(({ ok }) => {
+    if (ok && member !== false) check().then((yes) => yes && setGate('open'));
+  });
+
+  const unlock = () => pay();
+  return { gate, open: gate === 'open', unlock, modal: null, won, label: productById(item)?.short || '' };
+}

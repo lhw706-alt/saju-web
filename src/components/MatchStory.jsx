@@ -2,8 +2,6 @@
 // 점수 원·키워드 칩·두 사람 카드 같은 '결과값' 없이 이야기 레포트(.srep) 모양. 풀이 받기는 MatchReport 와 같음(match1·match2 동시, 기억한 풀이 재사용).
 // 들어올 때 한 번 '읽는 중' 화면(StepsAnalyze) — 단계 글은 두 사람의 실제 계산값.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { PAY_READY } from '../lib/products.js';
-import { paySoon } from './PayButton.jsx';
 import { useNavigate } from 'react-router-dom';
 import { ELEMENT_KO, ELEMENTS } from '../lib/saju.js';
 import { streamReading, prefetchReading, END_MESSAGES } from '../lib/stream.js';
@@ -86,7 +84,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
   const abortRef = useRef(null);
   const started = useRef(new Set());
   useEffect(() => clearFresh(), []);
-  const { gate, open, unlock, modal, won } = useUnlock({ member, openLogin, item: 'match', input: { me: forServer(me), partner }, loginReason: '로그인하면 두 사람의 궁합을 끝까지 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.' });
+  const { gate, open, unlock, modal, won } = useUnlock({ member, openLogin, item: 'match', input: { ...forServer(me), partner }, loginReason: '로그인하면 두 사람의 궁합을 끝까지 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.' });
 
   const run = (ids) => {
     const ctrl = abortRef.current || new AbortController();
@@ -141,24 +139,21 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
   // 2026-12-03: 로그인·인증 뒤 또 기다리지 않게 — 전체 보기 칸이 보이면 뒷부분을 서버가 미리 만들어 둠(글은 안 옴)
   const prefetched = useRef(false);
   const prefetch = () => {
-    if (!PAY_READY) return; // 결제 준비 중엔 미리 만들지 않음(토큰 아낌)
+    // 2026-12-04: 손님이 결제창을 띄웠을 때만 (useUnlock onPayStart)
     if (prefetched.current || open || parts.match2) return;
     prefetched.current = true;
     prefetchReading({ input: me, partner, topic: 'match2' });
   };
   useEffect(() => {
     if (gate !== 'locked' || reading) return undefined;
-    const el = document.getElementById('srep-pay');
-    if (!el || !('IntersectionObserver' in window)) return prefetch();
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && (prefetch(), io.disconnect()), { rootMargin: '0px 0px 300px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
+    // 결제창이 뜨면(PayButton payFor → 'saju:pay-start') 나머지 장을 서버가 미리 만들기 시작 — 돌아왔을 때 기다리지 않게
+    const go = () => prefetch();
+    window.addEventListener('saju:pay-start', go);
+    return () => window.removeEventListener('saju:pay-start', go);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gate, reading]);
   const openAll = () => {
-    if (!PAY_READY) return paySoon('match'); // 결제 준비 중 (2026-12-03)
-    prefetch();
-    unlock();
+    unlock(); // 결제 꺼짐이면 '결제 준비 중', 켜지면 결제창
   };
   const wasOpen = useRef(open);
   const [opening, setOpening] = useState(false);

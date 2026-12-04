@@ -7,8 +7,6 @@ import { iljooInfo } from '../lib/iljoo.js';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
-import { PAY_READY } from '../lib/products.js';
-import { paySoon } from './PayButton.jsx';
 import { useBookTheme, BookCoverArt } from './StoryBook.jsx';
 
 // ── 장 구성 (topics.js REPORT_PARTS 의 ### 제목과 같은 순서) ──
@@ -351,7 +349,7 @@ export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900
           </p>
         </div>
         {button || (<div className="paybtn srep-paybtn">
-          <button type="button" className="pay-cta" onClick={() => (won > 0 && !PAY_READY ? paySoon() : onPay?.())} disabled={member === null}>
+          <button type="button" className="pay-cta" onClick={() => onPay?.()} disabled={member === null}>
             <span>{member ? cta : `로그인하고 ${cta}`}</span>
             <span className="pay-cta-price">
               <b>{won > 0 ? `${won.toLocaleString()}원` : '무료'}</b>

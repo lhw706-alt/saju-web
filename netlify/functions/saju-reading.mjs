@@ -12,7 +12,8 @@ import { topicById, TOPIC_FORMAT, ttiYears, splitFormat } from '../../src/lib/to
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { owned, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
-import { PAID_ITEMS, FREE_ALL, PAY_READY } from '../../src/lib/products.js';
+import { PAID_ITEMS, FREE_ALL } from '../../src/lib/products.js';
+import { payOn } from '../lib/smartro.mjs';
 import { smsEnv } from '../lib/sms.mjs';
 import { STORIES_BY_ITEM, storyFacts } from '../../src/lib/storyScripts.js';
 import { askLines } from '../../src/lib/asks.js';
@@ -125,8 +126,9 @@ export async function handleReading(req, context, opts = {}) {
     }
   }
 
-  // 2026-12-03 사용자 지시: 결제(페이업) 전까지 유료 풀이(맛보기 제외)는 서버에서도 막음. PAID_OPEN=1 은 속도 시험용(Netlify 에는 넣지 않음)
-  if (topic.paid && !topic.preview && !PAY_READY && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready' }, 402);
+  // 2026-12-03 사용자 지시: 결제가 켜지기 전까지 유료 풀이(맛보기 제외)는 서버에서도 막음. PAID_OPEN=1 은 속도 시험용(Netlify 에는 넣지 않음)
+  // 2026-12-04: 결제 켜짐 = 스마트로 키가 있을 때(netlify/lib/smartro.mjs payOn — 실제 사이트는 REAL + PAY_LIVE=1). 켜지면 아래 owned(산 상품) 확인으로 막음
+  if (topic.paid && !topic.preview && !payOn(req) && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready' }, 402);
 
   let paidRec = null;
   // 2026-12-03 사용자 지시: 평생 사주 맛보기(life1 — 요약 + 1장)는 비회원도 받음. 나머지는 로그인 + 처음 한 번 휴대폰 인증 뒤
@@ -139,7 +141,8 @@ export async function handleReading(req, context, opts = {}) {
       if (!rec?.phone) return json({ error: '휴대폰 인증을 마치면 이어서 볼 수 있어요.', reason: 'phone' }, 403);
     }
     const pkey = itemKey(s.sub, topic.paid, topic.pair ? { ...body?.input, partner: body?.partner } : body?.input);
-    if (!(await owned(pkey))) return json({ error: '먼저 결제해 열어 주세요.', reason: 'not_owned' }, 402);
+    // 맛보기(preview)는 결제 없이 — 산 상품 확인은 전체 풀이만
+    if (!topic.preview && process.env.PAID_OPEN !== '1' && !(await owned(pkey))) return json({ error: '먼저 결제해 열어 주세요.', reason: 'not_owned' }, 402);
     if (topic.qa) {
       // 하루 20번까지 (회원번호·날짜별 횟수만 저장)
       const qs = getStore({ name: 'qa-count', consistency: 'strong' });

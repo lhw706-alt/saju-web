@@ -1,8 +1,6 @@
 // 평생 사주 리포트: 맨 위 요약 → 1~6 항목 → 7 인생의 흐름(대운 그래프 타임라인).
 // 풀이는 네 부분(REPORT_PARTS)을 동시에 받아 '## ' 제목 단위로 각 섹션에 나눠 넣는다.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { PAY_READY } from '../lib/products.js';
-import { paySoon } from './PayButton.jsx';
 import { ELEMENTS, ELEMENT_KO, ELEMENT_HANJA } from '../lib/saju.js';
 import { REPORT_PARTS, NEXT_YEAR } from '../lib/topics.js';
 import { streamReading, prefetchReading } from '../lib/stream.js';
@@ -367,7 +365,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   // (글은 오지 않음, 열린 뒤 요청에서 한 번에 받음)
   const prefetched = useRef(false);
   const prefetch = () => {
-    if (!PAY_READY) return; // 결제 준비 중엔 미리 만들지 않음(토큰 아낌)
+    // 2026-12-04: 결제가 켜진 뒤에도 손님이 결제창을 띄웠을 때만 (맛보기만 보고 가는 사람 몫까지 토큰을 쓰지 않게)
     if (prefetched.current || open) return;
     prefetched.current = true;
     const saved = known();
@@ -376,12 +374,11 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
     );
   };
   useEffect(() => {
-    if (open || fresh) return;
-    const el = document.getElementById('srep-pay');
-    if (!el || !('IntersectionObserver' in window)) return prefetch();
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && (prefetch(), io.disconnect()), { rootMargin: '0px 0px 300px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
+    if (open || fresh) return undefined;
+    // 결제창이 뜨면(PayButton payFor → 'saju:pay-start') 나머지 장을 서버가 미리 만들기 시작 — 돌아왔을 때 기다리지 않게
+    const go = () => prefetch();
+    window.addEventListener('saju:pay-start', go);
+    return () => window.removeEventListener('saju:pay-start', go);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, fresh]);
   // 전체가 열리면: 나머지 장을 다 받을 때까지 '읽는 중' 한 번 → 다 받으면 한꺼번에 보여 주고 다음 장으로
@@ -457,9 +454,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   }
 
   const openAll = () => {
-    if (!PAY_READY) return paySoon('life'); // 결제 준비 중 (2026-12-03)
-    prefetch();
-    onUnlock();
+    onUnlock(); // 결제 꺼짐이면 '결제 준비 중', 켜지면 결제창 (useUnlock)
   };
   const Visual = ({ k }) =>
     k === 's1' ? <GodsBoard chart={chart} /> : k === 's2' ? <WealthFlow chart={chart} open={open} onOpen={openAll} /> : k === 's5' ? <HealthFlow chart={chart} open={open} onOpen={openAll} /> : k === 's7' && open && split.life4?.data?.daeun?.length ? <LifeTimeline chart={chart} data={split.life4.data} /> : null;
