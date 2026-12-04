@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, Fragment } from 'react';
 import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
 import RefundNote from './RefundNote.jsx';
+import { trackEvent } from '../lib/analytics.js';
 import { useBookTheme, BookCoverArt } from './StoryBook.jsx';
 
 // ── 장 구성 (topics.js REPORT_PARTS 의 ### 제목과 같은 순서) ──
@@ -306,6 +307,14 @@ export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  // 맛보기를 끝까지 읽어 결제 칸이 보이면 한 번 = 맛보기 끝(story_done) — 관리자 통계·메타 픽셀 ViewContent (2026-12-04)
+  const doneSent = useRef(false);
+  useEffect(() => {
+    if (!seen || doneSent.current) return;
+    doneSent.current = true;
+    const item = location.pathname.startsWith('/story/') ? location.pathname.split('/')[2] : new URLSearchParams(location.search).get('v') || '';
+    trackEvent('story_done', { item });
+  }, [seen]);
   const by = `${dosa.name}${(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 쓰는`;
   const total = Math.round((chapters.length * perChar) / 500) * 500;
   return (
