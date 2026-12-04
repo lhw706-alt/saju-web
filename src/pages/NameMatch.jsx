@@ -400,6 +400,7 @@ export default function NameMatch() {
               </button>
             </section>
             <ResultShare
+              ready={p1.status !== 'loading' && p2.status !== 'loading'}
               title="이름 궁합을 나눠 보세요"
               path="/story/namematch"
               item="namematch"

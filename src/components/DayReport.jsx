@@ -392,6 +392,7 @@ export default function DayReport({ input, member = false, initial = 'today', pi
           </button>
         </section>
         <ResultShare
+          ready={cur?.status !== 'loading' && ttiCur?.status !== 'loading'}
           title="운세를 나눠 보세요"
           path={`/story/${topic}`}
           item={topic}

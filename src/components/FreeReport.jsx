@@ -187,6 +187,7 @@ export default function FreeReport({ chart, input, member, image }) {
           </button>
         </section>
         <ResultShare
+          ready={st.status !== 'loading'}
           title="무료 사주를 나눠 보세요"
           path="/story/free"
           item="free"

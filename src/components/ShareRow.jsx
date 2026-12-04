@@ -68,7 +68,8 @@ export function ShareButtons({ kakao, path = '/', getPath, loggedIn, onNeedLogin
 
 // 결과 화면 맨 아래 공유 카드 (Outlet 안에서 씀 → 로그인 상태·토스트는 Layout 에서)
 // item 을 주면 '결과 공유 링크'(/s/:id) — 이 칸이 들어 있는 글(article)에 보이는 풀이를 모아 저장 (2026-12-03)
-export default function ResultShare({ kakao, path = '/', title = '천둥도사의 풀이를 나눠 보세요', item, names = [] }) {
+// ready: 풀이를 다 받았는지 — 쓰는 중에 공유하면 덜 쓴 글이 가므로 다 받은 뒤에만 보여 줌 (2026-12-04 QA)
+export default function ResultShare({ kakao, path = '/', title = '천둥도사의 풀이를 나눠 보세요', item, names = [], ready = true }) {
   const { auth, openLogin, notify } = useOutletContext();
   const ref = useRef(null);
   const made = useRef(null); // 만드는 중인 약속(Promise) — 두 번 눌러도 링크는 하나
@@ -88,6 +89,7 @@ export default function ResultShare({ kakao, path = '/', title = '천둥도사�
     : undefined;
   // 카톡 카드 설명 = 실제 풀이 한 줄 (이름은 가린 글에서) — 없으면 원래 문구
   const card = item && kakao ? () => ({ ...kakao, description: shareLine(snap.current) || kakao.description }) : kakao;
+  if (!ready) return null;
   return (
     <section className="result-share" ref={ref}>
       <p className="result-share-title">{title}</p>
