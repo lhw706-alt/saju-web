@@ -17,18 +17,18 @@ export const STEM_INFO = {
 };
 
 export const BRANCH_INFO = {
-  子: { ko: '자', animal: '쥐', scene: '한겨울 밤', trait: '재치와 밤에 빛나는 직관' },
-  丑: { ko: '축', animal: '소', scene: '새벽 눈밭', trait: '묵묵한 끈기' },
-  寅: { ko: '인', animal: '호랑이', scene: '이른 봄 숲', trait: '두려움 없는 용기' },
-  卯: { ko: '묘', animal: '토끼', scene: '봄 정원', trait: '다정한 감각' },
-  辰: { ko: '진', animal: '용', scene: '봄비 내리는 연못', trait: '큰 꿈과 변화의 힘' },
-  巳: { ko: '사', animal: '뱀', scene: '초여름 아침', trait: '날카로운 통찰' },
-  午: { ko: '오', animal: '말', scene: '한여름 낮', trait: '뜨거운 열정과 속도' },
-  未: { ko: '미', animal: '양', scene: '늦여름 들판', trait: '온화한 배려' },
-  申: { ko: '신', animal: '원숭이', scene: '가을 산', trait: '재주와 임기응변' },
-  酉: { ko: '유', animal: '닭', scene: '가을 저녁', trait: '꼼꼼한 자기 관리' },
+  子: { ko: '자', animal: '쥐', scene: '한겨울 밤', trait: '재치와 번뜩이는 눈치' },
+  丑: { ko: '축', animal: '소', scene: '새벽 눈밭', trait: '묵묵히 버티는 끈기' },
+  寅: { ko: '인', animal: '호랑이', scene: '이른 봄 숲', trait: '겁 없이 나서는 용기' },
+  卯: { ko: '묘', animal: '토끼', scene: '봄 정원', trait: '다정하고 섬세한 마음' },
+  辰: { ko: '진', animal: '용', scene: '봄비 내리는 연못', trait: '큰 꿈과 바꿔 내는 힘' },
+  巳: { ko: '사', animal: '뱀', scene: '초여름 아침', trait: '한눈에 알아보는 눈' },
+  午: { ko: '오', animal: '말', scene: '한여름 낮', trait: '뜨거운 열정과 빠른 걸음' },
+  未: { ko: '미', animal: '양', scene: '늦여름 들판', trait: '따뜻한 배려' },
+  申: { ko: '신', animal: '원숭이', scene: '가을 산', trait: '눈치 빠른 재주' },
+  酉: { ko: '유', animal: '닭', scene: '가을 저녁', trait: '꼼꼼하게 챙기는 습관' },
   戌: { ko: '술', animal: '개', scene: '늦가을 노을', trait: '든든한 의리와 책임감' },
-  亥: { ko: '해', animal: '돼지', scene: '초겨울 호수', trait: '너그러운 여유' },
+  亥: { ko: '해', animal: '돼지', scene: '초겨울 호수', trait: '너그러운 마음과 여유' },
 };
 
 const STEM_PAIR = { 甲: '己', 己: '甲', 乙: '庚', 庚: '乙', 丙: '辛', 辛: '丙', 丁: '壬', 壬: '丁', 戊: '癸', 癸: '戊' };

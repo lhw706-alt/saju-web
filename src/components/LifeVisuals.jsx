@@ -2,8 +2,8 @@
 // 모두 여덟 글자 계산값으로만 그림 (풀이 비용 0원, 지어낸 숫자 없음). 글 풀이는 LifeReport 가 넣음.
 // · 성향 머리(일주 별명 + 소개 + 60가지 중 하나)  · 성향 다섯 가지 막대(십성 무리별 개수)
 // · 장 머리(제N장 · 풀이 목록 · 천둥도사 한마디)  · 잠긴 장 상자  · 10년 재물 흐름  · 10년 몸 컨디션 흐름
-import { ELEMENT_KO, seunOf } from '../lib/saju.js';
-import { iljooInfo } from '../lib/iljoo.js';
+import { ELEMENT_KO, seunOf, STEMS, BRANCHES } from '../lib/saju.js';
+import { iljooInfo, STEM_INFO, BRANCH_INFO } from '../lib/iljoo.js';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
@@ -78,19 +78,49 @@ export function LockCard({ hooks, label, onOpen }) {
 }
 
 // ── 성향 머리: 일주 별명 ──
+// 2026-12-05 사용자 지시: 한 번에 글이 너무 많고 어려운 말(天性·일주·바탕)이 많음 → 덩어리로 나눈 카드.
+// 같은 날 2차: 디자인 시스템(먹 바탕·금빛·조선신명조 제목)에 맞춰 왼쪽 정렬·카드 안 칸 나누기, 1.7% 는 60칸 점 그림.
+const EL_TONE = { wood: '#7fd6a2', fire: '#f0906a', earth: '#e2bf72', metal: '#d8e0f0', water: '#7fb0f0' };
 export function TypeHero({ chart, who }) {
   const gz = chart.pillars.day.stem + chart.pillars.day.branch;
   const info = iljooInfo(gz);
+  const st = STEM_INFO[gz[0]];
+  const br = BRANCH_INFO[gz[1]];
+  const idx = (STEMS.indexOf(gz[0]) * 6 + Math.floor(BRANCHES.indexOf(gz[1]) / 2)) % 60; // 60칸 중 내 자리 (모양만)
   return (
-    <section className="lfv-hero">
-      <p className="lfv-eyebrow">天性 · {info.ko} 일주</p>
-      <h2 className="lfv-brush">{info.nickname}</h2>
-      <p className="lfv-hero-intro">{info.intro}</p>
-      <p className="lfv-rare">
-        {who}이 태어난 날의 바탕 <b>{info.ko}</b>은 60가지 일주 가운데 하나,
-        <br />
-        사람으로 치면 <b>약 1.7%</b>만 같은 바탕을 타고나요.
-      </p>
+    <section className="lfv-type" style={{ '--tone': EL_TONE[st.el] || '#d9b86a' }}>
+      <header className="lfv-type-head">
+        <span className="lfv-type-eyebrow">{who}의 타고난 모습</span>
+        <h2 className="lfv-type-title">{info.nickname}</h2>
+        <p className="lfv-type-desc">{st.desc}</p>
+      </header>
+      <dl className="lfv-type-list">
+        <div>
+          <dt>타고난 성품</dt>
+          <dd><b className="is-tone">{st.image}</b></dd>
+        </div>
+        <div>
+          <dt>태어난 날의 기운</dt>
+          <dd><b>{br.animal}</b> · {br.trait}</dd>
+        </div>
+        <div className="is-good">
+          <dt>잘하는 것</dt>
+          <dd>{st.good}</dd>
+        </div>
+        <div className="is-care">
+          <dt>조심할 것</dt>
+          <dd>{st.care}</dd>
+        </div>
+      </dl>
+      <div className="lfv-type-rare">
+        <div className="lfv-type-dots" aria-hidden="true">
+          {Array.from({ length: 60 }, (_, i) => <i key={i} className={i === idx ? 'is-me' : ''} />)}
+        </div>
+        <p>
+          <b>1.7%</b>
+          <span>태어난 날의 결 60가지 중 {who}의 결은 하나뿐이에요.</span>
+        </p>
+      </div>
     </section>
   );
 }

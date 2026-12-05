@@ -5042,3 +5042,48 @@ body:has(.admin) .bnav { display: none; }
 /* 풀이 기록 펼침 화살표 (2026-12-05 사용자 지시 — ▾ 글자가 너무 작음) */
 .rec-arrow { display: grid; place-items: center; width: 28px; height: 28px; font-size: 0; color: var(--text-2); }
 .rec-arrow svg { display: block; }
+/* ── 도깨비불 인트로 (2026-12-05, WispIntro.jsx) ── */
+.wisp { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: min(84vh, 680px); margin: 0 0 8px; padding: min(21vh, 180px) 22px 56px; overflow: hidden; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; background: radial-gradient(70% 45% at 50% 34%, rgba(30, 60, 80, 0.45) 0%, transparent 75%), radial-gradient(120% 60% at 50% 110%, rgba(20, 40, 60, 0.5) 0%, transparent 70%), #08090b; }
+.wisp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wisp-lines { position: relative; z-index: 1; display: grid; gap: 14px; text-align: center; pointer-events: none; }
+.wisp-line { margin: 0; font-family: var(--serif); font-size: 21px; line-height: 1.5; color: rgba(236, 246, 248, 0.92); word-break: keep-all; opacity: 0; filter: blur(10px); transform: translateY(14px) scale(0.98); letter-spacing: 0.02em; transition: opacity 1.3s ease, filter 1.3s ease, transform 1.3s cubic-bezier(.2,.8,.2,1), letter-spacing 1.6s ease; text-shadow: 0 0 18px rgba(120, 210, 255, 0.35); }
+.wisp-line.is-on { opacity: 1; filter: blur(0); transform: none; letter-spacing: 0; }
+.wisp-line.is-name { font-size: 32px; color: #eafcff; text-shadow: 0 0 24px rgba(130, 220, 255, 0.75); letter-spacing: 0.3em; }
+.wisp-line.is-name.is-on { letter-spacing: 0.06em; }
+.wisp-line.is-date { font-size: 20px; color: rgba(236, 246, 248, 0.86); }
+.wisp-line.is-el { font-size: 22px; color: #fff; text-shadow: 0 0 22px var(--elc, #ffd296), 0 0 6px var(--elc, #ffd296); }
+.wisp-line.is-last { margin-top: 8px; font-size: 17px; color: rgba(236, 246, 248, 0.6); }
+.wisp-hint { position: absolute; left: 0; right: 0; top: auto; bottom: 22px; z-index: 1; margin: 0; text-align: center; font-size: 13px; color: rgba(236, 246, 248, 0.45); opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+.wisp-hint.is-on { opacity: 1; animation: wisp-breath 2.6s ease-in-out infinite; }
+@keyframes wisp-breath { 50% { opacity: 0.35; } }
+
+.wisp.is-leaving .wisp-lines, .wisp.is-leaving .wisp-hint { opacity: 0; filter: blur(6px); transform: translateY(-10px); transition: opacity 0.7s ease, filter 0.7s ease, transform 0.7s ease; animation: none; }
+/* 불빛을 누르기 전엔 사주 본문을 숨김, 누르면 떠오름 */
+.wisp:not(.is-leaving) ~ * { display: none !important; }
+.srep.is-lit > *:not(.wisp) { animation: wisp-reveal 1.4s ease both; }
+@keyframes wisp-reveal { from { opacity: 0.4; transform: scale(0.97); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.wisp { min-height: calc(100dvh - 72px); }
+/* ── 타고난 모습 카드 (2026-12-05 — 디자인 시스템: 먹 바탕·금빛·조선신명조 제목, 왼쪽 정렬로 읽기 쉽게) ── */
+.lfv-type { --tone: #d9b86a; position: relative; margin: 0 0 30px; padding: 24px 20px 20px; border-radius: 20px; text-align: left; overflow: hidden; background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--tone) 16%, transparent), transparent 60%), linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.lfv-type-head { margin: 0 0 20px; }
+.lfv-type-eyebrow { display: block; margin: 0 0 8px; font-size: 13px; font-weight: 500; letter-spacing: 0.04em; color: var(--gold-l); }
+.lfv-type-title { margin: 0 0 8px; font-family: var(--serif); font-size: 27px; font-weight: 400; line-height: 1.35; letter-spacing: -0.01em; word-break: keep-all; background: linear-gradient(100deg, #fff8ea 0%, var(--tone) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.lfv-type-desc { margin: 0; font-size: 16px; line-height: 1.7; color: var(--srep-text); word-break: keep-all; }
+.lfv-type-list { margin: 0 0 18px; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.lfv-type-list > div { display: grid; grid-template-columns: 108px 1fr; gap: 12px; align-items: baseline; padding: 14px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.lfv-type-list dt { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--srep-sub); }
+.lfv-type-list .is-good dt::before, .lfv-type-list .is-care dt::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.lfv-type-list .is-good { --c: #7fd6a2; }
+.lfv-type-list .is-care { --c: #f0a27c; }
+.lfv-type-list .is-good dt, .lfv-type-list .is-care dt { color: var(--c); }
+.lfv-type-list dd { margin: 0; font-size: 16px; line-height: 1.6; color: var(--srep-text); word-break: keep-all; }
+.lfv-type-list dd b { font-weight: 600; color: #fff; }
+.lfv-type-list dd b.is-tone { color: var(--tone); }
+.lfv-type-rare { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; padding: 4px 2px 0; }
+.lfv-type-dots { display: grid; grid-template-columns: repeat(10, 6px); gap: 4px; }
+.lfv-type-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.lfv-type-dots i.is-me { background: var(--gold-l); box-shadow: 0 0 0 2px rgba(217, 184, 106, 0.3), 0 0 10px var(--gold-l); }
+.lfv-type-rare p { margin: 0; }
+.lfv-type-rare b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.2; color: var(--gold-l); }
+.lfv-type-rare span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.6; color: var(--srep-sub); word-break: keep-all; }
+@media print { .lfv-print .lfv-type { background: rgba(138, 106, 44, 0.06); border-color: rgba(0, 0, 0, 0.12); break-inside: avoid; } .lfv-print .lfv-type-title { background: none; -webkit-text-fill-color: #1b1612; } .lfv-print .lfv-type-list > div { border-color: rgba(0, 0, 0, 0.12); } .lfv-print .lfv-type-desc, .lfv-print .lfv-type-list dd, .lfv-print .lfv-type-list dd b { color: #1b1612 !important; } }
