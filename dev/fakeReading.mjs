@@ -193,7 +193,7 @@ export function devFakeReading() {
             const key = buyer + '|' + ownKey(body.item, body.input);
             if (p.once && PAID.has(key)) return send(res, 409, { owned: true });
             const id = 'DEV' + Date.now().toString(36).toUpperCase();
-            ORDERS.set(id, { key, item: body.item, won: p.won, goods: p.label, returnTo: body.returnTo || '/' });
+            ORDERS.set(id, { key, item: body.item, won: p.won, goods: p.label, returnTo: body.returnTo || '/', cancelTo: body.cancelTo || body.returnTo || '/' });
             return send(res, 200, { orderId: id, mode: 'DEV', devUrl: '/__dev/pay?o=' + id, fields: { Amt: String(p.won), GoodsName: '사주천문 ' + p.label } });
           }
           if (FAKE_PAY && path === '/__dev/pay') {
@@ -219,8 +219,9 @@ export function devFakeReading() {
             const ok = path.endsWith('/done');
             if (ok) PAID.add(o.key);
             const q = ok ? 'pay=success&o=' + id : 'pay=fail&message=' + encodeURIComponent('결제를 취소했어요.');
+            const to = ok ? o.returnTo : o.cancelTo;
             res.statusCode = 302;
-            res.setHeader('location', o.returnTo + (o.returnTo.includes('?') ? '&' : '?') + q);
+            res.setHeader('location', to + (to.includes('?') ? '&' : '?') + q);
             return res.end();
           }
           if (path.startsWith('/api/admin/')) {

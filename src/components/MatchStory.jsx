@@ -12,7 +12,7 @@ import { dosaById, portraitSrc, productArtSrc } from '../lib/dosas.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
-import WispIntro, { WispEmbers } from './WispIntro.jsx';
+import WispIntro, { WispEmbers, wispStart } from './WispIntro.jsx';
 import ResultShare from './ShareRow.jsx';
 import { useUnlock } from '../lib/useUnlock.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser, BookPreview, PrintCover } from './LifeVisuals.jsx';
@@ -82,7 +82,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
     return Object.fromEntries(PART_IDS.filter((id) => saved[id]).map((id) => [id, { text: saved[id], status: 'done', error: '', end: null }]));
   });
   const [reading, setReading] = useState(peekFresh);
-  const [lit, setLit] = useState(0); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침
+  const [lit, setLit] = useState(wispStart); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침 (결제창에서 돌아오면 2 — 다시 안 보임)
   const abortRef = useRef(null);
   const started = useRef(new Set());
   useEffect(() => clearFresh(), []);

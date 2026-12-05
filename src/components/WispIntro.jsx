@@ -4,6 +4,7 @@
 // 누르면 불이 확 일고 불티가 터지며, 글자는 흩어졌다가 다시 모임. 문장은 모두 실제 계산값.
 import { useEffect, useRef, useState } from 'react';
 import { STEM_ELEMENT, BRANCH_ELEMENT } from '../lib/saju.js';
+import { cameFromPay } from './PayButton.jsx';
 // 손가락 끝 진동 (안드로이드 — 아이폰 브라우저는 진동을 지원하지 않음). 소리는 2026-12-05 사용자 지시로 뺌.
 const buzz = (p) => { try { navigator.vibrate?.(p); } catch { /* 무시 */ } };
 
@@ -77,6 +78,9 @@ function glyphPoints(ch, size) {
 }
 
 // partner = { chart, name } 이면 두 사람(사주 궁합) — 두 이름·두 기운·여덟 글자 두 묶음 (2026-12-05 사용자 지시)
+// 결제창에서 돌아왔을 때(?pay=success|fail)는 인트로를 다시 보이지 않음 (2026-12-06 사용자 지시) — 각 화면 lit 의 처음 값
+export const wispStart = () => (cameFromPay() ? 2 : 0);
+
 export default function WispIntro({ chart, name, partner, tone, who = "천둥도사", gap = 1500, onOpen, onDone }) {
   const base = hexRgb(tone) || WISP;
   const inp = chart.input || {};

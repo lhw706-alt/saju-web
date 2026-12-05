@@ -11,9 +11,9 @@ import { BOOK_PART_IDS, topicById } from '../lib/topics.js';
 import { PRODUCTS, shownWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
 import { myName, nameDeep } from '../lib/callName.js';
-import PayButton from './PayButton.jsx';
+import PayButton, { usePayReturn } from './PayButton.jsx';
 import NotePeek from './NotePeek.jsx';
-import WispIntro, { WispEmbers } from './WispIntro.jsx';
+import WispIntro, { WispEmbers, wispStart } from './WispIntro.jsx';
 import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
 import { Blur, Glance } from './StoryReport.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, BookTeaser, BookPreview } from './LifeVisuals.jsx';
@@ -197,6 +197,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
   const navigate = useNavigate();
   const { auth, openLogin } = useOutletContext() || {};
   const member = auth?.ready ? !!auth.user : null;
+  usePayReturn(); // 결제창에서 취소하고 돌아오면 안내 + 결제 칸으로 (2026-12-06)
   const f = storyFacts(chart);
   const name = myName();
   const who = name ? `${name}님` : '당신';
@@ -207,7 +208,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
   const cta = st.cta || `${st.book.title} 받기`;
   const aKey = analyzedKey(ITEM, inp);
   const [reading, setReading] = useState(() => !wasAnalyzed(aKey));
-  const [lit, setLit] = useState(0); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침
+  const [lit, setLit] = useState(wispStart); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침 (결제창에서 돌아오면 2 — 다시 안 보임)
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [reading]);

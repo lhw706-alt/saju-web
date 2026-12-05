@@ -15,7 +15,7 @@ import { fmtWon } from '../lib/products.js';
 import { useUnlock } from '../lib/useUnlock.jsx';
 import Markdown from './Markdown.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
-import WispIntro, { WispEmbers } from './WispIntro.jsx';
+import WispIntro, { WispEmbers, wispStart } from './WispIntro.jsx';
 import ResultShare from './ShareRow.jsx';
 import { splitSections } from './NewYearMonthly.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, SaveRow, BookTeaser, BookPreview, PrintCover } from './LifeVisuals.jsx';
@@ -53,7 +53,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
   const host = dosaById('cheongmyeong');
   const [parts, setParts] = useState({});
   const [fresh, setFresh] = useState(peekFresh);
-  const [lit, setLit] = useState(0); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침
+  const [lit, setLit] = useState(wispStart); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침 (결제창에서 돌아오면 2 — 다시 안 보임)
   useEffect(() => clearFresh(), []);
   const { gate, open, unlock, modal, won } = useUnlock({ member, openLogin, item: KEY, input: forServer(input), loginReason: `로그인하면 ${NEXT_YEAR} 신년운세를 끝까지 볼 수 있어요. 계정이 없으면 바로 가입할 수 있어요.` });
   const started = useRef(new Set());

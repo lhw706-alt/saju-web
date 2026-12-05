@@ -15,7 +15,7 @@ import ElementChart from './ElementChart.jsx';
 import { Help, TermButton } from './Glossary.jsx';
 import { useNavigate } from 'react-router-dom';
 import StepsAnalyze from './StepsAnalyze.jsx';
-import WispIntro, { WispEmbers } from './WispIntro.jsx';
+import WispIntro, { WispEmbers, wispStart } from './WispIntro.jsx';
 import ResultShare from './ShareRow.jsx';
 import { myName, withName } from '../lib/callName.js';
 import { useUnlock } from '../lib/useUnlock.jsx';
@@ -305,7 +305,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   const [parts, setParts] = useState(() =>
     Object.fromEntries(Object.entries(known()).map(([id, text]) => [id, { text, status: 'done', error: null }]))
   ); // id → { text, status, error }
-  const [lit, setLit] = useState(0); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침
+  const [lit, setLit] = useState(wispStart); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침 (결제창에서 돌아오면 2 — 다시 안 보임)
   const abortRef = useRef(null);
   const started = useRef(new Set());
 

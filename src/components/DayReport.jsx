@@ -19,7 +19,7 @@ import { dosaById, portraitSrc } from '../lib/dosas.js';
 import { peekFresh, clearFresh } from '../lib/storage.js';
 import { myName, withName } from '../lib/callName.js';
 import StepsAnalyze from './StepsAnalyze.jsx';
-import WispIntro, { WispEmbers } from './WispIntro.jsx';
+import WispIntro, { WispEmbers, wispStart } from './WispIntro.jsx';
 import ResultShare from './ShareRow.jsx';
 
 const AXES = ['총운', '재물운', '연애운', '사업운', '건강운', '학업운'];
@@ -240,7 +240,7 @@ export default function DayReport({ input, member = false, initial = 'today', pi
   const [picked, setPicked] = useState('');
   const [pickedFor, setPickedFor] = useState(() => (topic === 'date' && dayInRange(pickedDate) ? pickedDate : null));
   const [fresh, setFresh] = useState(peekFresh);
-  const [lit, setLit] = useState(0); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침
+  const [lit, setLit] = useState(wispStart); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침 (결제창에서 돌아오면 2 — 다시 안 보임)
   useEffect(() => clearFresh(), []);
 
   const date = dayTopicDate(topic, pickedFor);

@@ -41,7 +41,8 @@ export async function payFor({ order, won, member, openLogin, loginReason, onOwn
   }
   trackEvent('pay_start', { kind: order?.kind || '', item: order?.item || '', won });
   try {
-    const r = await startPayment({ ...order, returnTo: order?.returnTo || here(), ...(guest ? { guest } : {}) });
+    markPayFrom(); // 돌아오면 이 화면의 도깨비불 인트로를 다시 보이지 않게
+    const r = await startPayment({ ...order, returnTo: order?.returnTo || here(), cancelTo: here(), ...(guest ? { guest } : {}) });
     if (r?.owned) onOwned?.();
     if (r?.started) {
       onStart?.(); // 결제창이 뜸
@@ -53,6 +54,24 @@ export async function payFor({ order, won, member, openLogin, loginReason, onOwn
   }
   return undefined;
 }
+// 결제창으로 떠난 화면 기억 (2026-12-06 사용자 지시 — 취소하고 돌아오면 인트로 없이 그 자리로). 15분 동안
+const PAY_FROM = 'saju:pay-from';
+function markPayFrom() {
+  try {
+    sessionStorage.setItem(PAY_FROM, JSON.stringify({ p: here(), t: Date.now() }));
+  } catch {}
+}
+export function cameFromPay() {
+  if (typeof location === 'undefined') return false;
+  if (/[?&]pay=/.test(location.search)) return true;
+  try {
+    const v = JSON.parse(sessionStorage.getItem(PAY_FROM) || 'null');
+    return !!v && v.p === here() && Date.now() - v.t < 15 * 60e3;
+  } catch {
+    return false;
+  }
+}
+
 // 돌아올 곳: 지금 화면(결제 결과 표시는 빼고)
 function here() {
   const q = new URLSearchParams(location.search);
@@ -81,6 +100,16 @@ export function usePayReturn(onReturn) {
       ctx.notify?.('결제가 끝났어요. 풀이를 펼쳐 드릴게요.');
     } else {
       ctx.notify?.(message || '결제를 마치지 못했어요. 결제된 금액은 없어요.', 'negative');
+      // 결제 칸으로 다시 데려다 놓음 — 처음부터 다시 내려오지 않게
+      // 글·그림이 늦게 그려질 수 있어 결제 칸이 생길 때까지 몇 번 더 봄
+      let n = 0;
+      const go = () => {
+        const el = document.getElementById('srep-pay');
+        if (el) return el.scrollIntoView({ block: 'start' });
+        if (++n < 12) setTimeout(go, 400);
+        return undefined;
+      };
+      setTimeout(go, 500);
     }
     onReturn?.({ ok: pay === 'success', orderId, message });
     // eslint-disable-next-line react-hooks/exhaustive-deps

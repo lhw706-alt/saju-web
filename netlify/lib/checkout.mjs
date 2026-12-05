@@ -47,7 +47,8 @@ export async function buildOrder(uid, body) {
   const kind = String(body?.kind || '');
   const returnTo = safeReturn(body?.returnTo);
   if (!returnTo) return bad('돌아갈 화면 주소가 올바르지 않아요.');
-  const base = { uid, kind, returnTo, status: 'ready', pg: 'smartro', createdAt: new Date().toISOString() };
+  const cancelTo = safeReturn(body?.cancelTo); // 결제를 취소하면 돌아갈 곳(결제 버튼이 있던 화면, 2026-12-06) — 없으면 returnTo
+  const base = { uid, kind, returnTo, ...(cancelTo && cancelTo !== returnTo ? { cancelTo } : {}), status: 'ready', pg: 'smartro', createdAt: new Date().toISOString() };
 
   if (kind === 'product') {
     const item = String(body?.item || '');
@@ -102,7 +103,7 @@ export async function fulfill(orderId, o) {
 
 // 돌아갈 주소 + 결과 표시
 export function backTo(o, ok, extra = '') {
-  const to = safeReturn(o?.returnTo) || '/my/payments';
+  const to = (!ok && safeReturn(o?.cancelTo)) || safeReturn(o?.returnTo) || '/my/payments';
   const sep = to.includes('?') ? '&' : '?';
   return `${to}${sep}pay=${ok ? 'success' : 'fail'}${extra}`;
 }
