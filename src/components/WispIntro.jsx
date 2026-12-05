@@ -108,7 +108,7 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     size();
-    const ro = new ResizeObserver(size);
+    const ro = new ResizeObserver(() => { size(); measure(); });
     ro.observe(box);
 
     const flames = [];
@@ -128,7 +128,12 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
     let opening = 0, doneFired = false; // 눌러서 펼치는 중 (0 → 1)
     let flare = 0, gA = 0, born = performance.now(), last = born, raf = 0, on = true;
 
-    const center = () => ({ x: W / 2 + lean * 26, y: H * 0.25 });
+    // 불은 글 바로 위에 붙임 (2026-12-05 사용자 지시 — 불과 글 사이를 좁게)
+    let textTop = 0;
+    const measure = () => { textTop = box.querySelector('.wisp-lines')?.offsetTop || H * 0.4; };
+    measure();
+    document.fonts?.ready?.then(measure);
+    const center = () => ({ x: W / 2 + lean * 26, y: Math.max(GSIZE * 0.62, textTop - 126) });
 
     const burst = (x, y) => {
       const c = center();
@@ -396,7 +401,10 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
                 <b style={{ '--c': `rgb(${EL[BRANCH_ELEMENT[p.branch]][2].join(',')})`, animationDelay: 'calc(var(--d) + 160ms)' }}>{p.branch}</b>
               </>
             ) : (
-              <b className="is-unknown">모름</b>
+              <>
+                <b className="is-unknown">x</b>
+                <b className="is-unknown" style={{ animationDelay: 'calc(var(--d) + 160ms)' }}>x</b>
+              </>
             )}
             <small>{lb}</small>
           </div>

@@ -5043,7 +5043,7 @@ body:has(.admin) .bnav { display: none; }
 .rec-arrow { display: grid; place-items: center; width: 28px; height: 28px; font-size: 0; color: var(--text-2); }
 .rec-arrow svg { display: block; }
 /* ── 도깨비불 인트로 (2026-12-05, WispIntro.jsx) ── */
-.wisp { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: min(84vh, 680px); margin: 0 0 8px; padding: min(25vh, 210px) 22px 56px; overflow: hidden; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; background: radial-gradient(70% 45% at 50% 34%, rgba(30, 60, 80, 0.45) 0%, transparent 75%), radial-gradient(120% 60% at 50% 110%, rgba(20, 40, 60, 0.5) 0%, transparent 70%), #08090b; }
+.wisp { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: min(84vh, 680px); margin: 0 0 8px; padding: min(14vh, 120px) 22px 150px; overflow: hidden; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; background: radial-gradient(70% 45% at 50% 34%, rgba(30, 60, 80, 0.45) 0%, transparent 75%), radial-gradient(120% 60% at 50% 110%, rgba(20, 40, 60, 0.5) 0%, transparent 70%), #08090b; }
 .wisp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wisp-lines { position: relative; z-index: 1; display: grid; gap: 10px; text-align: center; pointer-events: none; }
 .wisp-line { margin: 0; font-family: var(--serif); font-size: 21px; line-height: 1.5; color: rgba(236, 246, 248, 0.92); word-break: keep-all; opacity: 0; filter: blur(10px); transform: translateY(14px) scale(0.98); letter-spacing: 0.02em; transition: opacity 1.3s ease, filter 1.3s ease, transform 1.3s cubic-bezier(.2,.8,.2,1), letter-spacing 1.6s ease; text-shadow: 0 0 18px rgba(120, 210, 255, 0.35); }
@@ -5094,9 +5094,9 @@ body:has(.admin) .bnav { display: none; }
 .wisp-line.is-on i { animation: wisp-ink 0.7s ease-out both; }
 @keyframes wisp-ink { from { opacity: 0; filter: blur(6px); transform: translateY(6px) scale(1.15); } to { opacity: 1; filter: blur(0); transform: none; } }
 .wisp-pillars { position: relative; z-index: 1; display: flex; justify-content: center; gap: 14px; margin-top: 18px; pointer-events: none; }
-.wisp-pill { display: grid; justify-items: center; gap: 2px; }
+.wisp-pill { display: grid; justify-items: center; gap: 2px; min-width: 30px; }
 .wisp-pill b { font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.25; color: #fff; text-shadow: 0 0 14px var(--c), 0 0 4px var(--c); opacity: 0; }
-.wisp-pill b.is-unknown { display: grid; place-items: center; height: 65px; font-family: inherit; font-size: 14px; color: rgba(236, 246, 248, 0.45); text-shadow: none; }
+.wisp-pill b.is-unknown { display: grid; place-items: center; height: 32.5px; font-family: inherit; font-size: 15px; color: rgba(236, 246, 248, 0.35); text-shadow: none; }
 .wisp-pill small { margin-top: 4px; font-size: 13px; color: rgba(236, 246, 248, 0.5); opacity: 0; }
 .wisp-pillars.is-on .wisp-pill b { animation: wisp-glyph 0.9s ease-out var(--d) both; }
 .wisp-pillars.is-on .wisp-pill small { animation: wisp-ink 0.6s ease-out calc(var(--d) + 300ms) both; }
