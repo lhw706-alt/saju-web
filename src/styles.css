@@ -2164,7 +2164,7 @@ body:has(.wish) .sky { display: none; } /* 다른 화면의 위쪽 하늘 띠(64
 .wish-pin-title { margin: 0 0 14px; font-family: var(--title); font-size: 17px; font-weight: 400; letter-spacing: 0.01em; color: var(--text); }
 
 /* 사이트 확인 창 (2026-11-15 사용자 지시: 브라우저 기본 창 대신) */
-.confirm-overlay { z-index: 80; }
+.confirm-overlay { z-index: 140; } /* 2026-12-06: 도사 창(120)·불러오기 시트(130) 위에서도 보이게 */
 .confirm-box { width: min(92vw, 380px); padding: 24px 22px 18px; border-radius: 20px; border: 1px solid rgba(31, 27, 22, 0.056); background: var(--surface); box-shadow: 0 24px 60px rgba(60, 45, 20, 0.15); animation: confirm-in 0.18s ease-out; }
 @keyframes confirm-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 .confirm-title { margin: 0 0 8px; font-family: var(--title); font-size: 20px; font-weight: 400; color: var(--text); }
@@ -5281,7 +5281,41 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .gco-check.is-err span { color: var(--danger); }
 .gco-pay .pay-cta { margin-top: 16px; }
 .gco-pay .refund-note, .gco-pay .refund-note a { color: var(--text-2, #555); }
-.gco-login { display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 0; background: none; color: var(--text-2, #555); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (max-width: 559px) {
   .gco { max-width: none; max-height: calc(100dvh - 24px); border-radius: 20px 20px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 }
+
+/* 입력했던 정보 불러오기 — 손잡이 아래 시트 (2026-12-06, PresetSheet.jsx) — 도사 창 안 어두운 판 */
+.psheet-overlay { position: fixed; inset: 0; z-index: 130; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.55); animation: fortune-fade 0.18s ease-out; }
+.psheet { width: min(100%, var(--col, 480px)); max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: #1b1916; border: 1px solid rgba(255, 255, 255, 0.08); border-bottom: 0; color: #f3ede3; text-align: left; box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.45); animation: psheet-up 0.26s cubic-bezier(0.2, 0.8, 0.3, 1); transition: transform 0.2s ease; }
+@keyframes psheet-up { from { transform: translateY(100%); } }
+.psheet-grip { display: grid; place-items: center; height: 30px; cursor: grab; touch-action: none; }
+.psheet-grip span { width: 42px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.28); }
+.psheet-title { margin: 4px 20px 2px; font-family: var(--serif); font-size: 21px; font-weight: 400; color: #fff; }
+.psheet-sub { margin: 0 20px 14px; font-size: 14px; color: rgba(243, 237, 227, 0.62); }
+.psheet-row { display: flex; gap: 10px; margin: 0; padding: 2px 20px 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; }
+.psheet-row::-webkit-scrollbar { display: none; }
+.psheet-card { position: relative; flex: none; width: 74%; max-width: 280px; scroll-snap-align: start; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12); background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)); }
+.psheet-row li:only-child { width: 100%; max-width: none; }
+.psheet-card.is-editing { border-color: rgba(226, 194, 122, 0.7); }
+.psheet-main { display: grid; gap: 4px; width: 100%; padding: 16px 16px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.psheet-name { font-size: 18px; font-weight: 600; color: #fff; padding-right: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.psheet-name em { font-style: normal; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: rgba(226, 194, 122, 0.16); color: #e2c27a; }
+.psheet-main b { font-size: 16px; font-weight: 600; color: #f3ede3; letter-spacing: 0.01em; }
+.psheet-meta { font-size: 14px; color: rgba(243, 237, 227, 0.62); }
+.psheet-acts { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; }
+.psheet-acts button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: rgba(243, 237, 227, 0.6); cursor: pointer; }
+.psheet-acts button:hover, .psheet-acts button[aria-expanded='true'] { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.psheet .saved-edit { margin: 10px 20px 0; background: rgba(255, 255, 255, 0.05); --text: #f3ede3; --text-2: rgba(243, 237, 227, 0.7); --muted: rgba(243, 237, 227, 0.55); --surface: rgba(255, 255, 255, 0.06); --primary: #f3ede3; --on-primary: #191919; }
+.psheet .saved-edit .saved-num { border-color: rgba(255, 255, 255, 0.16); }
+.psheet .saved-edit .saved-name { width: 150px; }
+.psheet .saved-seg { background: rgba(255, 255, 255, 0.06); }
+.psheet .saved-edit-cancel { background: rgba(255, 255, 255, 0.08); color: #f3ede3; }
+.psheet .sel-trigger { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); color: #f3ede3; }
+.psheet .sel-list { background: #26231f; border-color: rgba(255, 255, 255, 0.14); }
+.psheet .sel-option { color: #f3ede3; }
+.psheet .sel-option.is-active { background: rgba(255, 255, 255, 0.08); }
+.psheet .sel-option.is-selected { color: #e2c27a; }
+.psheet-new { display: block; width: calc(100% - 40px); min-height: 50px; margin: 14px 20px 0; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; background: none; color: #f3ede3; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.step-load { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 8px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.saved-card-name { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); }

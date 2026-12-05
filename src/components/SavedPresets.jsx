@@ -7,6 +7,7 @@ import { CITIES, computeSaju, SajuInputError } from '../lib/saju.js';
 import { loadPresets, removePreset, updatePreset } from '../lib/storage.js';
 import { presetMain, presetSub } from '../lib/presetText.js';
 import { askConfirm } from './ConfirmHost.jsx';
+import { cleanName } from '../lib/callName.js';
 
 const CITY_OPTIONS = CITIES.map((c) => ({ value: c.id, label: c.name }));
 const keyOf = (x) => presetMain(x) + presetSub(x);
@@ -21,8 +22,8 @@ function PencilIcon() {
   );
 }
 
-function EditPanel({ value, isMine, onSave, onDelete, onCancel }) {
-  const [f, setF] = useState({ ...value, hour: value.timeKnown ? String(value.hour) : '', minute: value.timeKnown ? String(value.minute || 0) : '' });
+export function EditPanel({ value, isMine, onSave, onDelete, onCancel, withName = false }) {
+  const [f, setF] = useState({ ...value, name: value.name || '', hour: value.timeKnown ? String(value.hour) : '', minute: value.timeKnown ? String(value.minute || 0) : '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
@@ -38,7 +39,9 @@ function EditPanel({ value, isMine, onSave, onDelete, onCancel }) {
       minute: f.hour === '' ? '' : String(f.minute === '' ? 0 : Number(f.minute)),
       gender: f.gender,
       city: f.city,
+      ...(withName && cleanName(f.name) ? { name: cleanName(f.name) } : {}),
     };
+    if (withName && !isMine && cleanName(f.name).length < 2) return setErr('이름을 2글자 이상 적어 주세요.');
     try {
       computeSaju(data);
     } catch (e) {
@@ -51,6 +54,14 @@ function EditPanel({ value, isMine, onSave, onDelete, onCancel }) {
   };
   return (
     <div className="saved-edit" role="group" aria-label="정보 수정">
+      {withName && !isMine && (
+        <div className="saved-edit-row">
+          <span className="saved-edit-label">이름</span>
+          <span className="input saved-num saved-name">
+            <input maxLength={10} value={f.name} onChange={(e) => set('name', e.target.value)} aria-label="이름" />
+          </span>
+        </div>
+      )}
       <div className="saved-edit-row">
         <span className="saved-edit-label">달력</span>
         <div className="saved-seg">
@@ -184,6 +195,7 @@ export default function SavedPresets({ mine: mineProp, onPick, manage = false, t
             <li key={k} className={`saved-card${x._mine ? ' is-mine' : ''}${editing === k ? ' is-editing' : ''}`}>
               <button type="button" className="saved-card-main" onClick={() => (manage ? setEditing(editing === k ? null : k) : onPick(x))} aria-label={manage ? `${presetMain(x)} 정보 수정` : `${presetMain(x)} ${presetSub(x)} 정보로 보기`}>
                 {x._mine && <span className="saved-card-badge">내 정보</span>}
+                {!x._mine && x.name && <span className="saved-card-name">{x.name}</span>}
                 <b>{dateLine(x)}</b>
                 <span>{timeLine(x)}</span>
               </button>
@@ -194,7 +206,7 @@ export default function SavedPresets({ mine: mineProp, onPick, manage = false, t
           );
         })}
       </ul>
-      {cur && <EditPanel key={editing} value={cur} isMine={editing === 'mine'} onSave={saveEdit} onDelete={del} onCancel={() => setEditing(null)} />}
+      {cur && <EditPanel key={editing} value={cur} isMine={editing === 'mine'} onSave={saveEdit} onDelete={del} onCancel={() => setEditing(null)} withName />}
       {!manage && (
         <p className="saved-or">
           <span>또는 새로 입력해요</span>

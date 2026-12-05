@@ -101,7 +101,7 @@ export function clearTopic() {
 // 한 브라우저에서 여러 명을 볼 수 있어 최근 순 최대 5명까지 (같은 정보는 하나만). 첫 입력 화면에서 불러오기·지우기
 const PRESETS_KEY = 'saju:presets';
 const OLD_PRESET_KEY = 'saju:preset'; // 예전 한 명 저장 방식 → 목록으로 옮김
-const MAX_PRESETS = 5;
+const MAX_PRESETS = 3; // 2026-12-06 사용자 지시: 최대 3명(이름 포함), 회원·비회원 같음
 const presetId = (p) => [p.calendar, p.leap ? 1 : 0, p.year, p.month, p.day, p.timeKnown ? `${p.hour}:${p.minute || 0}` : '-', p.gender, p.city].join('|');
 export function loadPresets() {
   try {

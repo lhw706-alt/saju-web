@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CITIES, computeSaju, SajuInputError } from '../lib/saju.js';
 import Select from './Select.jsx';
 import { loadPresets, savePreset } from '../lib/storage.js';
-import SavedPresets from './SavedPresets.jsx';
+import PresetSheet from './PresetSheet.jsx';
 import { cleanName } from '../lib/callName.js';
 import { iljooInfo } from '../lib/iljoo.js';
 
@@ -114,15 +114,35 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
     setF((p) => ({ ...p, timeKnown: false, hour: '' }));
     setStep(3);
   };
-  // 이 브라우저에 기억해 둔 지난 입력: 목록에서 줄을 누르면 바로 불러오기, ✕ 로 지우기 (2명까지 보이고 나머지는 더 보기)
-  const [presets] = useState(loadPresets);
+  // 이 브라우저에 기억해 둔 지난 입력 (2026-12-06 사용자 지시): 이름 단계에서 손잡이 아래 시트로 — 최대 3명, 이름까지
+  const [presets, setPresets] = useState(loadPresets);
+  const [myInfo, setMyInfo] = useState(mine);
+  useEffect(() => setMyInfo(mine), [mine]); // 로그인 정보가 늦게 오면 맞춰 줌
+  const hasSaved = showSaved && (presets.length > 0 || !!myInfo);
+  const [sheet, setSheet] = useState(false);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !hasSaved || (askName && nameDone)) return;
+    opened.current = true;
+    setSheet(true);
+    document.activeElement?.blur?.(); // 휴대폰 키보드가 시트를 가리지 않게
+  }, [hasSaved, askName, nameDone]);
+  const [pendingPreset, setPendingPreset] = useState(null); // 이름 없는 정보를 골랐을 때 — 이름만 받고 바로 결과로
   const finish = (data) => {
     savePreset(data); // 입력을 마치면 이 브라우저에 바로 기억 (불러오기용)
     onSubmit(data);
   };
   const applyPreset = (x) => {
-    const y = askName ? { ...x, name: cleanName(f.name) || x.name } : x; // 방금 적은 이름이 먼저
-    if (check(y)) onSubmit(y); // 불러오면 바로 결과로
+    const { _mine, ...base } = x; // eslint-disable-line no-unused-vars
+    const name = cleanName(base.name) || cleanName(f.name);
+    setSheet(false);
+    if (askName && name.length < 2) {
+      // 이름이 없는 정보(내 정보·예전 기록) — 이름만 적으면 바로 결과로
+      setPendingPreset(base);
+      return setError('이 정보를 불러왔어요. 불러 드릴 이름만 적어 주세요.');
+    }
+    const y = askName ? { ...base, name } : base;
+    if (check(y)) finish(y); // 불러오면 바로 결과로 (맨 앞으로 다시 기억)
   };
 
   const submit = (e) => {
@@ -130,6 +150,11 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
     if (askName && !nameDone) {
       const nm = cleanName(f.name);
       if (nm.length < 2) return setError('이름을 2글자 이상 적어 주세요.');
+      if (pendingPreset) {
+        const y = { ...pendingPreset, name: nm };
+        if (check(y)) finish(y);
+        return undefined;
+      }
       setF((p) => ({ ...p, name: nm }));
       setError('');
       return setNameDone(true);
@@ -155,13 +180,22 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
         <div className="step step-name" key="name">
           <h2 className="step-q">{nameQ}</h2>
           {nameSub && <p className="step-name-sub">{nameSub}</p>}
+          {hasSaved && !pendingPreset && (
+            <button type="button" className="step-load" onClick={() => setSheet(true)}>
+              입력했던 정보 불러오기
+            </button>
+          )}
           <input className="step-name-in" type="text" value={f.name || ''} maxLength={10} autoComplete="given-name" autoFocus placeholder="김서연" aria-label="이름" onChange={(e) => setF((p) => ({ ...p, name: e.target.value }))} />
           {error && <p className="error" role="alert">{error}</p>}
         </div>
       ) : (
       <div className="step" key={step}>
 
-        {step === 0 && showSaved && (presets.length > 0 || mine) && <SavedPresets mine={mine} onPick={applyPreset} />}
+        {!askName && step === 0 && hasSaved && (
+          <button type="button" className="step-load" onClick={() => setSheet(true)}>
+            입력했던 정보 불러오기
+          </button>
+        )}
 
         {peek && <PeekStrip chart={peek} step={step} />}
 
@@ -303,6 +337,19 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
           </button>
         )}
       </div>
+      {sheet && (
+        <PresetSheet
+          presets={presets}
+          mine={myInfo}
+          onPick={applyPreset}
+          onClose={() => setSheet(false)}
+          onChange={(list) => {
+            setPresets(list);
+            if (!list.length && !myInfo) setSheet(false);
+          }}
+          onMine={setMyInfo}
+        />
+      )}
     </form>
   );
 }

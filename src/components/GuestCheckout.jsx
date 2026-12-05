@@ -157,11 +157,6 @@ function Sheet({ cur, close }) {
         </button>
         <RefundNote />
       </div>
-      {cur.onLogin && (
-        <button type="button" className="gco-login" onClick={() => { close(null); cur.onLogin(); }}>
-          회원이면 로그인하고 결제하기
-        </button>
-      )}
     </div>
   );
 }
