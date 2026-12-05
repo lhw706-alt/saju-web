@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { fmtWon } from '../lib/products.js';
-import { payOn, startPayment } from '../lib/pay.js';
+import { payOn, startPayment, isFreePass } from '../lib/pay.js';
 import { showAlert } from './ConfirmHost.jsx';
 import RefundNote from './RefundNote.jsx';
 import { trackEvent, pageKey, trackPurchase } from '../lib/analytics.js';
@@ -23,6 +23,7 @@ export const clearPayStatus = () => {};
 
 // 결제 시작 공용 (PayButton·useUnlock) — 꺼져 있으면 준비 중, 비회원은 로그인, 회원은 결제창
 export async function payFor({ order, won, member, openLogin, loginReason, onOwned, onLogin, onStart }) {
+  if (member && isFreePass()) return onOwned?.(); // 무료 이용 회원 — 결제 없이 열기
   if (!(await payOn())) return paySoon(order?.item || order?.kind);
   if (!member) {
     onLogin?.();
@@ -86,14 +87,14 @@ export default function PayButton({ order, won = 0, label, member, openLogin, lo
     }
     setBusy(true);
     try {
-      await payFor({ order, won, member, openLogin, loginReason, onOwned });
+      await payFor({ order, won, member, openLogin, loginReason, onOwned: onOwned || onFree });
     } finally {
       setBusy(false);
     }
     return undefined;
   };
   const go = async () => {
-    if (won > 0 && member && (await payOn())) onBefore?.(); // 결제창으로 떠나기 전에 화면 상태 저장(타로 등)
+    if (won > 0 && member && !isFreePass() && (await payOn())) onBefore?.(); // 결제창으로 떠나기 전에 화면 상태 저장(타로 등)
     return click();
   };
   return (

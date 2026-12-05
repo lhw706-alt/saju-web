@@ -15,6 +15,7 @@ const FILTERS = [
   ['kakao', '카카오'],
   ['email', '이메일'],
   ['test', '테스트'],
+  ['free', '무료 이용'],
   ['phone', '휴대폰 인증'],
   ['birth', '내 사주 등록'],
   ['recent', '7일 안 로그인'],
@@ -36,6 +37,8 @@ export default function AdminUsers({ pw, users, onRemoved }) {
   const [open, setOpen] = useState(null); // 회원번호
   const [detail, setDetail] = useState({});
   const [busy, setBusy] = useState('');
+  const [freeMap, setFreeMap] = useState({}); // 무료 이용 켜기·끄기 뒤 화면에 바로 (회원번호 → true/false)
+  const isFree = (u) => (u.id in freeMap ? freeMap[u.id] : !!u.freePass);
 
   const list = useMemo(() => {
     const k = q.trim().toLowerCase();
@@ -44,6 +47,7 @@ export default function AdminUsers({ pw, users, onRemoved }) {
       if (f === 'kakao' && u.provider === 'email') return false;
       if (f === 'email' && u.provider !== 'email') return false;
       if (f === 'test' && !u.test) return false;
+      if (f === 'free' && !isFree(u)) return false;
       if (f === 'phone' && !u.phone) return false;
       if (f === 'birth' && !u.birthSet) return false;
       if (f === 'search' && !/^(naver|google|daum-kakao|bing)/.test(u.joinSrc || '')) return false;
@@ -52,7 +56,8 @@ export default function AdminUsers({ pw, users, onRemoved }) {
       if (!k) return true;
       return [u.displayNick, u.nick, u.email, u.id].some((x) => String(x || '').toLowerCase().includes(k));
     });
-  }, [users, q, f]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [users, q, f, freeMap]);
 
   const toggle = async (u) => {
     if (open === u.id) return setOpen(null);
@@ -80,6 +85,21 @@ export default function AdminUsers({ pw, users, onRemoved }) {
     setOpen(null);
     onRemoved?.(u.id);
     showAlert({ title: '탈퇴 처리했어요', message: `${u.displayNick || u.id} 님의 기록을 지웠어요. 그 브라우저도 다음에 들어올 때 로그아웃돼요.` });
+  };
+
+  // 무료 이용 (2026-12-05 사용자 지시): 켜면 이 회원은 결제 없이 모든 유료 풀이를 볼 수 있음
+  const setFree = async (u, on) => {
+    if (on) {
+      const ok = await askConfirm({ title: '무료 이용을 켤까요?', message: `${u.displayNick || u.id} 님은 결제 없이 평생 사주·궁합·신년운세·풀이 책·타로를 모두 볼 수 있어요.`, note: '풀이를 볼 때마다 풀이 비용(API)은 그대로 나가요.', ok: '켜기', cancel: '그만두기' });
+      if (!ok) return;
+    }
+    setBusy(u.id);
+    const r = await fetch('/api/admin/free', { method: 'POST', headers: { authorization: `Bearer ${pw}`, 'content-type': 'application/json' }, body: JSON.stringify({ userId: u.id, on }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({}));
+    setBusy('');
+    if (!r?.ok) return showAlert({ title: '바꾸지 못했어요', message: d?.error || '잠시 뒤 다시 시도해 주세요.' });
+    setFreeMap((m) => ({ ...m, [u.id]: !!d.freePass }));
+    return undefined;
   };
 
   const download = () => {
@@ -132,7 +152,7 @@ export default function AdminUsers({ pw, users, onRemoved }) {
                   <tr key={u.id} className={`adu-row${open === u.id ? ' is-open' : ''}`} onClick={() => toggle(u)} tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle(u))} aria-expanded={open === u.id}>
                     <td className="num">{u.no}</td>
                     <td>{u.displayNick || '-'}</td>
-                    <td>{u.provider === 'email' ? '이메일' : '카카오'}{u.test ? ' · 테스트' : ''}</td>
+                    <td>{u.provider === 'email' ? '이메일' : '카카오'}{u.test ? ' · 테스트' : ''}{isFree(u) ? ' · 무료' : ''}</td>
                     <td>{(u.provider === 'email' ? u.email : u.nick) || '-'}</td>
                     <td>{fmt(u.joinedAt)}</td>
                     <td>{u.joinSrc ? srcName(u.joinSrc) : '-'}</td>
@@ -191,6 +211,9 @@ export default function AdminUsers({ pw, users, onRemoved }) {
                               </>
                             )}
                             <div className="adu-actions">
+                              <button type="button" className="btn-ghost" disabled={busy === u.id} onClick={(e) => (e.stopPropagation(), setFree(u, !isFree(u)))}>
+                                {isFree(u) ? '무료 이용 끄기' : '무료 이용 켜기'}
+                              </button>
                               <button type="button" className="btn-ghost adu-danger" disabled={busy === u.id} onClick={(e) => (e.stopPropagation(), remove(u))}>
                                 {busy === u.id ? '지우는 중…' : '강제 탈퇴'}
                               </button>

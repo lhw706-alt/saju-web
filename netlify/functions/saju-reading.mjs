@@ -11,7 +11,7 @@ import { getStore } from '@netlify/blobs';
 import { topicById, TOPIC_FORMAT, ttiYears, splitFormat } from '../../src/lib/topics.js';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
-import { owned, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
+import { owned, freeUser, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
 import { PAID_ITEMS, FREE_ALL } from '../../src/lib/products.js';
 import { payOn } from '../lib/smartro.mjs';
 import { smsEnv } from '../lib/sms.mjs';
@@ -128,7 +128,8 @@ export async function handleReading(req, context, opts = {}) {
 
   // 2026-12-03 사용자 지시: 결제가 켜지기 전까지 유료 풀이(맛보기 제외)는 서버에서도 막음. PAID_OPEN=1 은 속도 시험용(Netlify 에는 넣지 않음)
   // 2026-12-04: 결제 켜짐 = 스마트로 키가 있을 때(netlify/lib/smartro.mjs payOn — 실제 사이트는 REAL + PAY_LIVE=1). 켜지면 아래 owned(산 상품) 확인으로 막음
-  if (topic.paid && !topic.preview && !payOn(req) && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready' }, 402);
+  const freePass = topic.paid ? await freeUser(sessionOf(req)?.sub) : false; // 관리자가 고른 무료 이용 회원 (2026-12-05)
+  if (topic.paid && !topic.preview && !payOn(req) && !freePass && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready' }, 402);
 
   let paidRec = null;
   // 2026-12-03 사용자 지시: 평생 사주 맛보기(life1 — 요약 + 1장)는 비회원도 받음. 나머지는 로그인 + 처음 한 번 휴대폰 인증 뒤
@@ -136,7 +137,7 @@ export async function handleReading(req, context, opts = {}) {
   if (topic.paid && !previewGuest && !isPrefetch) {
     const s = sessionOf(req);
     if (!s) return json({ error: '이 풀이는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', login: true }, 401);
-    if (['life', 'match', 'newyearMonth'].includes(topic.paid) && !topic.preview && FREE_ALL && smsEnv().ready) {
+    if (['life', 'match', 'newyearMonth'].includes(topic.paid) && !topic.preview && FREE_ALL && !freePass && smsEnv().ready) {
       const rec = await getStore({ name: 'users', consistency: 'strong' }).get(s.sub, { type: 'json' }).catch(() => null);
       if (!rec?.phone) return json({ error: '휴대폰 인증을 마치면 이어서 볼 수 있어요.', reason: 'phone' }, 403);
     }

@@ -384,7 +384,7 @@ export default async (req, context) => {
     return json({
       enabled,
       emailEnabled: mailOn,
-      user: { nick: s.nick || '', provider: String(s.sub).startsWith('e_') ? 'email' : 'kakao', ageOk, nickOk, nameSet: !!profile?.nameSet, ...(profile ? { joinedAt: profile.joinedAt, lastLoginAt: profile.lastLoginAt, loginCount: profile.loginCount, birth: profile.birth || null, phone: profile.phone ? `${profile.phone.slice(0, 3)}-****-${profile.phone.slice(-4)}` : null, ...(profile.email ? { email: profile.email } : {}) } : {}) },
+      user: { nick: s.nick || '', provider: String(s.sub).startsWith('e_') ? 'email' : 'kakao', ageOk, nickOk, nameSet: !!profile?.nameSet, free: !!profile?.freePass, ...(profile ? { joinedAt: profile.joinedAt, lastLoginAt: profile.lastLoginAt, loginCount: profile.loginCount, birth: profile.birth || null, phone: profile.phone ? `${profile.phone.slice(0, 3)}-****-${profile.phone.slice(-4)}` : null, ...(profile.email ? { email: profile.email } : {}) } : {}) },
     });
   }
 
@@ -922,7 +922,7 @@ export default async (req, context) => {
       } catch {
         return json({ error: '생년월일 정보를 다시 확인해 주세요.' }, 400);
       }
-      return json({ owned: await owned(key), won: p.won, enabled: payOn });
+      return json({ owned: await owned(key), won: p.won });
     }
     return json({ error: '잘못된 요청이에요.' }, 404);
   }
@@ -1465,6 +1465,19 @@ export default async (req, context) => {
 
   // 관리자: 결제 휴대폰 직접 등록 (2026-11-19 사용자 지시 — 솔라피 070 발신번호 승인 기다리는 동안 테스트용, 문자 인증 없이)
   // POST {userId, tel} → 회원 기록 phone 에 저장(인증한 것과 같게 결제에 쓰임) / tel 비우면 지움
+  // 관리자: 무료 이용 회원 켜기·끄기 (2026-12-05 사용자 지시) — POST {userId, on} → 회원 기록 freePass. 켜면 결제 없이 모든 유료 풀이(결제 준비 중이어도)
+  if (path === '/api/admin/free') {
+    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    const bad = adminAuth(req, ip);
+    if (bad) return json({ error: bad.error }, bad.status);
+    const body = await readJson();
+    const userId = String(body?.userId || '');
+    const rec = /^[A-Za-z0-9_-]{1,80}$/.test(userId) ? await users().get(userId, { type: 'json' }) : null;
+    if (!rec) return json({ error: '회원을 찾지 못했어요.' }, 404);
+    const { freePass, freePassAt, ...rest } = rec;
+    await users().setJSON(userId, body?.on ? { ...rest, freePass: true, freePassAt: new Date().toISOString() } : rest);
+    return json({ ok: true, freePass: !!body?.on });
+  }
   if (path === '/api/admin/phone') {
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
     const bad = adminAuth(req, ip);
@@ -1594,4 +1607,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/config', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/free', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/config', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };

@@ -4,7 +4,7 @@
 // 카카오 로그인은 페이지를 다녀오므로 '버튼을 눌렀음'을 sessionStorage 에 기억했다가 돌아오면 이어서 결제창을 엶.
 import { useEffect, useState } from 'react';
 import { shownWon, productById } from './products.js';
-import { payOn, cleanInput } from './pay.js';
+import { payOn, cleanInput, isFreePass } from './pay.js';
 import { payFor, usePayReturn } from '../components/PayButton.jsx';
 
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -41,7 +41,7 @@ export function useUnlock({ member, openLogin, item, input, loginReason, onPaySt
         sessionStorage.removeItem(KEY);
       } catch {}
       const on = await payOn();
-      const yes = on && (await check());
+      const yes = (on || isFreePass()) && (await check()); // 무료 이용 회원은 결제 준비 중이어도 서버 owned 가 true
       if (off) return;
       setGate(yes ? 'open' : 'locked');
       if (!yes && asked && on) pay(); // 로그인하고 돌아옴 → 이어서 결제창

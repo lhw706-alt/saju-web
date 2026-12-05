@@ -14,6 +14,7 @@ import { syncLocalToAccount } from '../lib/history.js';
 import { syncBook } from '../lib/fortunes.js';
 import { clearInput } from '../lib/storage.js';
 import { trackEvent, trackPage, trackSignup } from '../lib/analytics.js';
+import { setFreePass } from '../lib/pay.js';
 import ConfirmHost, { askConfirm, showAlert } from './ConfirmHost.jsx';
 
 function setHeadTag(selector, create, update) {
@@ -105,7 +106,7 @@ export default function Layout() {
   useEffect(() => {
     fetch('/api/auth/me', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setAuth({ enabled: !!d?.enabled, emailEnabled: !!d?.emailEnabled, user: d?.user || null, ready: true }))
+      .then((d) => (setFreePass(d?.user?.free), setAuth({ enabled: !!d?.enabled, emailEnabled: !!d?.emailEnabled, user: d?.user || null, ready: true })))
       .catch(() => setAuth((a) => ({ ...a, ready: true })));
   }, []);
   // 로그인하고 돌아왔을 때: GA 이벤트(new → sign_up, ok → login) / 실패·준비중 안내. 주소의 ?login=… 은 지움
@@ -124,7 +125,7 @@ export default function Layout() {
       // 이메일 인증으로 막 가입한 경우 등: 로그인 상태 다시 읽기
       fetch('/api/auth/me', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
-        .then((d) => d && setAuth({ enabled: !!d.enabled, emailEnabled: !!d.emailEnabled, user: d.user || null, ready: true }))
+        .then((d) => d && (setFreePass(d.user?.free), setAuth({ enabled: !!d.enabled, emailEnabled: !!d.emailEnabled, user: d.user || null, ready: true })))
         .catch(() => {});
     }
     showNotice(

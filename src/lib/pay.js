@@ -26,6 +26,10 @@ payConfig().then((c) => (known = c.on));
 // 지금 바로 알아야 할 때(미리 만들기 등) — 아직 모르면 false
 export const payReadyNow = () => known;
 export const payOn = async () => (await payConfig()).on;
+// 무료 이용 회원 (2026-12-05 — 관리자가 고른 회원, /api/auth/me user.free → Layout 이 알려 줌): 결제 버튼을 누르면 결제 없이 바로 열림
+let freePass = false;
+export const setFreePass = (v) => (freePass = Boolean(v));
+export const isFreePass = () => freePass;
 
 const DOMAINS = {
   STG: { pc: 'https://tpay.smartropay.co.kr', mobile: 'https://tmpay.smartropay.co.kr' },

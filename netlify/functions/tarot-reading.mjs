@@ -7,7 +7,7 @@ import { hit, hitTokens } from '../lib/stats.mjs';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf } from '../lib/session.mjs';
 import { getStore } from '@netlify/blobs';
-import { putRecord, recordId, ticketOf, setTicket } from '../lib/purchases.mjs';
+import { putRecord, recordId, ticketOf, setTicket, freeUser } from '../lib/purchases.mjs';
 import { PRODUCTS, FREE_ALL } from '../../src/lib/products.js';
 import { payOn } from '../lib/smartro.mjs';
 
@@ -69,13 +69,14 @@ export default async (req, context) => {
   const price = PRODUCTS[itemId];
   const member = sessionOf(req);
   // 2026-12-03 사용자 지시: 타로도 유료(한 장 1,900 · 세 장 3,900) — 결제(페이업) 전까지 풀이는 '결제 준비 중'
-  if (!payOn(req) && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready', won: price.won }, 402);
+  const freePass = member ? await freeUser(member.sub) : false; // 관리자가 고른 무료 이용 회원 (2026-12-05)
+  if (!payOn(req) && !freePass && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready', won: price.won }, 402);
   // 2026-12-03 사용자 지시: 무료인 동안은 비회원도 풀이까지. 비용 때문에 비회원은 같은 IP 하루 GUEST_DAILY 번까지(KST)
   if (!member && !FREE_ALL) return json({ error: '타로는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', reason: 'login', login: true, won: price.won }, 401);
   if (!member && used >= GUEST_DAILY) return json({ error: '오늘 볼 수 있는 타로를 다 봤어요. 로그인하면 더 볼 수 있어요.', reason: 'guest_daily', login: true }, 429);
   const orderId = String(body?.order || '');
-  const ticket = member && !FREE_ALL && /^SC[a-z0-9]{6,40}$/.test(orderId) ? await ticketOf(member.sub, orderId) : null; // 지금은 무료 — 이용권 확인 안 함
-  if (!FREE_ALL && (!ticket || ticket.used || ticket.item !== itemId)) return json({ error: `${price.label}는 ${price.won.toLocaleString('ko-KR')}원이에요. 결제한 뒤 볼 수 있어요.`, reason: 'pay_required', won: price.won }, 402);
+  const ticket = member && !FREE_ALL && !freePass && /^SC[a-z0-9]{6,40}$/.test(orderId) ? await ticketOf(member.sub, orderId) : null; // 지금은 무료 — 이용권 확인 안 함
+  if (!FREE_ALL && !freePass && (!ticket || ticket.used || ticket.item !== itemId)) return json({ error: `${price.label}는 ${price.won.toLocaleString('ko-KR')}원이에요. 결제한 뒤 볼 수 있어요.`, reason: 'pay_required', won: price.won }, 402);
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return json({ error: '풀이가 아직 준비되지 않았어요.', reason: 'disabled' }, 503);

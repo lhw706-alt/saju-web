@@ -18,6 +18,7 @@ import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 import DarkPage from '../components/DarkPage.jsx';
 import StepsAnalyze from '../components/StepsAnalyze.jsx';
+import { isFreePass } from '../lib/pay.js';
 const shuffle = (arr) => {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -165,7 +166,7 @@ export default function Tarot() {
       setTickets((a) => a.filter((x) => x.orderId !== t.orderId));
       setTicket(t.orderId);
       order = t.orderId;
-    } else if (won === 0) {
+    } else if (won === 0 || (auth?.user && isFreePass())) {
       setTicket('free');
       order = '';
     }
