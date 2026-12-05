@@ -31,6 +31,7 @@ import { passwordOk } from '../../src/lib/password.js';
 import { WISH_DAILY, WISH_HIDE_REPORTS, wishCat, wishProblem } from '../../src/lib/wish.js';
 import { pollOf, kstDate } from '../../src/lib/poll.js';
 import { BADGES } from '../../src/lib/badges.js';
+import { dosaOfItem } from '../../src/lib/dosas.js';
 import { productById, PAID_ITEMS, cosmeticById, cosmeticsAt, wishWon, ORDER_STATUS } from '../../src/lib/products.js';
 import { levelOf } from '../../src/lib/grow.js';
 import { reviewProblem, maskNick } from '../../src/lib/review.js';
@@ -941,21 +942,27 @@ export default async (req, context) => {
         return 0;
       }
     };
-    const ws = getStore({ name: 'wishes', consistency: 'strong' });
-    const { blobs: mineW } = await ws.list({ prefix: `u/${s.sub}/` });
-    const myWishes = (await Promise.all(mineW.map((b) => ws.get(`w/${b.key.split('/')[2]}`, { type: 'json' })))).filter(Boolean);
-    const book = (await getStore({ name: 'charms', consistency: 'strong' }).get(s.sub, { type: 'json' }).catch(() => null))?.book || {};
+    // 2026-12-05: 지금 있는 기능 기준 (src/lib/badges.js). 풀이 기억(history)·유료 풀이 기록(records)의 종류만 봄 — 생년월일·글은 보지 않음
     const visit = (await getStore({ name: 'visits', consistency: 'strong' }).get(s.sub, { type: 'json' }).catch(() => null)) || {};
+    const hs = historyStore();
+    const { blobs: hb } = await hs.list({ prefix: `${s.sub}/` }).catch(() => ({ blobs: [] }));
+    const hTopics = (await Promise.all(hb.map((x) => hs.get(x.key, { type: 'json' }).then((v) => String(v?.topic || '')).catch(() => '')))).filter(Boolean);
+    const recs = await listRecords(s.sub, 500).catch(() => []);
+    const kinds = recs.map((r) => String(r.kind || ''));
+    const base = (t) => t.split('@')[0];
+    const BOOK_KINDS = new Set(BOOK_PARTS.map((p) => p.paid));
+    const dosaSet = new Set([...hTopics.map(base), ...kinds].map((id) => dosaOfItem(id === 'newyearMonth' ? 'newyear' : id)?.id).filter(Boolean));
     const stats = {
-      readings: await count('history', `${s.sub}/`),
+      readings: hTopics.length + recs.length,
       bestStreak: visit.best || 0,
       streak: visit.last === kstDate() || visit.last === kstDate(Date.now() - 86400e3) ? visit.streak || 0 : 0,
-      wishes: myWishes.length,
-      wishDone: myWishes.filter((w) => w.done).length,
-      cheers: await count('wishes', `g/${s.sub}/`),
-      charms: Object.keys(book).length,
-      lucky: await count('lucky', `u/${s.sub}/`),
-      tarot: await count('tarot-count', `u/${s.sub}/`),
+      daily: hTopics.filter((t) => /^(today|tomorrow|date)@/.test(t)).length,
+      dosas: dosaSet.size,
+      books: kinds.filter((k) => BOOK_KINDS.has(k)).length,
+      pair: hTopics.filter((t) => t.startsWith('match')).length + kinds.filter((k) => k === 'match').length,
+      tarot: Math.max(kinds.filter((k) => k === 'tarot').length, await count('tarot-count', `u/${s.sub}/`)),
+      diary: await count('diary', `u/${s.sub}/`),
+      reviews: await count('reviews', `u/${s.sub}/`),
     };
     return json({ stats, total: BADGES.length });
   }

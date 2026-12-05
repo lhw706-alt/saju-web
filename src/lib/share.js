@@ -74,7 +74,7 @@ export async function copyText(text) {
 }
 
 // 카카오 피드 카드 보내기. path: '/fortune' 처럼 사이트 안 경로, image: public 의 파일 이름(800×400)
-export async function sendKakao({ title, description, path = '/', button = '사주천문 가기', image = 'share-saju.png', dosa = currentDosa() }) {
+export async function sendKakao({ title, description, path = '/', button = '사주천문 가기', image = 'share-main.jpg', dosa = currentDosa() }) {
   const Kakao = await loadKakao();
   if (dosa) image = `share/dosa-${dosa}.jpg`;
   const url = `${SITE.url}${path}`;
@@ -84,8 +84,8 @@ export async function sendKakao({ title, description, path = '/', button = '사�
       title,
       description,
       imageUrl: `${SITE.url}/${image}`,
-      imageWidth: 800,
-      imageHeight: 400,
+      imageWidth: dosa ? 800 : 1200,
+      imageHeight: dosa ? 400 : 600,
       link: { mobileWebUrl: url, webUrl: url },
     },
     buttons: [{ title: button, link: { mobileWebUrl: url, webUrl: url } }],

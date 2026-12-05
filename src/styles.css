@@ -5039,3 +5039,6 @@ body:has(.admin) .bnav { display: none; }
   .contact-overlay.is-login[data-kb='1'] .login-or { margin: 12px 0 8px; }
   .contact-overlay.is-login[data-kb='1'] .login-form { margin-top: 6px; gap: 8px; }
 }
+/* 풀이 기록 펼침 화살표 (2026-12-05 사용자 지시 — ▾ 글자가 너무 작음) */
+.rec-arrow { display: grid; place-items: center; width: 28px; height: 28px; font-size: 0; color: var(--text-2); }
+.rec-arrow svg { display: block; }

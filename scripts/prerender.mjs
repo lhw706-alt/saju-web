@@ -216,7 +216,8 @@ const DEFAULT_DESC = '생년월일시로 사주 원국·오행·대운을 계산
 function render(r) {
   const url = SITE.url + (r.path === '/' ? '/' : r.canon || r.path);
   const desc = r.desc || DEFAULT_DESC;
-  const img = SITE.url + (r.image || '/share-saju.png');
+  const img = SITE.url + (r.image || '/share-main.jpg'); // 2026-12-05: 예전 천동이 그림(share-saju.png) 대신 도사들 그림 1200×600
+  const big = !r.image;
   let html = base
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(r.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(desc)}" />`)
@@ -226,8 +227,8 @@ function render(r) {
   const extra = [
     `<link rel="canonical" href="${esc(url)}" />`,
     `<meta property="og:image" content="${esc(img)}" />`,
-    '<meta property="og:image:width" content="800" />',
-    '<meta property="og:image:height" content="400" />',
+    `<meta property="og:image:width" content="${big ? 1200 : 800}" />`,
+    `<meta property="og:image:height" content="${big ? 600 : 400}" />`,
     '<meta name="twitter:card" content="summary_large_image" />',
     r.noindex ? '<meta name="robots" content="noindex, nofollow" />' : '',
     r.path === '/'

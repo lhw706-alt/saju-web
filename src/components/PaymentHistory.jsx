@@ -56,9 +56,6 @@ export default function PaymentHistory() {
           </Link>
         </div>
       )}
-      <p className="pay-hist-note">
-        결제 취소·환불은 <Link to="/terms#refund">이용약관 제7조의3</Link> 기준이에요. 문의는 고객센터로 남겨 주세요.
-      </p>
     </div>
   );
 }
