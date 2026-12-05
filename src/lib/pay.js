@@ -90,6 +90,11 @@ export async function startPayment(order) {
   if (r.status === 401) throw Object.assign(new Error(d.error || '로그인이 필요해요.'), { login: true });
   if (!r.ok || !d.orderId || !d.fields) throw new Error(d.error || '결제를 시작하지 못했어요.');
   trackCheckout({ id: d.orderId, item: order.item || order.kind, name: String(d.fields.GoodsName || '').replace(/^사주천문 /, ''), won: Number(d.fields.Amt) || 0 }); // GA 광고 성과용 (2026-12-04)
+  // 로컬 미리보기 전용 가짜 결제창 (dev/fakeReading.mjs — 실제 결제 아님, 빌드에서는 이 줄이 빠짐)
+  if (import.meta.env.DEV && d.mode === 'DEV' && d.devUrl) {
+    location.href = d.devUrl;
+    return { started: true };
+  }
   const mode = d.mode === 'REAL' ? 'REAL' : 'STG';
   const sp = await loadSmartro(mode);
   const mobile = isMobile();

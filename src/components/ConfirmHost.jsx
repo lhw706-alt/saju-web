@@ -47,9 +47,12 @@ export default function ConfirmHost() {
             {cur.title}
           </h2>
         )}
-        <p id="confirm-msg" className="confirm-msg">
-          {cur.message}
-        </p>
+        {cur.message && (
+          <p id="confirm-msg" className="confirm-msg">
+            {cur.message}
+          </p>
+        )}
+        {cur.body && <div className="confirm-body">{cur.body}</div>}
         {cur.note && <p className="confirm-note">{cur.note}</p>}
         <div className="confirm-actions">
           {!cur.alert && (

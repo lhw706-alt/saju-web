@@ -5239,3 +5239,15 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .paygate .poff { --poff-seal: var(--seal, #b3261e); }
 .srep-pkg .poff { margin: 8px 18px 18px; }
 .paygate .poff { margin: 0 0 14px; }
+
+/* 결제 직전 동의 창 (2026-12-06) — 사이트 확인 창(ConfirmHost) 안, 휴대폰은 아래 시트 */
+.confirm-box:has(.pconsent) { width: min(92vw, 420px); }
+.pconsent { margin: 4px 0 2px; text-align: left; }
+.pconsent-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--soft, #f7f6f3); font-size: 15px; color: var(--text, #191919); }
+.pconsent-item b { font-weight: 600; font-size: 17px; white-space: nowrap; }
+.pconsent ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: pc; }
+.pconsent li { display: grid; gap: 3px; padding-left: 28px; position: relative; counter-increment: pc; }
+.pconsent li::before { content: counter(pc); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--text, #191919); color: #fff; font-size: 13px; font-weight: 600; }
+.pconsent li b { font-size: 15px; font-weight: 600; color: var(--text, #191919); }
+.pconsent li span { font-size: 14px; line-height: 1.6; color: var(--text-2, #555); word-break: keep-all; }
+.pconsent-link { display: inline-block; margin-top: 14px; font-size: 13px; color: var(--text-2, #555); text-decoration: underline; text-underline-offset: 3px; }

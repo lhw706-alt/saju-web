@@ -148,6 +148,12 @@ function devAdmin(path, body) {
 }
 
 const SHARES = new Map();
+// 가짜 결제 (2026-12-06 — 로컬에서 결제 흐름 끝까지 보기, 실제 결제 아님). 끄려면 FAKE_PAY=0 (예전처럼 '결제 준비 중' + 모두 산 것으로)
+const FAKE_PAY = process.env.FAKE_PAY !== '0';
+const PAID = new Set(); // 산 상품 키 (서버를 다시 켜면 비워짐)
+const ORDERS = new Map();
+const ownKey = (item, input) => { const f = (x) => (x ? [x.calendar, x.year, x.month, x.day, x.timeKnown === false ? '' : x.hour, x.timeKnown === false ? '' : x.minute, x.gender, x.city].join('.') : ''); return `${item}|${f(input)}|${f(input?.partner)}`; };
+const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 const JOBS = new Map();
 export function devFakeReading() {
   return {
@@ -161,6 +167,46 @@ export function devFakeReading() {
         try {
           // 관리자 화면 흉내 (2026-12-04) — 예시 숫자, 실제 회원 아님. 비밀번호는 아무거나
           if (path === '/api/track') return send(res, 200, { ok: true });
+          // ── 가짜 결제 ──
+          if (path === '/api/pay/config') return send(res, 200, { on: FAKE_PAY, mode: FAKE_PAY ? 'DEV' : null });
+          if (FAKE_PAY && path === '/api/pay/order' && req.method === 'POST') {
+            const body = await readBody(req);
+            const { productById } = await load('/src/lib/products.js');
+            const p = productById(body.item);
+            if (!p) return send(res, 400, { error: '없는 상품이에요.' });
+            const key = ownKey(body.item, body.input);
+            if (p.once && PAID.has(key)) return send(res, 409, { owned: true });
+            const id = 'DEV' + Date.now().toString(36).toUpperCase();
+            ORDERS.set(id, { key, item: body.item, won: p.won, goods: p.label, returnTo: body.returnTo || '/' });
+            return send(res, 200, { orderId: id, mode: 'DEV', devUrl: '/__dev/pay?o=' + id, fields: { Amt: String(p.won), GoodsName: '사주천문 ' + p.label } });
+          }
+          if (FAKE_PAY && path === '/__dev/pay') {
+            const u = new URL(req.url, 'http://localhost');
+            const o = ORDERS.get(u.searchParams.get('o'));
+            if (!o) return send(res, 404, { error: '주문이 없어요.' });
+            const id = u.searchParams.get('o');
+            res.setHeader('content-type', 'text/html; charset=utf-8');
+            return res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>미리보기 결제창</title>
+<body style="margin:0;font-family:Pretendard,system-ui,sans-serif;background:#eef0f3;display:grid;place-items:center;min-height:100vh">
+<div style="width:min(92vw,400px);background:#fff;border-radius:18px;padding:26px 22px;box-shadow:0 10px 40px rgba(0,0,0,.12)">
+<p style="margin:0 0 4px;font-size:13px;color:#c0392b">로컬 미리보기 전용 · 실제 결제가 아니에요</p>
+<h1 style="margin:0 0 18px;font-size:20px">스마트로 결제창 (흉내)</h1>
+<p style="margin:0;color:#666;font-size:14px">상품</p><p style="margin:2px 0 12px;font-size:16px">${esc(o.goods)}</p>
+<p style="margin:0;color:#666;font-size:14px">결제 금액</p><p style="margin:2px 0 22px;font-size:24px;font-weight:600">${o.won.toLocaleString('ko-KR')}원</p>
+<a href="/__dev/pay/done?o=${id}" style="display:block;text-align:center;padding:15px;border-radius:12px;background:#191919;color:#fff;text-decoration:none;font-size:16px">결제하기</a>
+<a href="/__dev/pay/stop?o=${id}" style="display:block;text-align:center;padding:12px;margin-top:8px;color:#555;font-size:15px">취소</a></div></body>`);
+          }
+          if (FAKE_PAY && (path === '/__dev/pay/done' || path === '/__dev/pay/stop')) {
+            const id = new URL(req.url, 'http://localhost').searchParams.get('o');
+            const o = ORDERS.get(id);
+            if (!o) return send(res, 404, { error: '주문이 없어요.' });
+            const ok = path.endsWith('/done');
+            if (ok) PAID.add(o.key);
+            const q = ok ? 'pay=success&o=' + id : 'pay=fail&message=' + encodeURIComponent('결제를 취소했어요.');
+            res.statusCode = 302;
+            res.setHeader('location', o.returnTo + (o.returnTo.includes('?') ? '&' : '?') + q);
+            return res.end();
+          }
           if (path.startsWith('/api/admin/')) {
             const body = req.method === 'POST' ? await readBody(req) : {};
             const r = devAdmin(path, body);
@@ -238,7 +284,11 @@ export function devFakeReading() {
             const data = Object.fromEntries(A.map((a, i) => [a, { summary: `${a}띠는 ${SENT[(i % 8) + 1].split('.')[0].slice(0, 30)}…`, lucky: { 색: '초록색', 숫자: String(i + 3), 방향: '동남' }, ages: Object.fromEntries(ttiYears(a, date).map((y, k) => [String(y).slice(2), SENT[(k + i) % SENT.length].split('.')[0] + '.'])) }]));
             return send(res, 200, { date, day: { ganzhi: '甲子', ko: '갑자' }, status: 'ready', data });
           }
-          if (path === '/api/wallet/owned') return send(res, 200, { owned: true });
+          if (path === '/api/wallet/owned') {
+            if (!FAKE_PAY) return send(res, 200, { owned: true });
+            const body = await readBody(req);
+            return send(res, 200, { owned: PAID.has(ownKey(body.item, body.input)) });
+          }
           if (path === '/api/records') return send(res, 200, { records: [] });
           if (path === '/api/review') return send(res, 200, req.method === 'GET' ? { reviews: [], count: 0 } : { ok: true });
         } catch (e) {
