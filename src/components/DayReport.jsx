@@ -19,6 +19,7 @@ import { dosaById, portraitSrc } from '../lib/dosas.js';
 import { peekFresh, clearFresh } from '../lib/storage.js';
 import { myName, withName } from '../lib/callName.js';
 import StepsAnalyze from './StepsAnalyze.jsx';
+import WispIntro, { WispEmbers } from './WispIntro.jsx';
 import ResultShare from './ShareRow.jsx';
 
 const AXES = ['총운', '재물운', '연애운', '사업운', '건강운', '학업운'];
@@ -239,6 +240,7 @@ export default function DayReport({ input, member = false, initial = 'today', pi
   const [picked, setPicked] = useState('');
   const [pickedFor, setPickedFor] = useState(() => (topic === 'date' && dayInRange(pickedDate) ? pickedDate : null));
   const [fresh, setFresh] = useState(peekFresh);
+  const [lit, setLit] = useState(0); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침
   useEffect(() => clearFresh(), []);
 
   const date = dayTopicDate(topic, pickedFor);
@@ -302,8 +304,10 @@ export default function DayReport({ input, member = false, initial = 'today', pi
   const wait = (c) => c?.status === 'loading' && <p className="srep-wait">서린 천기가 쓰고 있어요…</p>;
 
   return (
-    <div className="srep nm-rep" style={style}>
+    <div className={`srep nm-rep${lit ? ' is-lit' : ''}`} style={style}>
       {Top}
+      {chart && date && lit > 0 && <WispEmbers element={chart.dayMaster.element} />}
+      {chart && date && lit < 2 && <WispIntro chart={chart} name={name} tone={host.tone[0]} who={host.name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
       <article className="srep-body">
         <p className="srep-who">
           {name ? `${name} · ` : ''}

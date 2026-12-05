@@ -138,8 +138,8 @@ export const GROUPS = [
   { key: 'mind', hanja: '印', name: '생각', sub: '배움 · 깊이', gods: ['편인', '정인'], color: '#a184b8',
     lines: ['머리로 따지기보다 몸으로 부딪쳐 배우는 쪽이에요.', '필요한 건 빨리 익혀서 바로 써먹어요.', '한 번 더 생각하고 움직이는 신중함이 있어요.', '생각이 깊고 많아서 결정을 미루다 때를 놓치지 않게 조심해요.'] },
 ];
-// 일곱 글자를 다섯 갈래에 나누면 평균 1.4개 → 2개는 평균보다 많은 편이라 '뚜렷' (2026-12-05 사용자 결정 — 숫자는 실제 개수 그대로)
-export const LEVEL = ['없음', '조금', '뚜렷', '많음'];
+// 갈래마다 몇 글자인지(0·1·2·3+)를 말로만 — 개수·'없음' 은 쓰지 않음 (2026-12-05 사용자 지시: '0개 · 없음' 이 좀 그래 보임). 0개 = 지금은 조용한 '고요' (사용자 선택 5번)
+export const LEVEL = ['고요', '잔잔', '선명', '짙음'];
 
 export function GodsBoard({ chart }) {
   const g = chart.gods || {};
@@ -163,9 +163,7 @@ export function GodsBoard({ chart }) {
                   <b>{x.name}</b>
                   <small>{x.sub}</small>
                   {best && <span className="lfv-top">강점</span>}
-                  <em>
-                    {n}개 · {LEVEL[lv]}
-                  </em>
+                  <em aria-label={`${n}글자`}>{LEVEL[lv]}</em>
                 </p>
                 <span className="lfv-bar">
                   <i style={{ width: `${Math.max(6, (n / top) * 100)}%` }} />
@@ -176,7 +174,7 @@ export function GodsBoard({ chart }) {
           );
         })}
       </ul>
-      <p className="lfv-note">일간을 뺀 일곱 글자(시각을 모르면 다섯 글자)를 세었어요.</p>
+      <p className="lfv-note">일간을 뺀 일곱 글자(시각을 모르면 다섯 글자)가 어느 갈래에 몇 개 있는지로 봤어요.</p>
     </section>
   );
 }

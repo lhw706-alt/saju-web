@@ -76,20 +76,27 @@ function glyphPoints(ch, size) {
   return pts.slice(0, 560);
 }
 
-export default function WispIntro({ chart, name, tone, who = "천둥도사", gap = 1500, onOpen, onDone }) {
+// partner = { chart, name } 이면 두 사람(사주 궁합) — 두 이름·두 기운·여덟 글자 두 묶음 (2026-12-05 사용자 지시)
+export default function WispIntro({ chart, name, partner, tone, who = "천둥도사", gap = 1500, onOpen, onDone }) {
   const base = hexRgb(tone) || WISP;
   const inp = chart.input || {};
   const el = EL[chart.dayMaster.element] || EL.earth;
   const lunar = inp.calendar === 'lunar' ? '음력 ' : '';
-  const lines = [
+  const elB = partner && (EL[partner.chart.dayMaster.element] || EL.earth);
+  const lines = partner ? [
+    { t: `${name || '그대'} 그리고 ${partner.name || '그 사람'}…`, cls: 'is-name' },
+    { t: '두 사람의 여덟 글자가 마주 앉았구나.', cls: 'is-date' },
+    { t: el === elB ? `둘 다 ${el[0]}(${el[1]})의 기운이로군.` : `${el[0]}(${el[1]})${/[목금]/.test(el[0]) ? '과' : '와'} ${elB[0]}(${elB[1]})의 기운이 만나는군.`, cls: 'is-el' },
+    { t: '어디, 두 사람의 여덟 글자를 나란히 펼쳐 보자.', cls: 'is-last' },
+  ] : [
     { t: name ? `${name}…` : '그대…', cls: 'is-name' },
     { t: `${lunar}${inp.year}년 ${inp.month}월 ${inp.day}일${timeText(inp)}생이로구나.`, cls: 'is-date' },
     { t: `몸속에 ${el[0]}(${el[1]})의 기운이 흐르는군.`, cls: 'is-el' },
     { t: '어디, 네 여덟 글자를 펼쳐 보자.', cls: 'is-last' },
   ];
   // 마지막 단계: 여덟 글자 (전통 순서대로 오른쪽부터 년·월·일·시 → 화면은 시·일·월·년)
-  const P = chart.pillars;
-  const cols = [['시', P.hour], ['일', P.day], ['월', P.month], ['년', P.year]];
+  const colsOf = (c) => [['시', c.pillars.hour], ['일', c.pillars.day], ['월', c.pillars.month], ['년', c.pillars.year]];
+  const groups = partner ? [[name || '그대', colsOf(chart)], [partner.name || '그 사람', colsOf(partner.chart)]] : [[null, colsOf(chart)]];
   const STEPS = lines.length + 1;
   const [n, setN] = useState(0);
   const boxRef = useRef(null);
@@ -408,21 +415,28 @@ export default function WispIntro({ chart, name, tone, who = "천둥도사", gap
           </p>
         ))}
       </div>
-      <div className={`wisp-pillars${n > lines.length ? ' is-on' : ''}`} aria-label="여덟 글자">
-        {cols.map(([lb, p], i) => (
-          <div key={lb} className="wisp-pill" style={{ '--d': `${120 + i * 320}ms` }}>
-            {p ? (
-              <>
-                <b style={{ '--c': `rgb(${EL[STEM_ELEMENT[p.stem]][2].join(',')})` }}>{p.stem}</b>
-                <b style={{ '--c': `rgb(${EL[BRANCH_ELEMENT[p.branch]][2].join(',')})`, animationDelay: 'calc(var(--d) + 160ms)' }}>{p.branch}</b>
-              </>
-            ) : (
-              <>
-                <b className="is-unknown">x</b>
-                <b className="is-unknown" style={{ animationDelay: 'calc(var(--d) + 160ms)' }}>x</b>
-              </>
-            )}
-            <small>{lb}</small>
+      <div className={`wisp-pillars${partner ? ' is-pair' : ''}${n > lines.length ? ' is-on' : ''}`} aria-label="여덟 글자">
+        {groups.map(([gname, cols], gi) => (
+          <div key={gi} className="wisp-pgroup">
+            <div className="wisp-prow">
+              {cols.map(([lb, p], i) => (
+                <div key={lb} className="wisp-pill" style={{ '--d': `${120 + (gi * 4 + i) * (partner ? 200 : 320)}ms` }}>
+                  {p ? (
+                    <>
+                      <b style={{ '--c': `rgb(${EL[STEM_ELEMENT[p.stem]][2].join(',')})` }}>{p.stem}</b>
+                      <b style={{ '--c': `rgb(${EL[BRANCH_ELEMENT[p.branch]][2].join(',')})`, animationDelay: 'calc(var(--d) + 160ms)' }}>{p.branch}</b>
+                    </>
+                  ) : (
+                    <>
+                      <b className="is-unknown">x</b>
+                      <b className="is-unknown" style={{ animationDelay: 'calc(var(--d) + 160ms)' }}>x</b>
+                    </>
+                  )}
+                  <small>{lb}</small>
+                </div>
+              ))}
+            </div>
+            {gname && <p className="wisp-pname" style={{ '--d': `${120 + (gi * 4 + 3) * 200}ms` }}>{gname}</p>}
           </div>
         ))}
       </div>

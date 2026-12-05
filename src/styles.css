@@ -5113,3 +5113,13 @@ body:has(.admin) .bnav { display: none; }
 .lfv-top { display: inline-flex; align-items: center; flex: none; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 13px; font-weight: 500; color: color-mix(in srgb, var(--c) 45%, #fff); background: color-mix(in srgb, var(--c) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); white-space: nowrap; }
 .lfv-gods li.is-top .lfv-medal { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 0 4px rgba(10, 9, 8, 0.9), inset 0 0 0 5px color-mix(in srgb, var(--c) 35%, transparent); color: color-mix(in srgb, var(--c) 35%, #fff); }
 @media print { .lfv-print .lfv-top { color: #1b1612 !important; } }
+/* 도깨비불 — 여덟 글자 묶음(두 사람이면 나란히 두 묶음, 2026-12-05) */
+.wisp-pgroup { display: grid; justify-items: center; gap: 8px; }
+.wisp-prow { display: flex; justify-content: center; gap: 14px; }
+.wisp-pillars.is-pair { gap: 26px; }
+.wisp-pillars.is-pair .wisp-prow { gap: 6px; }
+.wisp-pillars.is-pair .wisp-pill { min-width: 26px; }
+.wisp-pillars.is-pair .wisp-pill b { font-size: 22px; }
+.wisp-pillars.is-pair .wisp-pill b.is-unknown { height: 27.5px; font-size: 13px; }
+.wisp-pname { margin: 0; font-size: 13px; color: rgba(236, 246, 248, 0.7); opacity: 0; }
+.wisp-pillars.is-on .wisp-pname { animation: wisp-ink 0.6s ease-out calc(var(--d) + 400ms) both; }
