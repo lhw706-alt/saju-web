@@ -509,7 +509,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
     <div className={`srep nm-rep${lit ? ' is-lit' : ''}`} style={style}>
       {Top}
       {lit > 0 && <WispEmbers element={chart.dayMaster.element} />}
-      {lit < 2 && <WispIntro chart={chart} name={name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
+      {lit < 2 && <WispIntro chart={chart} name={name} tone={host.tone[0]} who={host.name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
       <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
         {open && <PrintCover item="life" dosa={host} title="평생 사주 풀이 책" who={who} chart={chart} />}
         <p className="srep-who">{name ? `${name} · ` : ''}평생 사주</p>

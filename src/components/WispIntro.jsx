@@ -14,7 +14,22 @@ const EL = {
   metal: ['금', '金', [225, 235, 255]],
   water: ['수', '水', [70, 150, 255]],
 };
-const WISP = [110, 215, 255]; // 처음 도깨비불 빛
+const WISP = [110, 215, 255]; // 처음 도깨비불 빛(도사 색이 없을 때)
+// 도사 프라이머리 색(#rrggbb) → 어둠 속에서 빛나는 [r,g,b] — 색조는 그대로, 밝기·채도만 올림. 처음 불빛은 도사 색, 기운 줄부터 오행 색
+const hexRgb = (h) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(h || "");
+  if (!m) return null;
+  const v = parseInt(m[1], 16);
+  const [r, g, b] = [v >> 16, (v >> 8) & 255, v & 255].map((x) => x / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let hh = 0;
+  if (d) hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  hh = (hh * 60 + 360) % 360;
+  const S = Math.max(0.7, d / (1 - Math.abs(mx + mn - 1) || 1)), L = 0.68;
+  const c = (1 - Math.abs(2 * L - 1)) * S, x = c * (1 - Math.abs(((hh / 60) % 2) - 1)), o = L - c / 2;
+  const [a, bb, cc] = hh < 60 ? [c, x, 0] : hh < 120 ? [x, c, 0] : hh < 180 ? [0, c, x] : hh < 240 ? [0, x, c] : hh < 300 ? [x, 0, c] : [c, 0, x];
+  return [a, bb, cc].map((y) => Math.round((y + o) * 255));
+};
 
 function timeText(inp) {
   if (!inp.timeKnown || inp.hour == null) return '';
@@ -61,7 +76,8 @@ function glyphPoints(ch, size) {
   return pts.slice(0, 560);
 }
 
-export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
+export default function WispIntro({ chart, name, tone, who = "천둥도사", gap = 1500, onOpen, onDone }) {
+  const base = hexRgb(tone) || WISP;
   const inp = chart.input || {};
   const el = EL[chart.dayMaster.element] || EL.earth;
   const lunar = inp.calendar === 'lunar' ? '음력 ' : '';
@@ -121,7 +137,7 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
     const motes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), vx: 0, vy: 0, s: 1 + Math.random() * 2.2, ph: Math.random() * 6.28, sp: 0.15 + Math.random() * 0.35 }));
     const spirits = [0, 1, 2].map((i) => ({ a: (i * Math.PI * 2) / 3, r: 70 + i * 14, sp: 0.018 + i * 0.004, trail: [] }));
 
-    let col = [...WISP];
+    let col = [...base];
     let spr = glowSprite(col), hot = glowSprite(col.map((c) => (c + 255 * 2) / 3), 0.35);
     let sprKey = '';
     let lean = 0, leanT = 0, px = -999, py = -999;
@@ -161,7 +177,7 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
       flare = Math.max(0, flare - 0.018 * dt);
       const elOn = nRef.current >= 3;
       gA += ((elOn ? 1 : 0) - gA) * 0.025 * dt;
-      const target = elOn ? el[2] : WISP;
+      const target = elOn ? el[2] : base;
       col = col.map((c, i) => c + (target[i] - c) * 0.03 * dt);
       const key = col.map((c) => Math.round(c / 6)).join();
       if (key !== sprKey) { sprKey = key; spr = glowSprite(col.map(Math.round)); hot = glowSprite(col.map((c) => Math.round((c + 510) / 3)), 0.35); }
@@ -370,7 +386,7 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
   }, []);
 
   return (
-    <section ref={boxRef} className={`wisp no-print${leaving ? ' is-leaving' : ''}`} aria-label="천둥도사의 첫마디">
+    <section ref={boxRef} className={`wisp no-print${leaving ? ' is-leaving' : ''}`} style={{ '--wt': `${base.join(',')}` }} aria-label={`${who}의 첫마디`}>
       <canvas ref={canRef} className="wisp-canvas" aria-hidden="true" />
       <div className="wisp-lines">
         {lines.map((l, i) => (

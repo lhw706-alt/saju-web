@@ -13,6 +13,7 @@ import { myName, withName } from '../lib/callName.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
+import WispIntro, { WispEmbers } from './WispIntro.jsx';
 import ResultShare from './ShareRow.jsx';
 
 const KEY = 'free';
@@ -47,6 +48,7 @@ export default function FreeReport({ chart, input, member, image }) {
   const name = myName();
   const [st, setSt] = useState({ text: '', status: 'loading', error: '', end: null });
   const [reading, setReading] = useState(peekFresh);
+  const [lit, setLit] = useState(0); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침
   const started = useRef(false);
   useEffect(() => clearFresh(), []);
 
@@ -112,7 +114,7 @@ export default function FreeReport({ chart, input, member, image }) {
   }
 
   return (
-    <div className="srep nm-rep" style={style}>
+    <div className={`srep nm-rep${lit ? ' is-lit' : ''}`} style={style}>
       <div className="srep-top">
         <button type="button" onClick={() => navigate('/')} aria-label="나가기">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
@@ -123,6 +125,8 @@ export default function FreeReport({ chart, input, member, image }) {
           {host.name} <span>{host.hanja}</span>
         </p>
       </div>
+      {lit > 0 && <WispEmbers element={chart.dayMaster.element} />}
+      {lit < 2 && <WispIntro chart={chart} name={name} tone={host.tone[0]} who={host.name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
       <article className="srep-body">
         <p className="srep-who">{name ? `${name} · ` : ''}무료 사주</p>
         <h1 className="srep-title">

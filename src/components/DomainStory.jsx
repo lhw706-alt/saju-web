@@ -12,6 +12,7 @@ import { PRODUCTS, shownWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
 import { myName, nameDeep } from '../lib/callName.js';
 import PayButton from './PayButton.jsx';
+import WispIntro, { WispEmbers } from './WispIntro.jsx';
 import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
 import { Blur, Glance } from './StoryReport.jsx';
 import { ChapterCard, LockCard, SummaryBox, PayPackage, BookTeaser, BookPreview } from './LifeVisuals.jsx';
@@ -205,6 +206,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
   const cta = st.cta || `${st.book.title} 받기`;
   const aKey = analyzedKey(ITEM, inp);
   const [reading, setReading] = useState(() => !wasAnalyzed(aKey));
+  const [lit, setLit] = useState(0); // 도깨비불: 0 보는 중 · 1 펼치는 중 · 2 다 펼침
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [reading]);
@@ -236,7 +238,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
   const shortTitle = st.title;
 
   return (
-    <div className="srep nm-rep" style={style}>
+    <div className={`srep nm-rep${lit ? ' is-lit' : ''}`} style={style}>
       <div className="srep-top">
         <button type="button" onClick={() => navigate('/')} aria-label="나가기">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
@@ -247,6 +249,8 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
           {dosa.name} <span>{dosa.hanja}</span>
         </p>
       </div>
+      {lit > 0 && <WispEmbers element={chart.dayMaster.element} />}
+      {lit < 2 && <WispIntro chart={chart} name={name} tone={dosa.tone[0]} who={dosa.name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
 
       <article className="srep-body">
         <p className="srep-who">

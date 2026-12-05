@@ -4510,7 +4510,7 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 /* 평생 사주 섹션 디자인 (2026-12-03 사용자 지시 — 참고 이미지처럼 섹션마다 그림 구역을 심되 그대로 따라 하지 않음: 먹 바탕 + 금박 테두리)
    LifeVisuals.jsx — 성향 머리 · 성향 다섯 가지 · 장 머리 · 10년 재물 · 10년 컨디션 · 잠긴 장 상자 */
 .srep { --gold-l: #d9b86a; --gold-d: #8a6a2c; }
-.lfv-eyebrow { margin: 0 0 6px; font-family: var(--serif); font-size: 13px; letter-spacing: 0.24em; color: var(--gold-l); text-align: center; }
+.lfv-eyebrow { margin: 0 0 6px; padding-left: 0.24em; font-family: var(--serif); font-size: 13px; letter-spacing: 0.24em; color: var(--gold-l); text-align: center; } /* 글자 간격만큼 왼쪽을 채워 가운데 맞춤 */
 .lfv-sub { margin: 0 0 22px; font-family: var(--serif); font-size: 22px; font-weight: 400; color: #fff; text-align: center; }
 .lfv-note { margin: 14px 0 0; font-size: 13px; line-height: 1.6; color: rgba(236, 230, 220, 0.5); text-align: center; word-break: keep-all; }
 .lfv-hero { position: relative; margin: 0 0 30px; padding: 30px 20px 26px; border: 1px solid rgba(217, 184, 106, 0.38); border-radius: 4px; background: radial-gradient(120% 80% at 50% 0%, rgba(217, 184, 106, 0.12), transparent 70%); text-align: center; }
@@ -4523,9 +4523,10 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .lfv-rare b { color: var(--gold-l); font-weight: 600; }
 /* 성향 다섯 가지 */
 .lfv-gods { margin: 8px 0 30px; }
-.lfv-gods ul { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
-.lfv-gods li { display: grid; grid-template-columns: 50px 1fr; gap: 14px; align-items: start; }
-.lfv-medal { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 45%, #fff), color-mix(in srgb, var(--c) 70%, #111) 75%); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 40%, transparent), 0 0 18px -4px var(--c); font-family: var(--serif); font-size: 22px; color: #fff; }
+.lfv-gods ul, .srep .lfv-gods ul { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; } /* 풀이 글 목록 들여쓰기(padding-left) 덮기 — 가운데가 오른쪽으로 밀렸음 */
+.lfv-gods li { display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: start; }
+.lfv-medal { position: relative; display: grid; place-items: center; width: 46px; height: 46px; margin-top: 1px; border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 16%, transparent), color-mix(in srgb, var(--c) 4%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 0 4px rgba(10, 9, 8, 0.9), inset 0 0 0 5px color-mix(in srgb, var(--c) 18%, transparent); font-family: var(--serif); font-size: 21px; line-height: 1; color: color-mix(in srgb, var(--c) 55%, #fff); }
+/* 2026-12-05 사용자 지시: 반짝이는 구슬 대신 얇은 두 줄 인장 틀 (고급스럽게, 덜 튀게) */
 .lfv-gname { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 8px; }
 .lfv-gname b { font-size: 17px; font-weight: 600; color: #fff; }
 .lfv-gname small { font-size: 13px; color: rgba(236, 230, 220, 0.55); }
@@ -5043,12 +5044,12 @@ body:has(.admin) .bnav { display: none; }
 .rec-arrow { display: grid; place-items: center; width: 28px; height: 28px; font-size: 0; color: var(--text-2); }
 .rec-arrow svg { display: block; }
 /* ── 도깨비불 인트로 (2026-12-05, WispIntro.jsx) ── */
-.wisp { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: min(84vh, 680px); margin: 0 0 8px; padding: min(14vh, 120px) 22px 150px; overflow: hidden; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; background: radial-gradient(70% 45% at 50% 34%, rgba(30, 60, 80, 0.45) 0%, transparent 75%), radial-gradient(120% 60% at 50% 110%, rgba(20, 40, 60, 0.5) 0%, transparent 70%), #08090b; }
+.wisp { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: min(84vh, 680px); margin: 0 0 8px; padding: min(14vh, 120px) 22px 150px; overflow: hidden; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; --wt: 110, 215, 255; background: radial-gradient(70% 45% at 50% 34%, rgba(var(--wt), 0.14) 0%, transparent 75%), radial-gradient(120% 60% at 50% 110%, rgba(var(--wt), 0.1) 0%, transparent 70%), #08090b; }
 .wisp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wisp-lines { position: relative; z-index: 1; display: grid; gap: 10px; text-align: center; pointer-events: none; }
-.wisp-line { margin: 0; font-family: var(--serif); font-size: 21px; line-height: 1.5; color: rgba(236, 246, 248, 0.92); word-break: keep-all; opacity: 0; filter: blur(10px); transform: translateY(14px) scale(0.98); letter-spacing: 0.02em; transition: opacity 1.3s ease, filter 1.3s ease, transform 1.3s cubic-bezier(.2,.8,.2,1), letter-spacing 1.6s ease; text-shadow: 0 0 18px rgba(120, 210, 255, 0.35); }
+.wisp-line { margin: 0; font-family: var(--serif); font-size: 21px; line-height: 1.5; color: rgba(236, 246, 248, 0.92); word-break: keep-all; opacity: 0; filter: blur(10px); transform: translateY(14px) scale(0.98); letter-spacing: 0.02em; transition: opacity 1.3s ease, filter 1.3s ease, transform 1.3s cubic-bezier(.2,.8,.2,1), letter-spacing 1.6s ease; text-shadow: 0 0 18px rgba(var(--wt), 0.35); }
 .wisp-line.is-on { opacity: 1; filter: blur(0); transform: none; letter-spacing: 0; }
-.wisp-line.is-name { font-size: 32px; color: #eafcff; text-shadow: 0 0 24px rgba(130, 220, 255, 0.75); letter-spacing: 0.3em; }
+.wisp-line.is-name { font-size: 32px; color: #fff; text-shadow: 0 0 24px rgba(var(--wt), 0.75); letter-spacing: 0.3em; }
 .wisp-line.is-name.is-on { letter-spacing: 0.06em; }
 .wisp-line.is-date { font-size: 20px; color: rgba(236, 246, 248, 0.86); }
 .wisp-line.is-el { font-size: 22px; color: #fff; text-shadow: 0 0 22px var(--elc, #ffd296), 0 0 6px var(--elc, #ffd296); }
@@ -5104,3 +5105,11 @@ body:has(.admin) .bnav { display: none; }
 .wisp-hint.is-on { transition-delay: 1.4s; }
 .wisp.is-leaving .wisp-pillars { opacity: 0; transition: opacity 0.6s ease; }
 .wisp-after { position: fixed; inset: 0; z-index: 5; width: 100vw; height: 100dvh; pointer-events: none; }
+/* 성향 다섯 가지 — 막대 끝 = 이 사람의 가장 많은 갈래, 가장 많은 한두 갈래에 '강점' (2026-12-05 사용자 결정, 개수는 실제 그대로) */
+.lfv-gods .lfv-gname { align-items: center; min-width: 0; }
+.lfv-gods .lfv-gname b { white-space: nowrap; }
+.lfv-gods .lfv-gname small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lfv-gods .lfv-bar:not(.is-a):not(.is-b) { background: rgba(255, 255, 255, 0.07); }
+.lfv-top { display: inline-flex; align-items: center; flex: none; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 13px; font-weight: 500; color: color-mix(in srgb, var(--c) 45%, #fff); background: color-mix(in srgb, var(--c) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); white-space: nowrap; }
+.lfv-gods li.is-top .lfv-medal { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 0 4px rgba(10, 9, 8, 0.9), inset 0 0 0 5px color-mix(in srgb, var(--c) 35%, transparent); color: color-mix(in srgb, var(--c) 35%, #fff); }
+@media print { .lfv-print .lfv-top { color: #1b1612 !important; } }
