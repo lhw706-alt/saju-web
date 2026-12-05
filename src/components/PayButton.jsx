@@ -104,7 +104,7 @@ export function usePayReturn(onReturn) {
       // 글·그림이 늦게 그려질 수 있어 결제 칸이 생길 때까지 몇 번 더 봄
       let n = 0;
       const go = () => {
-        const el = document.getElementById('srep-pay');
+        const el = document.querySelector('#srep-pay, .tres-pay');
         if (el) return el.scrollIntoView({ block: 'start' });
         if (++n < 12) setTimeout(go, 400);
         return undefined;
