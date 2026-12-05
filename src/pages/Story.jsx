@@ -14,6 +14,7 @@ import { ymdOf } from '../lib/topics.js';
 import { computeSaju } from '../lib/saju.js';
 import { loadInput, saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
+import { useKeyboardSafe } from '../lib/useKeyboardSafe.js';
 import StoryReport from '../components/StoryReport.jsx';
 import DomainStory, { DOMAIN_ITEMS } from '../components/DomainStory.jsx';
 import DosaStage from '../components/DosaStage.jsx';
@@ -56,6 +57,8 @@ export default function Story() {
   const memberName = auth?.user?.nameSet ? auth.user.nick : '';
   // 입력도 이 어두운 도사 화면 안에서 (2026-12-03 사용자 지시 — 흰 /start 화면으로 나가지 않음)
   const [asking, setAsking] = useState(false);
+  const talkRef = useRef(null);
+  useKeyboardSafe(talkRef, { on: asking }); // 이름 칸 등에 커서가 가면 키보드 위로 올려 보여 줌 (2026-12-05)
   const [pending, setPending] = useState(null); // 생년월일까지 받고 추가 질문을 기다리는 입력 (2026-12-03)
   const [pairMe, setPairMe] = useState(null); // 사주 궁합: 먼저 받은 내 정보 (2026-12-03)
   const [pairNames] = useState(loadMatchNames); // 이름 궁합에서 넘어왔으면 두 이름을 미리 채움
@@ -168,7 +171,7 @@ export default function Story() {
   };
 
   return createPortal(
-    <div className="dtalk is-story" style={{ '--ring': dosa.tone[0], '--ring-deep': dosa.tone[1] }}>
+    <div className="dtalk is-story" ref={talkRef} style={{ '--ring': dosa.tone[0], '--ring-deep': dosa.tone[1] }}>
       <DosaStage dosa={dosa} />
       <button type="button" className="dtalk-close" onClick={() => navigate(-1)} aria-label="나가기">
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">

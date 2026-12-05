@@ -5016,3 +5016,26 @@ body:has(.admin) .bnav { display: none; }
 /* 결제 버튼 아래 환불·약관 한 줄 — 어두운 풀이 화면에서도 읽히게 (2026-12-04, 결제 확인 창 대신) */
 .srep .refund-note, .dk .refund-note { position: relative; z-index: 1; margin: 16px 4px 0; font-size: 13px; color: rgba(255, 255, 255, 0.72); text-align: center; }
 .srep .refund-note a, .dk .refund-note a { color: #fff; }
+
+/* ── 2026-12-05 모바일 점검 (사용자 지시) ── */
+/* 평생 사주 일주 별명: 아래 붉은 줄 대신 글자 그라데이션 */
+.lfv-brush { padding: 2px 4px 6px; background: linear-gradient(100deg, #fff6e4 0%, #f1cf8c 45%, #e08a5c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+@media print { .lfv-print .lfv-brush { background: none; -webkit-text-fill-color: #1b1612; } }
+/* 맛보기 아래 고정 버튼: 왼쪽 문구 · 오른쪽 가격 */
+.srep-sticky button { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 20px; }
+.srep-sticky button:has(.srep-sticky-price) { justify-content: space-between; }
+.srep-sticky-price { font-size: 16px; font-weight: 600; white-space: nowrap; }
+/* 도사 창 입력: 키보드 높이만큼 아래 빈 자리 → 이름 칸을 키보드 위로 올릴 수 있게 (useKeyboardSafe) */
+.dtalk::after { content: ''; display: block; flex: none; width: 1px; height: var(--kb, 0px); }
+/* 휴대폰 로그인 시트: 덮개는 스크롤되지 않고(뒤 화면이 드러나지 않게) 시트 안만 스크롤, 보이는 화면 높이에 맞춤, 아래쪽도 시트 색으로 채움 */
+@media (max-width: 559px) {
+  .contact-overlay.is-login { overflow: hidden; overscroll-behavior: none; touch-action: none; }
+  .contact-overlay.is-login .login { max-height: calc(var(--vvh, 100dvh) - 12px); touch-action: pan-y; overscroll-behavior: contain; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18), 0 50vh 0 0 var(--bg-2); }
+}
+/* 키보드가 떠 있을 때 로그인 시트를 촘촘하게 → 카카오 버튼까지 한 화면에 (회원가입 줄은 키보드를 내리면 다시 보임) */
+@media (max-width: 559px) {
+  .contact-overlay.is-login[data-kb='1'] .login { padding-top: 14px; }
+  .contact-overlay.is-login[data-kb='1'] .login-switch { display: none; }
+  .contact-overlay.is-login[data-kb='1'] .login-or { margin: 12px 0 8px; }
+  .contact-overlay.is-login[data-kb='1'] .login-form { margin-top: 6px; gap: 8px; }
+}

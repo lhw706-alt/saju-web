@@ -581,7 +581,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
             chapters={SECTIONS.map(([, t]) => t)}
             perChar={1650}
             won={won}
-            cta="내 평생의 흐름 끝까지 읽기"
+            cta="내 평생 사주 펼쳐 보기"
             onPay={openAll}
             member={member}
           />

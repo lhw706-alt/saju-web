@@ -7,6 +7,7 @@ import PasswordInput from './PasswordInput.jsx';
 import { passwordOk } from '../lib/password.js';
 import { nameError as nickError } from './NickSetModal.jsx'; // 이름 규칙 (2026-12-03 — 닉네임 대신 이름, 서버와 같음)
 import { rememberLoginFrom } from '../lib/analytics.js';
+import { useKeyboardSafe, canAutoFocus } from '../lib/useKeyboardSafe.js';
 
 // 화면에 자리가 있는 칸의 오류만 칸 아래에, 나머지(서버가 새로 보낸 칸 등)는 버튼 위에 꼭 보이게 (2026-11-16: 예전 화면이 'age' 오류를 못 띄워 버튼이 조용히 돌아간 일)
 const SHOWN_FIELDS = { login: ['email', 'password'], signup: ['email', 'password', 'password2', 'nick', 'age'], find: ['email'] };
@@ -24,6 +25,8 @@ function KakaoSymbol({ size = 30 }) {
 export default function LoginModal({ open, enabled, emailEnabled, onClose, onLoggedIn, reason = '' }) {
   const { pathname, search } = useLocation();
   const panel = useRef(null);
+  const overlay = useRef(null);
+  useKeyboardSafe(overlay, { on: open, pin: true, scroller: panel }); // 키보드가 떠도 로그인 창이 보이는 화면 안에
   const [view, setView] = useState('login'); // login | signup | sent | find | findSent
   const [age14, setAge14] = useState(false); // 만 14세 이상 확인 (가입할 때 필수, 2026-11-16)
   const [keep, setKeep] = useState(true); // 자동 로그인 (끄면 브라우저를 닫을 때 로그아웃)
@@ -46,7 +49,7 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
     const prev = document.activeElement;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    setTimeout(() => panel.current?.querySelector('input')?.focus(), 0);
+    setTimeout(() => (canAutoFocus() ? panel.current?.querySelector('input')?.focus() : panel.current?.focus({ preventScroll: true })), 0); // 휴대폰은 키보드가 바로 뜨지 않게
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     return () => {
@@ -69,7 +72,7 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d?.nick && setSuggest(d.nick))
       .catch(() => {});
-    setTimeout(() => panel.current?.querySelector('input')?.focus(), 0);
+    setTimeout(() => (canAutoFocus() ? panel.current?.querySelector('input')?.focus() : panel.current?.focus({ preventScroll: true })), 0); // 휴대폰은 키보드가 바로 뜨지 않게
   }, [view]);
 
   if (!open) return null;
@@ -142,7 +145,7 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
   }[view] || '로그인';
 
   return createPortal(
-    <div className="contact-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="contact-overlay is-login" ref={overlay} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="login" role="dialog" aria-modal="true" aria-labelledby="login-title" tabIndex={-1} ref={panel}>
         <div className="contact-head">
           <h2 id="login-title" className="contact-title">

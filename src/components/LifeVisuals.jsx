@@ -370,7 +370,8 @@ export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900
       </section>
       <div className={`srep-sticky${seen || !far ? ' is-hidden' : ''}`} style={{ '--t0': dosa.tone[0], '--t1': dosa.tone[1], '--t2': dosa.tone[2] }}>
         <button type="button" onClick={() => payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-          {cta}
+          <span>{cta}</span>
+          {won > 0 && <b className="srep-sticky-price">{won.toLocaleString()}원</b>}
         </button>
       </div>
     </>
