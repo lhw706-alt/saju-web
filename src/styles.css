@@ -5319,5 +5319,4 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .psheet-new { display: block; width: calc(100% - 40px); min-height: 50px; margin: 14px 20px 0; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; background: none; color: #f3ede3; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .step-load { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; padding: 0 14px 0 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--text-2, rgba(243, 237, 227, 0.8)); font: inherit; font-size: 14px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
 .step-load:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); }
-.step-load em { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: rgba(226, 194, 122, 0.18); color: #e2c27a; font-style: normal; font-size: 13px; font-weight: 600; }
 .saved-card-name { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); }
