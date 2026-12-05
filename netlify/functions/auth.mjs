@@ -370,12 +370,14 @@ export default async (req, context) => {
     let profile = null;
     let ageOk = true;
     let nickOk = true;
+    let free = false; // 무료 이용 회원 (2026-12-05) — ?full=1 아니어도 알려 줌
     let gone = false; // 관리자가 강제 탈퇴시킨 회원(기록 없음) → 이 브라우저도 로그아웃 (2026-12-04)
     try {
       const rec = await getStore({ name: 'users', consistency: 'strong' }).get(s.sub, { type: 'json' }); // 강하게 읽기 — 막 가입한 회원이 '없음'으로 보여 로그아웃되지 않게
       if (!rec) gone = true;
       if (rec) ageOk = !!rec.age14At;
       if (rec?.needNick) nickOk = false;
+      free = !!rec?.freePass;
       if (url.searchParams.get('full') === '1') profile = rec;
     } catch (e) {
       console.error('profile read failed:', e?.name);
@@ -384,7 +386,7 @@ export default async (req, context) => {
     return json({
       enabled,
       emailEnabled: mailOn,
-      user: { nick: s.nick || '', provider: String(s.sub).startsWith('e_') ? 'email' : 'kakao', ageOk, nickOk, nameSet: !!profile?.nameSet, free: !!profile?.freePass, ...(profile ? { joinedAt: profile.joinedAt, lastLoginAt: profile.lastLoginAt, loginCount: profile.loginCount, birth: profile.birth || null, phone: profile.phone ? `${profile.phone.slice(0, 3)}-****-${profile.phone.slice(-4)}` : null, ...(profile.email ? { email: profile.email } : {}) } : {}) },
+      user: { nick: s.nick || '', provider: String(s.sub).startsWith('e_') ? 'email' : 'kakao', ageOk, nickOk, nameSet: !!profile?.nameSet, free, ...(profile ? { joinedAt: profile.joinedAt, lastLoginAt: profile.lastLoginAt, loginCount: profile.loginCount, birth: profile.birth || null, phone: profile.phone ? `${profile.phone.slice(0, 3)}-****-${profile.phone.slice(-4)}` : null, ...(profile.email ? { email: profile.email } : {}) } : {}) },
     });
   }
 
