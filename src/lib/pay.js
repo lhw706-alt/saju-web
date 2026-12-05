@@ -16,16 +16,30 @@ export function payConfig() {
     cfg = fetch('/api/pay/config', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null)
-      .then((d) => ({ on: Boolean(d?.on), mode: d?.mode || null }));
+      .then((d) => ({ on: Boolean(d?.on), mode: d?.mode || null, guest: Boolean(d?.on && d?.guest) }));
   }
   return cfg;
 }
 if (typeof window !== 'undefined') payConfig();
 let known = false;
-payConfig().then((c) => (known = c.on));
+let guestKnown = false;
+payConfig().then((c) => {
+  known = c.on;
+  guestKnown = c.guest;
+});
 // 지금 바로 알아야 할 때(미리 만들기 등) — 아직 모르면 false
 export const payReadyNow = () => known;
 export const payOn = async () => (await payConfig()).on;
+// 비회원 결제 켜짐 (2026-12-06 — 서버 GUEST_PAY=1 일 때만, 지금은 꺼 둠). 켜지면 결제 버튼이 로그인 없이 비회원 결제 창을 엶
+export const guestPayOn = async () => (await payConfig()).guest;
+export const guestPayNow = () => guestKnown;
+
+// 결제 칸 요약 (비회원 결제 창의 '받는 풀이' 압축판) — PayPackage 가 보일 때 상품마다 적어 둠
+const summaries = {};
+export const setPaySummary = (item, sum) => {
+  if (item) summaries[item] = sum;
+};
+export const paySummaryOf = (item) => summaries[item] || null;
 // 무료 이용 회원 (2026-12-05 — 관리자가 고른 회원, /api/auth/me user.free → Layout 이 알려 줌): 결제 버튼을 누르면 결제 없이 바로 열림
 let freePass = false;
 export const setFreePass = (v) => (freePass = Boolean(v));
@@ -79,7 +93,7 @@ function makeForm(id, action, fields) {
   return f;
 }
 
-// order: { kind: 'product'|'tarot', item, input?, returnTo }
+// order: { kind: 'product'|'tarot', item, input?, returnTo, guest?: { phone, age14 } } — guest 는 비회원 결제(서버가 비회원 쿠키를 줌)
 // 돌려줌: { owned: true }(이미 산 상품) | { started: true } | { cancelled: true }. 로그인 필요면 err.login
 export async function startPayment(order) {
   // 2026-12-04 사용자 지시: 확인 창 없이 바로 스마트로 결제창 — 금액·환불 안내·약관 동의는 결제 버튼 바로 아래 한 줄(RefundNote)로

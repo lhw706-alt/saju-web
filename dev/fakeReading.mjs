@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // 이 컴퓨터의 미리보기(npm run dev) 전용 — 가짜 풀이 서버 (2026-12-03 사용자 지시: 레이아웃을 볼 때 토큰을 쓰지 않게).
 // /api/reading·/api/tarot·/api/name-match·/api/tti-daily 를 흉내 내 '미리보기용 예시 글'을 실제처럼 조금씩 흘려 보냄.
 // 제목(##·###)과 맨 앞/끝 json 은 topics.js 의 형식(format)을 그대로 읽어 만들어서, 화면이 실제 풀이와 같은 모양으로 그려짐.
@@ -150,7 +151,12 @@ function devAdmin(path, body) {
 const SHARES = new Map();
 // 가짜 결제 (2026-12-06 — 로컬에서 결제 흐름 끝까지 보기, 실제 결제 아님). 끄려면 FAKE_PAY=0 (예전처럼 '결제 준비 중' + 모두 산 것으로)
 const FAKE_PAY = process.env.FAKE_PAY !== '0';
-const PAID = new Set(); // 산 상품 키 (서버를 다시 켜면 비워짐)
+const PAID = new Set(); // 산 상품 키 (서버를 다시 켜면 비워짐) — 앞에 산 사람(m = 가짜 회원 · 비회원 쿠키 번호)
+// 비회원 결제 흉내 (2026-12-06): 실제 서버는 GUEST_PAY=1 일 때만 켜지지만 로컬에선 기본으로 켬. 끄려면 FAKE_GUEST=0
+const FAKE_GUEST = process.env.FAKE_GUEST !== '0';
+const devMember = () => { try { return JSON.parse(readFileSync('node_modules/.cache/dev-login.json', 'utf8')).loggedIn === true; } catch { return false; } };
+const guestCk = (req) => ((req.headers.cookie || '').match(/(?:^|;\s*)sc_guest=([^;]+)/) || [])[1] || '';
+const buyerOf = (req) => (devMember() ? 'm' : guestCk(req));
 const ORDERS = new Map();
 const ownKey = (item, input) => { const f = (x) => (x ? [x.calendar, x.year, x.month, x.day, x.timeKnown === false ? '' : x.hour, x.timeKnown === false ? '' : x.minute, x.gender, x.city].join('.') : ''); return `${item}|${f(input)}|${f(input?.partner)}`; };
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
@@ -168,13 +174,23 @@ export function devFakeReading() {
           // 관리자 화면 흉내 (2026-12-04) — 예시 숫자, 실제 회원 아님. 비밀번호는 아무거나
           if (path === '/api/track') return send(res, 200, { ok: true });
           // ── 가짜 결제 ──
-          if (path === '/api/pay/config') return send(res, 200, { on: FAKE_PAY, mode: FAKE_PAY ? 'DEV' : null });
+          if (path === '/api/pay/config') return send(res, 200, { on: FAKE_PAY, mode: FAKE_PAY ? 'DEV' : null, guest: FAKE_PAY && FAKE_GUEST });
           if (FAKE_PAY && path === '/api/pay/order' && req.method === 'POST') {
             const body = await readBody(req);
             const { productById } = await load('/src/lib/products.js');
             const p = productById(body.item);
             if (!p) return send(res, 400, { error: '없는 상품이에요.' });
-            const key = ownKey(body.item, body.input);
+            let buyer = buyerOf(req);
+            if (!devMember()) {
+              if (!FAKE_GUEST) return send(res, 401, { error: '로그인이 필요해요.', login: true });
+              if (!/^01[016789][0-9]{7,8}$/.test(String(body.guest?.phone || ''))) return send(res, 400, { error: '휴대폰 번호를 확인해 주세요.', field: 'phone' });
+              if (body.guest?.age14 !== true) return send(res, 400, { error: '만 14세 이상만 결제할 수 있어요.', field: 'age14' });
+              if (!buyer) {
+                buyer = 'gdev' + Math.random().toString(36).slice(2, 12);
+                res.setHeader('set-cookie', 'sc_guest=' + buyer + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000');
+              }
+            }
+            const key = buyer + '|' + ownKey(body.item, body.input);
             if (p.once && PAID.has(key)) return send(res, 409, { owned: true });
             const id = 'DEV' + Date.now().toString(36).toUpperCase();
             ORDERS.set(id, { key, item: body.item, won: p.won, goods: p.label, returnTo: body.returnTo || '/' });
@@ -287,7 +303,8 @@ export function devFakeReading() {
           if (path === '/api/wallet/owned') {
             if (!FAKE_PAY) return send(res, 200, { owned: true });
             const body = await readBody(req);
-            return send(res, 200, { owned: PAID.has(ownKey(body.item, body.input)) });
+            const buyer = buyerOf(req);
+            return send(res, 200, { owned: !!buyer && PAID.has(buyer + '|' + ownKey(body.item, body.input)) });
           }
           if (path === '/api/records') return send(res, 200, { records: [] });
           if (path === '/api/review') return send(res, 200, req.method === 'GET' ? { reviews: [], count: 0 } : { ok: true });

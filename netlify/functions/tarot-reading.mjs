@@ -5,7 +5,7 @@ import { tarotById, TAROT_TOPICS, TAROT_SPREADS, TAROT_Q_MAX } from '../../src/l
 import { wishProblem } from '../../src/lib/wish.js';
 import { hit, hitTokens } from '../lib/stats.mjs';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
-import { sessionOf } from '../lib/session.mjs';
+import { sessionOf, buyerOf } from '../lib/session.mjs';
 import { getStore } from '@netlify/blobs';
 import { putRecord, recordId, ticketOf, setTicket, freeUser } from '../lib/purchases.mjs';
 import { PRODUCTS, FREE_ALL } from '../../src/lib/products.js';
@@ -68,14 +68,15 @@ export default async (req, context) => {
   const itemId = three ? 'tarot3' : 'tarot1';
   const price = PRODUCTS[itemId];
   const member = sessionOf(req);
+  const buyer = buyerOf(req); // 회원번호 또는 비회원 결제 번호(2026-12-06)
   // 2026-12-03 사용자 지시: 타로도 유료(한 장 1,900 · 세 장 3,900) — 결제(페이업) 전까지 풀이는 '결제 준비 중'
   const freePass = member ? await freeUser(member.sub) : false; // 관리자가 고른 무료 이용 회원 (2026-12-05)
   if (!payOn(req) && !freePass && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready', won: price.won }, 402);
   // 2026-12-03 사용자 지시: 무료인 동안은 비회원도 풀이까지. 비용 때문에 비회원은 같은 IP 하루 GUEST_DAILY 번까지(KST)
-  if (!member && !FREE_ALL) return json({ error: '타로는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', reason: 'login', login: true, won: price.won }, 401);
-  if (!member && used >= GUEST_DAILY) return json({ error: '오늘 볼 수 있는 타로를 다 봤어요. 로그인하면 더 볼 수 있어요.', reason: 'guest_daily', login: true }, 429);
+  if (!buyer && !FREE_ALL) return json({ error: '타로는 결제한 뒤 볼 수 있어요. 로그인해 주세요.', reason: 'login', login: true, won: price.won }, 401);
+  if (!buyer && used >= GUEST_DAILY) return json({ error: '오늘 볼 수 있는 타로를 다 봤어요. 로그인하면 더 볼 수 있어요.', reason: 'guest_daily', login: true }, 429);
   const orderId = String(body?.order || '');
-  const ticket = member && !FREE_ALL && !freePass && /^SC[a-z0-9]{6,40}$/.test(orderId) ? await ticketOf(member.sub, orderId) : null; // 지금은 무료 — 이용권 확인 안 함
+  const ticket = buyer && !FREE_ALL && !freePass && /^SC[a-z0-9]{6,40}$/.test(orderId) ? await ticketOf(buyer, orderId) : null; // 지금은 무료 — 이용권 확인 안 함
   if (!FREE_ALL && !freePass && (!ticket || ticket.used || ticket.item !== itemId)) return json({ error: `${price.label}는 ${price.won.toLocaleString('ko-KR')}원이에요. 결제한 뒤 볼 수 있어요.`, reason: 'pay_required', won: price.won }, 402);
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -83,8 +84,8 @@ export default async (req, context) => {
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
   if (rateLimited(ip)) return json({ error: '요청이 많아요. 1분 뒤에 다시 시도해 주세요.', reason: 'rate_limited' }, 429);
 
-  if (ticket && member) await setTicket(member.sub, orderId, { ...ticket, used: true, usedAt: new Date().toISOString() });
-  const giveBack = () => (ticket ? setTicket(member.sub, orderId, { ...ticket, used: false }).catch(() => {}) : Promise.resolve()); // 풀이를 못 만들면 이용권을 되살림
+  if (ticket && buyer) await setTicket(buyer, orderId, { ...ticket, used: true, usedAt: new Date().toISOString() });
+  const giveBack = () => (ticket ? setTicket(buyer, orderId, { ...ticket, used: false }).catch(() => {}) : Promise.resolve()); // 풀이를 못 만들면 이용권을 되살림
   await store.set(countKey, String(used + 1)); // 배지용 셈
 
   const lines = picked.map((p, i) => `- ${spread.pos[i]}: ${p.card.ko}(${p.card.en}) ${p.rev ? '역방향' : '정방향'} — 핵심어: ${p.rev ? p.card.rev : p.card.up}`).join('\n');

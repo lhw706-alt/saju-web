@@ -15,7 +15,15 @@ export function purchaseKey(uid, item, input, extra = '') {
 // 무료 이용 회원 (2026-12-05 사용자 지시 — 관리자가 고른 회원은 결제 없이 모든 유료 풀이): 회원 기록 freePass: true
 export const freeUser = async (uid) => Boolean(uid) && Boolean((await getStore({ name: 'users', consistency: 'strong' }).get(String(uid), { type: 'json' }).catch(() => null))?.freePass);
 // 산 상품 확인 — 키 u/회원번호/… 의 회원이 무료 이용 회원이면 산 것으로 봄
-export const owned = async (key) => FREE_ALL || Boolean(await purchases().get(key).catch(() => null)) || (await freeUser(String(key).split('/')[1]));
+// 비회원(g_…)이 산 상품은 결제일부터 30일만 (2026-12-06 — 약관 제7조의3 다시 보기)
+export const GUEST_KEEP_MS = 30 * 86400e3;
+export const owned = async (key) => {
+  if (FREE_ALL) return true;
+  const uid = String(key).split('/')[1] || '';
+  const v = await purchases().get(key, { type: 'json' }).catch(() => null);
+  if (v) return uid.startsWith('g_') ? Date.now() - Date.parse(v.at || 0) < GUEST_KEEP_MS : true;
+  return uid.startsWith('g_') ? false : freeUser(uid);
+};
 export const markOwned = (key, info) => purchases().setJSON(key, { ...info, at: new Date().toISOString() });
 // 사람마다 사는 상품의 키 — 신년운세는 내년 연도까지, 궁합(pair)은 input.partner 해시를 붙임
 export const itemKey = (uid, item, input) => PAID_ITEMS[item]?.pair

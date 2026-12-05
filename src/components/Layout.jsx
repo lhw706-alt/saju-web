@@ -16,6 +16,7 @@ import { clearInput } from '../lib/storage.js';
 import { trackEvent, trackPage, trackSignup } from '../lib/analytics.js';
 import { setFreePass } from '../lib/pay.js';
 import ConfirmHost, { askConfirm, showAlert } from './ConfirmHost.jsx';
+import GuestCheckoutHost from './GuestCheckout.jsx';
 
 function setHeadTag(selector, create, update) {
   let el = document.head.querySelector(selector);
@@ -292,6 +293,7 @@ export default function Layout() {
         <p className="footer-copy">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
       </footer>
       <ConfirmHost />
+      <GuestCheckoutHost />
       <BottomNav member={auth.ready ? !!auth.user : null} onLogin={() => askLogin('')} onMore={() => setAllMenu(true)} />
       {allMenu && <AllMenu onClose={() => setAllMenu(false)} notify={showNotice} />}
       <ContactModal

@@ -5,7 +5,7 @@
 // 생년월일시는 저장하지 않음(풀이 글만, 받으면 바로 지우고 하루 지난 것도 지움). 미리 만들기(prefetch)는 작업 기록 없이 실행만.
 import { getStore } from '@netlify/blobs';
 import { handleReading } from './saju-reading.mjs';
-import { sessionOf } from '../lib/session.mjs';
+import { buyerOf } from '../lib/session.mjs';
 
 const JOB_ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
@@ -19,7 +19,7 @@ export default async (req, context) => {
   const id = String(body?.job || '');
   const prefetch = Boolean(body?.prefetch);
   const st = getStore({ name: 'reading-jobs', consistency: 'strong' });
-  const uid = sessionOf(req)?.sub || '';
+  const uid = buyerOf(req) || ''; // 회원번호 또는 비회원 번호(2026-12-06)
   const save = (v) => (prefetch ? Promise.resolve() : st.setJSON(id, { ...v, uid, at: Date.now() }).catch(() => {}));
   if (!prefetch) {
     if (!JOB_ID_RE.test(id)) return;

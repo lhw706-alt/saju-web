@@ -38,6 +38,7 @@ import { reviewProblem, maskNick } from '../../src/lib/review.js';
 import { STORIES_BY_ITEM } from '../../src/lib/storyScripts.js';
 import { smsEnv, sendSms } from '../lib/sms.mjs';
 import { hit, dayStats, kstDay } from '../lib/stats.mjs';
+import { guestOf, newGuest, guestPayOn } from '../lib/session.mjs';
 import { smartroEnv, payOn as smartroOn, goodsNameOf, ediDate, encryptData } from '../lib/smartro.mjs';
 import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets } from '../lib/purchases.mjs';
 import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId } from '../lib/checkout.mjs';
@@ -812,13 +813,18 @@ export default async (req, context) => {
   }
 
   // 결제 켜짐 여부 (2026-12-04 스마트로) — 로그인 없이 물을 수 있음. 키가 없거나, 실제 사이트에서 REAL + PAY_LIVE=1 이 아니면 off
-  if (path === '/api/pay/config') return json({ on: smartroOn(req), mode: smartroOn(req) ? smartroEnv().mode : null });
+  // guest = 비회원 결제 켜짐(GUEST_PAY=1, 2026-12-06 — 지금은 꺼 둠)
+  if (path === '/api/pay/config') return json({ on: smartroOn(req), mode: smartroOn(req) ? smartroEnv().mode : null, guest: smartroOn(req) && guestPayOn() });
   if (path === '/api/wallet' || path.startsWith('/api/pay/') || path.startsWith('/api/wallet/')) {
     const s = secret ? verify(cookies(req)[SESSION], secret) : null;
     const sm = { ...smartroEnv(), ready: smartroOn(req) }; // 2026-12-04 스마트로 단건결제(신용카드 + 간편결제)
     const payOn = sm.ready;
-    if (!s) return json({ error: '로그인이 필요해요.', login: true, enabled: payOn }, 401);
-    if (historyLimited(s.sub)) return json({ error: '요청이 많아요. 잠시 뒤 다시 시도해 주세요.' }, 429);
+    // 비회원 (2026-12-06): 산 상품 확인은 비회원 쿠키로, 주문은 비회원 결제가 켜졌을 때(GUEST_PAY=1)만 — 나머지는 로그인
+    const gid = s ? null : guestOf(req);
+    const guestOk = !s && req.method === 'POST' && (path === '/api/wallet/owned' || (path === '/api/pay/order' && guestPayOn()));
+    if (!s && !guestOk) return json({ error: '로그인이 필요해요.', login: true, enabled: payOn }, 401);
+    const buyer = s?.sub || gid || '';
+    if (historyLimited(buyer || `ip:${ip}`)) return json({ error: '요청이 많아요. 잠시 뒤 다시 시도해 주세요.' }, 429);
     const orders = getStore({ name: 'orders', consistency: 'strong' });
     // 결제 연락처 휴대폰 (2026-11-19 사용자 지시: 처음 결제할 때 한 번 문자 인증). 문자 업체 키가 없으면 인증 없이 입력만 받음
     const smsOn = smsEnv().ready;
@@ -877,15 +883,30 @@ export default async (req, context) => {
     if (path === '/api/pay/order') {
       if (!payOn) return json({ error: '결제가 아직 준비되지 않았어요.' }, 503);
       if (!['product', 'tarot'].includes(String(body?.kind || ''))) return json({ error: '지금은 받지 않는 주문이에요.' }, 400);
-      const built = await buildOrder(s.sub, body);
+      // 비회원 결제: 휴대폰 번호(결제창 구매자 연락처·환불 연락용, 인증 없음) + 만 14세 이상 확인. 처음이면 비회원 쿠키를 새로 줌
+      let guestTel = '';
+      const setCk = [];
+      let uid = s?.sub;
+      if (!s) {
+        guestTel = String(body?.guest?.phone || '').replace(/[^0-9]/g, '');
+        if (!TEL_RE.test(guestTel)) return json({ error: '휴대폰 번호를 확인해 주세요.', field: 'phone' }, 400);
+        if (body?.guest?.age14 !== true) return json({ error: '만 14세 이상만 결제할 수 있어요.', field: 'age14' }, 400);
+        uid = gid;
+        if (!uid) {
+          const g = newGuest();
+          uid = g.id;
+          setCk.push(g.cookie);
+        }
+      }
+      const built = await buildOrder(uid, body);
       if (built.error) return json({ error: built.error, ...(built.owned ? { owned: true } : {}) }, built.status || 400);
       const orderId = newOrderId();
       const order = built.order;
       const p = productById(order.item);
-      await saveOrder(orderId, { ...order, pg: 'smartro', mode: sm.mode });
-      // 구매자 휴대폰(BuyerTel)은 스마트로 필수 값 — 인증한 번호가 있으면 그 번호, 없으면 매뉴얼이 허용하는 임의 값(01000000000)
-      const me = (await users().get(s.sub, { type: 'json' }).catch(() => null)) || {};
-      const tel = TEL_RE.test(me.phone || '') ? me.phone : '01000000000';
+      await saveOrder(orderId, { ...order, pg: 'smartro', mode: sm.mode, ...(guestTel ? { guest: true, buyerTel: guestTel } : {}) });
+      // 구매자 휴대폰(BuyerTel)은 스마트로 필수 값 — 비회원은 적은 번호, 회원은 인증한 번호, 없으면 매뉴얼이 허용하는 임의 값(01000000000)
+      const me = s ? (await users().get(s.sub, { type: 'json' }).catch(() => null)) || {} : {};
+      const tel = guestTel || (TEL_RE.test(me.phone || '') ? me.phone : '01000000000');
       const edi = ediDate();
       const amt = String(order.won);
       const vat = Math.round(order.won / 11); // 디지털 콘텐츠는 과세 — MID 가 '부가세 직접계산'이면 Amt = TaxAmt + VatAmt + TaxFreeAmt 가 맞아야 함(2026-11-19 [1614])
@@ -901,10 +922,10 @@ export default async (req, context) => {
           Mid: sm.mid,
           ReturnUrl: `${url.origin}/api/pay/smartro/return`,
           StopUrl: `${url.origin}/api/pay/smartro/stop`,
-          BuyerName: '사주천문 회원',
+          BuyerName: s ? '사주천문 회원' : '사주천문 비회원',
           BuyerTel: tel,
           BuyerEmail: '',
-          MallUserId: s.sub.replace(/[^A-Za-z0-9]/g, '').slice(0, 20),
+          MallUserId: uid.replace(/[^A-Za-z0-9]/g, '').slice(0, 20),
           ShowEasyPay: 'Y',
           EdiDate: edi,
           EncryptData: encryptData(edi, sm.mid, amt, sm.key),
@@ -912,16 +933,17 @@ export default async (req, context) => {
           TaxAmt: String(order.won - vat),
           TaxFreeAmt: '0',
         },
-      });
+      }, 200, setCk);
     }
     // POST /api/wallet/owned {item, input} → { owned, won } — 이름은 화면 호환으로 유지 (Design Ref: §4.1)
     if (path === '/api/wallet/owned') {
       const item = String(body?.item || '');
       const p = productById(item);
       if (!p || !PAID_ITEMS[item]) return json({ error: '잘못된 상품이에요.' }, 400);
+      if (!buyer) return json({ owned: false, won: p.won });
       let key;
       try {
-        key = itemKey(s.sub, item, body?.input);
+        key = itemKey(buyer, item, body?.input);
       } catch {
         return json({ error: '생년월일 정보를 다시 확인해 주세요.' }, 400);
       }

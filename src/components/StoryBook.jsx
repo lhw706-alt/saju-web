@@ -37,7 +37,7 @@ export function BookCoverArt({ item, d }) {
 export const chapterTitle = (p) => String(p || '').replace(/^\d장\.\s*/, '');
 
 // 책 아래 버튼: PDF 저장 · 카카오톡으로 보내기(내게 보내기 등 — 링크는 마이페이지 책) · 마이페이지에서 보기
-export function BookActions({ item, link }) {
+export function BookActions({ item, link, member }) {
   const loc = useLocation();
   const st = STORIES_BY_ITEM[item];
   const onMy = loc.pathname.startsWith('/my/book');
@@ -58,6 +58,7 @@ export function BookActions({ item, link }) {
       <button type="button" className="btn-primary" onClick={save}>
         PDF 책으로 저장하기
       </button>
+      {member !== false && (
       <div className={`sbook-pair${onMy ? ' is-one' : ''}`}>
         <button type="button" className="sbook-kakao" onClick={kakao}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -72,7 +73,8 @@ export function BookActions({ item, link }) {
           </Link>
         )}
       </div>
-      <p>{onMy ? '' : '모든 장이 나온 뒤 '}저장 창에서 ‘PDF로 저장’을 골라 주세요. 이 책은 마이페이지 › 풀이 기록에 남아요.</p>
+      )}
+      <p>{onMy ? '' : '모든 장이 나온 뒤 '}저장 창에서 ‘PDF로 저장’을 골라 주세요. {member === false ? '비회원 결제 풀이는 이 브라우저에서 결제일부터 30일 동안 다시 볼 수 있으니 PDF로 꼭 저장해 두세요.' : '이 책은 마이페이지 › 풀이 기록에 남아요.'}</p>
       <ReviewForm item={item} />
     </div>
   );
@@ -200,7 +202,7 @@ export default function StoryBook({ item, chart, input, member }) {
         <Chapter key={id} id={id} n={i + 1} title={st.book.points[i]} input={inp} member={member} />
       ))}
       <AskMore paid={item} dosaId={st.dosa} input={inp} />
-      <BookActions item={item} link={`/my/book/${item}`} />
+      <BookActions item={item} link={`/my/book/${item}`} member={member} />
     </article>
   );
 }

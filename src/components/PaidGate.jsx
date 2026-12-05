@@ -24,14 +24,13 @@ export default function PaidGate({ item, input, member, openLogin, title, desc, 
 
   useEffect(() => {
     if (member === null || member === undefined) return; // 로그인 확인 전 — 새로고침 때 결제 카드가 잠깐 보이지 않게
-    if (!member) return setOwned(false);
-    check();
+    check(); // 비회원도 — 비회원 결제(쿠키)로 산 풀이는 30일 동안 열림 (2026-12-06)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member, item]);
 
   // 결제창에서 돌아옴 → 산 기록 확인 → 전체 풀이 시작
   usePayReturn(({ ok }) => {
-    if (ok && member !== false) check().then((yes) => yes && onBought?.());
+    if (ok) check().then((yes) => yes && onBought?.());
   });
 
   if (owned) return children;

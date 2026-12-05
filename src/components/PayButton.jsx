@@ -5,9 +5,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { fmtWon } from '../lib/products.js';
-import { payOn, startPayment, isFreePass } from '../lib/pay.js';
-import { showAlert, askConfirm } from './ConfirmHost.jsx';
-import { productById, priceInfo } from '../lib/products.js';
+import { payOn, startPayment, isFreePass, guestPayOn, guestPayNow, payConfig } from '../lib/pay.js';
+import { askGuestCheckout } from './GuestCheckout.jsx';
+import { showAlert } from './ConfirmHost.jsx';
 import RefundNote from './RefundNote.jsx';
 import { PriceInline } from './PriceOffer.jsx';
 import { trackEvent, pageKey, trackPurchase } from '../lib/analytics.js';
@@ -23,63 +23,36 @@ export const paySoon = (item) => {
 
 export const clearPayStatus = () => {};
 
-// 결제 시작 공용 (PayButton·useUnlock) — 꺼져 있으면 준비 중, 비회원은 로그인, 회원은 결제창
+// 결제 시작 공용 (PayButton·useUnlock) — 꺼져 있으면 준비 중, 회원은 바로 결제창,
+// 비회원은 비회원 결제가 켜져 있으면(서버 GUEST_PAY=1) 비회원 결제 창 → 결제창, 꺼져 있으면 로그인 (2026-12-06)
 export async function payFor({ order, won, member, openLogin, loginReason, onOwned, onLogin, onStart }) {
   if (member && isFreePass()) return onOwned?.(); // 무료 이용 회원 — 결제 없이 열기
   if (!(await payOn())) return paySoon(order?.item || order?.kind);
-  if (!member) {
+  const login = () => {
     onLogin?.();
     return openLogin?.(loginReason || '결제하려면 로그인해 주세요.');
+  };
+  let guest = null;
+  if (!member) {
+    if (!(await guestPayOn())) return login();
+    trackEvent('guest_pay_open', { item: order?.item || '' });
+    guest = await askGuestCheckout({ order, won, onLogin: openLogin ? login : null });
+    if (!guest) return undefined;
   }
-  // 결제 직전 동의 창 (2026-12-06 — 디지털 콘텐츠 청약철회 제한은 결제 전에 분명히 알려야 함: 전자상거래법 제17조 제6항)
-  const agreed = await askConfirm({ title: '결제 전에 확인해 주세요', body: <PayConsent item={order?.item} won={won} />, ok: '동의하고 결제하기', cancel: '닫기' });
-  if (!agreed) return trackEvent('pay_consent_close', { item: order?.item || '' });
   trackEvent('pay_start', { kind: order?.kind || '', item: order?.item || '', won });
   try {
-    const r = await startPayment({ ...order, returnTo: order?.returnTo || here() });
+    const r = await startPayment({ ...order, returnTo: order?.returnTo || here(), ...(guest ? { guest } : {}) });
     if (r?.owned) onOwned?.();
     if (r?.started) {
       onStart?.(); // 결제창이 뜸
       window.dispatchEvent(new Event('saju:pay-start')); // 평생 사주·궁합·신년운세가 나머지 장을 미리 만들기 시작
     }
   } catch (e) {
-    if (e?.login) return openLogin?.(loginReason || '결제하려면 로그인해 주세요.');
+    if (e?.login) return login();
     showAlert({ title: '결제를 시작하지 못했어요', message: e?.message || '잠시 뒤 다시 시도해 주세요.' });
   }
   return undefined;
 }
-// 결제 직전 동의 창 내용 — 다시 보기 · 청약철회 제한 · 오류 문의 (약관 제7조의3)
-function PayConsent({ item, won }) {
-  const p = productById(item);
-  const info = priceInfo(item);
-  const ticket = p?.ticket;
-  return (
-    <div className="pconsent">
-      {p && (
-        <p className="pconsent-item">
-          <span>{p.short || p.label}</span>
-          <b>{(won || info?.won || 0).toLocaleString('ko-KR')}원</b>
-        </p>
-      )}
-      <ol>
-        <li>
-          <b>다시 보기</b>
-          <span>{ticket ? '받은 타로 풀이는 마이페이지 › 풀이 기록에 남아요.' : '결제한 풀이는 탈퇴하기 전까지 마이페이지 › 풀이 기록에서 다시 볼 수 있고, PDF 책으로도 저장할 수 있어요.'}</span>
-        </li>
-        <li>
-          <b>청약철회 제한</b>
-          <span>결제하면 바로 풀이를 쓰기 시작하는 디지털 콘텐츠라, 풀이를 받기 시작한 뒤에는 단순 변심으로 취소할 수 없어요(전자상거래법 제17조 제2항 제5호). 결제 전에 무료 맛보기로 미리 확인해 주세요.</span>
-        </li>
-        <li>
-          <b>오류가 나면</b>
-          <span>풀이가 끊기거나 빠지면 마이페이지 › 고객센터로 알려 주세요. 다시 드리거나 낸 금액을 돌려드려요.</span>
-        </li>
-      </ol>
-      <a className="pconsent-link" href="/terms#refund" target="_blank" rel="noreferrer">이용약관 환불 규정 전체 보기</a>
-    </div>
-  );
-}
-
 // 돌아올 곳: 지금 화면(결제 결과 표시는 빼고)
 function here() {
   const q = new URLSearchParams(location.search);
@@ -114,8 +87,22 @@ export function usePayReturn(onReturn) {
   }, []);
 }
 
+// 비회원 결제가 켜졌는지 (버튼 글자 '로그인하고 …' 를 뺄지)
+export function useGuestPay() {
+  const [on, setOn] = useState(guestPayNow);
+  useEffect(() => {
+    let live = true;
+    payConfig().then((c) => live && setOn(c.guest));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return on;
+}
+
 export default function PayButton({ order, won = 0, label, member, openLogin, loginReason, onOwned, onFree, onBefore, disabled = false, className = '', refundText }) {
   const [busy, setBusy] = useState(false);
+  const guestOn = useGuestPay();
   const click = async () => {
     if (!(won > 0)) {
       // 0원 상품(예전 무료 흐름) — 로그인만
@@ -131,13 +118,13 @@ export default function PayButton({ order, won = 0, label, member, openLogin, lo
     return undefined;
   };
   const go = async () => {
-    if (won > 0 && member && !isFreePass() && (await payOn())) onBefore?.(); // 결제창으로 떠나기 전에 화면 상태 저장(타로 등)
+    if (won > 0 && (member ? !isFreePass() : await guestPayOn()) && (await payOn())) onBefore?.(); // 결제창으로 떠나기 전에 화면 상태 저장(타로 등)
     return click();
   };
   return (
     <div className={`paybtn ${className}`.trim()}>
       <button type="button" className="pay-cta" onClick={go} disabled={disabled || busy || member === null}>
-        <span>{busy ? '결제창을 여는 중…' : !member ? `로그인하고 ${label}` : label}</span>
+        <span>{busy ? '결제창을 여는 중…' : !member && !(guestOn && won > 0) ? `로그인하고 ${label}` : label}</span>
         <span className="pay-cta-price">
           {won > 0 ? <PriceInline item={order?.item} won={won} compact /> : <b>무료</b>}
         </span>

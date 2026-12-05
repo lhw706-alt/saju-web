@@ -3,7 +3,7 @@
 // 회원이 시작한 작업은 같은 회원만 받을 수 있음.
 import { getStore } from '@netlify/blobs';
 import { json } from '../lib/guard.mjs';
-import { sessionOf } from '../lib/session.mjs';
+import { buyerOf } from '../lib/session.mjs';
 
 const ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
@@ -14,7 +14,7 @@ export default async (req) => {
   const st = getStore({ name: 'reading-jobs', consistency: 'strong' });
   const v = await st.get(id, { type: 'json' }).catch(() => null);
   if (!v) return json({ state: 'missing' });
-  if (v.uid && v.uid !== (sessionOf(req)?.sub || '')) return json({ state: 'missing' });
+  if (v.uid && v.uid !== (buyerOf(req) || '')) return json({ state: 'missing' });
   if (v.state === 'running') return json({ state: 'running', since: v.at });
   await st.delete(id).catch(() => {});
   if (v.state === 'done') return json({ state: 'done', text: v.text || '' });

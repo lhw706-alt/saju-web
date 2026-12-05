@@ -5240,14 +5240,48 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .srep-pkg .poff { margin: 8px 18px 18px; }
 .paygate .poff { margin: 0 0 14px; }
 
-/* 결제 직전 동의 창 (2026-12-06) — 사이트 확인 창(ConfirmHost) 안, 휴대폰은 아래 시트 */
-.confirm-box:has(.pconsent) { width: min(92vw, 420px); }
-.pconsent { margin: 4px 0 2px; text-align: left; }
-.pconsent-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--soft, #f7f6f3); font-size: 15px; color: var(--text, #191919); }
-.pconsent-item b { font-weight: 600; font-size: 17px; white-space: nowrap; }
-.pconsent ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: pc; }
-.pconsent li { display: grid; gap: 3px; padding-left: 28px; position: relative; counter-increment: pc; }
-.pconsent li::before { content: counter(pc); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--text, #191919); color: #fff; font-size: 13px; font-weight: 600; }
-.pconsent li b { font-size: 15px; font-weight: 600; color: var(--text, #191919); }
-.pconsent li span { font-size: 14px; line-height: 1.6; color: var(--text-2, #555); word-break: keep-all; }
-.pconsent-link { display: inline-block; margin-top: 14px; font-size: 13px; color: var(--text-2, #555); text-decoration: underline; text-underline-offset: 3px; }
+/* 비회원 결제 창 (2026-12-06 — GuestCheckout.jsx, 서버 GUEST_PAY=1 일 때만 뜸) — 흰 판, 휴대폰은 아래 시트 */
+.gco-overlay { z-index: 112; }
+.gco { position: relative; width: 100%; max-width: 440px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 20px; border-radius: 24px; background: var(--bg-2, #fff); color: var(--text, #191919); border: 1px solid var(--line-soft); box-shadow: 0 24px 64px rgba(60, 45, 20, 0.16); text-align: left; animation: fortune-pop 0.22s cubic-bezier(0.2, 0.8, 0.3, 1); scroll-padding-top: 76px; }
+.gco-h { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -20px; padding: 18px 12px 12px 20px; background: inherit; }
+.gco-h h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.gco-x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text-2, #555); cursor: pointer; }
+.gco-pkg { padding: 14px; border-radius: 16px; background: linear-gradient(150deg, color-mix(in srgb, var(--t0, #b3261e) 10%, var(--soft, #f7f6f3)), var(--soft, #f7f6f3) 70%); border: 1px solid color-mix(in srgb, var(--t0, #b3261e) 22%, transparent); }
+.gco-cover { display: flex; align-items: center; gap: 12px; }
+.gco-cover img { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; border: 2px solid color-mix(in srgb, var(--t0, #b3261e) 55%, #fff); background: #fff; }
+.gco-by { margin: 0; font-size: 13px; color: color-mix(in srgb, var(--t0, #b3261e) 75%, #191919); }
+.gco-title { margin: 1px 0 4px; font-family: var(--serif); font-size: 17px; line-height: 1.35; color: var(--text, #191919); word-break: keep-all; }
+.gco-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: 13px; color: var(--text-2, #555); }
+.gco-stats span + span::before { content: '·'; margin-right: 10px; color: rgba(25, 25, 25, 0.3); }
+.gco-list { display: grid; gap: 2px; margin: 12px 0 0; padding: 10px 0 0; list-style: none; border-top: 1px solid rgba(25, 25, 25, 0.08); }
+.gco-list li { display: flex; gap: 10px; font-size: 14px; line-height: 1.55; color: var(--text, #191919); word-break: keep-all; }
+.gco-list li span { flex: none; min-width: 20px; font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--t0, #b3261e) 70%, #191919); font-variant-numeric: tabular-nums; }
+.gco .poff { --poff-seal: var(--seal, #b3261e); margin: 12px 0 0; }
+.gco .poff-save, .gco .poff-name, .gco .poff-now strong { color: var(--text, #191919) !important; }
+.gco .poff-card { padding: 12px 14px; background: #fff; border-color: rgba(25, 25, 25, 0.1); }
+.gco .poff-price s, .gco .poff-eyebrow span { color: rgba(25, 25, 25, 0.5); }
+.gco .poff-now strong { font-size: 21px; }
+.gco-who { margin-top: 18px; }
+.gco-who h3, .gco-field > span { display: block; margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--text, #191919); }
+.gco-person { padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(25, 25, 25, 0.1); }
+.gco-person + .gco-person { margin-top: 8px; }
+.gco-person-h { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text-2, #555); }
+.gco-person dl { display: grid; gap: 4px; margin: 0; }
+.gco-person dl div { display: flex; gap: 12px; font-size: 14px; line-height: 1.5; }
+.gco-person dt { flex: none; width: 76px; color: var(--text-2, #555); }
+.gco-person dd { margin: 0; color: var(--text, #191919); word-break: keep-all; }
+.gco-form { margin-top: 18px; }
+.gco-field input { width: 100%; height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(25, 25, 25, 0.18); background: #fff; color: var(--text, #191919); font: inherit; font-size: 17px; letter-spacing: 0.02em; outline: none; }
+.gco-field input:focus { border-color: var(--text, #191919); }
+.gco-field input[aria-invalid='true'] { border-color: var(--danger); }
+.gco-help { margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: var(--text-2, #555); word-break: keep-all; }
+.gco-err { margin: 6px 0 0; font-size: 13px; color: var(--danger); }
+.gco-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; font-size: 15px; cursor: pointer; }
+.gco-check input { width: 20px; height: 20px; accent-color: var(--text, #191919); }
+.gco-check.is-err span { color: var(--danger); }
+.gco-pay .pay-cta { margin-top: 16px; }
+.gco-pay .refund-note, .gco-pay .refund-note a { color: var(--text-2, #555); }
+.gco-login { display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 0; background: none; color: var(--text-2, #555); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 559px) {
+  .gco { max-width: none; max-height: calc(100dvh - 24px); border-radius: 20px 20px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}

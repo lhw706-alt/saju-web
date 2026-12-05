@@ -29,10 +29,6 @@ export function useUnlock({ member, openLogin, item, input, loginReason, onPaySt
 
   useEffect(() => {
     if (member === null || member === undefined) return undefined;
-    if (!member) {
-      setGate('locked');
-      return undefined;
-    }
     let off = false;
     (async () => {
       let asked = false;
@@ -41,10 +37,11 @@ export function useUnlock({ member, openLogin, item, input, loginReason, onPaySt
         sessionStorage.removeItem(KEY);
       } catch {}
       const on = await payOn();
-      const yes = (on || isFreePass()) && (await check()); // 무료 이용 회원은 결제 준비 중이어도 서버 owned 가 true
+      // 무료 이용 회원은 결제 준비 중이어도 서버 owned 가 true. 비회원도 확인 — 비회원 결제(쿠키)로 산 사람은 30일 동안 열림 (2026-12-06)
+      const yes = (on || isFreePass() || !member) && (await check());
       if (off) return;
       setGate(yes ? 'open' : 'locked');
-      if (!yes && asked && on) pay(); // 로그인하고 돌아옴 → 이어서 결제창
+      if (!yes && asked && on && member) pay(); // 로그인하고 돌아옴 → 이어서 결제창
     })();
     return () => {
       off = true;
@@ -54,7 +51,7 @@ export function useUnlock({ member, openLogin, item, input, loginReason, onPaySt
 
   // 결제창에서 돌아옴 → 산 기록 확인 → 열기
   usePayReturn(({ ok }) => {
-    if (ok && member !== false) check().then((yes) => yes && setGate('open'));
+    if (ok) check().then((yes) => yes && setGate('open'));
   });
 
   const unlock = () => pay();
