@@ -1,5 +1,5 @@
 // 입력했던 정보 불러오기 — 손잡이가 있는 아래 시트 (2026-12-06 사용자 지시)
-// 이름 단계(입력 첫 단계)에서 이 브라우저에 기억한 정보가 있으면 저절로 올라옴. 가로로 넘기는 카드(이름·생년월일·시각·성별·태어난 곳),
+// 이름 단계(입력 첫 단계)에서 이 브라우저에 기억한 정보가 있을 때만 저절로 올라옴. 세로 목록(최대 3줄 — 2026-12-06 사용자 지시, PC 에서 가로 넘기기가 잘 안 돼서)(이름·생년월일·시각·성별·태어난 곳),
 // 카드를 누르면 그 정보로 바로 풀이, 연필 = 이 자리에서 수정, 휴지통 = 지우기. 최대 3명(storage.js MAX_PRESETS) — 회원·비회원 같음.
 // 회원의 '내 정보'(마이페이지에 등록한 사주 정보)는 맨 앞 카드(수정은 계정에 저장, 지우기 없음).
 // 손잡이를 아래로 끌거나 바깥을 누르거나 '새로 입력할게요'를 누르면 닫힘.
@@ -77,21 +77,23 @@ export default function PresetSheet({ presets, mine, onPick, onClose, onChange, 
         <div className="psheet-grip" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="button" tabIndex={0} aria-label="닫기" onKeyDown={(e) => (e.key === 'Enter' || e.key === 'Escape') && onClose()}>
           <span />
         </div>
-        <h2 id="psheet-title" className="psheet-title">입력했던 정보로 볼까요?</h2>
-        <p className="psheet-sub">누르면 그 정보로 바로 이어져요</p>
-        <ul className="psheet-row">
+        <h2 id="psheet-title" className="psheet-title">방문하신 적이 있네요</h2>
+        <p className="psheet-sub">전에 입력하신 사주 정보예요. 고르시면 다시 적지 않고 바로 이어서 볼 수 있어요.</p>
+        <ul className="psheet-list">
           {cards.map((x) => {
             const k = x._mine ? 'mine' : keyOf(x);
             const city = CITIES.find((c) => c.id === x.city)?.name || '';
             return (
               <li key={k} className={`psheet-card${editing === k ? ' is-editing' : ''}`}>
+                <div className="psheet-line">
                 <button type="button" className="psheet-main" onClick={() => onPick(x)} aria-label={`${x.name || (x._mine ? '내 정보' : '')} ${presetMain(x)} 정보로 보기`}>
                   <span className="psheet-name">{x._mine ? <em>내 정보</em> : x.name || '이름 없음'}</span>
-                  <b>
-                    {x.year}.{pad(x.month)}.{pad(x.day)}
-                    {x.calendar === 'lunar' ? ' (음)' : ''}
-                  </b>
                   <span className="psheet-meta">
+                    <b>
+                      {x.year}.{pad(x.month)}.{pad(x.day)}
+                      {x.calendar === 'lunar' ? ' (음)' : ''}
+                    </b>
+                    {' · '}
                     {x.timeKnown ? `${pad(x.hour)}:${pad(x.minute || 0)}` : '시각 모름'} · {x.gender === 'male' ? '남성' : '여성'}
                     {city ? ` · ${city}` : ''}
                   </span>
@@ -106,11 +108,12 @@ export default function PresetSheet({ presets, mine, onPick, onClose, onChange, 
                     </button>
                   )}
                 </div>
+                </div>
+                {editing === k && <EditPanel key={editing} value={x} isMine={!!x._mine} withName onSave={saveEdit} onDelete={() => del(x)} onCancel={() => setEditing(null)} />}
               </li>
             );
           })}
         </ul>
-        {cur && <EditPanel key={editing} value={cur} isMine={!!cur._mine} withName onSave={saveEdit} onDelete={() => del(cur)} onCancel={() => setEditing(null)} />}
         <button type="button" className="psheet-new" onClick={onClose}>
           새로 입력할게요
         </button>

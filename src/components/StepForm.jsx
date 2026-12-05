@@ -58,6 +58,20 @@ const QUESTIONS = ['성별을 골라 주세요', '언제 태어났나요?', '몇
 
 // showSaved=false: 저장된 정보 목록 숨김 (마이페이지 등록용), submitLabel: 마지막 버튼 글자
 // mine: 마이페이지에 등록한 내 사주 정보(로그인 회원) — 불러오기 목록 맨 위에 '내 정보'로 미리 선택해 둠
+// 이름 칸 아래 '전에 입력한 정보' 알약 — 시트를 닫은 뒤 다시 여는 곳 (2026-12-06 사용자 지시: 밑줄 글자 대신 입력 화면에 맞춘 모양)
+function LoadChip({ n, onClick }) {
+  return (
+    <button type="button" className="step-load" onClick={onClick}>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5M12 7v5l3 2" />
+      </svg>
+      <span>전에 입력한 정보로 보기</span>
+      <em>{n}</em>
+    </button>
+  );
+}
+
 export default function StepForm({ initial, onSubmit, showSaved = true, submitLabel = '사주 펼쳐 보기', mine = null, preview = false, askName = false, nameQ = '어떻게 불러 드릴까요?', nameSub = '도사가 풀이 글에서 이 이름으로 불러 드려요.' }) {
   const [f, setF] = useState({ ...EMPTY, ...initial });
   const [step, setStep] = useState(0);
@@ -119,6 +133,7 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
   const [myInfo, setMyInfo] = useState(mine);
   useEffect(() => setMyInfo(mine), [mine]); // 로그인 정보가 늦게 오면 맞춰 줌
   const hasSaved = showSaved && (presets.length > 0 || !!myInfo);
+  const savedCount = Math.min(3, presets.length + (myInfo ? 1 : 0));
   const [sheet, setSheet] = useState(false);
   const opened = useRef(false);
   useEffect(() => {
@@ -180,22 +195,14 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
         <div className="step step-name" key="name">
           <h2 className="step-q">{nameQ}</h2>
           {nameSub && <p className="step-name-sub">{nameSub}</p>}
-          {hasSaved && !pendingPreset && (
-            <button type="button" className="step-load" onClick={() => setSheet(true)}>
-              입력했던 정보 불러오기
-            </button>
-          )}
           <input className="step-name-in" type="text" value={f.name || ''} maxLength={10} autoComplete="given-name" autoFocus placeholder="김서연" aria-label="이름" onChange={(e) => setF((p) => ({ ...p, name: e.target.value }))} />
           {error && <p className="error" role="alert">{error}</p>}
+          {hasSaved && !pendingPreset && <LoadChip n={savedCount} onClick={() => setSheet(true)} />}
         </div>
       ) : (
       <div className="step" key={step}>
 
-        {!askName && step === 0 && hasSaved && (
-          <button type="button" className="step-load" onClick={() => setSheet(true)}>
-            입력했던 정보 불러오기
-          </button>
-        )}
+        {!askName && step === 0 && hasSaved && <LoadChip n={savedCount} onClick={() => setSheet(true)} />}
 
         {peek && <PeekStrip chart={peek} step={step} />}
 

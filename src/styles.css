@@ -5293,20 +5293,20 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .psheet-grip span { width: 42px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.28); }
 .psheet-title { margin: 4px 20px 2px; font-family: var(--serif); font-size: 21px; font-weight: 400; color: #fff; }
 .psheet-sub { margin: 0 20px 14px; font-size: 14px; color: rgba(243, 237, 227, 0.62); }
-.psheet-row { display: flex; gap: 10px; margin: 0; padding: 2px 20px 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; }
-.psheet-row::-webkit-scrollbar { display: none; }
-.psheet-card { position: relative; flex: none; width: 74%; max-width: 280px; scroll-snap-align: start; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.12); background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)); }
-.psheet-row li:only-child { width: 100%; max-width: none; }
+.psheet-list { display: grid; gap: 8px; margin: 0; padding: 2px 20px 0; list-style: none; }
+.psheet-card { border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)); transition: border-color 0.15s ease, background 0.15s ease; }
+.psheet-card:hover { border-color: rgba(255, 255, 255, 0.24); }
 .psheet-card.is-editing { border-color: rgba(226, 194, 122, 0.7); }
-.psheet-main { display: grid; gap: 4px; width: 100%; padding: 16px 16px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.psheet-name { font-size: 18px; font-weight: 600; color: #fff; padding-right: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.psheet-line { display: flex; align-items: center; }
+.psheet-main { flex: 1; min-width: 0; display: grid; gap: 3px; padding: 14px 4px 14px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.psheet-name { font-size: 17px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .psheet-name em { font-style: normal; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: rgba(226, 194, 122, 0.16); color: #e2c27a; }
-.psheet-main b { font-size: 16px; font-weight: 600; color: #f3ede3; letter-spacing: 0.01em; }
-.psheet-meta { font-size: 14px; color: rgba(243, 237, 227, 0.62); }
-.psheet-acts { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; }
-.psheet-acts button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: rgba(243, 237, 227, 0.6); cursor: pointer; }
+.psheet-meta { font-size: 14px; line-height: 1.5; color: rgba(243, 237, 227, 0.62); word-break: keep-all; }
+.psheet-meta b { font-weight: 600; color: #f3ede3; }
+.psheet-acts { flex: none; display: flex; gap: 2px; padding-right: 8px; }
+.psheet-acts button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: rgba(243, 237, 227, 0.6); cursor: pointer; }
 .psheet-acts button:hover, .psheet-acts button[aria-expanded='true'] { background: rgba(255, 255, 255, 0.08); color: #fff; }
-.psheet .saved-edit { margin: 10px 20px 0; background: rgba(255, 255, 255, 0.05); --text: #f3ede3; --text-2: rgba(243, 237, 227, 0.7); --muted: rgba(243, 237, 227, 0.55); --surface: rgba(255, 255, 255, 0.06); --primary: #f3ede3; --on-primary: #191919; }
+.psheet .saved-edit { margin: 0 8px 8px; background: rgba(255, 255, 255, 0.05); --text: #f3ede3; --text-2: rgba(243, 237, 227, 0.7); --muted: rgba(243, 237, 227, 0.55); --surface: rgba(255, 255, 255, 0.06); --primary: #f3ede3; --on-primary: #191919; }
 .psheet .saved-edit .saved-num { border-color: rgba(255, 255, 255, 0.16); }
 .psheet .saved-edit .saved-name { width: 150px; }
 .psheet .saved-seg { background: rgba(255, 255, 255, 0.06); }
@@ -5317,5 +5317,7 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .psheet .sel-option.is-active { background: rgba(255, 255, 255, 0.08); }
 .psheet .sel-option.is-selected { color: #e2c27a; }
 .psheet-new { display: block; width: calc(100% - 40px); min-height: 50px; margin: 14px 20px 0; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; background: none; color: #f3ede3; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
-.step-load { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 8px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.step-load { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; padding: 0 14px 0 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--text-2, rgba(243, 237, 227, 0.8)); font: inherit; font-size: 14px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.step-load:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); }
+.step-load em { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: rgba(226, 194, 122, 0.18); color: #e2c27a; font-style: normal; font-size: 13px; font-weight: 600; }
 .saved-card-name { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); }
