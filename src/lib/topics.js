@@ -324,6 +324,24 @@ export const QA_TOPICS = Object.entries(QA_DOSA).map(([paid, dosa]) => ({
   label: '손님이 직접 적은 고민에 대한 답', focus: '손님이 직접 적은 고민 하나에 이 원국으로 답하기', format: qaFormat(dosa, paid),
 }));
 
+// 이야기 맛보기의 '적어 주신 고민' 칸 (2026-12-06 사용자 지시 — 맛보기에 고민의 포인트가 담겨야 결제로 이어짐).
+// 손님이 AskStep 에서 고민을 적었을 때만 짧게 한 번(무료, 약 400자). 답·시기는 풀이 책(유료)으로 남김. 서버는 고민 글을 저장하지 않음.
+const NOTE_DOSA = { love: 'hongseon', reunion: 'hongseon', ...Object.fromEntries(Object.entries(STORY_DOMAINS).map(([k, c]) => [k, c.dosa])) };
+export const NOTE_TOPICS = Object.entries(NOTE_DOSA).map(([item, dosa]) => {
+  const who = DOSA_KO[dosa] || '도사';
+  return {
+    id: `note-${item}`, notePeek: true, maxTokens: 1200,
+    label: '손님이 적은 고민 맛보기', focus: '손님이 직접 적은 고민의 뿌리가 원국의 어디에 있는지',
+    format: `${who}이 읽는 사람을 "당신"이라고 부르며 마주 앉아 말하는 해요체.
+아래 제목을 그대로, 이 순서대로 쓴다.
+## 고민에 대한 첫마디
+(4~5문장. 손님이 적은 고민의 단어를 그대로 받아, 원국에서 이 고민의 뿌리가 되는 글자나 기운 하나를 쉬운 말로 분명하게 짚는다. 듣기 좋은 말만 하지 않고 약한 곳도 솔직하게. 구체적인 답·방법·시기는 아직 말하지 않고, 마지막 문장은 그 답을 풀이 책에서 이어서 짚어 주겠다고 자연스럽게 남긴다)
+## 풀이 책에서 답해 드릴 것
+- (이 고민에 대해 풀이 책이 실제로 답할 구체적인 물음 3개를 한 줄씩. 손님 상황의 단어로, 30자 안, 물음표로 끝)
+전체 350~500자. 사주 용어는 쉬운 말 뒤 괄호로 한 번만.`,
+  };
+});
+
 export const BOOK_PART_IDS = { love: ['lv1', 'lv2', 'lv3', 'lv4', 'lv5'], reunion: ['rn1', 'rn2', 'rn3', 'rn4'], ...Object.fromEntries(Object.entries(STORY_DOMAINS).map(([item, c]) => [item, c.chapters.map((_, i) => `${BOOK_PREFIX[item]}${i + 1}`)])) };
 
 // 유료 풀이 나눠 쓰기 (2026-12-03 사용자 지시 '토큰을 더 써서라도 많고 좋은 내용'):
@@ -381,4 +399,4 @@ export function splitFormat(format) {
 }
 
 export const topicById = (id) =>
-  TOPICS.find((t) => t.id === id) || DAY_TOPICS.find((t) => t.id === id) || REPORT_PARTS.find((t) => t.id === id) || BOOK_PARTS.find((t) => t.id === id) || MATCH_PARTS.find((t) => t.id === id) || NEWYEAR_MONTH_PARTS.find((t) => t.id === id) || PEEK_TOPICS.find((t) => t.id === id) || QA_TOPICS.find((t) => t.id === id) || (id === 'match' ? MATCH_TOPIC : id === 'tti' ? TTI_TOPIC : id === 'free' ? FREE_TOPIC : null);
+  TOPICS.find((t) => t.id === id) || DAY_TOPICS.find((t) => t.id === id) || REPORT_PARTS.find((t) => t.id === id) || BOOK_PARTS.find((t) => t.id === id) || MATCH_PARTS.find((t) => t.id === id) || NEWYEAR_MONTH_PARTS.find((t) => t.id === id) || PEEK_TOPICS.find((t) => t.id === id) || QA_TOPICS.find((t) => t.id === id) || NOTE_TOPICS.find((t) => t.id === id) || (id === 'match' ? MATCH_TOPIC : id === 'tti' ? TTI_TOPIC : id === 'free' ? FREE_TOPIC : null);

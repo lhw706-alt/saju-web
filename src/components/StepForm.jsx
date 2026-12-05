@@ -51,7 +51,6 @@ function PeekStrip({ chart, step }) {
 // 저장된 정보 한 줄: 큰 글씨(생년월일·성별) / 작은 글씨(양음력·시각·지역) — src/lib/presetText.js
 
 const EMPTY = { calendar: 'solar', leap: false, year: '', month: '', day: '', timeKnown: true, hour: '', minute: '', gender: '', city: 'seoul' };
-const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => ({ value: String(i), label: `${String(i).padStart(2, '0')}시` }));
 // 분은 0~59 를 직접 입력 (5분 단위 목록이면 정확한 시각을 못 넣음). 비우면 0분
 const CITY_OPTIONS = CITIES.map((c) => ({ value: c.id, label: c.name }));
 const STEPS = ['성별', '생년월일', '태어난 시각', '태어난 곳'];
@@ -67,6 +66,7 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
   const nowNo = askName ? (nameDone ? step + 2 : 1) : step + 1;
   const [error, setError] = useState('');
   const [minuteError, setMinuteError] = useState(''); // 분 칸 바로 아래에 보이는 안내
+  const [hourError, setHourError] = useState(''); // 시 칸 아래 안내
   const yearRef = useRef(null);
   // 미리보기용 계산 (단계 2부터, 틀린 값이면 숨김) — 저장·전송 없음
   const peek = useMemo(() => {
@@ -104,7 +104,7 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
     if (check({ ...f, timeKnown: false })) setStep(2);
   };
   const nextFromTime = () => {
-    if (f.timeKnown && f.hour === '') return setError('태어난 시를 골라 주세요. 모르면 “시각을 몰라요”를 눌러 주세요.');
+    if (f.timeKnown && f.hour === '') return setError('태어난 시를 적어 주세요(0~23시). 모르면 “시각을 몰라요”를 눌러 주세요.');
     const min = f.minute === '' ? 0 : Number(f.minute);
     if (f.timeKnown && !(min >= 0 && min <= 59)) return setMinuteError('분은 0에서 59까지만 적을 수 있어요.');
     setF((p) => ({ ...p, minute: String(min) }));
@@ -212,13 +212,37 @@ export default function StepForm({ initial, onSubmit, showSaved = true, submitLa
         {step === 2 && (
           <>
             <div className="row2">
-              <Select
-                ariaLabel="시"
-                placeholder="시"
-                value={f.timeKnown ? f.hour : ''}
-                onChange={(v) => setF((p) => ({ ...p, hour: String(v), timeKnown: true }))}
-                options={HOUR_OPTIONS}
-              />
+              {/* 시도 분처럼 직접 입력 (2026-12-06 사용자 지시 — 드롭다운 대신, 0~23) */}
+              <div className="field-with-msg">
+                <label className="input">
+                  <input
+                    inputMode="numeric"
+                    maxLength={2}
+                    placeholder="14"
+                    value={f.timeKnown ? f.hour : ''}
+                    onChange={(e) => {
+                      const v = e.target.value.replace(/\D/g, '');
+                      if (v !== '' && Number(v) > 23) {
+                        setF((p) => ({ ...p, hour: '', timeKnown: true }));
+                        setHourError('0~23으로 적어 주세요. 오후 3시는 15예요.');
+                        return;
+                      }
+                      setHourError('');
+                      setError('');
+                      setF((p) => ({ ...p, hour: v === '' ? '' : String(Number(v)), timeKnown: true }));
+                    }}
+                    aria-label="태어난 시 (0~23)"
+                    aria-invalid={!!hourError}
+                    aria-describedby={hourError ? 'hour-err' : undefined}
+                  />
+                  <span>시</span>
+                </label>
+                {hourError && (
+                  <p id="hour-err" className="field-msg" role="alert">
+                    {hourError}
+                  </p>
+                )}
+              </div>
               <div className="field-with-msg">
               <label className="input">
                 <input

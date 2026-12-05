@@ -17,6 +17,7 @@ import { showAlert } from './ConfirmHost.jsx';
 import ReviewForm from './ReviewForm.jsx';
 import AskMore from './AskMore.jsx';
 import { DomainCharts } from './DomainStory.jsx';
+import { askNote } from '../lib/asks.js';
 
 // PDF 책 색감 (2026-12-03 사용자 지시 — 도사마다 그 색으로 몰입되게): 도사 tone [진한 색, 어두운 색, 빛] 을 CSS 변수로.
 // 표지 = 어두운 색 한 장 + 풀이 그림, 본문 = 빛을 아주 옅게 섞은 종이 + 도사 색 제목. 인쇄할 때만(styles.css '풀이 책 PDF').
@@ -142,10 +143,11 @@ export function ChapterHead({ n, title }) {
   );
 }
 
-export default function StoryBook({ item, chart, member }) {
+export default function StoryBook({ item, chart, input, member }) {
   const st = STORIES_BY_ITEM[item];
   const d = dosaById(st.dosa);
-  const inp = chart.input;
+  // 추가 질문·적은 고민(input.ask)은 계산 결과(chart.input)에 없어서 받은 입력에서 붙임 — 책의 장 요청에도 고민이 실리게 (2026-12-06)
+  const inp = input?.ask ? { ...chart.input, ask: input.ask } : chart.input;
   const dm = chart.dayMaster;
   const name = myName();
   const locked = st.report ? nameDeep(st.report(storyFacts(chart)).locked, name) : []; // 맛보기에서 흐리게 가려 둔 계산값 — 책에선 그대로
@@ -185,6 +187,12 @@ export default function StoryBook({ item, chart, member }) {
               </div>
             ))}
           </dl>
+        </section>
+      )}
+      {askNote(inp.ask) && (
+        <section className="sbook-note">
+          <p className="sbook-note-h">적어 주신 고민 — 이 책은 이 고민을 중심에 두고 풀었어요</p>
+          <blockquote>{askNote(inp.ask)}</blockquote>
         </section>
       )}
       <DomainCharts item={item} st={st} chart={chart} />

@@ -15,25 +15,64 @@ const Blur = ({ on, children }) => (
   </span>
 );
 
-// ── 프로필 카드 (한지 두루마리) ──
-function Profile({ title, big, rows, note, open }) {
+// ── 프로필 카드 (2026-12-06 사용자 지시 '알아보기 쉽지만 세련되게') ──
+// 머리: 한자 인장 + 제목, 몸: 항목마다 '이름 / 핵심 한마디 / 풀어 쓴 말' 세 층, 잠긴 항목은 아래 '풀이 책에서 열려요' 묶음.
+function splitVal(v) {
+  if (typeof v !== 'string') return [v, ''];
+  for (const sep of [' — ', ' · ']) {
+    const i = v.indexOf(sep);
+    if (i > 0) return [v.slice(0, i), v.slice(i + sep.length)];
+  }
+  return [v, ''];
+}
+const LockIc = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </svg>
+);
+function SeatRow({ k, v, blur }) {
+  const [head, rest] = splitVal(v);
   return (
-    <section className="nyv-scroll nyv-gwiin mrv-seat">
-      <p className="nyv-paper-h">{title}</p>
-      <p className="mrv-seat-big" aria-hidden="true">
-        {big}
-      </p>
-      <dl>
-        {rows.map(([k, v, lock]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>
-              <Blur on={!open && lock}>{v}</Blur>
-            </dd>
-          </div>
+    <li className={blur ? 'is-lock' : undefined}>
+      <span className="seat-k">{k}</span>
+      <Blur on={blur}>
+        <b className="seat-v">{head}</b>
+        {rest && <span className="seat-d">{rest}</span>}
+      </Blur>
+    </li>
+  );
+}
+function Profile({ title, big, rows, note, open }) {
+  const shown = rows.filter((r) => open || !r[2]);
+  const locked = open ? [] : rows.filter((r) => r[2]);
+  return (
+    <section className="seat">
+      <header className="seat-h">
+        <span className="seat-seal" aria-hidden="true">{big}</span>
+        <div>
+          <small>여덟 글자로 계산했어요</small>
+          <p>{title}</p>
+        </div>
+      </header>
+      <ul className="seat-rows">
+        {shown.map(([k, v]) => (
+          <SeatRow key={k} k={k} v={v} />
         ))}
-      </dl>
-      <p className="nyv-paper-note">{note}</p>
+      </ul>
+      {locked.length > 0 && (
+        <div className="seat-locked">
+          <p className="seat-locked-h">
+            <LockIc /> 풀이 책에서 열려요
+          </p>
+          <ul className="seat-rows">
+            {locked.map(([k, v]) => (
+              <SeatRow key={k} k={k} v={v} blur />
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="seat-note">{note}</p>
     </section>
   );
 }

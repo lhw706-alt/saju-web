@@ -9,7 +9,6 @@ import { presetMain, presetSub } from '../lib/presetText.js';
 import { askConfirm } from './ConfirmHost.jsx';
 
 const CITY_OPTIONS = CITIES.map((c) => ({ value: c.id, label: c.name }));
-const HOUR_OPTIONS = [{ value: '', label: '시각 모름' }, ...Array.from({ length: 24 }, (_, i) => ({ value: String(i), label: `${String(i).padStart(2, '0')}시` }))];
 const keyOf = (x) => presetMain(x) + presetSub(x);
 const dateLine = (p) => `${p.year}.${String(p.month).padStart(2, '0')}.${String(p.day).padStart(2, '0')}${p.calendar === 'lunar' ? ' (음)' : ''}`;
 const timeLine = (p) => (p.timeKnown ? `${String(p.hour).padStart(2, '0')}:${String(p.minute || 0).padStart(2, '0')}` : '시각 모름');
@@ -87,8 +86,10 @@ function EditPanel({ value, isMine, onSave, onDelete, onCancel }) {
       </div>
       <div className="saved-edit-row">
         <span className="saved-edit-label">태어난 시각</span>
-        <span className="saved-hour">
-          <Select ariaLabel="시" value={f.hour} onChange={(v) => set('hour', v)} options={HOUR_OPTIONS} />
+        {/* 시도 직접 입력 (2026-12-06 사용자 지시), 비우면 시각 모름 */}
+        <span className="input saved-num sm">
+          <input inputMode="numeric" maxLength={2} value={f.hour} placeholder="모름" onChange={(e) => { const v = e.target.value.replace(/\D/g, ''); set('hour', v !== '' && Number(v) > 23 ? '' : v === '' ? '' : String(Number(v))); }} aria-label="시 (0~23, 비우면 시각 모름)" />
+          <em>시</em>
         </span>
         {f.hour !== '' && (
           <span className="input saved-num sm">

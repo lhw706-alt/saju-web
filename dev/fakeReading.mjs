@@ -27,6 +27,7 @@ function bodyFromFormat(format, extra = {}) {
   lines.forEach((h, i) => {
     out += `${h}\n\n`;
     if (/나이별/.test(h) && extra.ages) out += extra.ages.map((y, k) => `- ${String(y).slice(2)}년생: ${SENT[(k + 1) % SENT.length].split('.')[0]}.`).join('\n') + '\n\n';
+    else if (/답해 드릴 것/.test(h)) out += '- 다시 연락한다면 언제, 어떤 말로 시작하는 게 좋을까요?\n- 이 고민이 되풀이되는 뿌리는 어디에 있을까요?\n- 앞으로 1년 안에 마음이 정리되는 달은 언제일까요?\n\n';
     else if (/이렇게 해 보세요|해 볼 것/.test(h)) out += `- ${SENT[7].split('.')[0]}.\n- 하루 한 번 내 마음을 한 줄로 적어 보세요.\n- ${SENT[9].split(',')[0]}.\n\n`;
     else out += `${sent(i, h.startsWith('###') ? 2 : 3)}\n\n`;
   });

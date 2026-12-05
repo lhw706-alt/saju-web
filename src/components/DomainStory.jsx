@@ -12,6 +12,7 @@ import { PRODUCTS, shownWon } from '../lib/products.js';
 import { trackEvent } from '../lib/analytics.js';
 import { myName, nameDeep } from '../lib/callName.js';
 import PayButton from './PayButton.jsx';
+import NotePeek from './NotePeek.jsx';
 import WispIntro, { WispEmbers } from './WispIntro.jsx';
 import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
 import { Blur, Glance } from './StoryReport.jsx';
@@ -267,6 +268,8 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
           ))}
         </div>
         <blockquote className="srep-quote">{rep.quote}</blockquote>
+        {/* 적어 주신 고민 — 도사의 첫마디 + 풀이 책에서 답할 것 (2026-12-06) */}
+        <NotePeek item={ITEM} input={input} dosa={dosa} name={name} onPay={() => toPay('note')} />
 
         {/* 제1장 — 여덟 글자로 본 나의 결혼 */}
         <section className="srep-sec lfv-sec">
