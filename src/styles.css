@@ -5123,3 +5123,15 @@ body:has(.admin) .bnav { display: none; }
 .wisp-pillars.is-pair .wisp-pill b.is-unknown { height: 27.5px; font-size: 13px; }
 .wisp-pname { margin: 0; font-size: 13px; color: rgba(236, 246, 248, 0.7); opacity: 0; }
 .wisp-pillars.is-on .wisp-pname { animation: wisp-ink 0.6s ease-out calc(var(--d) + 400ms) both; }
+/* 휴대폰에서 글을 쓰는 중(html[data-typing], installTypingWatch) — 키보드 위로 따라 올라와 입력칸을 가리는 아래 고정 막대 숨김 (2026-12-05 검수) */
+html[data-typing] .bnav, html[data-typing] .srep-sticky, html[data-typing] .ny-fab, html[data-typing] .fortune-fab { display: none !important; }
+html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
+/* 창(시트) 안 입력칸이 위에 붙은 제목 줄 밑으로 숨지 않게 — 스크롤할 때 제목 높이만큼 띄움 (2026-12-05 검수) */
+.login, .contact, .contact-overlay .login { scroll-padding-top: 76px; scroll-padding-bottom: 16px; }
+/* 2026-12-05 검수: 13px 미만 안내 글자·32px 미만 누르는 칸 */
+.dring-a small, .glance-lb small { font-size: 13px; }
+.hbf-pause { position: relative; }
+.hbf-pause::after { content: ''; position: absolute; inset: -8px; } /* 보이는 크기는 그대로, 누르는 칸만 44px */
+.dtalk-skip { top: -9px; right: 12px; padding: 11px 8px; }
+.nyv-3y small, .nyv-cond span { font-size: 13px; }
+.lfv-keys em { font-size: 13px; }

@@ -8,6 +8,7 @@ import Result from './pages/Result.jsx';
 import Start from './pages/Start.jsx';
 import Story from './pages/Story.jsx';
 import SharedResult from './pages/SharedResult.jsx';
+import { installTypingWatch } from './lib/useKeyboardSafe.js';
 import MyBook from './pages/MyBook.jsx';
 import CharmBook from './pages/CharmBook.jsx';
 import MatchInvite from './pages/MatchInvite.jsx';
@@ -36,6 +37,7 @@ import './styles.css';
 loadFonts();
 initAnalytics();
 
+installTypingWatch(); // 휴대폰 키보드가 뜨면 아래 고정 막대 숨김
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>

@@ -54,3 +54,30 @@ export function useKeyboardSafe(ref, { on = true, pin = false, scroller } = {}) 
 
 // 터치 화면에선 창을 열자마자 입력칸에 커서를 넣지 않음 — 키보드가 바로 올라와 창을 가림
 export const canAutoFocus = () => typeof window !== 'undefined' && !window.matchMedia?.('(pointer: coarse)').matches;
+
+// 사이트 전체 한 번 (main.jsx) — 휴대폰에서 입력칸에 커서가 가면 html[data-typing]
+//  → CSS 가 아래 탭·고정 버튼 등 화면 아래에 떠 있는 것을 숨김 (키보드 위로 따라 올라와 입력칸을 가렸음, 2026-12-05 검수)
+//  → 위 고정 머리(.topbar)에도 안 가리게, 보이는 화면 위쪽 1/3 쯤으로 페이지를 스크롤
+export function installTypingWatch() {
+  if (typeof window === 'undefined' || !window.matchMedia?.('(pointer: coarse)').matches) return;
+  const root = document.documentElement;
+  let t = 0;
+  const place = () => {
+    const a = document.activeElement;
+    if (!isField(a)) return;
+    const vv = window.visualViewport;
+    const r = a.getBoundingClientRect();
+    const top = (vv?.offsetTop || 0) + (document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0);
+    const bottom = (vv?.offsetTop || 0) + (vv?.height || window.innerHeight);
+    if (r.top < top + 8 || r.bottom > bottom - 16) window.scrollBy({ top: r.top - (top + (bottom - top) * 0.28), behavior: 'smooth' });
+  };
+  document.addEventListener('focusin', (e) => {
+    if (!isField(e.target)) return;
+    root.dataset.typing = '1';
+    clearTimeout(t);
+    t = setTimeout(place, 380); // 키보드가 다 올라온 뒤
+  });
+  document.addEventListener('focusout', () => {
+    setTimeout(() => { if (!isField(document.activeElement)) delete root.dataset.typing; }, 120);
+  });
+}
