@@ -5208,3 +5208,34 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 
 /* 입력 단계 오류 상자는 입력칸과 띄움 (2026-12-06 사용자 지시) */
 .steps .error { margin-top: 16px; }
+
+/* 결제 칸 가격 상자 (2026-12-06 사용자 지시 — 혜택이 크게 보이는 결제 칸, 사주천문 디자인: 먹 바탕 · 도사 색 테두리 · 낙관 붉은색 할인율)
+   할인 표시는 products.js SALE.start 이후에만(is-sale). 그 전엔 이름 + 가격 한 줄 */
+.poff { --poff-seal: color-mix(in srgb, var(--seal, #b3261e) 55%, #fff); margin: 18px 0 4px; text-align: left; }
+.poff-h { margin: 0 0 12px; }
+.poff-eyebrow { margin: 0 0 4px !important; font-size: 13px !important; color: var(--poff-seal) !important; letter-spacing: 0.02em; }
+.poff-eyebrow span { color: rgba(255, 255, 255, 0.6); }
+.poff-save { margin: 0 !important; font-family: var(--serif); font-size: 21px !important; line-height: 1.35; color: #fff !important; }
+.poff-save b { font-weight: 600; color: var(--poff-seal); }
+.poff-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--t0, #b3261e) 18%, rgba(0, 0, 0, 0.35)), rgba(0, 0, 0, 0.3));
+  border: 1px solid color-mix(in srgb, var(--t0, #b3261e) 45%, rgba(255, 255, 255, 0.12)); }
+.poff.is-sale .poff-card { border-color: var(--poff-seal); box-shadow: 0 0 0 1px color-mix(in srgb, var(--poff-seal) 35%, transparent), 0 10px 28px -14px var(--poff-seal); }
+.poff-name { font-weight: 600; font-size: 16px; line-height: 1.4; color: #fff; word-break: keep-all; }
+.poff-price { display: grid; justify-items: end; gap: 2px; flex: none; }
+.poff-price s { font-size: 13px; color: rgba(255, 255, 255, 0.5); }
+.poff-now { display: inline-flex; align-items: baseline; gap: 8px; }
+.poff-now em { font-style: normal; font-weight: 600; font-size: 20px; color: var(--poff-seal); }
+.poff-now strong { font-weight: 600; font-size: 24px; color: #fff; letter-spacing: -0.01em; }
+/* 버튼 안 작은 가격 */
+.pinl { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.pinl s { font-size: 13px; font-weight: 400; opacity: 0.6; }
+.pinl em { font-style: normal; font-weight: 600; font-size: 14px; color: color-mix(in srgb, var(--seal, #b3261e) 30%, #fff); }
+.pinl b { font-weight: 600; }
+/* 흰 화면(풀이 책 결제 카드·옛 화면)에서 쓸 때 */
+.paygate .poff-save, .paygate .poff-name, .paygate .poff-now strong { color: var(--text, #191919) !important; }
+.paygate .poff-card { background: var(--soft, #f7f6f3); }
+.paygate .poff-price s, .paygate .poff-eyebrow span { color: rgba(25, 25, 25, 0.5); }
+.paygate .poff { --poff-seal: var(--seal, #b3261e); }
+.srep-pkg .poff { margin: 8px 18px 18px; }
+.paygate .poff { margin: 0 0 14px; }

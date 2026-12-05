@@ -8,6 +8,7 @@ import { fmtWon } from '../lib/products.js';
 import { payOn, startPayment, isFreePass } from '../lib/pay.js';
 import { showAlert } from './ConfirmHost.jsx';
 import RefundNote from './RefundNote.jsx';
+import { PriceInline } from './PriceOffer.jsx';
 import { trackEvent, pageKey, trackPurchase } from '../lib/analytics.js';
 
 export { payOn };
@@ -102,7 +103,7 @@ export default function PayButton({ order, won = 0, label, member, openLogin, lo
       <button type="button" className="pay-cta" onClick={go} disabled={disabled || busy || member === null}>
         <span>{busy ? '결제창을 여는 중…' : !member ? `로그인하고 ${label}` : label}</span>
         <span className="pay-cta-price">
-          <b>{won > 0 ? fmtWon(won) : '무료'}</b>
+          {won > 0 ? <PriceInline item={order?.item} won={won} compact /> : <b>무료</b>}
         </span>
       </button>
       {won > 0 && <RefundNote text={refundText} />}

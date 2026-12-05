@@ -14,6 +14,7 @@ import Markdown from '../components/Markdown.jsx';
 import ResultShare from '../components/ShareRow.jsx';
 import { trackEvent } from '../lib/analytics.js';
 import PayButton, { usePayReturn } from '../components/PayButton.jsx';
+import PriceOffer, { PriceInline } from '../components/PriceOffer.jsx';
 
 import DosaFace from '../components/DosaFace.jsx'; // 2026-12-03 사용자 지시: 3D 천동이 대신 맡은 도사 그림
 import DarkPage from '../components/DarkPage.jsx';
@@ -246,7 +247,7 @@ export default function Tarot() {
                       <span className="tarot-count-txt">
                         <b>{TAROT_SPREADS[n].label}</b>
                         <span>{TAROT_SPREADS[n].desc}</span>
-                        <span className="tarot-price">{PRODUCTS[n === 3 ? 'tarot3' : 'tarot1'].won > 0 ? fmtWon(PRODUCTS[n === 3 ? 'tarot3' : 'tarot1'].won) : '무료'}</span>
+                        <span className="tarot-price">{PRODUCTS[n === 3 ? 'tarot3' : 'tarot1'].won > 0 ? <PriceInline item={n === 3 ? 'tarot3' : 'tarot1'} /> : '무료'}</span>
                       </span>
                     </button>
                   ))}
@@ -400,6 +401,7 @@ export default function Tarot() {
           )}
           {flipDone && !ticket && reading.status === 'idle' && (
             <div className="tres-pay">
+              <PriceOffer item={itemId} won={won} />
               <PayButton
                 order={{ kind: 'tarot', item: itemId, returnTo: '/tarot' }}
                 won={won}

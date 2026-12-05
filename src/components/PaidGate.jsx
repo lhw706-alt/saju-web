@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { shownWon } from '../lib/products.js';
 import PayButton, { usePayReturn } from './PayButton.jsx';
+import PriceOffer from './PriceOffer.jsx';
 import { cleanInput } from '../lib/pay.js';
 
 const post = (url, body) =>
@@ -39,7 +40,7 @@ export default function PaidGate({ item, input, member, openLogin, title, desc, 
     <>
       {preview}
       <section className="paygate card" aria-labelledby="paygate-title">
-        <p className="paygate-price">{won > 0 ? `${won.toLocaleString('ko-KR')}원` : '무료'}</p>
+        {won > 0 ? <PriceOffer item={item} won={won} /> : <p className="paygate-price">무료</p>}
         <h2 id="paygate-title" className="paygate-title">
           {title}
         </h2>

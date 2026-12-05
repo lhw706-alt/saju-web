@@ -295,6 +295,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
         {!open ? (
           <PayPackage
             dosa={host}
+            item="newyearMonth"
             eyebrow={won > 0 ? `${NEXT_YEAR} 신년운세 전체 풀이` : `${NEXT_YEAR} 신년운세 전체 풀이 · 지금은 무료`}
             title={`청명 선생의 ${NEXT_YEAR} 신년운세 풀이 책`}
             lead={`여기까지는 맛보기예요. 풀이 책에서는 청명 선생이 ${NEXT_YEAR}년의 기운과 ${who}의 여덟 글자를 함께 놓고, 재물·직업·합격·연애·가족과 귀인·건강부터 분기별 운세와 길흉육조까지 열 장으로 끝까지 써 드려요.`}

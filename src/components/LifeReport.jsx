@@ -579,6 +579,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
         {!open ? (
           <PayPackage
             dosa={host}
+            item="life"
             eyebrow={won > 0 ? '평생 사주 전체 풀이' : '평생 사주 전체 풀이 · 지금은 무료'}
             title="천둥도사의 평생 사주 풀이 책"
             lead={`여기까지는 맛보기예요. 풀이 책에서는 천둥도사가 여덟 글자 전체와 10년마다 바뀌는 흐름을 함께 놓고, 아래 장들을 ${who}의 사주에 맞춰 끝까지 써 드려요.`}

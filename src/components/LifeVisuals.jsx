@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, Fragment } from 'react';
 import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
 import RefundNote from './RefundNote.jsx';
+import PriceOffer, { PriceInline } from './PriceOffer.jsx';
 import { trackEvent } from '../lib/analytics.js';
 import { useBookTheme, BookCoverArt } from './StoryBook.jsx';
 
@@ -323,7 +324,7 @@ export function SummaryBox({ title, groups, open }) {
 }
 
 // chapters: 장 이름 목록, perChar: 장마다 대략 글자 수
-export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900, won, cta, onPay, member, button, note }) {
+export function PayPackage({ dosa, item, eyebrow, title, lead, chapters, perChar = 900, won, cta, onPay, member, button, note }) {
   const payRef = useRef(null);
   const [seen, setSeen] = useState(false);
   // 2026-12-03 QA: 첫 화면부터 아래 고정 버튼이 떠 있으면 밀어붙이는 느낌 → 화면 두 장쯤 읽은 뒤에만
@@ -387,16 +388,20 @@ export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900
               <Check /> 마이페이지에 보관 · PDF 책
             </li>
           </ul>
-          <p className="srep-pkg-price">
-            <span>결제 금액</span>
-            <strong>{won > 0 ? `${won.toLocaleString()}원` : '무료'}</strong>
-          </p>
+          {item && won > 0 ? (
+            <PriceOffer item={item} won={won} />
+          ) : (
+            <p className="srep-pkg-price">
+              <span>결제 금액</span>
+              <strong>{won > 0 ? `${won.toLocaleString()}원` : '무료'}</strong>
+            </p>
+          )}
         </div>
         {button || (<div className="paybtn srep-paybtn">
           <button type="button" className="pay-cta" onClick={() => onPay?.()} disabled={member === null}>
             <span>{member ? cta : `로그인하고 ${cta}`}</span>
             <span className="pay-cta-price">
-              <b>{won > 0 ? `${won.toLocaleString()}원` : '무료'}</b>
+              {won > 0 ? <PriceInline item={item} won={won} compact /> : <b>무료</b>}
             </span>
           </button>
           {won > 0 && <RefundNote />}
@@ -405,7 +410,7 @@ export function PayPackage({ dosa, eyebrow, title, lead, chapters, perChar = 900
       <div className={`srep-sticky${seen || !far ? ' is-hidden' : ''}`} style={{ '--t0': dosa.tone[0], '--t1': dosa.tone[1], '--t2': dosa.tone[2] }}>
         <button type="button" onClick={() => payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
           <span>{cta}</span>
-          {won > 0 && <b className="srep-sticky-price">{won.toLocaleString()}원</b>}
+          {won > 0 && <span className="srep-sticky-price"><PriceInline item={item} won={won} compact /></span>}
         </button>
       </div>
     </>

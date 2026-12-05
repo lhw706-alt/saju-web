@@ -373,6 +373,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
         />
         <PayPackage
           dosa={dosa}
+          item={ITEM}
           eyebrow={won > 0 ? `${shortTitle} 전체 풀이` : `${shortTitle} 전체 풀이 · 지금은 무료`}
           title={`${dosa.name}의 ${st.book.title}`}
           lead={`여기까지는 계산한 글자들로 읽은 맛보기예요. 풀이 책에서는 ${dosa.name}${(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 여덟 글자 전체와 10년·올해의 흐름을 함께 놓고, 아래 장들을 ${who}의 사주에 맞춰 처음부터 새로 써 드려요.`}

@@ -3,7 +3,7 @@
 export default function RefundNote() {
   return (
     <p className="refund-note">
-      결제하면 <a href="/terms#refund">이용약관</a>에 동의한 것으로 봐요.
+      결제하면 <a href="/privacy">개인정보 처리방침</a>과 <a href="/terms">서비스 이용약관</a>에 동의한 것으로 봐요.
     </p>
   );
 }

@@ -306,6 +306,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
         {!open ? (
           <PayPackage
             dosa={host}
+            item="match"
             eyebrow={won > 0 ? '사주 궁합 전체 풀이' : '사주 궁합 전체 풀이 · 지금은 무료'}
             title="월하 아씨의 사주 궁합 풀이 책"
             lead={`여기까지는 맛보기예요. 풀이 책에서는 월하 아씨가 두 사람의 여덟 글자를 나란히 놓고, 잘 맞는 점·조심할 점·함께하면 좋은 때까지 끝까지 써 드려요.`}
