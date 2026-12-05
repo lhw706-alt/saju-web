@@ -5205,3 +5205,6 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
   .sbook-charts .seat-k, .sbook-charts .seat-d, .sbook-charts .seat-note, .sbook-charts .seat-h small { color: #6b6258 !important; }
   .sbook-charts .seat-h p, .sbook-charts .seat-v { color: #2a241d !important; }
 }
+
+/* 입력 단계 오류 상자는 입력칸과 띄움 (2026-12-06 사용자 지시) */
+.steps .error { margin-top: 16px; }
