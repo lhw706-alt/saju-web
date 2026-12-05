@@ -3546,7 +3546,7 @@ body:has(.srep) .header, body:has(.srep) .topbar, body:has(.srep) .bnav, body:ha
 .srep-body { padding: 14px 22px 0; }
 .srep-who { margin: 0 0 8px; font-size: 14px; color: var(--srep-sub); }
 .srep-title { margin: 0 0 22px; font-size: 27px; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; color: #fff; }
-.srep-art { position: relative; margin: 0 0 30px; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background: var(--ring-deep); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.srep-art { position: relative; width: min(200px, 54%); margin: 0 auto 28px; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background: var(--ring-deep); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
 .srep-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; animation: dstage-in 1.4s var(--ease-out) both, dstage-breathe 9s ease-in-out 1.4s infinite alternate; transform-origin: 50% 30%; }
 .srep-quote { margin: 0 0 30px; padding: 2px 0 2px 16px; border-left: 4px solid var(--seal); font-size: 21px; font-weight: 600; line-height: 1.55; letter-spacing: -0.01em; color: #fff; word-break: keep-all; }
 .srep-sec { margin: 0 0 30px; animation: dtalk-up 0.5s var(--ease-out) both; }
@@ -5043,9 +5043,9 @@ body:has(.admin) .bnav { display: none; }
 .rec-arrow { display: grid; place-items: center; width: 28px; height: 28px; font-size: 0; color: var(--text-2); }
 .rec-arrow svg { display: block; }
 /* ── 도깨비불 인트로 (2026-12-05, WispIntro.jsx) ── */
-.wisp { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: min(84vh, 680px); margin: 0 0 8px; padding: min(21vh, 180px) 22px 56px; overflow: hidden; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; background: radial-gradient(70% 45% at 50% 34%, rgba(30, 60, 80, 0.45) 0%, transparent 75%), radial-gradient(120% 60% at 50% 110%, rgba(20, 40, 60, 0.5) 0%, transparent 70%), #08090b; }
+.wisp { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: min(84vh, 680px); margin: 0 0 8px; padding: min(25vh, 210px) 22px 56px; overflow: hidden; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; background: radial-gradient(70% 45% at 50% 34%, rgba(30, 60, 80, 0.45) 0%, transparent 75%), radial-gradient(120% 60% at 50% 110%, rgba(20, 40, 60, 0.5) 0%, transparent 70%), #08090b; }
 .wisp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.wisp-lines { position: relative; z-index: 1; display: grid; gap: 14px; text-align: center; pointer-events: none; }
+.wisp-lines { position: relative; z-index: 1; display: grid; gap: 10px; text-align: center; pointer-events: none; }
 .wisp-line { margin: 0; font-family: var(--serif); font-size: 21px; line-height: 1.5; color: rgba(236, 246, 248, 0.92); word-break: keep-all; opacity: 0; filter: blur(10px); transform: translateY(14px) scale(0.98); letter-spacing: 0.02em; transition: opacity 1.3s ease, filter 1.3s ease, transform 1.3s cubic-bezier(.2,.8,.2,1), letter-spacing 1.6s ease; text-shadow: 0 0 18px rgba(120, 210, 255, 0.35); }
 .wisp-line.is-on { opacity: 1; filter: blur(0); transform: none; letter-spacing: 0; }
 .wisp-line.is-name { font-size: 32px; color: #eafcff; text-shadow: 0 0 24px rgba(130, 220, 255, 0.75); letter-spacing: 0.3em; }
@@ -5087,3 +5087,20 @@ body:has(.admin) .bnav { display: none; }
 .lfv-type-rare b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.2; color: var(--gold-l); }
 .lfv-type-rare span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.6; color: var(--srep-sub); word-break: keep-all; }
 @media print { .lfv-print .lfv-type { background: rgba(138, 106, 44, 0.06); border-color: rgba(0, 0, 0, 0.12); break-inside: avoid; } .lfv-print .lfv-type-title { background: none; -webkit-text-fill-color: #1b1612; } .lfv-print .lfv-type-list > div { border-color: rgba(0, 0, 0, 0.12); } .lfv-print .lfv-type-desc, .lfv-print .lfv-type-list dd, .lfv-print .lfv-type-list dd b { color: #1b1612 !important; } }
+/* 도깨비불 2차 (2026-12-05): 한 글자씩·여덟 글자·펼친 뒤 불티 */
+.wisp-word { white-space: nowrap; }
+.wisp-line i { display: inline-block; font-style: normal; opacity: 0; }
+.wisp-line.is-on { filter: none; transform: none; }
+.wisp-line.is-on i { animation: wisp-ink 0.7s ease-out both; }
+@keyframes wisp-ink { from { opacity: 0; filter: blur(6px); transform: translateY(6px) scale(1.15); } to { opacity: 1; filter: blur(0); transform: none; } }
+.wisp-pillars { position: relative; z-index: 1; display: flex; justify-content: center; gap: 14px; margin-top: 18px; pointer-events: none; }
+.wisp-pill { display: grid; justify-items: center; gap: 2px; }
+.wisp-pill b { font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.25; color: #fff; text-shadow: 0 0 14px var(--c), 0 0 4px var(--c); opacity: 0; }
+.wisp-pill b.is-unknown { display: grid; place-items: center; height: 65px; font-family: inherit; font-size: 14px; color: rgba(236, 246, 248, 0.45); text-shadow: none; }
+.wisp-pill small { margin-top: 4px; font-size: 13px; color: rgba(236, 246, 248, 0.5); opacity: 0; }
+.wisp-pillars.is-on .wisp-pill b { animation: wisp-glyph 0.9s ease-out var(--d) both; }
+.wisp-pillars.is-on .wisp-pill small { animation: wisp-ink 0.6s ease-out calc(var(--d) + 300ms) both; }
+@keyframes wisp-glyph { 0% { opacity: 0; transform: translateY(14px) scale(0.6); filter: blur(8px) brightness(2); } 60% { opacity: 1; filter: blur(0) brightness(1.6); } 100% { opacity: 1; transform: none; filter: none; } }
+.wisp-hint.is-on { transition-delay: 1.4s; }
+.wisp.is-leaving .wisp-pillars { opacity: 0; transition: opacity 0.6s ease; }
+.wisp-after { position: fixed; inset: 0; z-index: 5; width: 100vw; height: 100dvh; pointer-events: none; }

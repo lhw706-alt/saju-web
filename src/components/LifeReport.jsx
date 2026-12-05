@@ -15,7 +15,7 @@ import ElementChart from './ElementChart.jsx';
 import { Help, TermButton } from './Glossary.jsx';
 import { useNavigate } from 'react-router-dom';
 import StepsAnalyze from './StepsAnalyze.jsx';
-import WispIntro from './WispIntro.jsx';
+import WispIntro, { WispEmbers } from './WispIntro.jsx';
 import ResultShare from './ShareRow.jsx';
 import { myName, withName } from '../lib/callName.js';
 import { useUnlock } from '../lib/useUnlock.jsx';
@@ -508,6 +508,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   return (
     <div className={`srep nm-rep${lit ? ' is-lit' : ''}`} style={style}>
       {Top}
+      {lit > 0 && <WispEmbers element={chart.dayMaster.element} />}
       {lit < 2 && <WispIntro chart={chart} name={name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
       <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
         {open && <PrintCover item="life" dosa={host} title="평생 사주 풀이 책" who={who} chart={chart} />}

@@ -3,6 +3,9 @@
 // 오행 문장이 나오면 불빛이 그 기운의 색으로 바뀌고, 불티 수백 개가 날아올라 그 한자(木·火…) 모양으로 모임.
 // 누르면 불이 확 일고 불티가 터지며, 글자는 흩어졌다가 다시 모임. 문장은 모두 실제 계산값.
 import { useEffect, useRef, useState } from 'react';
+import { STEM_ELEMENT, BRANCH_ELEMENT } from '../lib/saju.js';
+// 손가락 끝 진동 (안드로이드 — 아이폰 브라우저는 진동을 지원하지 않음). 소리는 2026-12-05 사용자 지시로 뺌.
+const buzz = (p) => { try { navigator.vibrate?.(p); } catch { /* 무시 */ } };
 
 const EL = {
   wood: ['목', '木', [110, 240, 160]],
@@ -68,6 +71,10 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
     { t: `몸속에 ${el[0]}(${el[1]})의 기운이 흐르는군.`, cls: 'is-el' },
     { t: '어디, 네 여덟 글자를 펼쳐 보자.', cls: 'is-last' },
   ];
+  // 마지막 단계: 여덟 글자 (전통 순서대로 오른쪽부터 년·월·일·시 → 화면은 시·일·월·년)
+  const P = chart.pillars;
+  const cols = [['시', P.hour], ['일', P.day], ['월', P.month], ['년', P.year]];
+  const STEPS = lines.length + 1;
   const [n, setN] = useState(0);
   const boxRef = useRef(null);
   const canRef = useRef(null);
@@ -80,10 +87,11 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
   nRef.current = n;
 
   useEffect(() => {
-    const ts = lines.map((_, i) => setTimeout(() => setN((v) => Math.max(v, i + 1)), 1300 + i * gap));
+    const ts = Array.from({ length: STEPS }, (_, i) => setTimeout(() => setN((v) => Math.max(v, i + 1)), 1300 + i * gap));
     return () => ts.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
 
   useEffect(() => {
     const box = boxRef.current;
@@ -330,7 +338,9 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
       px = x; py = y;
       if (opening > 0) return;
       burst(x, y);
-      if (nRef.current >= lines.length) {
+      const ready = nRef.current >= STEPS;
+      buzz(ready ? [18, 40, 30] : 12);
+      if (ready) {
         // 문장을 다 본 뒤 누르면 사주를 펼침
         window.scrollTo(0, 0);
         const r = box.getBoundingClientRect();
@@ -338,7 +348,7 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
         opening = 0.01;
         setLeaving(true);
         openRef.current?.(); // 아래에 사주 화면을 깔아 둠
-      } else setN((v) => Math.min(lines.length, v + 1)); // 아직이면 다음 줄을 바로
+      } else setN((v) => Math.min(STEPS, v + 1)); // 아직이면 다음 단계를 바로
     };
     box.addEventListener('pointermove', move);
     box.addEventListener('pointerleave', leave);
@@ -359,12 +369,86 @@ export default function WispIntro({ chart, name, gap = 1500, onOpen, onDone }) {
       <canvas ref={canRef} className="wisp-canvas" aria-hidden="true" />
       <div className="wisp-lines">
         {lines.map((l, i) => (
-          <p key={i} className={`wisp-line ${l.cls}${i < n ? ' is-on' : ''}`} style={l.cls === 'is-el' ? { '--elc': `rgb(${el[2].join(',')})` } : undefined}>
-            {l.t}
+          <p key={i} className={`wisp-line ${l.cls}${i < n ? ' is-on' : ''}`} style={l.cls === 'is-el' ? { '--elc': `rgb(${el[2].join(',')})` } : undefined} aria-label={l.t}>
+            {/* 붓으로 쓰듯 한 글자씩 */}
+            {(() => {
+              let k = 0;
+              return l.t.split(' ').map((w, wi) => (
+                <span key={wi} className="wisp-word" aria-hidden="true">
+                  {wi > 0 && ' '}
+                  {[...w].map((ch) => (
+                    <i key={k} style={{ animationDelay: `${k++ * 55}ms` }}>
+                      {ch}
+                    </i>
+                  ))}
+                </span>
+              ));
+            })()}
           </p>
         ))}
       </div>
-      <p className={`wisp-hint${n >= lines.length ? ' is-on' : ''}`}>불빛을 눌러 사주를 펼쳐 보세요</p>
+      <div className={`wisp-pillars${n > lines.length ? ' is-on' : ''}`} aria-label="여덟 글자">
+        {cols.map(([lb, p], i) => (
+          <div key={lb} className="wisp-pill" style={{ '--d': `${120 + i * 320}ms` }}>
+            {p ? (
+              <>
+                <b style={{ '--c': `rgb(${EL[STEM_ELEMENT[p.stem]][2].join(',')})` }}>{p.stem}</b>
+                <b style={{ '--c': `rgb(${EL[BRANCH_ELEMENT[p.branch]][2].join(',')})`, animationDelay: 'calc(var(--d) + 160ms)' }}>{p.branch}</b>
+              </>
+            ) : (
+              <b className="is-unknown">모름</b>
+            )}
+            <small>{lb}</small>
+          </div>
+        ))}
+      </div>
+      <p className={`wisp-hint${n >= STEPS ? ' is-on' : ''}`}>불빛을 눌러 사주를 펼쳐 보세요</p>
     </section>
   );
+}
+
+// 펼친 뒤 여운: 화면 가장자리에 불티 몇 개가 천천히 떠오름 (누르기·읽기를 막지 않음, 2026-12-05 사용자 지시)
+export function WispEmbers({ element }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return undefined;
+    const ctx = cv.getContext('2d');
+    const rgb = (EL[element] || EL.earth)[2];
+    const spr = glowSprite(rgb);
+    let W = 0, H = 0, raf = 0, last = performance.now();
+    const size = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    size();
+    window.addEventListener('resize', size);
+    // 가장자리 쪽에서만 (가운데 글을 가리지 않게)
+    const edgeX = () => (Math.random() < 0.5 ? Math.random() * 0.16 : 0.84 + Math.random() * 0.16);
+    const es = Array.from({ length: 14 }, () => ({ x: edgeX(), y: Math.random(), sp: 0.12 + Math.random() * 0.25, s: 1.5 + Math.random() * 2.5, ph: Math.random() * 6.28 }));
+    const frame = (t) => {
+      raf = requestAnimationFrame(frame);
+      if (document.hidden) { last = t; return; }
+      const dt = Math.min(2, Math.max(0, (t - last) / 16.7));
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      es.forEach((e) => {
+        e.y -= (e.sp * dt) / H;
+        if (e.y < -0.05) { e.y = 1.05; e.x = edgeX(); }
+        const x = e.x * W + Math.sin(t / 1300 + e.ph) * 10;
+        const y = e.y * H;
+        ctx.globalAlpha = 0.18 + 0.22 * Math.sin(t / 700 + e.ph) ** 2;
+        const s = e.s * 3;
+        ctx.drawImage(spr, x - s, y - s, s * 2, s * 2);
+      });
+    };
+    raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', size); };
+  }, [element]);
+  return <canvas ref={ref} className="wisp-after no-print" aria-hidden="true" />;
 }
