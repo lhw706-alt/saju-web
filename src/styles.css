@@ -5135,3 +5135,5 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .dtalk-skip { top: -9px; right: 12px; padding: 11px 8px; }
 .nyv-3y small, .nyv-cond span { font-size: 13px; }
 .lfv-keys em { font-size: 13px; }
+.glance-lb em, .srep-hide-more, .srep-pkg-by { font-size: 13px; }
+.srep-pkg-stats span { font-size: 13px; }
