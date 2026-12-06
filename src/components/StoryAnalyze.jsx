@@ -99,7 +99,7 @@ export default function StoryAnalyze({ item, f, dosa, storeKey, onDone }) {
 
   return (
     <div className="sana" style={{ '--ring': dosa.tone[0] }} role="status" aria-live="polite">
-      <DosaStage dosa={dosa} className="sana-stage" />
+      <DosaStage dosa={dosa} item={item} className="sana-stage" />
       <div className="sana-in">
         <p className="sana-who">
           {dosa.name}{(dosa.name.charCodeAt(dosa.name.length - 1) - 0xac00) % 28 ? '이' : '가'} {myName() ? `${myName()}님` : '당신'}의 사주를 읽고 있어요

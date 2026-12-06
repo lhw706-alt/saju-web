@@ -8,7 +8,7 @@ import { loadReport, saveReportPart, peekFresh, clearFresh } from '../lib/storag
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import { trackEvent } from '../lib/analytics.js';
 import { GOD_SHORT } from '../lib/glossary.js';
-import { dosaById, portraitSrc, productArtSrc } from '../lib/dosas.js';
+import { dosaById, portraitSrc, faceSrc, productArtSrc } from '../lib/dosas.js';
 import Markdown from './Markdown.jsx';
 import ChartTable from './ChartTable.jsx';
 import ElementChart from './ElementChart.jsx';
@@ -430,7 +430,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
     return (
       <div className="srep" style={style}>
         <StepsAnalyze
-          dosaId="cheondung"
+          dosaId="cheondung" item="life"
           who="천둥도사가 나머지 장을 펼치고 있어요"
           maxMs={50000}
           list={[
@@ -450,7 +450,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
   if (fresh) {
     return (
       <div className="srep" style={style}>
-        <StepsAnalyze dosaId="cheondung" who="천둥도사가 여덟 글자를 처음부터 끝까지 읽고 있어요" list={steps} ready={firstReady} maxMs={58000} onDone={() => { onRead(); window.scrollTo(0, 0); }} />
+        <StepsAnalyze dosaId="cheondung" item="life" who="천둥도사가 여덟 글자를 처음부터 끝까지 읽고 있어요" list={steps} ready={firstReady} maxMs={58000} onDone={() => { onRead(); window.scrollTo(0, 0); }} />
       </div>
     );
   }
@@ -519,7 +519,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
           {DM_IMAGE[dm.stem]}의 기운
         </h1>
         <figure className="srep-art">
-          <img src={portraitSrc(host, 'face')} alt={`${host.name} 그림`} decoding="async" />
+          <img src={faceSrc(host, 'life')} alt={`${host.name} 그림`} decoding="async" />
         </figure>
         {summary.text && summary.status !== 'loading' ? (
           <div className="srep-intro">

@@ -8,7 +8,7 @@ import { streamReading, prefetchReading, END_MESSAGES } from '../lib/stream.js';
 import { localParts, matchTopic, rememberPart, serverParts } from '../lib/history.js';
 import { peekFresh, clearFresh, loadPartnerName } from '../lib/storage.js';
 import { MATCH_PARTS } from '../lib/topics.js';
-import { dosaById, portraitSrc, productArtSrc } from '../lib/dosas.js';
+import { dosaById, portraitSrc, faceSrc, productArtSrc } from '../lib/dosas.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
@@ -203,7 +203,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
     return (
       <div className="srep" style={style}>
         <StepsAnalyze
-          dosaId="wolha"
+          dosaId="wolha" item="match"
           who="월하 아씨가 나머지 이야기를 펼치고 있어요"
           maxMs={50000}
           list={[
@@ -223,7 +223,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
   if (reading) {
     return (
       <div className="srep" style={style}>
-        <StepsAnalyze dosaId="wolha" who="월하 아씨가 두 사람의 여덟 글자를 나란히 읽고 있어요" list={steps} maxMs={58000} ready={p1.status !== 'loading'} onDone={() => { setReading(false); window.scrollTo(0, 0); }} />
+        <StepsAnalyze dosaId="wolha" item="match" who="월하 아씨가 두 사람의 여덟 글자를 나란히 읽고 있어요" list={steps} maxMs={58000} ready={p1.status !== 'loading'} onDone={() => { setReading(false); window.scrollTo(0, 0); }} />
       </div>
     );
   }
@@ -253,7 +253,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
           <br />두 사람의 여덟 글자
         </h1>
         <figure className="srep-art">
-          <img src={portraitSrc(host, 'face')} alt={`${host.name} 그림`} decoding="async" />
+          <img src={faceSrc(host, 'match')} alt={`${host.name} 그림`} decoding="async" />
         </figure>
         {intro && p1.status !== 'loading' ? (
           <div className="srep-intro">

@@ -142,7 +142,7 @@ export const FUN_ITEMS = ['charm', 'number', 'wish', 'diary']; // 행운 — 잠
 // 맨 위 큰 배너 (넘기기)
 export const BANNERS = [ // 도사마다 한 장 (2026-12-03: 아래 캡션에 도사 한마디 say)
   { item: 'life', kicker: '천둥도사의', title: '평생 사주', say: '하늘이 새긴 여덟 글자, 내가 읽어 주마' },
-  { item: 'reunion', kicker: '홍선 도령의', title: '재회운', say: '끊어진 실도 다시 보면 매듭이 남아 있지요' },
+  { item: 'love', kicker: '홍선 도령의', title: '연애 사주', say: '당신의 인연이 언제 오는지, 부채 끝으로 짚어 볼게요' }, // 2026-12-06 사용자 지시: 재회운 → 연애 사주('내 인연은 언제 올까?' 그림)
   { item: 'marriage', kicker: '월하 아씨의', title: '결혼운', say: '달빛 아래, 당신의 붉은 실을 따라가 볼게요' },
   { item: 'child', kicker: '자운 할매의', title: '자녀운', say: '우리 아이 속마음, 할매가 들여다봐 줄게' },
   { item: 'spirit', kicker: '흑접 무녀의', title: '숨은 성격 사주', say: '밤의 나비가 남들은 모르는 당신 속마음을 비춰요' },
@@ -162,8 +162,8 @@ export const CARD_BADGE = {
   tti: { kind: 'free', text: '무료' },
   date: { kind: 'free', text: '무료' },
   namematch: { kind: 'free', text: '무료' },
-  life: { kind: 'hot', label: '추천', text: '내 인생, 어디쯤 와 있을까?' },
-  love: { kind: 'hot', label: '추천', text: '내 인연은 언제 올까?' },
+  life: { kind: 'hot', label: '추천', text: '나는 언제쯤 풀릴까' }, // 2026-12-06 사용자 지시: 실제 고민 말투
+  love: { kind: 'hot', label: '추천', text: '좋은데, 왜 자꾸 서운할까' }, // 2026-12-06 사용자 지시: 연인 사이 실제 고민으로
   reunion: { kind: 'hot', label: '추천', text: '그 사람, 다시 돌아올까?' },
   newyear: { kind: 'hot', label: '추천', text: '2027년, 나에게 무슨 일이?' },
 };

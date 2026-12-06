@@ -5,7 +5,7 @@
 // 맛보기 글은 모두 고정 대본 + 계산값(src/lib/stories/*.js, 풀이 비용 0원). 결제 뒤에는 예전처럼 /result?v=book&t=:item 풀이 책.
 import { useEffect, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { portraitSrc, productArtSrc } from '../lib/dosas.js';
+import { portraitSrc, faceSrc, productArtSrc } from '../lib/dosas.js';
 import { storyFacts } from '../lib/storyScripts.js';
 import { BOOK_PART_IDS, topicById } from '../lib/topics.js';
 import { PRODUCTS, shownWon } from '../lib/products.js';
@@ -261,7 +261,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
         </p>
         <h1 className="srep-title">{rep.hook}</h1>
         <figure className="srep-art">
-          <img src={portraitSrc(dosa, 'face')} alt={`${dosa.name} 그림`} decoding="async" />
+          <img src={faceSrc(dosa, ITEM)} alt={`${dosa.name} 그림`} decoding="async" />
         </figure>
         <div className="srep-intro">
           {rep.intro.map((p) => (

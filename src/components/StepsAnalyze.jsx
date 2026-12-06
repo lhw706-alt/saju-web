@@ -14,7 +14,7 @@ const Done = () => (
   </svg>
 );
 
-export default function StepsAnalyze({ dosaId, who, list, ready, onDone, className = '', maxMs = 25000 }) {
+export default function StepsAnalyze({ dosaId, item, who, list, ready, onDone, className = '', maxMs = 25000 }) {
   const dosa = dosaById(dosaId);
   const last = list.length - 1;
   const [at, setAt] = useState(0);
@@ -49,7 +49,7 @@ export default function StepsAnalyze({ dosaId, who, list, ready, onDone, classNa
 
   return (
     <div className={`sana ${className}`} style={{ '--ring': dosa.tone[0] }} role="status" aria-live="polite">
-      <DosaStage dosa={dosa} className="sana-stage" />
+      <DosaStage dosa={dosa} item={item} className="sana-stage" />
       <div className="sana-in">
         <p className="sana-who">{who}</p>
         <p className="sana-pct">

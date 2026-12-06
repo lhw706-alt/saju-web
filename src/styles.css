@@ -5320,3 +5320,8 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .step-load { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; padding: 0 14px 0 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--text-2, rgba(243, 237, 227, 0.8)); font: inherit; font-size: 14px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
 .step-load:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); }
 .saved-card-name { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); }
+
+/* 메인 롤링 배너 — 모든 장 같은 크기(2026-12-06 사용자 지시): 칸 2:3 고정, 그림은 자르거나 늘이지 않고 contain, 남는 자리는 같은 그림을 흐리게 */
+.hbf-img.is-card.is-same { aspect-ratio: 2 / 3 !important; overflow: hidden; }
+.hbf-img.is-card.is-same::before { display: block; content: ''; position: absolute; inset: -24px; background: var(--img) center / cover no-repeat; filter: blur(18px) brightness(0.75) saturate(1.1); }
+.hbf-img.is-card.is-same img { z-index: 1; object-fit: cover !important; object-position: 50% 50%; } /* 2026-12-06 사용자 지시: 남는 띠 없이 확대해 채움 */

@@ -6,7 +6,7 @@
 // 정가·할인·마감 시계·'잠금 N개' 같은 지어낸 압박 표시는 쓰지 않음(표시광고법).
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { portraitSrc, productArtSrc } from '../lib/dosas.js';
+import { portraitSrc, faceSrc, productArtSrc } from '../lib/dosas.js';
 import { BookTeaser } from './LifeVisuals.jsx';
 import { storyFacts } from '../lib/storyScripts.js';
 import { GROUP_OF, topGroup } from '../lib/storyLong.js';
@@ -167,7 +167,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
         </p>
         <h1 className="srep-title">{rep.hook}</h1>
         <figure className="srep-art">
-          <img src={portraitSrc(dosa, 'face')} alt={`${dosa.name} 그림`} decoding="async" />
+          <img src={faceSrc(dosa, item)} alt={`${dosa.name} 그림`} decoding="async" />
         </figure>
 
         <div className="srep-intro">

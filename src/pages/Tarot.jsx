@@ -340,7 +340,7 @@ export default function Tarot() {
 
       {phase === 'read' && (
         <StepsAnalyze
-          dosaId="seoa"
+          dosaId="seoa" item="tarot"
           who="서아가 고른 카드를 읽고 있어요"
           maxMs={58000}
           list={[

@@ -8,7 +8,7 @@ import { NEXT_YEAR } from '../lib/topics.js';
 import { streamReading, prefetchReading, END_MESSAGES } from '../lib/stream.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import { peekFresh, clearFresh } from '../lib/storage.js';
-import { dosaById, portraitSrc, productArtSrc } from '../lib/dosas.js';
+import { dosaById, portraitSrc, faceSrc, productArtSrc } from '../lib/dosas.js';
 import { forServer, myName, withName } from '../lib/callName.js';
 import { trackEvent } from '../lib/analytics.js';
 import { fmtWon } from '../lib/products.js';
@@ -164,7 +164,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
     return (
       <div className="srep" style={style}>
         <StepsAnalyze
-          dosaId="cheongmyeong"
+          dosaId="cheongmyeong" item="newyear"
           who="청명 선생이 나머지 장을 펼치고 있어요"
           maxMs={50000}
           list={[
@@ -186,7 +186,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
   if (fresh) {
     return (
       <div className="srep" style={style}>
-        <StepsAnalyze dosaId="cheongmyeong" who={`청명 선생이 ${NEXT_YEAR}년을 읽고 있어요`} list={steps} ready={ready} maxMs={58000} onDone={() => { setFresh(false); window.scrollTo(0, 0); }} />
+        <StepsAnalyze dosaId="cheongmyeong" item="newyear" who={`청명 선생이 ${NEXT_YEAR}년을 읽고 있어요`} list={steps} ready={ready} maxMs={58000} onDone={() => { setFresh(false); window.scrollTo(0, 0); }} />
       </div>
     );
   }
@@ -215,7 +215,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
           {ny.ganzhi}({ny.ko})년의 흐름
         </h1>
         <figure className="srep-art">
-          <img src={portraitSrc(host, 'face')} alt={`${host.name} 그림`} decoding="async" />
+          <img src={faceSrc(host, 'newyear')} alt={`${host.name} 그림`} decoding="async" />
         </figure>
         {yearLead && parts.newyear?.status !== 'loading' ? (
           <div className="srep-intro">

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { streamReading } from '../lib/stream.js';
 import { askNote, askSig } from '../lib/asks.js';
 import { withName } from '../lib/callName.js';
-import { portraitSrc } from '../lib/dosas.js';
+import { portraitSrc, faceSrc } from '../lib/dosas.js';
 import { trackEvent } from '../lib/analytics.js';
 
 const keyOf = (item, input) => `saju:note-peek:${item}:${input.year}-${input.month}-${input.day}-${input.hour}:${askSig(input.ask)}`;
@@ -48,7 +48,7 @@ export default function NotePeek({ item, input, dosa, name, onPay }) {
       <blockquote className="note-peek-q">{note}</blockquote>
       <div className="note-peek-a">
         <span className="note-peek-face" aria-hidden="true">
-          <img src={portraitSrc(dosa, 'face')} alt="" decoding="async" />
+          <img src={faceSrc(dosa, item)} alt="" decoding="async" />
         </span>
         <div className="note-peek-body">
           <b>{dosa.name}</b>

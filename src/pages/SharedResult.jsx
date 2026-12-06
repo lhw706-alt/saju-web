@@ -2,7 +2,7 @@
 // 서버(/api/share/:id)에 저장된 풀이 글만 보여 줌 — 생년월일·이름 없음(이름은 공유할 때 가림). 검색 노출 안 함(Layout noindex).
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { dosaOfItem, portraitSrc } from '../lib/dosas.js';
+import { dosaOfItem, portraitSrc, faceSrc } from '../lib/dosas.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from '../components/Markdown.jsx';
 import DarkPage from '../components/DarkPage.jsx';
@@ -48,7 +48,7 @@ export default function SharedResult() {
             {s.title && <h1 className="srep-title">{s.title}</h1>}
             {d && (
               <figure className="srep-art">
-                <img src={portraitSrc(d, 'face')} alt={`${d.name} 그림`} decoding="async" />
+                <img src={faceSrc(d, s.item)} alt={`${d.name} 그림`} decoding="async" />
               </figure>
             )}
             {s.quote && <blockquote className="srep-quote">{s.quote}</blockquote>}

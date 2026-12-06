@@ -46,8 +46,9 @@ function Banner({ onOpen }) {
           return (
             <li key={x.item} className={`hbf-slide${off === 0 ? ' is-on' : off < 0 ? ' is-prev' : ' is-next'}`}>
               <button type="button" className="hbf-card" onClick={() => (off === 0 ? onOpen(c, 'banner') : go(k))} aria-label={`${x.kicker} ${x.title}`} tabIndex={off === 0 ? 0 : -1}>
-                <span className="hbf-img is-card">
-                  <img src={productArtSrc(x.item, 'card') || portraitSrc(dd, 'card')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" onLoad={fitArt} />
+                {/* 2026-12-06 사용자 지시: 장마다 크기가 달라 보여 칸을 2:3 으로 고정 — 그림은 자르지 않고(contain) 남는 자리는 같은 그림 흐린 배경 */}
+                <span className="hbf-img is-card is-same" style={{ '--img': `url(${productArtSrc(x.item, 'card') || portraitSrc(dd, 'card')})` }}>
+                  <img src={productArtSrc(x.item, 'card') || portraitSrc(dd, 'card')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" />
                 </span>
               </button>
             </li>

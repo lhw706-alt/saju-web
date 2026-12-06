@@ -145,3 +145,6 @@ export const productArtSrc = (itemId, kind = 'card') => ((kind === 'wide' ? PROD
 // 도사 움직이는 영상 (나중에): dosa.video: true 면 public/dosa/v/<id>.mp4 (3~5초 반복, 소리 없음) — 이야기 화면 Story.jsx
 export const portraitVideo = (d) => (d?.video ? `/dosa/v/${d.id}.mp4` : null);
 export const portraitSrc = (d, kind = 'card') => (d?.art ? `/dosa/${d.id}${kind === 'face' ? '' : `-${kind}`}.webp` : null);
+// 2026-12-06 사용자 지시: 클릭 뒤 도사 창·결과 맨 위 그림은 그 풀이 카드의 글자 없는 윗부분(public/dosa/p/<item>-face.webp, 4:5)
+export const PRODUCT_FACE = new Set(["namematch","love","reunion","marriage","match","remarry","family","child","health","spirit","money","career","tarot","free","life","newyear","year","month"]);
+export const faceSrc = (d, item) => (PRODUCT_FACE.has(item) ? `/dosa/p/${item}-face.webp` : portraitSrc(d, "face"));

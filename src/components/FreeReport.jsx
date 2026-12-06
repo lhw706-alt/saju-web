@@ -8,7 +8,7 @@ import { streamReading, END_MESSAGES } from '../lib/stream.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import { saveTopic, peekFresh, clearFresh } from '../lib/storage.js';
 import { NEXT_YEAR } from '../lib/topics.js';
-import { dosaById, portraitSrc } from '../lib/dosas.js';
+import { dosaById, portraitSrc, faceSrc } from '../lib/dosas.js';
 import { myName, withName } from '../lib/callName.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
@@ -108,7 +108,7 @@ export default function FreeReport({ chart, input, member, image }) {
   if (reading) {
     return (
       <div className="srep" style={style}>
-        <StepsAnalyze dosaId="cheondung" who="천둥도사가 여덟 글자를 한 자씩 읽고 있어요" list={steps} ready={!!intro || st.status !== 'loading'} onDone={() => { setReading(false); window.scrollTo(0, 0); }} />
+        <StepsAnalyze dosaId="cheondung" item="free" who="천둥도사가 여덟 글자를 한 자씩 읽고 있어요" list={steps} ready={!!intro || st.status !== 'loading'} onDone={() => { setReading(false); window.scrollTo(0, 0); }} />
       </div>
     );
   }
@@ -135,7 +135,7 @@ export default function FreeReport({ chart, input, member, image }) {
           {image}의 기운
         </h1>
         <figure className="srep-art">
-          <img src={portraitSrc(host, 'face')} alt={`${host.name} 그림`} decoding="async" />
+          <img src={faceSrc(host, 'free')} alt={`${host.name} 그림`} decoding="async" />
         </figure>
         {intro ? (
           <div className="srep-intro">
