@@ -1,5 +1,6 @@
 // 평생 사주 리포트: 맨 위 요약 → 1~6 항목 → 7 인생의 흐름(대운 그래프 타임라인).
 // 풀이는 네 부분(REPORT_PARTS)을 동시에 받아 '## ' 제목 단위로 각 섹션에 나눠 넣는다.
+import ReadProgress from './ReadProgress.jsx';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ELEMENTS, ELEMENT_KO, ELEMENT_HANJA } from '../lib/saju.js';
 import { REPORT_PARTS, NEXT_YEAR } from '../lib/topics.js';
@@ -509,6 +510,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
     <div className={`srep nm-rep${lit ? ' is-lit' : ''}`} style={style}>
       {Top}
       {lit > 0 && <WispEmbers element={chart.dayMaster.element} />}
+      {lit > 1 && <ReadProgress color={host.tone[0]} />}
       {lit < 2 && <WispIntro chart={chart} name={name} tone={host.tone[0]} who={host.name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
       <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
         {open && <PrintCover item="life" dosa={host} title="평생 사주 풀이 책" who={who} chart={chart} />}

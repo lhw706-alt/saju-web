@@ -4,8 +4,8 @@
 // 문구·도사 이름은 참고 사이트(cheongimun.com)와 겹치지 않게 (2026-12-02 사용자 지시)
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { CONTENTS, MENU, SECTIONS, HOME_SECTIONS, FUN_ITEMS, BANNERS, SOON_MESSAGE, contentById } from '../lib/contents.js';
-import { DOSAS, dosaById, dosaOfItem, portraitSrc, productArtSrc } from '../lib/dosas.js';
+import { CONTENTS, MENU, SECTIONS, HOME_SECTIONS, FUN_ITEMS, BANNERS, BANNER_POINTS, MOOD_CHIPS, SOON_MESSAGE, contentById } from '../lib/contents.js';
+import { DOSAS, dosaById, dosaOfItem, portraitSrc, productArtSrc, faceSrc } from '../lib/dosas.js';
 import { DosaArt, DosaCard, DosaPortrait, ItemRows, fitArt } from '../components/DosaCard.jsx';
 import { saveTopic } from '../lib/storage.js';
 import DosaTalk from '../components/DosaTalk.jsx';
@@ -30,12 +30,15 @@ function Banner({ onOpen }) {
     const n = (k + BANNERS.length) % BANNERS.length;
     el.scrollTo({ left: n * (step(el) + 10), behavior: 'smooth' });
   };
+  // 가운데 카드를 누르면 뒤집혀 '이런 걸 알려 드려요' 3줄 + 시작 버튼 (2026-12-06 사용자 지시) — 뒤집힌 동안은 넘기기 멈춤
+  const [flip, setFlip] = useState(-1);
+  useEffect(() => { if (flip !== -1 && flip !== i) setFlip(-1); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   // 장마다 4.5초 뒤 다음 장 (손으로 넘기면 그 장부터 다시 셈)
   useEffect(() => {
-    if (reduced() || paused) return;
+    if (reduced() || paused || flip !== -1) return;
     const id = setTimeout(() => go(i + 1), 4500);
     return () => clearTimeout(id);
-  }, [i, paused]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [i, paused, flip]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="hbf">
       <ul className="hbf-track" ref={ref} onScroll={(e) => setI(Math.min(BANNERS.length - 1, Math.max(0, Math.round(e.currentTarget.scrollLeft / (step(e.currentTarget) + 10)))))} aria-label="추천 풀이">
@@ -43,14 +46,59 @@ function Banner({ onOpen }) {
           const c = contentById(x.item);
           const dd = dosaOfItem(x.item);
           const off = k - i;
+          // 뒷면 목록 = 풀이 책 장 제목 전체 (이야기 풀이는 대본의 책 목차, 평생·신년·타로는 BANNER_POINTS) — 2026-12-06 사용자 지시 '원래 더 많지 않아?'
+          const pts = STORIES_BY_ITEM[x.item]?.book?.points?.map((s) => s.replace(/^\d+장\.?\s*/, '')) || BANNER_POINTS[x.item];
+          const MAX = 5; // 휴대폰 카드 높이(약 340px)에 버튼까지 들어가는 수
+          const flipped = flip === k;
+          const src = productArtSrc(x.item, 'card') || portraitSrc(dd, 'card');
           return (
             <li key={x.item} className={`hbf-slide${off === 0 ? ' is-on' : off < 0 ? ' is-prev' : ' is-next'}`}>
-              <button type="button" className="hbf-card" onClick={() => (off === 0 ? onOpen(c, 'banner') : go(k))} aria-label={`${x.kicker} ${x.title}`} tabIndex={off === 0 ? 0 : -1}>
-                {/* 2026-12-06 사용자 지시: 장마다 크기가 달라 보여 칸을 2:3 으로 고정 — 그림은 자르지 않고(contain) 남는 자리는 같은 그림 흐린 배경 */}
-                <span className="hbf-img is-card is-same" style={{ '--img': `url(${productArtSrc(x.item, 'card') || portraitSrc(dd, 'card')})` }}>
-                  <img src={productArtSrc(x.item, 'card') || portraitSrc(dd, 'card')} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" />
-                </span>
-              </button>
+              <div className={`hbf-flip${flipped ? ' is-flipped' : ''}`}>
+                <button
+                  type="button"
+                  className="hbf-card hbf-front"
+                  onClick={() => {
+                    if (off !== 0) return go(k);
+                    if (!pts) return onOpen(c, 'banner');
+                    setFlip(k);
+                    trackEvent('banner_flip', { item: x.item });
+                  }}
+                  aria-label={`${x.kicker} ${x.title}${pts ? ' — 무엇을 알려 주는지 보기' : ''}`}
+                  tabIndex={off === 0 && !flipped ? 0 : -1}
+                  aria-hidden={flipped}
+                >
+                  {/* 2026-12-06 사용자 지시: 칸 2:3 고정, 그림은 확대해 채움 */}
+                  <span className="hbf-img is-card is-same" style={{ '--img': `url(${src})` }}>
+                    <img src={src} alt="" loading={k < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  </span>
+                </button>
+                {pts && (
+                  // 뒷면 빈 곳을 누르면 다시 앞면 (2026-12-06 사용자 지시 — 버튼은 제 할 일)
+                  <div className="hbf-back" style={{ '--img': `url(${src})`, '--t0': dd?.tone?.[0], '--t1': dd?.tone?.[1] }} aria-hidden={!flipped} onClick={(e) => { if (!e.target.closest('button')) setFlip(-1); }}>
+                    <span className="hbf-back-wm" aria-hidden="true">{dd?.hanja}</span>
+                    <span className="hbf-back-ph"><img src={faceSrc(dd, x.item)} alt="" loading="lazy" decoding="async" /></span>
+                    <span className="hbf-back-kicker">{x.kicker}</span>
+                    <strong className="hbf-back-title">{x.title}</strong>
+                    <span className="hbf-back-orn" aria-hidden="true"><i />✦<i /></span>
+                    <span className="hbf-back-h">{x.item === 'tarot' ? '이런 걸 알려 드려요' : `풀이 책 ${pts.length}장`}</span>
+                    <ol>
+                      {pts.slice(0, MAX).map((p, n) => (
+                        <li key={p}><b>{String(n + 1).padStart(2, '0')}</b><span>{p}</span></li>
+                      ))}
+                    </ol>
+                    {pts.length > MAX && <span className="hbf-back-more">외 {pts.length - MAX}장 더</span>}
+                    <button type="button" className="hbf-back-go" tabIndex={flipped ? 0 : -1} onClick={() => { trackEvent('banner_flip_go', { item: x.item }); onOpen(c, 'banner'); }}>
+                      <span className="hbf-back-go-t">{x.title} 시작하기</span>
+                      <span className="hbf-back-go-ar" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </span>
+                    </button>
+                    <button type="button" className="hbf-back-close" tabIndex={flipped ? 0 : -1} onClick={() => setFlip(-1)} aria-label="다시 앞면으로">
+                      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2L2 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+                    </button>
+                  </div>
+                )}
+              </div>
             </li>
           );
         })}
@@ -107,6 +155,117 @@ function RecentStories() {
       </ul>
     </nav>
   );
+}
+
+// '이어서 보기' 알약 — 가장 최근에 맛보기를 본 이야기 하나 (2026-12-06 사용자 지시, 최근 7일·닫으면 이 탭에선 안 뜸)
+const CONT_OFF = 'saju:continue-off';
+function ago(at) {
+  const d = Math.floor((Date.now() - at) / 86400e3);
+  return d <= 0 ? '오늘' : d === 1 ? '어제' : `${d}일 전`;
+}
+function ContinuePill() {
+  const [x, setX] = useState(() => {
+    try { if (sessionStorage.getItem(CONT_OFF)) return null; } catch {}
+    return recentStories().find((r) => STORIES_BY_ITEM[r.item] && Date.now() - r.at < 7 * 86400e3) || null;
+  });
+  if (!x) return null;
+  const d = dosaOfItem(x.item);
+  const close = () => { try { sessionStorage.setItem(CONT_OFF, '1'); } catch {} setX(null); };
+  return (
+    <div className="hcont" style={d ? { '--ring': d.tone[0] } : undefined}>
+      <Link to={`/story/${x.item}`} className="hcont-a" aria-label={`${STORIES_BY_ITEM[x.item].title} 이어 보기`} onClick={() => trackEvent('continue_story', { item: x.item })}>
+        <span className="hcont-ph"><img src={faceSrc(d, x.item)} alt="" decoding="async" /></span>
+        <span className="hcont-t">
+          <small>{ago(x.at)} 보던 이야기</small>
+          <strong>{STORIES_BY_ITEM[x.item].title}</strong>
+        </span>
+        <span className="hcont-go" aria-hidden="true">이어 보기<svg width="12" height="12" viewBox="0 0 14 14"><path d="M5 2.5L9.5 7 5 11.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+      </Link>
+      <button type="button" className="hcont-x" onClick={close} aria-label="이어 보기 닫기">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2L2 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+      </button>
+    </div>
+  );
+}
+
+// "지금 마음이 어때요?" — 고르면 맞는 풀이로 바로 (2026-12-06 사용자 지시, 카드 앞에서 망설이는 첫 방문자의 시작점)
+function MoodChips({ onOpen }) {
+  return (
+    <section className="hmood" aria-labelledby="hmood-h">
+      <div className="hmood-head">
+        <span className="hmood-k">오늘의 고민</span>
+        <h2 id="hmood-h" className="hmood-h">지금 마음이 어때요?</h2>
+      </div>
+      {/* 두 줄을 엇갈리게 한 번에 가로로 넘김 (칩 길이가 달라도 빈틈 없이 — 줄마다 따로 흐름) */}
+      <div className="hmood-list">
+        {[0, 1].map((row) => (
+          <ul key={row} className={`hmood-row${row ? ' is-b' : ''}`}>
+            {MOOD_CHIPS.filter((m, k) => k % 2 === row).map((m) => {
+              const c = contentById(m.item);
+              const d = dosaOfItem(m.item);
+              if (!c || c.status !== 'live') return null;
+              return (
+                <li key={m.item}>
+                  <button type="button" className="hmood-chip" style={d ? { '--ring': d.tone[0] } : undefined} onClick={() => { trackEvent('mood_pick', { item: m.item }); onOpen(c, 'mood'); }}>
+                    {d && <span className="hmood-ph"><img src={faceSrc(d, m.item)} alt="" loading="lazy" decoding="async" /></span>}
+                    <span className="hmood-t">{m.text}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// 카드 손맛 — 손가락·마우스를 대면 카드가 살짝 기울고 금빛 반사가 지나감 (2026-12-06 사용자 지시)
+function useCardTilt() {
+  useEffect(() => {
+    if (reduced()) return;
+    let cur = null;
+    const set = (art, e) => {
+      const r = art.getBoundingClientRect();
+      const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      art.style.setProperty('--rx', `${((0.5 - py) * 10).toFixed(2)}deg`);
+      art.style.setProperty('--ry', `${((px - 0.5) * 12).toFixed(2)}deg`);
+      art.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    };
+    const reset = () => {
+      if (!cur) return;
+      cur.classList.remove('is-tilt');
+      cur.style.removeProperty('--rx');
+      cur.style.removeProperty('--ry');
+      cur = null;
+    };
+    const pick = (e) => e.target.closest?.('.home .dcard.is-card .art.has-img');
+    const down = (e) => {
+      const art = pick(e);
+      if (!art) return;
+      if (cur && cur !== art) reset();
+      cur = art; art.classList.add('is-tilt'); set(art, e);
+    };
+    const move = (e) => {
+      if (e.pointerType !== 'mouse') { if (cur) set(cur, e); return; }
+      const art = pick(e);
+      if (art !== cur) reset();
+      if (art) { cur = art; art.classList.add('is-tilt'); set(art, e); }
+    };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', reset);
+    document.addEventListener('pointercancel', reset);
+    document.addEventListener('scroll', reset, { passive: true, capture: true });
+    return () => {
+      document.removeEventListener('pointerdown', down);
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', reset);
+      document.removeEventListener('pointercancel', reset);
+      document.removeEventListener('scroll', reset, { capture: true });
+    };
+  }, []);
 }
 
 function TodayIljin({ onOpen }) {
@@ -256,6 +415,7 @@ function useDragScroll() {
 
 export default function Home() {
   useDragScroll();
+  useCardTilt();
   const navigate = useNavigate();
   const { hash } = useLocation();
   const [params] = useSearchParams();
@@ -317,13 +477,16 @@ export default function Home() {
       {all && (
         <>
           {/* 2026-12-02 사용자 지시: 맨 위는 큰 도사 그림 배너, 그 아래부터 고민별 섹션 */}
+          {/* 2026-12-06 사용자 지시: 보던 이야기 이어 보기 · 지금 마음 고르기 → 큰 배너 */}
+          <ContinuePill />
+          {/* '지금 마음이 어때요?' 칩(MoodChips)은 2026-12-06 사용자 지시로 뺌 — 함수·MOOD_CHIPS 는 남김 */}
           <Banner onOpen={openContent} />
           {/* 도사 동그라미는 배너 바로 아래 (2026-12-03 사용자 지시) */}
           <Sec id="sec-dosa" seal="問" title="도사에게 직접 물어볼까요">
             <DosaRing onTalk={setTalk} />
           </Sec>
           {/* 오늘의 일진 띠(TodayIljin)는 2026-12-03 사용자 지시로 메인에서 뺌 — 함수는 남겨 둠 */}
-          <RecentStories />
+          {/* 최근 본 이야기 목록(RecentStories)은 맨 위 '이어 보기' 알약으로 바꿈 (2026-12-06) */}
 
           {HOME_SECTIONS.map((s, i) => {
             const d = s.dosa ? dosaById(s.dosa) : null;

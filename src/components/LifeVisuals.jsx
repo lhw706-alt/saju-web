@@ -5,6 +5,7 @@
 import { ELEMENT_KO, seunOf, STEMS, BRANCHES } from '../lib/saju.js';
 import { iljooInfo, STEM_INFO, BRANCH_INFO } from '../lib/iljoo.js';
 import { useEffect, useRef, useState, Fragment } from 'react';
+import { createPortal } from 'react-dom';
 import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
 import RefundNote from './RefundNote.jsx';
@@ -329,13 +330,12 @@ export function SummaryBox({ title, groups, open }) {
 export function PayPackage({ dosa, item, eyebrow, title, lead, chapters, perChar = 900, won, cta, onPay, member, button, note }) {
   const payRef = useRef(null);
   const [seen, setSeen] = useState(false);
-  // 2026-12-03 QA: 첫 화면부터 아래 고정 버튼이 떠 있으면 밀어붙이는 느낌 → 화면 두 장쯤 읽은 뒤에만
-  const [far, setFar] = useState(false);
+  // 아래 고정 결제 버튼은 위쪽 '거의 다 왔어요'가 보일 때만 — 다시 올라가 그 표시가 사라지면 같이 내려감 (2026-12-06 사용자 지시, ReadProgress 가 saju:near 를 알림)
+  const [far, setFar] = useState(() => typeof window !== 'undefined' && !!window.__sajuNear);
   useEffect(() => {
-    const on = () => setFar(window.scrollY > window.innerHeight * 2);
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
+    const on = (e) => setFar(!!e.detail);
+    window.addEventListener('saju:near', on);
+    return () => window.removeEventListener('saju:near', on);
   }, []);
   useEffect(() => {
     const el = payRef.current;
@@ -411,12 +411,13 @@ export function PayPackage({ dosa, item, eyebrow, title, lead, chapters, perChar
           {won > 0 && <RefundNote />}
         </div>)}
       </section>
-      <div className={`srep-sticky${seen || !far ? ' is-hidden' : ''}`} style={{ '--t0': dosa.tone[0], '--t1': dosa.tone[1], '--t2': dosa.tone[2] }}>
+      {/* 포털로 body 에 — 위 칸에 transform 이 있으면 position: fixed 가 화면이 아닌 칸 기준이 돼 버튼이 안 보였음 (2026-12-06) */}
+      {createPortal(<div className={`srep-sticky${seen || !far ? ' is-hidden' : ''}`} style={{ '--t0': dosa.tone[0], '--t1': dosa.tone[1], '--t2': dosa.tone[2] }}>
         <button type="button" onClick={() => payRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
           <span>{cta}</span>
           {won > 0 && <span className="srep-sticky-price"><PriceInline item={item} won={won} compact /></span>}
         </button>
-      </div>
+      </div>, document.body)}
     </>
   );
 }

@@ -1,6 +1,7 @@
 // 사주 궁합 결과 — 월하 아씨가 읽어 주는 어두운 긴 글 (2026-12-03 사용자 지시: 이름 궁합 결과와 같은 UI)
 // 점수 원·키워드 칩·두 사람 카드 같은 '결과값' 없이 이야기 레포트(.srep) 모양. 풀이 받기는 MatchReport 와 같음(match1·match2 동시, 기억한 풀이 재사용).
 // 들어올 때 한 번 '읽는 중' 화면(StepsAnalyze) — 단계 글은 두 사람의 실제 계산값.
+import ReadProgress from './ReadProgress.jsx';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ELEMENT_KO, ELEMENTS } from '../lib/saju.js';
@@ -242,6 +243,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
     <div className={`srep nm-rep${lit ? ' is-lit' : ''}`} style={style}>
       {Top}
       {lit > 0 && <WispEmbers element={meChart.dayMaster.element} />}
+      {lit > 1 && <ReadProgress color={host.tone[0]} />}
       {lit < 2 && <WispIntro chart={meChart} name={nameA} partner={{ chart: partnerChart, name: nameB }} tone={host.tone[0]} who={host.name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
       <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
         {open && <PrintCover item="match" dosa={host} title="사주 궁합 풀이 책" people={[{ name: nameA, chart: meChart }, { name: nameB, chart: partnerChart }]} />}

@@ -3,6 +3,7 @@
 // 장마다 '제N장 · 풀이 목록 · 도사 한마디' + 계산 그림(배우자 자리 프로필·앞으로 10년·앞으로 12달),
 // 풀이 책 네 장은 잠긴 장(LockCard)으로 → 끝은 사주 요약 → PDF 모자이크 → 풀이 책 미리 보기 → 읽고 나면 → 결제 영역.
 // 맛보기 글은 모두 고정 대본 + 계산값(src/lib/stories/*.js, 풀이 비용 0원). 결제 뒤에는 예전처럼 /result?v=book&t=:item 풀이 책.
+import ReadProgress from './ReadProgress.jsx';
 import { useEffect, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { portraitSrc, faceSrc, productArtSrc } from '../lib/dosas.js';
@@ -252,6 +253,7 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
         </p>
       </div>
       {lit > 0 && <WispEmbers element={chart.dayMaster.element} />}
+      {lit > 1 && <ReadProgress color={dosa.tone[0]} />}
       {lit < 2 && <WispIntro chart={chart} name={name} tone={dosa.tone[0]} who={dosa.name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
 
       <article className="srep-body">

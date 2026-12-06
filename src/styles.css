@@ -5325,3 +5325,261 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .hbf-img.is-card.is-same { aspect-ratio: 2 / 3 !important; overflow: hidden; }
 .hbf-img.is-card.is-same::before { display: block; content: ''; position: absolute; inset: -24px; background: var(--img) center / cover no-repeat; filter: blur(18px) brightness(0.75) saturate(1.1); }
 .hbf-img.is-card.is-same img { z-index: 1; object-fit: cover !important; object-position: 50% 50%; } /* 2026-12-06 사용자 지시: 남는 띠 없이 확대해 채움 */
+
+/* ── 2026-12-06 사용자 지시: 흥미 UI 다섯 가지 ── */
+/* ① 이어 보기 알약 */
+.hcont { position: relative; display: flex; align-items: center; margin: 14px 16px 2px; border-radius: 999px; background: var(--soft, #f7f6f3); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ring, #191919) 22%, transparent); animation: hcont-in 0.5s var(--ease-out, ease-out) both; }
+.hcont-a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 7px; color: inherit; text-decoration: none; }
+.hcont-ph { flex: none; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--ring, #191919); }
+.hcont-ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.hcont-t { min-width: 0; display: grid; line-height: 1.3; }
+.hcont-t small { font-size: 13px; color: var(--muted); }
+.hcont-t strong { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hcont-go { margin-left: auto; font-size: 20px; color: var(--ring, #191919); }
+.hcont-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: 2px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+@keyframes hcont-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ② 지금 마음이 어때요? */
+.hmood { margin: 18px 0 4px; }
+.hmood-h { margin: 0 16px 10px; font-family: var(--serif, inherit); font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+.hmood-list { display: flex; gap: 8px; margin: 0; padding: 0 16px 4px; list-style: none; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+.hmood-list::-webkit-scrollbar { display: none; }
+.hmood-list li { flex: none; }
+.hmood-chip { min-height: 40px; padding: 0 15px; border: 1px solid var(--line-soft, #e6e4df); border-radius: 999px; background: #fff; color: var(--text, #191919); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+.hmood-chip::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--ring, var(--seal)); vertical-align: 2px; }
+.hmood-chip:hover { border-color: var(--ring, #191919); }
+.hmood-chip:active { transform: scale(0.96); background: color-mix(in srgb, var(--ring, #191919) 8%, #fff); }
+
+/* ③ 카드 손맛 — 기울기 + 금빛 반사 */
+.home .dcard.is-card .art.has-img { transition: transform 0.35s var(--ease-out, ease-out), box-shadow 0.35s; transform-style: preserve-3d; }
+.home .dcard.is-card .art.has-img.is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02); transition: transform 0.08s linear, box-shadow 0.3s; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.55); }
+.home .dcard.is-card .art.has-img::after { display: block; content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent calc(var(--mx, 50%) - 22%), rgba(255, 232, 176, 0.42) var(--mx, 50%), transparent calc(var(--mx, 50%) + 22%)); mix-blend-mode: soft-light; transition: opacity 0.3s; }
+.home .dcard.is-card .art.has-img.is-tilt::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .home .dcard.is-card .art.has-img.is-tilt { transform: none; } }
+
+/* ④ 배너 카드 뒤집기 */
+.hbf-flip { position: relative; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.hbf-flip.is-flipped { transform: rotateY(180deg); }
+.hbf-front, .hbf-back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.hbf-back { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; padding: 26px 20px 18px; border-radius: 20px; overflow: hidden; color: #fff; transform: rotateY(180deg); background: linear-gradient(160deg, color-mix(in srgb, var(--t0, #3a2a5a) 70%, #000) 0%, color-mix(in srgb, var(--t1, #1a1328) 80%, #000) 100%); box-shadow: inset 0 0 0 1px rgba(255, 220, 160, 0.28); }
+.hbf-back::before { content: ''; position: absolute; inset: -30px; z-index: -1; background: var(--img) center / cover no-repeat; filter: blur(26px) brightness(0.45) saturate(1.2); }
+.hbf-back::after { content: ''; position: absolute; inset: 8px; z-index: -1; border: 1px solid rgba(255, 220, 160, 0.3); border-radius: 14px; pointer-events: none; }
+.hbf-back-kicker { font-size: 13px; color: rgba(255, 236, 200, 0.85); }
+.hbf-back-title { margin-top: 2px; font-family: var(--serif, inherit); font-size: 26px; font-weight: 500; line-height: 1.25; }
+.hbf-back-h { margin-top: 22px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.18); font-size: 13px; letter-spacing: 0.04em; color: rgba(255, 236, 200, 0.85); }
+.hbf-back ol { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+.hbf-back ol li { display: flex; gap: 10px; font-size: 15px; line-height: 1.45; }
+.hbf-back ol b { flex: none; font-weight: 600; font-size: 13px; color: #f3d38f; padding-top: 2px; }
+.hbf-back-go { margin-top: auto; min-height: 48px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #f5dc9e, #d6a957); color: #2a1d08; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.hbf-back-close { margin-top: 6px; min-height: 40px; border: 0; background: none; color: rgba(255, 255, 255, 0.7); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .hbf-flip { transition: none; } }
+
+/* ⑤ 긴 맛보기 읽은 정도 */
+.rprog { position: fixed; top: 0; left: 50%; z-index: 60; width: min(100%, var(--col)); height: 3px; transform: translateX(-50%); pointer-events: none; background: rgba(255, 255, 255, 0.08); }
+.rprog-bar { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--rp, #d6a957) 60%, #fff), var(--rp, #d6a957)); transform-origin: left; transition: transform 0.15s linear; box-shadow: 0 0 10px var(--rp, #d6a957); }
+.rprog-tag { position: absolute; top: 10px; right: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(20, 16, 28, 0.82); color: #f3e2bd; font-size: 13px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rp, #d6a957) 60%, transparent); opacity: 0; transform: translateY(-4px); transition: opacity 0.35s, transform 0.35s; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.rprog-tag.is-on { opacity: 1; transform: none; }
+.hbf-back { padding: 20px 18px 16px; }
+.hbf-back-title { font-size: 23px; }
+.hbf-back-h { margin-top: 14px; }
+.hbf-back ol { gap: 10px; margin-top: 12px; }
+.hbf-back ol li { font-size: 14px; }
+.hbf-back-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.25); color: #fff; text-decoration: none; }
+.rprog-tag { top: calc(60px + env(safe-area-inset-top)); }
+
+/* 이어 보기 — 고급스럽게 (2026-12-06 사용자 지시): 먹빛 유리 카드 + 도사 색 은은한 빛 + 도는 색 고리 + 금빛 머리글 + 조선신명조 제목 + 동그란 화살표 */
+.hcont { overflow: hidden; isolation: isolate; margin: 14px 16px 4px; border-radius: 20px; background: linear-gradient(115deg, #15121a 0%, #1d1922 45%, color-mix(in srgb, var(--ring, #6b4c8f) 42%, #15121a) 100%); box-shadow: inset 0 0 0 1px rgba(255, 222, 170, 0.16), 0 14px 30px -18px color-mix(in srgb, var(--ring, #6b4c8f) 80%, #000); color: #fff; }
+.hcont::before { content: ''; position: absolute; z-index: -1; right: -30px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ring, #6b4c8f) 55%, transparent), transparent 70%); opacity: 0.55; }
+.hcont::after { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(255, 236, 200, 0.16) 48%, transparent 66%); background-size: 250% 100%; animation: hcont-sheen 3.6s ease-in-out 0.6s 2 both; }
+.hcont-a { gap: 13px; padding: 11px 6px 11px 12px; }
+.hcont-ph { position: relative; width: 46px; height: 46px; box-shadow: none; overflow: visible; }
+.hcont-ph::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: conic-gradient(from 0deg, #f3d38f, var(--ring, #6b4c8f), #f3d38f 60%, transparent 75%, #f3d38f); animation: hcont-spin 6s linear infinite; }
+.hcont-ph img { position: relative; border-radius: 50%; box-shadow: 0 0 0 2px #17141c; }
+.hcont-t { gap: 2px; }
+.hcont-t small { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; letter-spacing: 0.02em; color: #e9cf96; }
+.hcont-t small::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #f3d38f; box-shadow: 0 0 0 0 rgba(243, 211, 143, 0.6); animation: hcont-dot 2.2s ease-out infinite; }
+.hcont-t strong { font-family: var(--serif, inherit); font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: #fff; }
+.hcont-t strong em { font-family: var(--font, inherit); font-style: normal; font-size: 14px; font-weight: 400; color: rgba(255, 255, 255, 0.62); }
+.hcont-go { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin-left: auto; border-radius: 50%; background: linear-gradient(135deg, #f5dc9e, #d6a957); color: #2a1d08; box-shadow: 0 6px 14px -6px rgba(214, 169, 87, 0.8); transition: transform 0.2s; }
+.hcont-a:hover .hcont-go, .hcont-a:active .hcont-go { transform: translateX(2px); }
+.hcont-x { width: 40px; height: 40px; margin-right: 4px; color: rgba(255, 255, 255, 0.45); }
+.hcont-x:hover { color: rgba(255, 255, 255, 0.8); }
+@keyframes hcont-spin { to { transform: rotate(360deg); } }
+@keyframes hcont-dot { 0% { box-shadow: 0 0 0 0 rgba(243, 211, 143, 0.6); } 100% { box-shadow: 0 0 0 7px rgba(243, 211, 143, 0); } }
+@keyframes hcont-sheen { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+@media (prefers-reduced-motion: reduce) { .hcont::after, .hcont-ph::before, .hcont-t small::before { animation: none; } }
+/* 이어 보기 버튼 — 채운 금색 동그라미 대신 금빛 실선 알약 + 글자 + 살짝 움직이는 화살표 (2026-12-06 사용자 지시) */
+.hcont-go { width: auto; height: 34px; gap: 4px; display: inline-flex; align-items: center; padding: 0 12px 0 14px; border-radius: 999px; background: rgba(255, 236, 200, 0.06); box-shadow: inset 0 0 0 1px rgba(243, 211, 143, 0.55); color: #f3d38f; font-size: 13px; font-weight: 500; white-space: nowrap; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hcont-go svg { animation: hcont-nudge 1.8s ease-in-out infinite; }
+.hcont-a:hover .hcont-go, .hcont-a:active .hcont-go { transform: none; background: rgba(243, 211, 143, 0.14); }
+@keyframes hcont-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .hcont-go svg { animation: none; } }
+/* 지금 마음이 어때요? — 고급스럽게 (2026-12-06 사용자 지시): 금빛 머리글 + 두 줄 엇갈린 가로 넘기기 + 도사 얼굴 칩(도사 색 은은한 테두리·빛) */
+.hmood { margin: 22px 0 6px; }
+.hmood-head { display: grid; gap: 2px; margin: 0 16px 12px; }
+.hmood-k { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.08em; color: #a8823c; }
+.hmood-k::before { content: ''; width: 18px; height: 1px; background: linear-gradient(90deg, transparent, #c9a25a); }
+.hmood-h { margin: 0; font-size: 21px; }
+.hmood-list { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: max-content; gap: 8px; padding: 2px 16px 6px; }
+.hmood-list li:nth-child(even) { transform: translateX(22px); }
+.hmood-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px 4px 4px; border: 0; border-radius: 999px; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, color-mix(in srgb, var(--ring, #191919) 55%, #fff), rgba(201, 162, 90, 0.35), color-mix(in srgb, var(--ring, #191919) 20%, #fff)) border-box; border: 1px solid transparent; box-shadow: 0 6px 16px -12px color-mix(in srgb, var(--ring, #191919) 90%, transparent); font-size: 14px; letter-spacing: -0.01em; transition: transform 0.2s, box-shadow 0.25s, background 0.25s; }
+.hmood-chip::before { display: none; }
+.hmood-ph { flex: none; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px color-mix(in srgb, var(--ring, #191919) 45%, transparent); }
+.hmood-ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.hmood-chip:hover { transform: translateY(-2px); box-shadow: 0 12px 22px -14px color-mix(in srgb, var(--ring, #191919) 100%, transparent); }
+.hmood-chip:active { transform: scale(0.97); background: linear-gradient(color-mix(in srgb, var(--ring, #191919) 7%, #fff), color-mix(in srgb, var(--ring, #191919) 7%, #fff)) padding-box, linear-gradient(120deg, var(--ring, #191919), #c9a25a) border-box; }
+.hmood-list { display: grid; grid-auto-flow: row; grid-template-rows: none; grid-auto-columns: auto; gap: 8px; padding: 2px 16px 8px; }
+.hmood-row { display: flex; gap: 8px; width: max-content; margin: 0; padding: 0; list-style: none; }
+.hmood-row.is-b { padding-left: 26px; }
+.hmood-list li:nth-child(even) { transform: none; }
+
+/* 배너 뒷면 — 고급스럽게 (2026-12-06 사용자 지시): 가운데 정렬 · 도사 얼굴 메달 · 큰 옅은 도사 한자 무늬 · 금빛 장식선 · 가는 줄로 나눈 목록 · 도사 한마디 */
+.hbf-back { align-items: center; text-align: center; padding: 26px 22px 18px; background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--t0, #6b4c8f) 45%, #140f18) 0%, #120e16 60%, #0c0a0f 100%); box-shadow: inset 0 0 0 1px rgba(243, 211, 143, 0.35), inset 0 0 60px rgba(0, 0, 0, 0.6); cursor: pointer; }
+.hbf-back::before { filter: blur(30px) brightness(0.32) saturate(1.3); }
+.hbf-back::after { inset: 9px; border: 1px solid rgba(243, 211, 143, 0.22); border-radius: 13px; box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5px rgba(243, 211, 143, 0.08); }
+.hbf-back-wm { position: absolute; z-index: -1; left: 50%; bottom: 8%; transform: translateX(-50%); font-family: var(--serif, serif); font-size: 150px; line-height: 1; letter-spacing: -0.05em; white-space: nowrap; color: rgba(243, 211, 143, 0.05); pointer-events: none; }
+.hbf-back-ph { position: relative; width: 66px; height: 66px; margin-top: 4px; border-radius: 50%; padding: 2px; background: conic-gradient(from 210deg, #f6e1a8, #a8823c, #f6e1a8, #c9a25a, #f6e1a8); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.8), 0 0 24px -6px color-mix(in srgb, var(--t0, #6b4c8f) 80%, transparent); }
+.hbf-back-ph img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 15%; box-shadow: 0 0 0 2px #120e16; }
+.hbf-back-kicker { margin-top: 12px; font-size: 13px; letter-spacing: 0.06em; color: rgba(243, 211, 143, 0.8); }
+.hbf-back-title { margin-top: 2px; font-size: 25px; background: linear-gradient(180deg, #fff 30%, #f1d9a6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hbf-back-orn { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 10px; color: #d6b46a; }
+.hbf-back-orn i { width: 34px; height: 1px; background: linear-gradient(90deg, transparent, #c9a25a); }
+.hbf-back-orn i:last-child { transform: scaleX(-1); }
+.hbf-back-h { margin-top: 14px; padding: 0; border: 0; font-size: 13px; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.55); }
+.hbf-back ol { width: 100%; gap: 0; margin-top: 8px; text-align: left; }
+.hbf-back ol li { align-items: baseline; gap: 12px; padding: 11px 4px; border-bottom: 1px solid rgba(243, 211, 143, 0.12); font-size: 14.5px; color: rgba(255, 255, 255, 0.92); }
+.hbf-back ol li:first-child { border-top: 1px solid rgba(243, 211, 143, 0.12); }
+.hbf-back ol b { font-family: var(--serif, serif); font-weight: 500; font-size: 15px; color: #e9c77e; padding-top: 0; }
+.hbf-back-say { margin: auto 0 0; padding: 12px 6px 0; font-family: var(--serif, serif); font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.7); }
+.hbf-back-go { width: 100%; margin-top: 12px; min-height: 46px; background: linear-gradient(135deg, #f7e2ad 0%, #e1bb6c 50%, #c99a48 100%); box-shadow: 0 10px 22px -12px rgba(233, 199, 126, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.5); letter-spacing: -0.01em; }
+.hbf-back-close { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(243, 211, 143, 0.3); color: #f3e2bd; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* 뒷면이 카드 높이(약 340px) 안에 다 들어가게 촘촘히 */
+.hbf-back { padding: 16px 16px 14px; }
+.hbf-back-ph { width: 46px; height: 46px; margin-top: 0; }
+.hbf-back-kicker { margin-top: 8px; }
+.hbf-back-title { font-size: 22px; line-height: 1.25; }
+.hbf-back-orn { margin-top: 6px; }
+.hbf-back-h, .hbf-back-say { display: none; }
+.hbf-back ol { margin-top: 10px; }
+.hbf-back ol li { gap: 10px; padding: 8px 2px; font-size: 14px; line-height: 1.4; }
+.hbf-back ol b { font-size: 14px; }
+.hbf-back-go { margin-top: auto; min-height: 44px; font-size: 14.5px; }
+.hbf-back ol + .hbf-back-go { margin-top: auto; }
+.hbf-back-close { top: 14px; right: 14px; width: 36px; height: 36px; }
+.hbf-back-close::after { content: ''; position: absolute; inset: -4px; }
+/* 배너 뒷면 2차 (2026-12-06 사용자 지시): 풀이 책 장 전체 목록 + 버튼을 금빛 실선 유리 버튼으로 — 카드 높이에 맞춰 촘촘함을 바꿈(컨테이너 쿼리) */
+.hbf-back { container-type: size; padding: 18px 16px 14px; }
+.hbf-back-h { display: block; margin-top: 12px; font-size: 13px; letter-spacing: 0.12em; color: rgba(243, 211, 143, 0.7); }
+.hbf-back ol { margin-top: 8px; }
+.hbf-back ol li { padding: 7px 2px; font-size: 14px; line-height: 1.35; }
+.hbf-back ol li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbf-back-more { margin-top: 6px; font-size: 13px; color: rgba(255, 255, 255, 0.5); }
+.hbf-back-go { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: auto; min-height: 46px; padding: 0 6px 0 18px; border: 0; border-radius: 14px; background: linear-gradient(135deg, rgba(255, 236, 200, 0.14), rgba(255, 236, 200, 0.04)); box-shadow: inset 0 0 0 1px rgba(243, 211, 143, 0.55), 0 10px 24px -14px color-mix(in srgb, var(--t0, #d6a957) 90%, transparent); color: #f6e3b8; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.hbf-back-go::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 236, 200, 0.22) 48%, transparent 66%); background-size: 260% 100%; animation: hcont-sheen 3.2s ease-in-out infinite; pointer-events: none; }
+.hbf-back-go-ar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #f7e2ad, #c99a48); color: #2a1d08; transition: transform 0.2s; }
+.hbf-back-go:hover .hbf-back-go-ar, .hbf-back-go:active .hbf-back-go-ar { transform: translateX(2px); }
+.hbf-back-go:active { background: linear-gradient(135deg, rgba(255, 236, 200, 0.22), rgba(255, 236, 200, 0.08)); }
+@container (max-height: 430px) {
+  .hbf-back-ph { width: 38px; height: 38px; }
+  .hbf-back-kicker { margin-top: 5px; }
+  .hbf-back-title { font-size: 20px; }
+  .hbf-back-h { margin-top: 6px; }
+  .hbf-back ol li { padding: 4px 2px; font-size: 13px; }
+  .hbf-back ol b { font-size: 13px; }
+  .hbf-back-go { min-height: 42px; }
+  .hbf-back-go-ar { width: 30px; height: 30px; }
+}
+@container (max-height: 360px) { .hbf-back-orn, .hbf-back-more { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hbf-back-go::before { animation: none; } }
+/* 뒷면 버튼 화살표 칸 — 금색 덩어리 대신 그 도사의 색 + 금빛 실선·화살표 (2026-12-06 사용자 지시 '색이 마음에 안 들어') */
+.hbf-back-go-ar { background: linear-gradient(135deg, color-mix(in srgb, var(--t0, #6b4c8f) 85%, #fff 0%), color-mix(in srgb, var(--t1, #2a1d3a) 90%, #000)); box-shadow: inset 0 0 0 1px rgba(243, 211, 143, 0.6), 0 4px 12px -4px color-mix(in srgb, var(--t0, #6b4c8f) 90%, transparent); color: #f6e3b8; }
+
+/* 신년운세 총운 — 고급스럽게 (2026-12-06 사용자 지시): 금테 메달 · 한 줄 등급 눈금 · 먹빛 유리 카드 · 금빛 엽전 */
+.nyv-moon { width: 184px; height: 184px; margin: 6px auto 18px; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--ring, #6f8fc0) 38%, #1c1714) 0%, #120f0d 72%); box-shadow: 0 0 0 1px rgba(243, 211, 143, 0.55), 0 0 0 7px rgba(243, 211, 143, 0.06), 0 0 0 8px rgba(243, 211, 143, 0.25), 0 20px 60px -10px color-mix(in srgb, var(--ring, #6f8fc0) 55%, transparent), inset 0 0 40px rgba(0, 0, 0, 0.6); }
+.nyv-moon i { inset: -18px; border: 0; background: repeating-conic-gradient(from 0deg, rgba(243, 211, 143, 0.35) 0deg 1deg, transparent 1deg 7.5deg); -webkit-mask: radial-gradient(circle, transparent 58%, #000 59%, #000 64%, transparent 65%); mask: radial-gradient(circle, transparent 58%, #000 59%, #000 64%, transparent 65%); animation-duration: 90s; }
+.nyv-moon-ring { position: absolute; inset: 12px; border-radius: 50%; border: 1px solid rgba(243, 211, 143, 0.28); }
+.nyv-moon-y { position: absolute; top: 34px; font-size: 13px; letter-spacing: 0.3em; color: rgba(243, 211, 143, 0.75); }
+.nyv-moon b { font-size: 46px; background: linear-gradient(180deg, #fff6dc 10%, #e9c77e 60%, #b98a3c); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 10px rgba(233, 199, 126, 0.35)); }
+.nyv-moon small { bottom: 34px; letter-spacing: 0.06em; color: rgba(255, 246, 220, 0.7); }
+.nyv-lead em { background: linear-gradient(180deg, #fff6dc, #e9c77e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* 등급 — 알약 대신 금빛 선 위의 눈금 */
+.nyv-chips { position: relative; gap: 0; margin: 4px 4px 26px; padding-top: 16px; }
+.nyv-chips::before { content: ''; position: absolute; top: 5px; left: 8%; right: 8%; height: 1px; background: linear-gradient(90deg, transparent, rgba(243, 211, 143, 0.5) 12%, rgba(243, 211, 143, 0.5) 88%, transparent); }
+.nyv-chips li { position: relative; max-width: none; padding: 0; background: none; border-radius: 0; font-size: 13px; color: rgba(236, 230, 220, 0.4); }
+.nyv-chips li::before { content: ''; position: absolute; top: -14px; left: 50%; width: 5px; height: 5px; border-radius: 50%; background: rgba(243, 211, 143, 0.45); transform: translateX(-50%); }
+.nyv-chips li.is-on { background: none; color: #f3d38f; font-weight: 600; }
+.nyv-chips li.is-on::before { top: -17px; width: 11px; height: 11px; border-radius: 2px; background: linear-gradient(135deg, #fff1c9, #d6a957); transform: translateX(-50%) rotate(45deg); box-shadow: 0 0 12px rgba(243, 211, 143, 0.8); }
+/* 분야별 운 — 한지 두루마리 대신 먹빛 유리 카드 + 금빛 실선 */
+.nyv-scroll { padding: 18px 18px 18px; border-radius: 18px; background: linear-gradient(160deg, rgba(255, 246, 220, 0.07), rgba(255, 246, 220, 0.02)); color: #f3ece0; box-shadow: inset 0 0 0 1px rgba(243, 211, 143, 0.28), 0 18px 40px -24px rgba(0, 0, 0, 0.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.nyv-scroll::before, .nyv-scroll::after { display: none; }
+.nyv-scroll-h { margin: 0 0 4px !important; font-size: 13px !important; letter-spacing: 0.16em; color: rgba(243, 211, 143, 0.75) !important; text-align: center; }
+.nyv-areas li { padding: 13px 2px; border-bottom: 1px solid rgba(243, 211, 143, 0.12); color: rgba(255, 255, 255, 0.9); }
+.nyv-areas li:last-child { border-bottom: 0; }
+.nyv-areas svg { color: #e9c77e; }
+.nyv-coins { gap: 6px; }
+.nyv-coins i { width: 16px; height: 16px; background: none; box-shadow: inset 0 0 0 1px rgba(243, 211, 143, 0.3); }
+.nyv-coins i.is-full { background: radial-gradient(circle at 35% 30%, #fff1c9, #e9c77e 45%, #b98a3c); box-shadow: 0 0 8px rgba(233, 199, 126, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.nyv-coins i.is-half { background: linear-gradient(90deg, #e9c77e 50%, transparent 50%); box-shadow: inset 0 0 0 1px rgba(243, 211, 143, 0.5); }
+.nyv-orn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font-size: 10px; color: #d6b46a; }
+.nyv-orn i { width: 40px; height: 1px; background: linear-gradient(90deg, transparent, #c9a25a); }
+.nyv-orn i:last-child { transform: scaleX(-1); }
+.nyv-samjae { margin: 8px 0 4px !important; color: rgba(255, 255, 255, 0.75) !important; }
+.nyv-samjae b { color: #f3d38f; }
+.nyv-samjae b.is-on { color: #f0a493; }
+.nyv-samjae-sub { color: rgba(255, 255, 255, 0.55) !important; }
+@media print {
+  .lfv-print .nyv-moon { box-shadow: 0 0 0 1px #c9a25a, 0 0 0 8px rgba(201, 162, 90, 0.25); }
+  .lfv-print .nyv-scroll { background: #fff; color: #2a241d; box-shadow: inset 0 0 0 1px rgba(201, 162, 90, 0.6); }
+  .lfv-print .nyv-areas li, .lfv-print .nyv-samjae { color: #2a241d !important; }
+  .lfv-print .nyv-samjae-sub { color: #6f655c !important; }
+  .lfv-print .nyv-chips li { background: none; }
+  .lfv-print .nyv-chips li.is-on { background: none; color: #8a6420; }
+}
+.nyv-areas li { grid-template-columns: 1fr auto; } /* 분야 아이콘 뺌 (2026-12-06 사용자 지시) */
+/* 먹빛 유리 카드(.nyv-scroll)로 바뀐 뒤 종이 글자색이 남아 안 보이던 것 고침 — 귀인 프로필 등 (2026-12-06) */
+.nyv-scroll .nyv-paper-h { color: #f3e2bd !important; }
+.nyv-scroll .nyv-paper-note { color: rgba(255, 255, 255, 0.55) !important; }
+.nyv-gwiin dl div { border-bottom: 1px solid rgba(243, 211, 143, 0.12); }
+.nyv-gwiin dl div:last-child { border-bottom: 0; }
+.nyv-gwiin dt { color: rgba(243, 211, 143, 0.75); }
+.nyv-gwiin dd { color: rgba(255, 255, 255, 0.92); }
+@media print {
+  .lfv-print .nyv-scroll .nyv-paper-h, .lfv-print .nyv-gwiin dd { color: #2a241d !important; }
+  .lfv-print .nyv-scroll .nyv-paper-note, .lfv-print .nyv-gwiin dt { color: #6b6258 !important; }
+}
+
+/* 아래 고정 결제 버튼 — 화면 아래와 조금 더 띄움 (2026-12-06 사용자 지시) */
+.srep-sticky { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+/* 어두운 화면 글자 대비 점검 (2026-12-06 사용자 지시 — 대비 검사 스크립트로 찾은 것) */
+/* 한눈에 보기 '가장 강해요' — 도사 색이 짙으면(숨은 성격·이달·결혼 등) 안 보여서 흰빛을 섞음 */
+.glance-lb em { color: color-mix(in srgb, var(--ring, #d9b86a) 45%, #fff); filter: none; }
+.glance-lb small { color: rgba(236, 230, 220, 0.66); }
+/* 신년운세 등급 칩·재물 해 종류 — 고르지 않은 칸도 읽히게 */
+.nyv-chips li { color: rgba(236, 230, 220, 0.6); }
+.nyv-kinds li { color: rgba(236, 230, 220, 0.58); }
+/* 풀이 책 결제 카드(PaidGate)가 어두운 화면 안에 있을 때 — 흰 판·짙은 글자가 섞여 안 보였음 */
+.dk .paygate-note { color: rgba(236, 230, 220, 0.72); }
+.dk .paygate .poff-card { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.14); }
+.dk .paygate .poff-save, .dk .paygate .poff-name, .dk .paygate .poff-now strong { color: #fff !important; }
+.dk .paygate .poff-price s, .dk .paygate .poff-eyebrow span { color: rgba(255, 255, 255, 0.55); }
+@media print {
+  .sbook-charts .glance-lb em { filter: none; }
+}
+
+/* 좁은 휴대폰(320·360) 점검 (2026-12-06 사용자 지시 — 모바일 다시 확인) */
+/* 배너 뒷면: 카드가 낮으면 얼굴 메달·장식 줄을 빼고 목록을 줄여 버튼이 잘리지 않게 */
+@container (max-height: 400px) {
+  .hbf-back-ph, .hbf-back-orn, .hbf-back-more { display: none; }
+  .hbf-back-kicker { margin-top: 0; }
+  .hbf-back ol li { padding: 3px 2px; }
+}
+@container (max-height: 340px) { .hbf-back ol li:nth-child(n+5) { display: none; } }
+/* 이어 보기 알약: 작은 글자가 세 줄로 꺾이던 것 — 한 줄로, 좁으면 버튼은 화살표만 */
+.hcont-t small { white-space: nowrap; }
+@media (max-width: 374px) {
+  .hcont-a { gap: 10px; padding-left: 10px; }
+  .hcont-go { width: 34px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .hcont-go svg { width: 16px; height: 16px; }
+}
+@container (max-width: 210px) { .hbf-back-go { padding-left: 12px; gap: 6px; font-size: 13.5px; white-space: nowrap; } .hbf-back-go-t { overflow: hidden; text-overflow: ellipsis; } }

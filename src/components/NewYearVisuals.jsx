@@ -68,6 +68,8 @@ export function GradeView({ chart, year, who }) {
       </p>
       <div className="nyv-moon" aria-hidden="true">
         <i />
+        <span className="nyv-moon-ring" />
+        <span className="nyv-moon-y">{year}</span>
         <b>{g.grade}</b>
         <small>
           {g.seun.ganzhi} · {g.seun.ko}년
@@ -82,17 +84,16 @@ export function GradeView({ chart, year, who }) {
         ))}
       </ul>
       <div className="nyv-scroll">
+        <p className="nyv-scroll-h">분야별 운</p>
         <ul className="nyv-areas">
           {areas.map((a) => (
             <li key={a.key}>
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-                <path d={AREA_ICON[a.key]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
-              </svg>
               <span>{a.name}</span>
               <Coins v={a.v} />
             </li>
           ))}
         </ul>
+        <span className="nyv-orn" aria-hidden="true"><i />✦<i /></span>
         <p className="nyv-samjae">
           {year}년 삼재 여부 <b className={sj.on ? 'is-on' : ''}>{sj.kind}</b>
         </p>

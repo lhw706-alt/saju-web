@@ -1,6 +1,7 @@
 // 신년운세 결과 — 청명 선생이 읽어 주는 어두운 긴 글 (2026-12-03 사용자 지시: 평생 사주와 같은 방식)
 // 맛보기(newyear — 지난해 돌아보기·총운)는 누구나 → 나머지 장(nyw·nyl·nyf·nyq1·nyq2, 2026-12-03 참고 이미지로 10장)은 '전체 보기' → 로그인 → 처음 한 번 휴대폰 인증 → 열림.
 // 장마다 '제N장 · 풀이 목록 · 청명 선생 한마디' + 계산값 그림(올해의 기운 카드·열두 달 흐름). 전체 보기 칸이 보이면 나머지를 서버가 미리 만들어 둠.
+import ReadProgress from './ReadProgress.jsx';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ELEMENT_KO } from '../lib/saju.js';
@@ -202,6 +203,7 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
     <div className={`srep nm-rep${lit ? ' is-lit' : ''}`} style={style}>
       {Top}
       {lit > 0 && <WispEmbers element={chart.dayMaster.element} />}
+      {lit > 1 && <ReadProgress color={host.tone[0]} />}
       {lit < 2 && <WispIntro chart={chart} name={name} tone={host.tone[0]} who={host.name} onOpen={() => setLit(1)} onDone={() => setLit(2)} />}
       <article className={`srep-body${open ? ' sbook lfv-print' : ''}`}>
         {open && <PrintCover item="newyear" dosa={host} title={`${NEXT_YEAR} 신년운세 풀이 책`} who={who} chart={chart} />}
