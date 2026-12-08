@@ -100,6 +100,10 @@ const DEV_USERS = Array.from({ length: 12 }, (_, i) => ({
   age14At: new Date().toISOString(),
   joinSrc: ['naver', 'share-kakao', 'direct', 'instagram', undefined][i % 5],
   joinFrom: i % 5 === 4 ? undefined : ['story-report:love', 'result:life', 'home', 'shared'][i % 4],
+  paidN: [2, 0, 1, 0, 3, 0, 0, 1, 0, 0, 0, 0][i],
+  paidWon: [24900, 0, 13900, 0, 41700, 0, 0, 3900, 0, 0, 0, 0][i],
+  refundN: i === 4 ? 1 : 0,
+  views: [9, 3, 5, 1, 12, 0, 2, 4, 1, 0, 2, 1][i],
 }));
 let devUsers = [...DEV_USERS];
 function devAdmin(path, body) {
@@ -108,7 +112,15 @@ function devAdmin(path, body) {
   if (path === '/api/admin/user') {
     const u = devUsers.find((x) => x.id === body.userId);
     if (!u) return [404, { error: '회원을 찾지 못했어요.' }];
-    return [200, { user: u, records: [{ id: 'r1', kind: 'love', who: '나', at: new Date().toISOString(), parts: 5 }, { id: 'r2', kind: 'life', who: '1990년생 · 여성', at: new Date(Date.now() - 86400e3).toISOString(), parts: 4 }], orders: [], counts: { records: 2, orders: 0, paid: 0, inquiries: 1, reviews: 0, history: 3 } }];
+    const ago = (d) => new Date(Date.now() - d * 86400e3).toISOString();
+    const views = [
+      { kind: 'love', at: ago(0), who: '양력 1994.5.12 14:30 · 여 · 서울', parts: 5 },
+      { kind: 'match', at: ago(1), who: '양력 1994.5.12 14:30 · 여 · 서울', partner: '양력 1992.11.3 시각 모름 · 남 · 부산', parts: 2 },
+      { kind: 'today', at: ago(1), who: '양력 1994.5.12 14:30 · 여 · 서울', parts: 1 },
+      { kind: 'today', at: ago(3), who: '양력 1994.5.12 14:30 · 여 · 서울', parts: 1 },
+      { kind: 'free', at: ago(6), who: '음력 1967.2.20 06:00 · 여 · 대구', parts: 1 },
+    ];
+    return [200, { user: { ...u, birthText: u.birthSet ? '양력 1994.5.12 14:30 · 여 · 서울' : null }, views, byKind: { today: 2, love: 1, match: 1, free: 1, life: 1 }, money: { paidWon: u.paidWon || 0, refundWon: u.refundN ? 13900 : 0, firstPaidAt: u.paidN ? ago(5) : null, lastPaidAt: u.paidN ? ago(0) : null }, records: [{ id: 'r1', kind: 'love', who: '나', at: new Date().toISOString(), parts: 5 }, { id: 'r2', kind: 'life', who: '1990년생 · 여성', at: new Date(Date.now() - 86400e3).toISOString(), parts: 4 }], orders: u.paidN ? [{ id: 'SCdev1', goods: '연애 사주 풀이 책', won: 13900, status: 'done', at: ago(0) }] : [], counts: { records: 2, orders: u.paidN || 0, paid: u.paidN || 0, inquiries: 1, reviews: 0, history: 3 } }];
   }
   if (path === '/api/admin/user-delete') {
     devUsers = devUsers.filter((x) => x.id !== body.userId);

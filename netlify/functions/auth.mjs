@@ -25,7 +25,7 @@
 import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { createRateLimiter } from '../lib/guard.mjs';
-import { computeSaju, normalizeInput, SajuInputError } from '../../src/lib/saju.js';
+import { computeSaju, normalizeInput, SajuInputError, CITIES } from '../../src/lib/saju.js';
 import { TOPICS, REPORT_PARTS, DAY_TOPICS, BOOK_PARTS } from '../../src/lib/topics.js';
 import { passwordOk } from '../../src/lib/password.js';
 import { WISH_DAILY, WISH_HIDE_REPORTS, wishCat, wishProblem } from '../../src/lib/wish.js';
@@ -84,6 +84,36 @@ const inquiryLimited = createRateLimiter(5, 10 * 60_000); // 같은 회원 10분
 // Netlify Blobs 'history': 키 = 회원번호/풀이키 해시, 값 = { key, input, topic, parts: { partId: text }, createdAt, updatedAt }
 // 같은 생년월일시·주제·연도로 다시 보면 새로 만들지 않고 이걸 보여 줌 (화면 src/lib/history.js). 탈퇴하면 지움.
 const historyStore = () => getStore({ name: 'history', consistency: 'strong' });
+
+// 관리자 화면용 (2026-12-08): 사람 정보 한 줄 — '양력 1990.3.5 14:30 · 여 · 서울'
+const CITY_NAME = Object.fromEntries(CITIES.map((c) => [c.id, c.name]));
+function personText(i) {
+  if (!i || !i.year) return '';
+  const p2 = (n) => String(n ?? '').padStart(2, '0');
+  const time = i.timeKnown === false || i.hour === '' ? '시각 모름' : `${p2(i.hour)}:${p2(i.minute || 0)}`;
+  const cal = i.calendar === 'lunar' ? `음력${i.leap ? '(윤달)' : ''}` : '양력';
+  const g = i.gender === 'female' ? '여' : i.gender === 'male' ? '남' : '';
+  return [`${cal} ${i.year}.${i.month}.${i.day} ${time}`, g, CITY_NAME[i.city] || ''].filter(Boolean).join(' · ');
+}
+// 회원별 결제 합계·본 풀이 수 — 주문(orders SC…)을 모두 읽고, 풀이 기억(history)은 키만 셈
+async function memberTotals() {
+  const out = {};
+  const row = (uid) => (out[uid] ||= { paidWon: 0, paidN: 0, refundN: 0, views: 0 });
+  const ost = ordersStore();
+  const { blobs: ob } = await ost.list();
+  const ords = await Promise.all(ob.map((b) => b.key).filter((k) => k.startsWith('SC')).map((id) => ost.get(id, { type: 'json' }).catch(() => null)));
+  for (const o of ords) {
+    if (!o?.uid) continue;
+    if (o.refundedAt) row(o.uid).refundN += 1;
+    else if (o.status === 'done') {
+      row(o.uid).paidN += 1;
+      row(o.uid).paidWon += o.won || 0;
+    }
+  }
+  const { blobs: hb } = await historyStore().list();
+  for (const b of hb) row(b.key.split('/')[0]).views += 1;
+  return out;
+}
 const HISTORY_TOPICS = new Set(['life', 'newyearMonth', 'free', ...TOPICS.map((t) => t.id)]);
 const HISTORY_PARTS = new Set([...REPORT_PARTS.map((p) => p.id), ...BOOK_PARTS.map((p) => p.id), ...TOPICS.map((t) => t.id), ...DAY_TOPICS.map((t) => t.id), 'tti', 'match', 'match1', 'match2', 'nym1', 'nym2', 'ny2', 'ny3', 'nyw', 'nyl', 'nyf', 'nyq1', 'nyq2', 'free']);
 const historyTopicOk = (t) =>
@@ -1408,6 +1438,9 @@ export default async (req, context) => {
     list.sort((a, b) => String(a.joinedAt).localeCompare(String(b.joinedAt)));
     list.forEach((u, i) => (u.no = i + 1));
     list.sort((a, b) => String(b.lastLoginAt).localeCompare(String(a.lastLoginAt)));
+    // 회원별 결제 합계·본 풀이 수 (2026-12-08 사용자 지시 — 관리자 회원 통계)
+    const per = await memberTotals().catch(() => ({}));
+    for (const u of list) Object.assign(u, per[u.id] || { paidWon: 0, paidN: 0, refundN: 0, views: 0 });
     // 문의 목록도 함께 (관리자 화면의 '문의' 탭). key 로 답변을 저장함
     const inqs = (await listInquiries()).map((q) => ({ ...q, key: `${q.userId}/${q.id}` }));
     // 오늘(KST) 뽑은 행운의 번호 (관리자 '행운의 번호' 탭 — 초기화할 수 있음)
@@ -1456,11 +1489,38 @@ export default async (req, context) => {
         countOf(historyStore(), `${uid}/`),
       ]);
       const { passHash, phone, birth, ...safe } = rec;
+      // 본 풀이(풀이 기억 history — 회원이 받은 풀이마다 한 건, 주제·풀이에 넣은 사람 정보) (2026-12-08 사용자 지시: 생년월일까지 보이기, 휴대폰은 가림)
+      const hs = historyStore();
+      const { blobs: hb } = await hs.list({ prefix: `${uid}/` }).catch(() => ({ blobs: [] }));
+      const views = (await Promise.all(hb.map((b) => hs.get(b.key, { type: 'json' }).catch(() => null))))
+        .filter(Boolean)
+        .map((h) => ({
+          kind: String(h.topic || '').split('@')[0],
+          at: h.updatedAt || h.createdAt,
+          who: personText(h.input),
+          partner: h.partner ? personText(h.partner) : null,
+          parts: Object.keys(h.parts || {}).length,
+        }))
+        .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      const byKind = {};
+      for (const v of views) byKind[v.kind] = (byKind[v.kind] || 0) + 1;
+      const paidKinds = {};
+      for (const r of recs) paidKinds[r.kind] = (paidKinds[r.kind] || 0) + 1;
+      for (const [k, n] of Object.entries(paidKinds)) byKind[k] = Math.max(byKind[k] || 0, n); // 유료 기록만 있는 종류도 (기억과 기록이 겹치면 큰 쪽)
+      const done = ords.filter((o) => o.status === 'done');
       return json({
-        user: { ...safe, id: uid, phone: phone ? `${phone.slice(0, 3)}-****-${phone.slice(-4)}` : null, birthSet: Boolean(birth) },
+        user: { ...safe, id: uid, phone: phone ? `${phone.slice(0, 3)}-****-${phone.slice(-4)}` : null, birthSet: Boolean(birth), birthText: birth ? personText(birth) : null },
         records: recs.map((r) => ({ id: r.id, kind: r.kind, who: r.who, at: r.at, parts: Object.keys(r.parts || {}).length })),
         orders: ords,
-        counts: { records: recs.length, orders: ords.length, paid: ords.filter((o) => o.status === 'done').length, inquiries: inqN, reviews: revN, history: hisN },
+        views: views.slice(0, 100),
+        byKind,
+        money: {
+          paidWon: done.reduce((n, o) => n + (o.won || 0), 0),
+          refundWon: ords.filter((o) => o.status === 'refunded').reduce((n, o) => n + (o.won || 0), 0),
+          firstPaidAt: done.length ? done[done.length - 1].at : null,
+          lastPaidAt: done.length ? done[0].at : null,
+        },
+        counts: { records: recs.length, orders: ords.length, paid: done.length, inquiries: inqN, reviews: revN, history: hisN },
       });
     }
     // 대시보드

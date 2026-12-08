@@ -5011,6 +5011,19 @@ body:has(.nm.is-dark) .header, body:has(.nm.is-dark) .topbar, body:has(.nm.is-da
 .adu-list li { display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; }
 .adu-actions { display: flex; justify-content: flex-end; }
 .adu-danger { color: var(--danger); border-color: var(--danger); }
+/* 회원 통계 (2026-12-08) */
+.adu-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 12px 0 8px; }
+.adu-sum div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.adu-sum span { font-size: 13px; color: var(--muted); }
+.adu-sum b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.adu-sum small { font-size: 13px; color: var(--text-2); }
+.adu-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; font-size: 14px; }
+.adu-sort > span { color: var(--muted); margin-right: 2px; }
+.adu-sort button { border: 1px solid var(--line); background: none; padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 14px; color: var(--text-2); cursor: pointer; }
+.adu-sort button.on { border-color: var(--text); color: var(--text); font-weight: 600; }
+.adu-kinds { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.adu-kinds li { padding: 4px 10px; border-radius: 999px; background: var(--surface); font-size: 14px; }
+.adu-kinds b { font-weight: 600; margin-left: 2px; }
 /* 관리자 화면에선 아래 탭 숨김 (넓은 표를 가림) */
 body:has(.admin) .bnav { display: none; }
 .adb-sec { margin: 8px 0 -6px; font-size: 16px; font-weight: 600; font-family: inherit; }
