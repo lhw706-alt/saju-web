@@ -55,8 +55,8 @@ export const PRODUCTS = {
   reunion: priced(BOOK_LIST(4), BOOK_WON(4), { label: '재회 사주 풀이 책', short: '재회 사주', once: true }),
   ...Object.fromEntries(Object.entries(STORY_DOMAINS).map(([id, c]) => { const n = c.chapters?.length || 5; return [id, priced(BOOK_LIST(n), BOOK_WON(n), { label: `${c.title} 풀이 책`, short: c.title, once: true })]; })),
   // 타로는 토큰이 아주 적어 비례값(700~1,000원)보다 결제 수수료·최소 금액을 생각해 바닥값
-  tarot1: priced(3900, 1900, { label: '타로 한 장', short: '타로 한 장', ticket: true }),
-  tarot3: priced(7900, 3900, { label: '타로 세 장 펼침', short: '타로 세 장', ticket: true }),
+  tarot1: priced(2900, 1900, { label: '타로 한 장', short: '타로 한 장', ticket: true }),
+  tarot3: priced(5900, 3900, { label: '타로 세 장 펼침', short: '타로 세 장', ticket: true }),
 };
 // 결제 칸에는 늘 실제 가격. 결제가 켜졌는지(스마트로 키)는 서버 /api/pay/config — 화면은 src/lib/pay.js payOn() 으로 물음.
 // 꺼져 있으면 버튼을 눌렀을 때 '결제 준비 중' (2026-12-03 사용자 지시 그대로)

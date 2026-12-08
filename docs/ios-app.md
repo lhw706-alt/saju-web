@@ -39,8 +39,8 @@
 | match | 사주 궁합 | 12,900 | match |
 | book5 | 풀이 책 5장 | 29,000 | love·health·spirit·child·family·money·career·year·month |
 | book4 | 풀이 책 4장 | 25,000 | reunion·marriage·remarry |
-| tarot1 | 타로 한 장 | 3,900 | tarot1 |
-| tarot3 | 타로 세 장 | 7,900 | tarot3 |
+| tarot1 | 타로 한 장 | 2,900 | tarot1 |
+| tarot3 | 타로 세 장 | 5,900 | tarot3 |
 
 가격은 `src/lib/products.js` 의 정가(list). 애플 가격 등급(price tier)에 똑같은 값이 없을 수 있음 → 앱 화면에는 **애플이 주는 displayPrice** 를 보여 줄 것. 같은 사람에게 한 번 열면 계속(서버 `itemKey`) — 웹과 같음.
 

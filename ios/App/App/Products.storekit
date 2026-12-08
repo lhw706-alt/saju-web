@@ -80,7 +80,7 @@
       "type" : "Consumable"
     },
     {
-      "displayPrice" : "3900",
+      "displayPrice" : "2900",
       "familyShareable" : false,
       "internalID" : "6739000006",
       "localizations" : [
@@ -95,7 +95,7 @@
       "type" : "Consumable"
     },
     {
-      "displayPrice" : "7900",
+      "displayPrice" : "5900",
       "familyShareable" : false,
       "internalID" : "6739000007",
       "localizations" : [
