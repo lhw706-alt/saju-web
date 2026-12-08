@@ -131,3 +131,17 @@ export async function appleSignIn({ keep = true } = {}) {
   if (!r.ok || !d.ok) throw new Error(d.error || 'Apple 로그인을 마치지 못했어요.');
   return d;
 }
+
+// 앱(WKWebView)은 <a download> 를 받지 않아요 — 이미지 저장은 iOS 공유 시트('이미지 저장')로.
+// 반환: 'shared' | 'cancelled' | null(앱이 아니거나 공유 시트를 못 씀 → 원래 방식으로)
+export async function saveImageInApp(blob, name) {
+  if (!isApp() || !blob) return null;
+  const file = new File([blob], name, { type: blob.type || 'image/png' });
+  if (!navigator.canShare?.({ files: [file] })) return null;
+  try {
+    await navigator.share({ files: [file] });
+    return 'shared';
+  } catch {
+    return 'cancelled';
+  }
+}

@@ -9,6 +9,8 @@ import Capacitor
 class MainViewController: CAPBridgeViewController {
     private let backButton = UIButton(type: .system)
     private var urlObserver: NSKeyValueObservation?
+    private var loadObserver: NSKeyValueObservation?
+    private var cover: UIView?
     private static let homeHosts: Set<String> = ["sajucheonmun.com", "www.sajucheonmun.com", "localhost"]
 
     override func capacitorDidLoad() {
@@ -17,9 +19,47 @@ class MainViewController: CAPBridgeViewController {
         guard let web = webView else { return }
         web.allowsBackForwardNavigationGestures = true
         setupBackButton(over: web)
+        setupLaunchCover(over: web)
         urlObserver = web.observe(\.url, options: [.initial, .new]) { [weak self] web, _ in
             DispatchQueue.main.async { self?.updateBackButton(for: web.url) }
         }
+    }
+
+    // 첫 화면을 불러오는 동안 실행 화면(낙관)을 그대로 덮어 두었다가 다 그리면 사라짐 — 검은 화면 방지
+    private func setupLaunchCover(over web: WKWebView) {
+        let cover = UIView(frame: view.bounds)
+        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        cover.backgroundColor = .white
+        let image = UIImageView(image: UIImage(named: "Splash"))
+        image.contentMode = .scaleAspectFill
+        image.frame = cover.bounds
+        image.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        cover.addSubview(image)
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.color = UIColor(white: 0, alpha: 0.35)
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        spinner.startAnimating()
+        cover.addSubview(spinner)
+        NSLayoutConstraint.activate([
+            spinner.centerXAnchor.constraint(equalTo: cover.centerXAnchor),
+            spinner.centerYAnchor.constraint(equalTo: cover.centerYAnchor, constant: 120),
+        ])
+        view.addSubview(cover)
+        self.cover = cover
+        loadObserver = web.observe(\.isLoading, options: [.new]) { [weak self] web, _ in
+            if !web.isLoading { DispatchQueue.main.async { self?.hideCover(after: 0.25) } }
+        }
+        // 네트워크가 느려도 10초 뒤엔 걷어 냄(오프라인 안내 화면이 보이도록)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.hideCover(after: 0) }
+    }
+
+    private func hideCover(after delay: TimeInterval) {
+        guard let cover = cover else { return }
+        self.cover = nil
+        loadObserver = nil
+        UIView.animate(withDuration: 0.35, delay: delay, options: [.curveEaseOut], animations: {
+            cover.alpha = 0
+        }, completion: { _ in cover.removeFromSuperview() })
     }
 
     private func setupBackButton(over web: WKWebView) {

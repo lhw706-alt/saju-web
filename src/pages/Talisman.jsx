@@ -8,6 +8,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { TALISMANS, talismanById, talismanSvg, talismanPng, todayTalisman } from '../brand/talisman.js';
 import ResultShare from '../components/ShareRow.jsx';
 import { trackEvent } from '../lib/analytics.js';
+import { saveImageInApp } from '../lib/app.js';
 
 const BOX = 'saju:talismans';
 // 부적 종류 → 소원 종류 (만사형통 → 기타)
@@ -63,9 +64,16 @@ export default function Talisman() {
     setSaving(mode);
     try {
       const blob = await talismanPng(t.id, mode);
+      const name = `사주천문-${t.name}${mode === 'wallpaper' ? '-배경화면' : ''}.png`;
+      const inApp = await saveImageInApp(blob, name);
+      if (inApp) {
+        if (inApp === 'shared') trackEvent('talisman_save', { kind: t.id, mode });
+        setSaving('');
+        return;
+      }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `사주천문-${t.name}${mode === 'wallpaper' ? '-배경화면' : ''}.png`;
+      a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();

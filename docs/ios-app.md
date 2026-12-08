@@ -88,6 +88,8 @@ open ios/App/App.xcodeproj
 - [x] ③ Apple로 로그인 — `/api/auth/apple/nonce`·`/api/auth/apple`(jose JWKS), 회원 `a_<sub>`, LoginModal 검은 Apple 버튼(앱만), 관리자 가입 방법, 처리방침. 시나리오 9개 통과
 - [ ] ④ 시뮬레이터 실제 결제 시험 — 앱이 실제 사이트를 띄우므로, 서버가 Xcode 거래를 받으려면 **배포 미리보기**(APPLE_IAP_XCODE=1 은 미리보기에만)를 띄우고 capacitor.config.json server.url 을 잠깐 그 주소로 바꿔 시험 → 되돌림
 - [ ] 개발자 승인 뒤 (아래 5.)
+- [x] 앱 점검(12-08) — 아이콘·실행 화면을 기본 파란 X 에서 붉은 낙관 天 으로(아이콘 1024 알파 없음, 흰 바탕 — 사이트가 밝은 테마), 첫 화면을 다 불러올 때까지 낙관 + 회전 표시(MainViewController launch cover, 10초면 걷음 → 검은 화면 없음), 배경색·오프라인 화면 흰색. 앱(WKWebView)은 `<a download>` 를 못 받아서 부적·별마루 사진 저장은 iOS 공유 시트(app.js saveImageInApp). 소원 정성·큰 등불(금액 직접 고르는 결제)은 애플 상품이 없어 앱에선 숨김(서버도 거절). 바깥 링크는 Capacitor 가 사파리로, kakaotalk:// 등은 시스템으로 넘김
+- [ ] 승인 뒤 추가: **Apple 로그인 회원 탈퇴 때 애플 토큰 철회**(심사 지침 5.1.1(v) — Sign in with Apple 키(.p8)로 client_secret 만들어 `https://appleid.apple.com/auth/revoke`. 로그인 때 authorizationCode → refresh_token 받아 두기 필요)
 
 ## 4. 남은 작업 (이 순서로)
 

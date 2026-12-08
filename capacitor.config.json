@@ -17,7 +17,7 @@
   "ios": {
     "contentInset": "never",
     "appendUserAgent": "SajuCheonmunApp/1",
-    "backgroundColor": "#14110e",
+    "backgroundColor": "#ffffff",
     "limitsNavigationsToAppBoundDomains": false
   }
 }

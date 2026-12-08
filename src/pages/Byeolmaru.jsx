@@ -3,6 +3,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { trackEvent } from '../lib/analytics.js';
+import { isApp, saveImageInApp } from '../lib/app.js';
 import { saveTopic } from '../lib/storage.js';
 import { skyState } from '../lib/byeolmaruSky.js';
 import { copyText, sendKakao } from '../lib/share.js';
@@ -828,9 +829,15 @@ export default function Byeolmaru() {
           <div className="bm-photo" role="dialog" aria-modal="true" aria-label="별마루 사진">
             <img src={photo.url} alt="별마루에서 찍은 사진" />
             <div className="bm-photo-actions">
-              <a className="bm-card-ghost" href={photo.url} download={`byeolmaru-${sky.now.ymd}.jpg`} onClick={() => trackEvent('plaza_photo_save')}>
-                저장하기
-              </a>
+              {isApp() ? (
+                <button type="button" className="bm-card-ghost" onClick={async () => { if ((await saveImageInApp(photo.blob, `byeolmaru-${sky.now.ymd}.jpg`)) === 'shared') trackEvent('plaza_photo_save'); }}>
+                  저장하기
+                </button>
+              ) : (
+                <a className="bm-card-ghost" href={photo.url} download={`byeolmaru-${sky.now.ymd}.jpg`} onClick={() => trackEvent('plaza_photo_save')}>
+                  저장하기
+                </a>
+              )}
               <button type="button" className="bm-card-ghost" onClick={kakaoPhoto}>
                 카카오톡
               </button>
@@ -902,7 +909,7 @@ export default function Byeolmaru() {
                   <p className="bm-wish-count">
                     {compose.text.length}/{WISH_MAX} · 이름·연락처는 적지 말아 주세요
                   </p>
-                  {!FREE_ALL && (
+                  {!FREE_ALL && !isApp() && ( /* 큰 등불은 웹 결제만 — 앱에선 숨김 */
                   <div className="bm-wish-seg" role="radiogroup" aria-label="등불 크기">
                     <button type="button" role="radio" aria-checked={!compose.big} className={compose.big ? '' : 'on'} onClick={() => setCompose((c) => ({ ...c, big: false }))}>
                       등불 <small>무료</small>

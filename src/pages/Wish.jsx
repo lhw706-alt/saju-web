@@ -9,6 +9,7 @@ import LiquidMetalButton from '../components/LiquidMetalButton.jsx';
 import { trackEvent } from '../lib/analytics.js';
 import { dosaArtSvg } from '../brand/dosaArt.js';
 import Select from '../components/Select.jsx';
+import { isApp } from '../lib/app.js';
 import { WISH_WON, WISH_WON_MAX, wishWonOk, fmtWon, FREE_ALL } from '../lib/products.js';
 import PayButton, { usePayReturn } from '../components/PayButton.jsx';
 import { askConfirm, showAlert } from '../components/ConfirmHost.jsx';
@@ -147,7 +148,7 @@ export default function Wish() {
     asked.current = true;
     const c = wishCat(params.get('cat'))?.id || '';
     const off = Number(params.get('won') || 0); // 별마루 '큰 등불로 띄우기' → 1,000원 미리 고름
-    if (wishWonOk(off)) {
+    if (wishWonOk(off) && !isApp()) {
       setOffer(off);
       if (!WISH_WON.includes(off)) setCustomOffer(String(off));
     }
@@ -548,8 +549,9 @@ export default function Wish() {
               </button>
             </div>
             <p className="wish-seg-desc">{pub ? '다른 사람도 볼 수 있어요. 이름 없이 익명으로 보여요.' : '나만 볼 수 있어요. 다른 사람에게는 보이지 않아요.'}</p>
-            {!FREE_ALL && (
+            {!FREE_ALL && !isApp() && (
             <>
+            {/* 정성 넣기 — 앱에선 숨김(애플 인앱결제 상품이 아님, 2026-12-08) */}
             {/* 정성 넣기 (2026-12-02 사용자 결정: 그때그때 원하는 금액을 단건결제) — 넣은 정성은 소원 옆에 보이고, 정성순으로 정렬됨 */}
             <p className="nm-label">정성 넣기 <small>선택</small></p>
             <div className="wish-offer-pick" role="radiogroup" aria-label="넣을 정성">
