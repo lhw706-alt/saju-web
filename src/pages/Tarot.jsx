@@ -3,6 +3,7 @@
 // 결제창으로 떠날 때 뽑은 카드를 이 탭(sessionStorage saju:tarot-draft)에 두고, 돌아오면(/tarot?pay=success&o=주문번호) 그대로 이어서 풀이. 카드 그림은 src/lib/tarot.js 창작 디자인. 질문은 저장하지 않음.
 // 디자인: 반짝임·유리·이모지 없이 종이 카드와 얇은 선, 글자 계층(사용자 지시 'AI 티 없이').
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { TEASE, POS_LEAD } from '../lib/tarotTeaser.js';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { TAROT_SETUP } from '../components/TarotAskForm.jsx';
 import { PRODUCTS, fmtWon, shownWon } from '../lib/products.js';
@@ -398,7 +399,7 @@ export default function Tarot() {
           )}
 
           {flipDone && !ticket && reading.status === 'idle' && (
-            <TarotTeaser picks={picks} pos={spread.pos} topicLabel={topicLabel} question={question.trim()} three={count === 3} />
+            <TarotTeaser picks={picks} pos={spread.pos} topic={topic} topicLabel={topicLabel} question={question.trim()} three={count === 3} />
           )}
           {flipDone && !ticket && reading.status === 'idle' && (
             <div className="tres-pay">
@@ -469,23 +470,43 @@ export default function Tarot() {
 // 글은 고른 카드의 뜻(정·역방향 키워드)으로 만든 고정 문장 — 풀이 비용 없음. 흐린 부분도 그 카드에 맞는 문장.
 const ieyo = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? `${w}이에요` : `${w}예요`; };
 const kw = (p) => (p.rev ? p.card.rev : p.card.up).split('·').map((x) => x.trim()).filter(Boolean);
-function TarotTeaser({ picks, pos, topicLabel, question, three }) {
+// 맛보기 (2026-12-08 사용자 지시 '금액에 비해 맛보기 양이 너무 적어'): 카드마다 자리 · 장면 · 키워드 · 방향별 뜻 · 분야에서 짚는 것까지 보이게(고정 글, 풀이 비용 0원 — src/lib/tarotTeaser.js), 그 사람에게 맞춘 풀이·이어 보기 뒷부분·한마디는 흐림
+function TarotTeaser({ picks, pos, topic, topicLabel, question, three }) {
+  const tz = (p) => TEASE[p.card.id] || {};
+  const acts = picks.map((p) => tz(p).act).filter(Boolean);
   return (
     <section className="srep-sec tres-tease" aria-label="서아의 풀이 미리 보기">
       <p className="tres-tease-eyebrow">서아의 풀이 미리 보기</p>
+      {question && (
+        <p className="tres-tease-q">
+          <span>물어본 것</span>“{question}”
+        </p>
+      )}
       {picks.map((p, i) => {
         const k = kw(p);
+        const t = tz(p);
+        const focus = t.focus?.[topic];
         return (
           <div key={p.id} className="tres-tease-card">
             <h3>
               {pos[i]} · {p.card.ko}
               <small>{p.rev ? '역방향' : '정방향'}</small>
             </h3>
-            <p>
-              {pos[i]} 자리에 놓인 {p.card.ko} 카드는 ‘{k[0]}’의 기운을 품고 있어요. {topicLabel} 이야기에서 이 카드가 먼저 짚는 건 {ieyo(k[1] || k[0])}.
-            </p>
+            {POS_LEAD[pos[i]] && <p className="tres-tease-lead">{POS_LEAD[pos[i]]}</p>}
+            {t.scene && <p>{t.scene}</p>}
+            <ul className="tres-tease-kw" aria-label="이 카드의 키워드">
+              {k.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <p>{p.rev ? t.rev : t.up}</p>
+            {focus && (
+              <p>
+                {topicLabel} 이야기에서 이 카드가 짚는 건 <b>{ieyo(focus)}</b>
+              </p>
+            )}
             <p className="srep-blur" aria-hidden="true">
-              {k.join(', ')}의 흐름이 지금 {question ? '적어 준 질문' : topicLabel} 안에서 어떻게 움직이는지, 그리고 이 자리에서 놓치기 쉬운 마음과 바로 해 볼 수 있는 한 가지를 서아가 이어서 읽어 드려요. {p.card.ko} 카드가 {p.rev ? '거꾸로 나왔을 때' : '바로 나왔을 때'} 조심할 점도 함께요.
+              {k.join(', ')}의 흐름이 지금 {question ? '적어 준 질문' : topicLabel} 안에서 어떻게 움직이는지, 그리고 이 자리에서 놓치기 쉬운 마음과 바로 해 볼 수 있는 한 가지를 서아가 이어서 읽어 드려요. {p.card.ko} 카드가 {p.rev ? '거꾸로 나왔을 때' : '바로 나왔을 때'} 조심할 점도 함께요. 지금 상황에 맞춰 이 카드가 건네는 말을 한 줄씩 풀어 드려요.
             </p>
           </div>
         );
@@ -493,19 +514,29 @@ function TarotTeaser({ picks, pos, topicLabel, question, three }) {
       {three && (
         <div className="tres-tease-card">
           <h3>세 장을 이어 보면</h3>
+          <p>
+            흐름: {picks.map((p) => `‘${kw(p)[0]}’`).join(' → ')}
+          </p>
           <p className="srep-blur" aria-hidden="true">
-            {picks.map((p, i) => `${pos[i]}의 ${p.card.ko}`).join(', ')}가 한 줄로 이어지면, 지금 마음이 어디서 와서 어디로 가는지 보여요. 세 장이 함께 말하는 한 가지 흐름을 짚어 드려요.
+            {picks.map((p, i) => `${pos[i]}의 ${p.card.ko}`).join(', ')}가 한 줄로 이어지면, 지금 마음이 어디서 와서 어디로 가는지 보여요. 세 장이 함께 말하는 한 가지 흐름과, 그 흐름을 바꿀 수 있는 지점을 짚어 드려요.
           </p>
         </div>
       )}
       <div className="tres-tease-card">
-        <h3>이렇게 해 보세요 · 서아의 한마디</h3>
+        <h3>이렇게 해 보세요</h3>
+        {acts[0] && <p>1. {acts[0]}</p>}
         <p className="srep-blur" aria-hidden="true">
-          카드가 건넨 이야기를 오늘 바로 옮길 수 있는 작은 행동 세 가지와, 서아가 마지막으로 건네는 한마디가 이어져요.
+          2. 카드가 건넨 이야기를 오늘 바로 옮길 수 있는 두 번째 행동이 이어져요. 3. 그리고 이번 주 안에 해 볼 마지막 한 가지까지 서아가 골라 드려요.
+        </p>
+      </div>
+      <div className="tres-tease-card">
+        <h3>서아의 한마디</h3>
+        <p className="srep-blur" aria-hidden="true">
+          카드를 다 읽고 난 뒤, 서아가 지금의 당신에게 꼭 건네고 싶은 한마디가 남아 있어요.
         </p>
       </div>
       <p className="tres-tease-more">
-        풀이 전체 약 {three ? '1,400~1,900' : '900~1,200'}자 · 카드마다 {three ? '자리별 풀이 + 이어 보기' : '자세한 풀이'} · 해 볼 것 · 서아의 한마디
+        풀이 전체 약 {three ? '1,400~1,900' : '900~1,200'}자 · {question ? '적어 준 질문에 맞춘 답 · ' : ''}카드마다 {three ? '자리별 풀이 + 이어 보기' : '자세한 풀이'} · 해 볼 것 세 가지 · 서아의 한마디
       </p>
     </section>
   );
