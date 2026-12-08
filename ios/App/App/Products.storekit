@@ -1,0 +1,131 @@
+{
+  "identifier" : "5A1C3E1D",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "24000",
+      "familyShareable" : false,
+      "internalID" : "6739000001",
+      "localizations" : [
+        {
+          "description" : "한 사람의 평생 사주 풀이 전체",
+          "displayName" : "평생 사주",
+          "locale" : "ko"
+        }
+      ],
+      "productID" : "com.innozero.sajucheonmun.life",
+      "referenceName" : "평생 사주",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "32000",
+      "familyShareable" : false,
+      "internalID" : "6739000002",
+      "localizations" : [
+        {
+          "description" : "한 사람의 신년운세 전체",
+          "displayName" : "신년운세",
+          "locale" : "ko"
+        }
+      ],
+      "productID" : "com.innozero.sajucheonmun.newyear",
+      "referenceName" : "신년운세",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "12900",
+      "familyShareable" : false,
+      "internalID" : "6739000003",
+      "localizations" : [
+        {
+          "description" : "두 사람의 사주 궁합 전체",
+          "displayName" : "사주 궁합",
+          "locale" : "ko"
+        }
+      ],
+      "productID" : "com.innozero.sajucheonmun.match",
+      "referenceName" : "사주 궁합",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "29000",
+      "familyShareable" : false,
+      "internalID" : "6739000004",
+      "localizations" : [
+        {
+          "description" : "도사 풀이 책 다섯 장",
+          "displayName" : "풀이 책 (5장)",
+          "locale" : "ko"
+        }
+      ],
+      "productID" : "com.innozero.sajucheonmun.book5",
+      "referenceName" : "풀이 책 5장",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "25000",
+      "familyShareable" : false,
+      "internalID" : "6739000005",
+      "localizations" : [
+        {
+          "description" : "도사 풀이 책 네 장",
+          "displayName" : "풀이 책 (4장)",
+          "locale" : "ko"
+        }
+      ],
+      "productID" : "com.innozero.sajucheonmun.book4",
+      "referenceName" : "풀이 책 4장",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "3900",
+      "familyShareable" : false,
+      "internalID" : "6739000006",
+      "localizations" : [
+        {
+          "description" : "타로 한 장 풀이",
+          "displayName" : "타로 한 장",
+          "locale" : "ko"
+        }
+      ],
+      "productID" : "com.innozero.sajucheonmun.tarot1",
+      "referenceName" : "타로 한 장",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "7900",
+      "familyShareable" : false,
+      "internalID" : "6739000007",
+      "localizations" : [
+        {
+          "description" : "타로 세 장 펼침 풀이",
+          "displayName" : "타로 세 장",
+          "locale" : "ko"
+        }
+      ],
+      "productID" : "com.innozero.sajucheonmun.tarot3",
+      "referenceName" : "타로 세 장",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_compatibilityTimeRate" : {
+      "3" : 6
+    },
+    "_failTransactionsEnabled" : false,
+    "_locale" : "ko",
+    "_storefront" : "KOR",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

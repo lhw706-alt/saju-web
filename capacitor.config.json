@@ -1,0 +1,23 @@
+{
+  "appId": "com.innozero.sajucheonmun",
+  "appName": "사주천문",
+  "webDir": "app-shell",
+  "server": {
+    "url": "https://sajucheonmun.com",
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "sajucheonmun.com",
+      "www.sajucheonmun.com",
+      "kauth.kakao.com",
+      "accounts.kakao.com",
+      "logins.daum.net",
+      "*.kakao.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "appendUserAgent": "SajuCheonmunApp/1",
+    "backgroundColor": "#14110e",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
