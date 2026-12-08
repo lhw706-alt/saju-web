@@ -101,6 +101,21 @@ export async function fulfill(orderId, o) {
   }
 }
 
+// 환불된 주문의 상품 거두기 + 환불 표시 (관리자 환불·애플 환불 알림이 같이 씀). 이미 환불이면 그대로
+export async function revoke(orderId, o, won = o.won, extra = {}) {
+  if (o.refundedAt) return o;
+  const pst = getStore({ name: 'purchases', consistency: 'strong' });
+  if (o.kind === 'product' && o.pkey) await pst.delete(o.pkey).catch(() => {});
+  if (o.kind === 'tarot') await pst.setJSON(`t/${o.uid}/${orderId}`, { item: o.item, used: true, refunded: true }).catch(() => {});
+  if ((o.kind === 'wish' || o.kind === 'lantern') && o.wishId) {
+    const w = await wishes().get(`w/${o.wishId}`, { type: 'json' }).catch(() => null);
+    if (w) await wishes().setJSON(`w/${o.wishId}`, { ...w, offerWon: 0, big: false });
+  }
+  const next = { ...o, refundedAt: new Date().toISOString(), refundWon: won, ...extra };
+  await ordersStore().setJSON(orderId, next);
+  return next;
+}
+
 // 돌아갈 주소 + 결과 표시
 export function backTo(o, ok, extra = '') {
   const to = (!ok && safeReturn(o?.cancelTo)) || safeReturn(o?.returnTo) || '/my/payments';

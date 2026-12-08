@@ -30,10 +30,17 @@ import Tarot from './pages/Tarot.jsx';
 import DosaPage from './pages/DosaPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { initAnalytics } from './lib/analytics.js';
+import { isApp } from './lib/app.js';
 import { loadFonts } from './lib/fonts.js';
 import './styles/tokens.css';
 import './styles.css';
 
+// 아이폰 앱(2026-12-08): 상태 표시줄·홈 막대 자리(safe area)를 CSS env() 로 쓰도록 viewport-fit=cover + html.is-app
+if (isApp()) {
+  document.documentElement.classList.add('is-app');
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
+}
 loadFonts();
 initAnalytics();
 

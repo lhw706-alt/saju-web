@@ -81,6 +81,24 @@ export const PAID_ITEMS = {
   ...Object.fromEntries(Object.keys(STORY_DOMAINS).map((id) => [id, { perYear: false, kind: id, prefix: BOOK_PREFIX[id] }])),
 };
 
+// ── 아이폰 앱 인앱결제 상품 (2026-12-08, docs/ios-app.md) ──
+// 사이트 상품(item) → 애플 상품 id. 애플 상품은 7개뿐이라 풀이 책은 장 수(5장/4장)로 묶음. 화면·서버 같이 씀.
+// 애플에 등록하는 id = APPLE_PREFIX + 아래 값 (ios/App/App/Products.storekit 과 같아야 함)
+export const APPLE_BUNDLE = 'com.innozero.sajucheonmun';
+export const APPLE_PREFIX = `${APPLE_BUNDLE}.`;
+export const APPLE_SKU = {
+  life: 'life',
+  newyearMonth: 'newyear',
+  match: 'match',
+  love: 'book5',
+  reunion: 'book4',
+  ...Object.fromEntries(Object.entries(STORY_DOMAINS).map(([id, c]) => [id, (c.chapters?.length || 5) >= 5 ? 'book5' : 'book4'])),
+  tarot1: 'tarot1',
+  tarot3: 'tarot3',
+};
+export const appleProductId = (item) => (Object.hasOwn(APPLE_SKU, item) ? APPLE_PREFIX + APPLE_SKU[item] : null);
+export const APPLE_PRODUCT_IDS = [...new Set(Object.values(APPLE_SKU))].map((s) => APPLE_PREFIX + s);
+
 // 메인 카드·메뉴에 적는 가격 (contents.js id → 원). from = '부터'
 export const PRICE_WON = {
   tarot: { get won() { return PRODUCTS.tarot1.won; }, from: true },

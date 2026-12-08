@@ -13,7 +13,9 @@ import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf, buyerOf, isGuestId } from '../lib/session.mjs';
 import { owned, freeUser, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
 import { PAID_ITEMS, FREE_ALL } from '../../src/lib/products.js';
-import { payOn } from '../lib/smartro.mjs';
+import { payOn as smartroOn } from '../lib/smartro.mjs';
+import { appleOn } from '../lib/apple.mjs';
+const payOn = (req) => smartroOn(req) || appleOn(); // 스마트로(웹) 또는 애플 인앱결제(앱, 2026-12-08)
 import { smsEnv } from '../lib/sms.mjs';
 import { STORIES_BY_ITEM, storyFacts } from '../../src/lib/storyScripts.js';
 import { askLines, askNote } from '../../src/lib/asks.js';

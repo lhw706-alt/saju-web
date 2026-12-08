@@ -80,6 +80,15 @@ open ios/App/App.xcodeproj
 
 ---
 
+## 진행 상황 (2026-12-08 맥)
+
+- [x] 3. 맥 준비 — npm install · cap sync · 시뮬레이터(iPhone 18 Pro, iOS 27.2)에서 사이트 뜸 · 공유 scheme(`App.xcscheme`, StoreKit = Products.storekit) 커밋
+- [x] ① 서버 — `netlify/functions/pay-apple.mjs`(order·verify·notify) + `netlify/lib/apple.mjs`, `products.js APPLE_SKU`, `checkout.revoke`(관리자 환불과 공용), 유료 풀이 게이트 `payOn || appleOn`, 앱 요청이면 `/api/pay/config` = 애플·스마트로 주문 거절. 시나리오 24개 통과
+- [x] ② 화면 — `src/lib/app.js`(isApp·결제·애플 가격·끝나지 않은 거래), `pay.js startPayment` 분기, PriceOffer·결제 칸 가격 = 애플 displayPrice, 메타 픽셀 끔, 앱에서만 viewport-fit=cover + `.is-app` 상단 여백
+- [x] ③ Apple로 로그인 — `/api/auth/apple/nonce`·`/api/auth/apple`(jose JWKS), 회원 `a_<sub>`, LoginModal 검은 Apple 버튼(앱만), 관리자 가입 방법, 처리방침. 시나리오 9개 통과
+- [ ] ④ 시뮬레이터 실제 결제 시험 — 앱이 실제 사이트를 띄우므로, 서버가 Xcode 거래를 받으려면 **배포 미리보기**(APPLE_IAP_XCODE=1 은 미리보기에만)를 띄우고 capacitor.config.json server.url 을 잠깐 그 주소로 바꿔 시험 → 되돌림
+- [ ] 개발자 승인 뒤 (아래 5.)
+
 ## 4. 남은 작업 (이 순서로)
 
 ### ① 서버 — 애플 결제 (예상 2~3시간)

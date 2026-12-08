@@ -6,6 +6,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { TAROT_SETUP } from '../components/TarotAskForm.jsx';
 import { PRODUCTS, fmtWon, shownWon } from '../lib/products.js';
+import { priceTextOf } from '../lib/app.js';
 import { TAROT, TAROT_TOPICS, TAROT_SPREADS, TAROT_Q_MAX, tarotById, tarotFaceSvg, TAROT_BACK } from '../lib/tarot.js';
 import { wishProblem } from '../lib/wish.js';
 import { streamTarot, END_MESSAGES } from '../lib/stream.js';
@@ -278,7 +279,7 @@ export default function Tarot() {
           <button type="button" className="btn-primary tarot-go" onClick={begin}>
             카드 섞기
           </button>
-          <p className="tarot-left">{won > 0 ? `카드를 고르고 이름까지는 무료로 볼 수 있어요. 서아의 풀이는 ${fmtWon(won)}이에요.` : '지금은 서아의 풀이까지 무료예요. 로그인하면 풀이 기록에 남아요.'}</p>
+          <p className="tarot-left">{won > 0 ? `카드를 고르고 이름까지는 무료로 볼 수 있어요. 서아의 풀이는 ${priceTextOf(itemId, won)}이에요.` : '지금은 서아의 풀이까지 무료예요. 로그인하면 풀이 기록에 남아요.'}</p>
         </section>
       )}
 

@@ -4,6 +4,8 @@
 // 보내는 것: 화면 조회(PageView), 맛보기·풀이 끝까지 봄(ViewContent), 회원 가입(CompleteRegistration),
 //   결제 시작(InitiateCheckout)·결제 완료(Purchase — 주문번호를 eventID 로). 생년월일·이름·이메일·전화는 보내지 않음.
 // 자동 고급 매칭·자동 이벤트(버튼 누름·화면 정보 읽기)는 끔(autoConfig false) — 입력칸 값이 넘어가지 않게.
+import { isApp } from './app.js';
+
 export const META_PIXEL_ID = '2773598006430378';
 export const KAKAO_PIXEL_ID = '';
 export const adPixelsOn = () => Boolean(META_PIXEL_ID || KAKAO_PIXEL_ID);
@@ -15,7 +17,8 @@ const isLocal = () => typeof location !== 'undefined' && /^(localhost|127\.|192\
 
 let ready = false;
 function initMeta() {
-  if (ready || !META_PIXEL_ID || typeof window === 'undefined' || isLocal() || BLOCK(location.pathname)) return ready;
+  // 아이폰 앱(2026-12-08)에선 픽셀을 아예 안 불러옴 — 앱 추적 투명성(ATT) 동의 창 없이 가려고
+  if (ready || !META_PIXEL_ID || typeof window === 'undefined' || isLocal() || BLOCK(location.pathname) || isApp()) return ready;
   /* eslint-disable */
   !(function (f, b, e, v, n, t, s) {
     if (f.fbq) return;

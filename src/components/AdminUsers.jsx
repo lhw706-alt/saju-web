@@ -27,7 +27,7 @@ const ST = { done: '결제 완료', refunded: '환불', mismatch: '확인 필요
 function csvOf(users) {
   const head = ['No', '이름', '가입 방법', '테스트', '회원번호', '가입', '마지막 로그인', '로그인 횟수', '휴대폰 인증', '내 사주 등록', '가입 경로', '가입한 화면'];
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = users.map((u) => [u.no, u.displayNick || '', u.provider === 'email' ? '이메일' : '카카오', u.test ? 'Y' : '', u.id, fmt(u.joinedAt), fmt(u.lastLoginAt), u.loginCount || 0, u.phone ? 'Y' : '', u.birthSet ? 'Y' : '', u.joinSrc ? srcName(u.joinSrc) : '', u.joinFrom ? pageName(u.joinFrom) : '']);
+  const rows = users.map((u) => [u.no, u.displayNick || '', ({ email: '이메일', apple: 'Apple' }[u.provider] || '카카오'), u.test ? 'Y' : '', u.id, fmt(u.joinedAt), fmt(u.lastLoginAt), u.loginCount || 0, u.phone ? 'Y' : '', u.birthSet ? 'Y' : '', u.joinSrc ? srcName(u.joinSrc) : '', u.joinFrom ? pageName(u.joinFrom) : '']);
   return '﻿' + [head, ...rows].map((r) => r.map(esc).join(',')).join('\r\n');
 }
 
@@ -44,7 +44,7 @@ export default function AdminUsers({ pw, users, onRemoved }) {
     const k = q.trim().toLowerCase();
     const week = Date.now() - 7 * 86400e3;
     return users.filter((u) => {
-      if (f === 'kakao' && u.provider === 'email') return false;
+      if (f === 'kakao' && (u.provider === 'email' || u.provider === 'apple')) return false;
       if (f === 'email' && u.provider !== 'email') return false;
       if (f === 'test' && !u.test) return false;
       if (f === 'free' && !isFree(u)) return false;
@@ -152,7 +152,7 @@ export default function AdminUsers({ pw, users, onRemoved }) {
                   <tr key={u.id} className={`adu-row${open === u.id ? ' is-open' : ''}`} onClick={() => toggle(u)} tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle(u))} aria-expanded={open === u.id}>
                     <td className="num">{u.no}</td>
                     <td>{u.displayNick || '-'}</td>
-                    <td>{u.provider === 'email' ? '이메일' : '카카오'}{u.test ? ' · 테스트' : ''}{isFree(u) ? ' · 무료' : ''}</td>
+                    <td>{({ email: '이메일', apple: 'Apple' }[u.provider] || '카카오')}{u.test ? ' · 테스트' : ''}{isFree(u) ? ' · 무료' : ''}</td>
                     <td>{(u.provider === 'email' ? u.email : u.nick) || '-'}</td>
                     <td>{fmt(u.joinedAt)}</td>
                     <td>{u.joinSrc ? srcName(u.joinSrc) : '-'}</td>

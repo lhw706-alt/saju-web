@@ -9,7 +9,9 @@ import { sessionOf, buyerOf } from '../lib/session.mjs';
 import { getStore } from '@netlify/blobs';
 import { putRecord, recordId, ticketOf, setTicket, freeUser } from '../lib/purchases.mjs';
 import { PRODUCTS, FREE_ALL } from '../../src/lib/products.js';
-import { payOn } from '../lib/smartro.mjs';
+import { payOn as smartroOn } from '../lib/smartro.mjs';
+import { appleOn } from '../lib/apple.mjs';
+const payOn = (req) => smartroOn(req) || appleOn(); // 스마트로(웹) 또는 애플 인앱결제(앱, 2026-12-08)
 
 // 2026-11-15 사용자 지시: 타로는 처음부터 유료(한 장 10금전·세 장 20금전, 회원만). 하루 횟수 제한은 없앴고,
 // 'tarot-count' 는 활동 배지(타로 본 횟수) 셈용으로만 남김.

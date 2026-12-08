@@ -1,6 +1,9 @@
 // 결제 칸 가격 상자 (2026-12-06 사용자 지시 — 혜택이 크게 보이는 결제 칸, 사주천문 디자인)
 // 할인은 products.js SALE.start 이후(정가로 먼저 판 뒤)에만 보임 — 그 전엔 상품 이름 + 가격만. 지어낸 마감 시계·인원 수 없음.
 import { priceInfo, SALE } from '../lib/products.js';
+import { isApp, useApplePrice } from '../lib/app.js';
+// 아이폰 앱(2026-12-08): 가격은 애플이 주는 글자(displayPrice), 출시 기념가 표시는 끔(애플 가격과 안 맞을 수 있음)
+const appInfo = (p) => (p && isApp() ? { ...p, on: false } : p);
 
 const endText = () => {
   if (!SALE.end) return '';
@@ -9,7 +12,8 @@ const endText = () => {
 };
 
 export default function PriceOffer({ item, won }) {
-  const p = priceInfo(item);
+  const p = appInfo(priceInfo(item));
+  const apple = useApplePrice(item);
   if (!p) return null;
   const price = won ?? p.won;
   return (
@@ -30,7 +34,7 @@ export default function PriceOffer({ item, won }) {
           {p.on && <s>{p.list.toLocaleString('ko-KR')}원</s>}
           <span className="poff-now">
             {p.on && <em>{p.pct}%</em>}
-            <strong>{price.toLocaleString('ko-KR')}원</strong>
+            <strong>{apple || `${price.toLocaleString('ko-KR')}원`}</strong>
           </span>
         </span>
       </div>
@@ -40,7 +44,8 @@ export default function PriceOffer({ item, won }) {
 
 // 버튼·고정 버튼 안 작은 가격: 할인 중이면 취소선 정가 + % (compact = 버튼 안 — 취소선 빼고 %만, 줄이 꺾이지 않게)
 export function PriceInline({ item, won, compact = false }) {
-  const p = priceInfo(item);
+  const p = appInfo(priceInfo(item));
+  const apple = useApplePrice(item);
   const price = won ?? p?.won ?? 0;
   return (
     <span className="pinl">
@@ -50,7 +55,7 @@ export function PriceInline({ item, won, compact = false }) {
           <em>{p.pct}%</em>
         </>
       )}
-      <b>{price.toLocaleString('ko-KR')}원</b>
+      <b>{apple || `${price.toLocaleString('ko-KR')}원`}</b>
     </span>
   );
 }

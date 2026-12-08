@@ -15,6 +15,7 @@ import { syncBook } from '../lib/fortunes.js';
 import { clearInput } from '../lib/storage.js';
 import { trackEvent, trackPage, trackSignup } from '../lib/analytics.js';
 import { setFreePass } from '../lib/pay.js';
+import { isApp, watchAppTransactions } from '../lib/app.js';
 import ConfirmHost, { askConfirm, showAlert } from './ConfirmHost.jsx';
 import GuestCheckoutHost from './GuestCheckout.jsx';
 
@@ -81,6 +82,12 @@ export default function Layout() {
     } catch {}
     askLogin('천둥도사에게 문의를 남기려면 로그인이 필요해요.');
   };
+  // 아이폰 앱(2026-12-08): 로그인하면 끝나지 않은 애플 결제(결제 중 앱이 꺼짐·승인 대기 뒤 승인)를 서버로 다시 확인해 열어 줌
+  useEffect(() => {
+    if (!auth.user || !isApp()) return;
+    watchAppTransactions(() => showNotice('결제가 확인돼서 풀이를 열어 드렸어요. 마이페이지 풀이 기록에서 볼 수 있어요.'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.user]);
   // 천동이 키우기 (2026-11-19): 들르기 + 단계가 오르면 알림
   useEffect(() => {
     if (auth.user) growAction('visit');
@@ -115,7 +122,7 @@ export default function Layout() {
     const m = search.match(/[?&]login=(\w+)/);
     if (!m) return undefined;
     const kind = m[1];
-    const method = /[?&]via=email/.test(search) ? 'email' : 'kakao';
+    const method = (search.match(/[?&]via=(email|apple)/) || [])[1] || 'kakao';
     // 같은 로그인 복귀에 이벤트가 두 번 가지 않게 (개발 모드 이중 실행·뒤로 가기 대비)
     if ((kind === 'new' || kind === 'ok') && !window.__scLoginTracked) {
       window.__scLoginTracked = true;
@@ -190,7 +197,7 @@ export default function Layout() {
     if (ok) {
       trackEvent('withdraw', { method: auth.user?.provider || 'kakao' });
       setAuth((a) => ({ ...a, user: null }));
-      showNotice(auth.user?.provider === 'email' ? '탈퇴했어요. 그동안 고마웠어요.' : '탈퇴했어요. 카카오 연결은 카카오 설정에서 끊을 수 있어요.');
+      showNotice(auth.user?.provider !== 'kakao' ? '탈퇴했어요. 그동안 고마웠어요.' : '탈퇴했어요. 카카오 연결은 카카오 설정에서 끊을 수 있어요.');
     } else showNotice('탈퇴하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'negative');
     return ok;
   };

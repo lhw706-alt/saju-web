@@ -6,6 +6,7 @@
 //   → 서버 /api/pay/smartro/return 이 승인 → 주문의 returnTo?pay=success&o=주문번호 로 돌아옴(usePayReturn 이 받음)
 import { forServer } from './callName.js';
 import { trackCheckout } from './analytics.js';
+import { isApp, appStartPayment } from './app.js';
 
 // 서버로 보내는 생년월일 입력에서 부를 이름은 뺌(이름은 이 브라우저에만 — callName.js). 궁합은 상대도
 export const cleanInput = (input) => (input && typeof input === 'object' ? { ...forServer(input), ...(input.partner ? { partner: forServer(input.partner) } : {}) } : input);
@@ -96,6 +97,8 @@ function makeForm(id, action, fields) {
 // order: { kind: 'product'|'tarot', item, input?, returnTo, guest?: { phone, age14 } } — guest 는 비회원 결제(서버가 비회원 쿠키를 줌)
 // 돌려줌: { owned: true }(이미 산 상품) | { started: true } | { cancelled: true }. 로그인 필요면 err.login
 export async function startPayment(order) {
+  // 아이폰 앱이면 애플 인앱결제 (2026-12-08 — 앱 안에서 스마트로 결제창을 열지 않음, 심사 지침 3.1.1). 돌려줌에 { pending } 이 더 있음
+  if (isApp()) return appStartPayment({ ...order, input: cleanInput(order.input), guest: undefined });
   // 2026-12-04 사용자 지시: 확인 창 없이 바로 스마트로 결제창 — 금액·환불 안내·약관 동의는 결제 버튼 바로 아래 한 줄(RefundNote)로
   payConfig().then((c) => loadSmartro(c.mode).catch(() => {})); // 주문을 만드는 동안 미리 불러 둠
   const r = await fetch('/api/pay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...order, input: cleanInput(order.input) }) });

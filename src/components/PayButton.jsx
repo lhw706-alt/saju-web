@@ -44,6 +44,7 @@ export async function payFor({ order, won, member, openLogin, loginReason, onOwn
     markPayFrom(); // 돌아오면 이 화면의 도깨비불 인트로를 다시 보이지 않게
     const r = await startPayment({ ...order, returnTo: order?.returnTo || here(), cancelTo: here(), ...(guest ? { guest } : {}) });
     if (r?.owned) onOwned?.();
+    if (r?.pending) showAlert({ title: '결제 승인을 기다리고 있어요', message: '승인되면 자동으로 열어 드릴게요.' }); // 앱 인앱결제 — 보호자 승인 등
     if (r?.started) {
       onStart?.(); // 결제창이 뜸
       window.dispatchEvent(new Event('saju:pay-start')); // 평생 사주·궁합·신년운세가 나머지 장을 미리 만들기 시작

@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { NEXT_YEAR } from '../lib/topics.js';
 import { PRODUCTS } from '../lib/products.js';
+import { priceTextOf } from '../lib/app.js';
 import { streamReading, END_MESSAGES } from '../lib/stream.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import Markdown from './Markdown.jsx';
@@ -102,7 +103,7 @@ export default function NewYearMonthly({ input, member, openLogin }) {
         {!state.owned && member !== null && <PeekPreview topic="peek-newyear" input={input} year={NEXT_YEAR} />}
         <div className="nym-head">
           <div>
-            <p className="nym-kicker">{won > 0 ? `${won.toLocaleString('ko-KR')}원` : '무료'}</p>
+            <p className="nym-kicker">{won > 0 ? priceTextOf('newyearMonth', won) : '무료'}</p>
             <h2 id="nym-title">{NEXT_YEAR}년 신년운세</h2>
             <p className="nym-desc">{NEXT_YEAR - 1}년 돌아보기 · {NEXT_YEAR}년 미리보기 · 재물운 · 일·학업운 · 연애·결혼운 · 가족운 · 귀인과 악연 · 월별 운세 · 질문에 대한 답까지 한 번에 짚어 드려요.</p>
           </div>

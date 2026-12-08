@@ -852,6 +852,10 @@ legend.contact-label { margin-bottom: 12px; }
 .kakao-circle { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fee500; transition: transform 0.15s ease, filter 0.15s ease; }
 .kakao-circle:hover { transform: translateY(-2px); filter: brightness(0.97); }
 .kakao-circle.is-off { opacity: 0.4; cursor: default; }
+/* Apple로 로그인 (아이폰 앱에서만, 2026-12-08) — 애플 가이드: 검은 바탕 흰 로고, 카카오와 같은 크기 */
+.apple-circle { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: #000; cursor: pointer; transition: transform 0.15s ease; }
+.apple-circle:hover { transform: translateY(-2px); }
+.apple-circle:disabled { opacity: 0.5; cursor: default; }
 .login-social-label { font-size: 14px; color: var(--text-2); }
 .login-sent { display: grid; gap: 10px; margin-top: 12px; }
 .login-sent p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--text-2); }
@@ -5583,3 +5587,8 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
   .hcont-go svg { width: 16px; height: 16px; }
 }
 @container (max-width: 210px) { .hbf-back-go { padding-left: 12px; gap: 6px; font-size: 13.5px; white-space: nowrap; } .hbf-back-go-t { overflow: hidden; text-overflow: ellipsis; } }
+
+/* 아이폰 앱(2026-12-08): 앱에서만 viewport-fit=cover(main.jsx) — 화면이 상태 표시줄 밑까지 그려지므로 맨 위 막대·전체 화면 창을 그만큼 내림. 브라우저에선 .is-app 이 없어 그대로 */
+.is-app .topbar { padding-top: env(safe-area-inset-top); }
+.is-app .dtalk, .is-app .rload, .is-app .bm { padding-top: env(safe-area-inset-top); }
+.is-app .login-social { grid-auto-flow: column; justify-content: center; gap: 16px; }

@@ -13,6 +13,7 @@ import { GROUP_OF, topGroup } from '../lib/storyLong.js';
 import { BOOK_PART_IDS, topicById } from '../lib/topics.js';
 import { ELEMENT_KO } from '../lib/saju.js';
 import { PRODUCTS, shownWon, fmtWon } from '../lib/products.js';
+import { priceTextOf } from '../lib/app.js';
 import { trackEvent } from '../lib/analytics.js';
 import PayButton from './PayButton.jsx';
 import StoryAnalyze, { analyzedKey, wasAnalyzed } from './StoryAnalyze.jsx';
@@ -323,7 +324,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             </ul>
             <p className="srep-pkg-price">
               <span>결제 금액</span>
-              <strong>{won > 0 ? fmtWon(won) : '무료'}</strong>
+              <strong>{won > 0 ? priceTextOf(item, won) : '무료'}</strong>
             </p>
           </div>
 

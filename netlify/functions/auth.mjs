@@ -41,7 +41,10 @@ import { hit, dayStats, kstDay } from '../lib/stats.mjs';
 import { guestOf, newGuest, guestPayOn } from '../lib/session.mjs';
 import { smartroEnv, payOn as smartroOn, goodsNameOf, ediDate, encryptData } from '../lib/smartro.mjs';
 import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets } from '../lib/purchases.mjs';
-import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId } from '../lib/checkout.mjs';
+import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId, revoke } from '../lib/checkout.mjs';
+import { appleOn, isAppReq } from '../lib/apple.mjs';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { APPLE_BUNDLE } from '../../src/lib/products.js';
 
 const SESSION = 'sc_session';
 const STATE = 'sc_oauth';
@@ -197,14 +200,15 @@ async function claimNick(id, nick, oldNick) {
 // → { isNew, displayNick }
 // realName: 카카오 동의항목 '이름'(kakao_account.name — 비즈 앱 + 이름 항목 권한 승인 뒤에만 옴, 2026-12-03 사용자 지시).
 // 처음 가입이고 이름이 오면 그 이름으로 바로 가입(이름 입력 창 생략), 안 오면 needNick → 화면이 이름 입력 창.
-async function upsertUser(id, nick, realName = '') {
+async function upsertUser(id, nick, realName = '', provider = 'kakao', extra = {}) {
   const store = users();
   const now = new Date().toISOString();
   const prev = await store.get(id, { type: 'json' });
   const rec = {
     ...(prev || {}),
     id,
-    provider: 'kakao',
+    provider,
+    ...extra,
     nick, // 카카오 닉네임(최신) — 관리자 목록 참고용, 화면에는 안 씀
     joinedAt: prev?.joinedAt || now,
     lastLoginAt: now,
@@ -237,6 +241,11 @@ function sameSecret(a, b) {
 }
 
 const b64 = (s) => Buffer.from(s).toString('base64url');
+// 가입 방법: 회원번호 앞글자 — e_ 이메일 · a_ Apple(2026-12-08) · 나머지 카카오
+const providerOf = (id) => (String(id).startsWith('e_') ? 'email' : String(id).startsWith('a_') ? 'apple' : 'kakao');
+// Apple로 로그인 (2026-12-08, 아이폰 앱 — 심사 지침 4.8). identityToken 을 애플 공개키(JWKS)로 확인
+const APPLE_NONCE = 'sc_apple_nonce';
+const appleJwks = createRemoteJWKSet(new URL('https://appleid.apple.com/auth/keys'));
 const unb64 = (s) => Buffer.from(s, 'base64url').toString();
 
 function sign(payload, secret) {
@@ -349,6 +358,40 @@ export default async (req, context) => {
     return keep ? setCookie(SESSION, value, SESSION_DAYS * 86400) : `${SESSION}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax`;
   };
 
+  // ── Apple로 로그인 (2026-12-08, 아이폰 앱) ──
+  //  GET  /api/auth/apple/nonce → { nonce } (sha256 값 — 앱이 애플 로그인 요청에 넣음). 원래 값은 HttpOnly 쿠키(10분)
+  //  POST /api/auth/apple {identityToken, name?, keep?} → 토큰 확인(발급자·앱 번들·만료·nonce) → 회원 a_<애플 sub> + 로그인 쿠키 → { ok, isNew, nick }
+  //  이름은 애플이 처음 로그인 때만 줌 — 닉네임 규칙에 맞으면 그 이름, 아니면 카카오 새 가입자처럼 이름 정하기 창(needNick). 만 14세 확인은 /api/auth/me ageOk 흐름 그대로
+  if (path === '/api/auth/apple/nonce') {
+    if (!secret) return json({ error: '로그인이 아직 준비되지 않았어요.' }, 503);
+    const raw = randomBytes(24).toString('base64url');
+    return json({ nonce: createHash('sha256').update(raw).digest('hex') }, 200, [setCookie(APPLE_NONCE, raw, 600)]);
+  }
+  if (path === '/api/auth/apple') {
+    if (req.method !== 'POST' || !secret) return json({ error: '잘못된 요청이에요.' }, 400);
+    const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
+    if (historyLimited(`apple:${ip}`)) return json({ error: '요청이 많아요. 잠시 뒤 다시 시도해 주세요.' }, 429);
+    const body = await req.json().catch(() => ({}));
+    const raw = cookies(req)[APPLE_NONCE];
+    if (!raw) return json({ error: '로그인 시간이 지났어요. 다시 시도해 주세요.' }, 400);
+    let claims;
+    try {
+      ({ payload: claims } = await jwtVerify(String(body?.identityToken || ''), appleJwks, { issuer: 'https://appleid.apple.com', audience: APPLE_BUNDLE }));
+    } catch (e) {
+      console.error('apple login: token', e?.code || e?.message);
+      return json({ error: 'Apple 로그인을 확인하지 못했어요. 다시 시도해 주세요.' }, 401);
+    }
+    if (claims.nonce !== createHash('sha256').update(raw).digest('hex')) return json({ error: 'Apple 로그인을 확인하지 못했어요. 다시 시도해 주세요.' }, 401);
+    const sub = String(claims.sub || '');
+    if (!/^[A-Za-z0-9._-]{6,120}$/.test(sub)) return json({ error: 'Apple 로그인을 확인하지 못했어요.' }, 401);
+    const id = `a_${sub}`;
+    const name = cleanNick(body?.name);
+    const nameOk = !name.error; // 이름은 겹쳐도 됨(카카오 이름 가입과 같게)
+    const email = typeof claims.email === 'string' && claims.email.length <= 120 ? claims.email : '';
+    const { isNew, displayNick } = await upsertUser(id, '', nameOk ? name.nick : '', 'apple', email ? { email, emailPrivate: String(claims.is_private_email) === 'true' } : {});
+    return json({ ok: true, isNew, nick: displayNick }, 200, [sessionCookie(id, displayNick, body?.keep !== false), setCookie(APPLE_NONCE, '', 0)]);
+  }
+
   if (path === '/api/auth/me') {
     const s = verify(cookies(req)[SESSION], secret);
     const mailOn = Boolean(secret && process.env.RESEND_API_KEY && process.env.MAIL_FROM);
@@ -388,7 +431,7 @@ export default async (req, context) => {
     return json({
       enabled,
       emailEnabled: mailOn,
-      user: { nick: s.nick || '', provider: String(s.sub).startsWith('e_') ? 'email' : 'kakao', ageOk, nickOk, nameSet: !!profile?.nameSet, free, ...(profile ? { joinedAt: profile.joinedAt, lastLoginAt: profile.lastLoginAt, loginCount: profile.loginCount, birth: profile.birth || null, phone: profile.phone ? `${profile.phone.slice(0, 3)}-****-${profile.phone.slice(-4)}` : null, ...(profile.email ? { email: profile.email } : {}) } : {}) },
+      user: { nick: s.nick || '', provider: providerOf(s.sub), ageOk, nickOk, nameSet: !!profile?.nameSet, free, ...(profile ? { joinedAt: profile.joinedAt, lastLoginAt: profile.lastLoginAt, loginCount: profile.loginCount, birth: profile.birth || null, phone: profile.phone ? `${profile.phone.slice(0, 3)}-****-${profile.phone.slice(-4)}` : null, ...(profile.email ? { email: profile.email } : {}) } : {}) },
     });
   }
 
@@ -814,7 +857,11 @@ export default async (req, context) => {
 
   // 결제 켜짐 여부 (2026-12-04 스마트로) — 로그인 없이 물을 수 있음. 키가 없거나, 실제 사이트에서 REAL + PAY_LIVE=1 이 아니면 off
   // guest = 비회원 결제 켜짐(GUEST_PAY=1, 2026-12-06 — 지금은 꺼 둠)
-  if (path === '/api/pay/config') return json({ on: smartroOn(req), mode: smartroOn(req) ? smartroEnv().mode : null, guest: smartroOn(req) && guestPayOn() });
+  // 아이폰 앱(2026-12-08): 앱에서 온 요청이면 애플 인앱결제 켜짐만 봄(스마트로·비회원 결제는 앱에서 안 씀 — 심사 지침 3.1.1)
+  if (path === '/api/pay/config') {
+    if (isAppReq(req)) return json({ on: appleOn(), mode: appleOn() ? 'apple' : null, guest: false, apple: true });
+    return json({ on: smartroOn(req), mode: smartroOn(req) ? smartroEnv().mode : null, guest: smartroOn(req) && guestPayOn() });
+  }
   if (path === '/api/wallet' || path.startsWith('/api/pay/') || path.startsWith('/api/wallet/')) {
     const s = secret ? verify(cookies(req)[SESSION], secret) : null;
     const sm = { ...smartroEnv(), ready: smartroOn(req) }; // 2026-12-04 스마트로 단건결제(신용카드 + 간편결제)
@@ -881,6 +928,7 @@ export default async (req, context) => {
     // 단건결제 주문 (2026-12-04 스마트로) — {kind: product|tarot, item, input?, returnTo}. 금액·상품명은 서버 상품표(products.js)로만.
     // 결제 수단은 신용카드 + 간편결제만(PayMethod CARD + ShowEasyPay Y). 응답 fields = 스마트로 결제창(tranMgr) 폼 값 + EncryptData
     if (path === '/api/pay/order') {
+      if (isAppReq(req)) return json({ error: '앱에서는 앱 결제로만 살 수 있어요.', apple: true }, 400); // 심사 지침 3.1.1 — 앱 안에서 스마트로 결제 없음
       if (!payOn) return json({ error: '결제가 아직 준비되지 않았어요.' }, 503);
       if (!['product', 'tarot'].includes(String(body?.kind || ''))) return json({ error: '지금은 받지 않는 주문이에요.' }, 400);
       // 비회원 결제: 휴대폰 번호(결제창 구매자 연락처·환불 연락용, 인증 없음) + 만 14세 이상 확인. 처음이면 비회원 쿠키를 새로 줌
@@ -1424,7 +1472,8 @@ export default async (req, context) => {
     const kOf = (iso) => (iso ? kstDay(Date.parse(iso)) : '');
     const members = {
       total: all.length,
-      kakao: all.filter((u) => u.provider !== 'email').length,
+      kakao: all.filter((u) => u.provider !== 'email' && u.provider !== 'apple').length,
+      apple: all.filter((u) => u.provider === 'apple').length,
       email: all.filter((u) => u.provider === 'email').length,
       test: all.filter((u) => u.test).length,
       phone: all.filter((u) => u.phone).length,
@@ -1464,16 +1513,9 @@ export default async (req, context) => {
       const won = body?.won === undefined || body?.won === '' ? o.won : Number(body.won);
       if (!Number.isInteger(won) || won < 0 || won > o.won) return json({ error: `0~${o.won.toLocaleString('ko-KR')}원 사이로 적어 주세요.` }, 400);
       // 스마트로는 공개된 취소 API 가 없어, 실제 결제 취소는 스마트로 가맹점 관리자에서 먼저 하고 여기서는 상품 거두기 + 환불 표시만 (2026-12-04)
-      // 산 상품 거두기 — 상품: purchases 키 삭제, 타로: 이용권 사용 처리, 소원: 숨김
-      const pst = getStore({ name: 'purchases', consistency: 'strong' });
-      if (o.kind === 'product' && o.pkey) await pst.delete(o.pkey).catch(() => {});
-      if (o.kind === 'tarot') await pst.setJSON(`t/${o.uid}/${orderId}`, { item: o.item, used: true, refunded: true }).catch(() => {});
-      if ((o.kind === 'wish' || o.kind === 'lantern') && o.wishId) {
-        const wst = getStore({ name: 'wishes', consistency: 'strong' });
-        const w = await wst.get(`w/${o.wishId}`, { type: 'json' }).catch(() => null);
-        if (w) await wst.setJSON(`w/${o.wishId}`, { ...w, offerWon: 0, big: false });
-      }
-      await st.setJSON(orderId, { ...o, refundedAt: new Date().toISOString(), refundWon: won });
+      // 산 상품 거두기 — 상품: purchases 키 삭제, 타로: 이용권 사용 처리, 소원: 숨김 (checkout.revoke, 애플 환불 알림과 같은 처리)
+      // 애플 인앱결제 주문은 운영자가 환불할 수 없음(사용자가 애플에 요청 → 알림이 오면 자동으로 거둠). 여기서는 표시만 가능
+      await revoke(orderId, o, won);
       return json({ ok: true });
     }
     const days = Math.min(Math.max(Number(body?.days) || 30, 1), 3650);
@@ -1638,4 +1680,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/free', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/config', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/apple/nonce', '/api/auth/apple', '/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/free', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/config', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };

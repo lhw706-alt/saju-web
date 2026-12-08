@@ -8,6 +8,16 @@ import { passwordOk } from '../lib/password.js';
 import { nameError as nickError } from './NickSetModal.jsx'; // 이름 규칙 (2026-12-03 — 닉네임 대신 이름, 서버와 같음)
 import { rememberLoginFrom } from '../lib/analytics.js';
 import { useKeyboardSafe, canAutoFocus } from '../lib/useKeyboardSafe.js';
+import { isApp, appleSignIn } from '../lib/app.js';
+
+// Apple 로고 (애플 로그인 버튼 가이드 — 검은 바탕 흰 로고, 카카오 버튼과 같은 크기). 아이폰 앱에서만 보임(2026-12-08)
+function AppleSymbol({ size = 24 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#fff" d="M16.37 12.6c-.02-2.2 1.8-3.27 1.88-3.32-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.59 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.27-.87-2.29-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.65-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z" />
+    </svg>
+  );
+}
 
 // 화면에 자리가 있는 칸의 오류만 칸 아래에, 나머지(서버가 새로 보낸 칸 등)는 버튼 위에 꼭 보이게 (2026-11-16: 예전 화면이 'age' 오류를 못 띄워 버튼이 조용히 돌아간 일)
 const SHOWN_FIELDS = { login: ['email', 'password'], signup: ['email', 'password', 'password2', 'nick', 'age'], find: ['email'] };
@@ -109,6 +119,24 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
     if (d) onLoggedIn(d.nick);
   };
 
+  // Apple로 로그인 (앱) — 끝나면 카카오처럼 ?login=new|ok&via=apple 로 다시 읽어 이름 정하기·만 14세 확인 흐름을 그대로 탐
+  const apple = async () => {
+    setErr({ field: '', text: '' });
+    setBusy(true);
+    try {
+      const d = await appleSignIn({ keep });
+      if (d.cancelled) return;
+      const q = new URLSearchParams(location.search);
+      q.set('login', d.isNew ? 'new' : 'ok');
+      q.set('via', 'apple');
+      window.location.href = `${location.pathname}?${q}`;
+    } catch (e) {
+      setErr({ field: '', text: e?.message || 'Apple 로그인을 마치지 못했어요.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const find = async (e) => {
     e.preventDefault();
     if (!EMAIL_RE.test(email.trim())) return setErr({ field: 'email', text: '이메일 주소를 확인해 주세요.' });
@@ -202,7 +230,13 @@ export default function LoginModal({ open, enabled, emailEnabled, onClose, onLog
                 <span className="kakao-circle is-off" aria-label="카카오 로그인 준비중">
                   <KakaoSymbol />
                 </span>
-              )}            </div>
+              )}
+              {isApp() && (
+                <button type="button" className="apple-circle" aria-label="Apple로 로그인" onClick={apple} disabled={busy}>
+                  <AppleSymbol />
+                </button>
+              )}
+            </div>
           </>
         )}
 
