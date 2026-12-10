@@ -39,6 +39,8 @@ import { STORIES_BY_ITEM } from '../../src/lib/storyScripts.js';
 import { smsEnv, sendSms } from '../lib/sms.mjs';
 import { hit, dayStats, kstDay } from '../lib/stats.mjs';
 import { guestOf, newGuest, guestPayOn, guestCookie, GUEST_DAYS } from '../lib/session.mjs';
+import { issueOffer } from '../lib/offer.mjs';
+import { logView, listViews, deleteViewsOf, VIEW_DAYS } from '../lib/viewlog.mjs';
 import { smartroEnv, payOn as smartroOn, goodsNameOf, ediDate, encryptData } from '../lib/smartro.mjs';
 import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets, purchaseOf, ticketOf } from '../lib/purchases.mjs';
 import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId, revoke } from '../lib/checkout.mjs';
@@ -57,6 +59,8 @@ const VOTER = 'sc_voter'; // 비회원 투표용 무작위 식별값 (개인 정
 const users = () => getStore('users');
 // 관리자 비밀번호 대입 막기: 같은 IP 는 10분에 5번까지만 시도
 const adminLimited = createRateLimiter(5, 10 * 60_000);
+const viewLimited = createRateLimiter(20, 60_000); // 이야기 맛보기 본 기록 — IP 1분 20번
+const offerLimited = createRateLimiter(60, 60_000); // 결제 칸 쿠폰 — IP 1분 60번
 const lookupLimited = createRateLimiter(8, 10 * 60_000); // 비회원 주문 조회 — 같은 IP 10분 8번
 // 답변 달기처럼 연달아 부르는 관리자 요청용: 틀린 비밀번호만 세서 10분에 5번 넘으면 막음
 const adminFails = new Map();
@@ -330,6 +334,7 @@ const json = (data, status = 200, setCookies = []) => {
 // 회원과 그 회원이 남긴 데이터 지우기 — 본인 탈퇴(/api/auth/delete)·관리자 강제 탈퇴(/api/admin/user-delete) 같이 씀 (2026-12-04)
 // 결제 원본 'orders' 는 전자상거래법상 5년 보관으로 남김
 async function purgeUser(uid) {
+  await deleteViewsOf(uid).catch(() => {}); // 사주 본 기록 (2026-12-10)
   // 탈퇴하면 쓰던 닉네임도 다른 사람이 쓸 수 있게 풀어 줌
   const rec = await users().get(uid, { type: 'json' });
   if (rec?.displayNick) {
@@ -892,6 +897,27 @@ export default async (req, context) => {
   if (path === '/api/pay/config') {
     if (isAppReq(req)) return json({ on: appleOn(), mode: appleOn() ? 'apple' : null, guest: false, apple: true });
     return json({ on: smartroOn(req), mode: smartroOn(req) ? smartroEnv().mode : null, guest: smartroOn(req) && guestPayOn() });
+  }
+  // 결제 칸 30분 할인 쿠폰 (2026-12-10 사용자 지시) — POST {items: [상품 id]} → { offers: { id: {token, until} } }, 로그인 없이.
+  // 결제 칸이 화면에 생길 때마다 새 쿠폰(새 30분). 주문 때 body.offer 로 돌려받아 시간 안이면 출시 기념가(checkout.mjs wonOf)
+  if (path === '/api/pay/offer') {
+    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
+    if (offerLimited(ip)) return json({ error: '요청이 많아요. 잠시 뒤 다시 시도해 주세요.' }, 429);
+    const body = await req.json().catch(() => ({}));
+    const items = [...new Set((Array.isArray(body?.items) ? body.items : []).map(String))].filter((id) => productById(id)).slice(0, 5);
+    return json({ offers: Object.fromEntries(items.map((id) => [id, issueOffer(id)])), now: Date.now() });
+  }
+  // 사주 본 기록 — 서버를 거치지 않는 이야기 맛보기(고정 대본)는 화면이 보이면 알려 줌 (2026-12-10). POST {item}
+  if (path === '/api/view') {
+    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
+    if (viewLimited(ip)) return json({ ok: false }, 429);
+    const body = await req.json().catch(() => ({}));
+    const item = String(body?.item || '');
+    if (!STORIES_BY_ITEM[item]) return json({ error: '잘못된 요청이에요.' }, 400);
+    await logView(req, context, { topic: 'story', item, via: 'story' });
+    return json({ ok: true });
   }
   // 비회원 주문 조회 (2026-12-10 사용자 지시) — POST {phone, orderId}
   // 결제할 때 적은 휴대폰 번호 + 주문번호가 맞으면 이 브라우저에 그 비회원 번호 쿠키를 다시 걸어 줌(다른 기기·브라우저에서 산 풀이 되찾기)
@@ -1602,6 +1628,19 @@ export default async (req, context) => {
   }
 
   if (path === '/api/admin/credit' || path.startsWith('/api/admin/wallet')) return json({ error: '금전 기능은 없어졌어요. 주문 탭을 써 주세요.' }, 410);
+  // 관리자: 사주 본 기록 (2026-12-10) — POST {days ≤ 90} → { views[{at, who, uid?, name?, vid, topic, item, paid, via}] }
+  if (path === '/api/admin/views') {
+    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    const bad = adminAuth(req, ip);
+    if (bad) return json({ error: bad.error }, bad.status);
+    const body = await readJson();
+    const days = Math.min(VIEW_DAYS, Math.max(1, Number(body?.days) || 7));
+    const views = await listViews(days, 3000);
+    const ids = [...new Set(views.filter((v) => v.who === 'member').map((v) => v.uid))];
+    const recs = await Promise.all(ids.map((id) => users().get(id, { type: 'json' }).catch(() => null)));
+    const names = Object.fromEntries(ids.map((id, i) => [id, recs[i]?.displayNick || recs[i]?.nickname || '(탈퇴한 회원)']));
+    return json({ views: views.map((v) => (v.who === 'member' ? { ...v, name: names[v.uid] } : v)), days });
+  }
   if (path === '/api/admin/orders' || path === '/api/admin/orders/refund') {
     if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
     const bad = adminAuth(req, ip);
@@ -1801,4 +1840,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/apple/nonce', '/api/auth/apple', '/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/free', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/guest-lookup', '/api/pay/config', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/apple/nonce', '/api/auth/apple', '/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/free', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/guest-lookup', '/api/pay/offer', '/api/view', '/api/admin/views', '/api/pay/config', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };

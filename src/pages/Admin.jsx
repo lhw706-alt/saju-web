@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { askConfirm, showAlert } from '../components/ConfirmHost.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 import AdminOrders from '../components/AdminOrders.jsx';
+import AdminViews from '../components/AdminViews.jsx';
 import AdminReviews from '../components/AdminReviews.jsx';
 import AdminDashboard from '../components/AdminDashboard.jsx';
 import AdminUsers from '../components/AdminUsers.jsx';
@@ -161,6 +162,9 @@ export default function Admin() {
             <button type="button" role="tab" aria-selected={tab === 'orders'} className={tab === 'orders' ? 'on' : ''} onClick={() => setTab('orders')}>
               주문
             </button>
+            <button type="button" role="tab" aria-selected={tab === 'views'} className={tab === 'views' ? 'on' : ''} onClick={() => setTab('views')}>
+              사주 본 기록
+            </button>
             <button type="button" role="tab" aria-selected={tab === 'reviews'} className={tab === 'reviews' ? 'on' : ''} onClick={() => setTab('reviews')}>
               후기
             </button>
@@ -202,6 +206,8 @@ export default function Admin() {
             </div>
           ) : tab === 'reviews' ? (
             <AdminReviews pw={pw} />
+          ) : tab === 'views' ? (
+            <AdminViews pw={pw} />
           ) : tab === 'orders' ? (
             <AdminOrders pw={pw} users={data.users} onPhone={(id, phone) => setData((old) => ({ ...old, users: old.users.map((x) => (x.id === id ? { ...x, phone } : x)) }))} />
           ) : tab === 'lucky' ? (

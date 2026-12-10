@@ -5,6 +5,7 @@
 //   모바일: 결제창이 페이지를 옮기고, 끝나면 스마트로가 ReturnUrl 로 바로 POST (중단하면 StopUrl)
 //   → 서버 /api/pay/smartro/return 이 승인 → 주문의 returnTo?pay=success&o=주문번호 로 돌아옴(usePayReturn 이 받음)
 import { forServer } from './callName.js';
+import { offerFor } from './offer.js';
 import { trackCheckout } from './analytics.js';
 import { isApp, appStartPayment } from './app.js';
 
@@ -101,7 +102,8 @@ export async function startPayment(order) {
   if (isApp()) return appStartPayment({ ...order, input: cleanInput(order.input), guest: undefined });
   // 2026-12-04 사용자 지시: 확인 창 없이 바로 스마트로 결제창 — 금액·환불 안내·약관 동의는 결제 버튼 바로 아래 한 줄(RefundNote)로
   payConfig().then((c) => loadSmartro(c.mode).catch(() => {})); // 주문을 만드는 동안 미리 불러 둠
-  const r = await fetch('/api/pay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...order, input: cleanInput(order.input) }) });
+  const offer = await offerFor(order.item); // 결제 칸 30분 할인 쿠폰(지났으면 없음 → 정가)
+  const r = await fetch('/api/pay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...order, input: cleanInput(order.input), ...(offer ? { offer } : {}) }) });
   const d = await r.json().catch(() => ({}));
   if (r.status === 409 && d.owned) return { owned: true };
   if (r.status === 401) throw Object.assign(new Error(d.error || '로그인이 필요해요.'), { login: true });

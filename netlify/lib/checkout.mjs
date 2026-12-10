@@ -5,7 +5,8 @@
 // 주문 기록: Blobs 'orders' 키 = 주문번호(5년 보관, 탈퇴해도 남김) + 색인 'u/회원번호/주문번호'(내 결제 내역). 생년월일은 넣지 않음(사람 해시 pkey 만)
 import { getStore } from '@netlify/blobs';
 import { randomBytes } from 'node:crypto';
-import { PRODUCTS, PAID_ITEMS, productById, wishWonOk, safeReturn, fmtWon } from '../../src/lib/products.js';
+import { PRODUCTS, PAID_ITEMS, productById, saleOn, wishWonOk, safeReturn, fmtWon } from '../../src/lib/products.js';
+import { offerValid } from './offer.mjs';
 import { wishProblem, wishCat, WISH_DAILY } from '../../src/lib/wish.js';
 import { itemKey, owned, markOwned, addTicket, ticketOf } from './purchases.mjs';
 
@@ -43,7 +44,14 @@ export function cleanDraft(d) {
 }
 
 // 주문 만들기 — 성공이면 { order, goods }, 아니면 { error, status, ...}
-export async function buildOrder(uid, body) {
+// 금액: 출시 기념가 중이면 결제 칸 30분 쿠폰(body.offer[item])이 유효할 때만 할인가, 지나면 정가 (2026-12-10).
+// opts.fixed = 앱(애플 가격은 앱스토어가 정함)처럼 쿠폰을 보지 않는 곳
+export function wonOf(item, p, body, opts = {}) {
+  if (opts.fixed || !saleOn() || !(p.list > p.won)) return p.won;
+  return offerValid(item, body?.offer?.[item]) ? p.won : p.list;
+}
+
+export async function buildOrder(uid, body, opts = {}) {
   const kind = String(body?.kind || '');
   const returnTo = safeReturn(body?.returnTo);
   if (!returnTo) return bad('돌아갈 화면 주소가 올바르지 않아요.');
@@ -61,13 +69,13 @@ export async function buildOrder(uid, body) {
       return bad('생년월일 정보를 다시 확인해 주세요.');
     }
     if (await owned(pkey)) return bad('이미 열어 둔 풀이예요.', 409, { owned: true });
-    return { order: { ...base, item, pkey, won: p.won, goods: p.label }, goods: p.label };
+    return { order: { ...base, item, pkey, won: wonOf(item, p, body, opts), goods: p.label }, goods: p.label };
   }
   if (kind === 'tarot') {
     const item = String(body?.item || '');
     const p = productById(item);
     if (!p?.ticket) return bad('잘못된 상품이에요.');
-    return { order: { ...base, item, won: p.won, goods: p.label }, goods: p.label };
+    return { order: { ...base, item, won: wonOf(item, p, body, opts), goods: p.label }, goods: p.label };
   }
   if (kind === 'wish' || kind === 'lantern') {
     const won = Number(body?.won);

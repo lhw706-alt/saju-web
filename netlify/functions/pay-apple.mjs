@@ -79,7 +79,7 @@ export default async (req, context) => {
 
   if (path === '/api/pay/apple/order') {
     if (!['product', 'tarot'].includes(String(body?.kind || ''))) return json({ error: '지금은 받지 않는 주문이에요.' }, 400);
-    const built = await buildOrder(s.sub, body);
+    const built = await buildOrder(s.sub, body, { fixed: true });
     if (built.error) return json({ error: built.error, ...(built.owned ? { owned: true } : {}) }, built.status || 400);
     const productId = appleProductId(built.order.item);
     if (!productId) return json({ error: '앱에서 살 수 없는 상품이에요.' }, 400);

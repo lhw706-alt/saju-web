@@ -1,30 +1,19 @@
 // 결제 칸 가격 상자 (2026-12-06 사용자 지시 — 혜택이 크게 보이는 결제 칸, 사주천문 디자인)
 // 할인은 products.js SALE.start 이후에만 보임 — 그 전엔 상품 이름 + 가격만.
-// 2026-12-10 사용자 지시: '출시 기념 혜택' 대신 30분 카운트다운(네모 칸 숫자, 화면에 들어올 때마다 30:00 부터).
-// 시간이 끝나도 가격은 바뀌지 않음(사용자 결정 — 표시광고법 위험은 안내함). 같은 화면의 가격 상자들은 시계 하나를 같이 씀.
-import { useEffect, useState } from 'react';
+// 2026-12-10 사용자 지시: '출시 기념 혜택' 대신 30분 카운트다운(네모 칸 숫자). 화면에 들어올 때마다 30:00 부터(서버 쿠폰 — src/lib/offer.js),
+// 시간이 끝나면 그 화면에서는 실제로 정가(서버 주문 금액도 정가). 같은 화면의 가격 칸은 쿠폰 하나를 같이 씀.
 import { priceInfo } from '../lib/products.js';
+import { useOffer } from '../lib/offer.js';
 import { isApp, useApplePrice } from '../lib/app.js';
 // 아이폰 앱(2026-12-08): 가격은 애플이 주는 글자(displayPrice), 출시 기념가 표시는 끔(애플 가격과 안 맞을 수 있음)
-const appInfo = (p) => (p && isApp() ? { ...p, on: false } : p);
-
-const LIMIT = 30 * 60 * 1000;
-let clockStart = 0;
-let clockUsers = 0;
-function useCountdown(on) {
-  const [left, setLeft] = useState(LIMIT);
-  useEffect(() => {
-    if (!on) return undefined;
-    if (!clockUsers++) clockStart = Date.now();
-    const tick = () => setLeft(Math.max(0, LIMIT - (Date.now() - clockStart)));
-    tick();
-    const t = setInterval(tick, 250);
-    return () => {
-      clearInterval(t);
-      clockUsers -= 1;
-    };
-  }, [on]);
-  return left;
+function usePrice(item) {
+  const app = isApp();
+  const o = useOffer(app ? null : item);
+  if (app) {
+    const p = priceInfo(item);
+    return { left: 0, ended: false, info: p && { ...p, on: false } };
+  }
+  return o;
 }
 
 function Digits({ ms }) {
@@ -48,22 +37,27 @@ function Digits({ ms }) {
 }
 
 export default function PriceOffer({ item, won }) {
-  const p = appInfo(priceInfo(item));
+  const { info: p, left, ended } = usePrice(item);
   const apple = useApplePrice(item);
-  const left = useCountdown(!!p?.on);
   if (!p) return null;
-  const price = won ?? p.won;
+  const price = ended ? p.won : won ?? p.won;
   return (
     <div className={`poff${p.on ? ' is-sale' : ''}`}>
       {p.on && (
         <div className="poff-h">
           <div className="poff-timer">
-            <p className="poff-eyebrow">{left > 0 ? '할인가로 결제할 수 있는 시간' : '할인가가 적용돼 있어요'}</p>
+            <p className="poff-eyebrow">이 페이지에서만 할인가로 결제할 수 있는 시간</p>
             <Digits ms={left} />
           </div>
           <p className="poff-save">
             지금 결제하면 <b>{p.save.toLocaleString('ko-KR')}원</b> 할인돼요
           </p>
+        </div>
+      )}
+      {ended && (
+        <div className="poff-h">
+          <p className="poff-eyebrow">이 페이지의 할인 시간이 끝났어요</p>
+          <p className="poff-save">지금은 정가로 결제돼요</p>
         </div>
       )}
       <div className="poff-card">
@@ -82,9 +76,9 @@ export default function PriceOffer({ item, won }) {
 
 // 버튼·고정 버튼 안 작은 가격: 할인 중이면 취소선 정가 + % (compact = 버튼 안 — 취소선 빼고 %만, 줄이 꺾이지 않게)
 export function PriceInline({ item, won, compact = false }) {
-  const p = appInfo(priceInfo(item));
+  const { info: p, ended } = usePrice(item);
   const apple = useApplePrice(item);
-  const price = won ?? p?.won ?? 0;
+  const price = ended ? p?.won ?? 0 : won ?? p?.won ?? 0;
   return (
     <span className="pinl">
       {p?.on && (

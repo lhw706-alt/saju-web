@@ -5656,3 +5656,15 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .dk .paygate .poff-dg { background: rgba(255, 255, 255, 0.08); color: #fff; }
 @media (max-width: 359px) { .poff-dg { width: 24px; height: 32px; font-size: 17px; } .poff-timer { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .poff-dg > span, .poff-colon { animation: none; } }
+
+/* 관리자 사주 본 기록 (2026-12-10) */
+.admin-views-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.admin-views-sum > div { padding: 12px 14px; border-radius: 12px; background: var(--bg-2, #f7f6f3); }
+.admin-views-sum dt { font-size: 13px; color: var(--muted); }
+.admin-views-sum dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; }
+.admin-views-who { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.admin-views-who.is-visitor, .admin-views-who.is-buyer { color: var(--muted); }
+.admin-views-clear { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-soft); background: none; font: inherit; font-size: 14px; cursor: pointer; }
+.admin-views-err { color: var(--danger, #e5484d); }
+@media (max-width: 640px) { .admin-views-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.admin-views-n { color: var(--muted); font-size: 13px; }

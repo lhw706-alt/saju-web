@@ -6,6 +6,7 @@ import { wishProblem } from '../../src/lib/wish.js';
 import { hit, hitTokens } from '../lib/stats.mjs';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf, buyerOf } from '../lib/session.mjs';
+import { logView } from '../lib/viewlog.mjs';
 import { getStore } from '@netlify/blobs';
 import { putRecord, recordId, ticketOf, setTicket, freeUser } from '../lib/purchases.mjs';
 import { PRODUCTS, FREE_ALL } from '../../src/lib/products.js';
@@ -135,6 +136,7 @@ ${one ? '' : '## 세 장을 이어 보면\n(4~6문장. 과거에서 현재, 미�
         const final = await ms.finalMessage();
         await hitTokens(three ? 'tarot3' : 'tarot1', final.usage); // 관리자 통계
         if (final.stop_reason === 'end_turn') await hit('gen', three ? 'tarot3' : 'tarot1');
+        if (final.stop_reason === 'end_turn') await logView(req, context, { topic: 'tarot', item: three ? 'tarot3' : 'tarot1', paid: true }); // 사주 본 기록
         // 관리자 주문 탭 '풀이 받음' (2026-12-10): 이용권에 끝까지 받은 시각
         if (ticket && buyer && final.stop_reason === 'end_turn' && full.trim()) await setTicket(buyer, orderId, { ...ticket, used: true, usedAt: new Date().toISOString(), doneAt: new Date().toISOString() }).catch(() => {});
         if (member && final.stop_reason === 'end_turn' && full.trim()) {

@@ -106,7 +106,21 @@ const DEV_USERS = Array.from({ length: 12 }, (_, i) => ({
   views: [9, 3, 5, 1, 12, 0, 2, 4, 1, 0, 2, 1][i],
 }));
 let devUsers = [...DEV_USERS];
+// 사주 본 기록 예시 (2026-12-10, 실제 기록 아님) + 미리보기에서 이야기 맛보기를 펼치면 /api/view 가 여기에 더함
+const DEV_VIEWS = (() => {
+  const ago = (m) => new Date(Date.now() - m * 60e3).toISOString();
+  return [
+    { at: ago(3), who: 'member', uid: 'k_1', name: '천둥의별7', vid: 'a1b2c3d4', topic: 'story', item: 'love', paid: false, via: 'story' },
+    { at: ago(5), who: 'visitor', vid: '9f8e7d6c', topic: 'free', item: '', paid: false, via: 'ai' },
+    { at: ago(12), who: 'member', uid: 'k_1', name: '천둥의별7', vid: 'a1b2c3d4', topic: 'lv1', item: 'love', paid: true, via: 'ai' },
+    { at: ago(40), who: 'visitor', vid: '9f8e7d6c', topic: 'life1', item: 'life', paid: false, via: 'ai' },
+    { at: ago(70), who: 'buyer', uid: 'g_x', vid: '55aa66bb', topic: 'life2', item: 'life', paid: true, via: 'ai' },
+    { at: ago(200), who: 'visitor', vid: '0c0d0e0f', topic: 'today', item: '', paid: false, via: 'ai' },
+    { at: ago(900), who: 'member', uid: 'e_2', name: '김테스트', vid: '12345678', topic: 'tarot', item: 'tarot3', paid: true, via: 'ai' },
+  ];
+})();
 function devAdmin(path, body) {
+  if (path === '/api/admin/views') return [200, { views: DEV_VIEWS, days: body.days || 7 }];
   if (path === '/api/admin/users')
     return [200, { total: devUsers.length, users: devUsers.map((u, i) => ({ ...u, no: devUsers.length - i })), inquiries: [], lucky: [], luckyDate: kst(Date.now()) }];
   if (path === '/api/admin/user') {
@@ -199,6 +213,18 @@ export function devFakeReading() {
           if (path === '/api/track') return send(res, 200, { ok: true });
           // ── 가짜 결제 ──
           if (path === '/api/pay/config') return send(res, 200, { on: FAKE_PAY, mode: FAKE_PAY ? 'DEV' : null, guest: FAKE_PAY && FAKE_GUEST });
+          // 결제 칸 30분 쿠폰 흉내 (2026-12-10) — 미리보기에선 FAKE_OFFER_MS 로 짧게 시험 가능
+          if (path === '/api/view' && req.method === 'POST') {
+            const body = await readBody(req);
+            DEV_VIEWS.unshift({ at: new Date().toISOString(), who: devMember() ? 'member' : 'visitor', ...(devMember() ? { uid: 'dev', name: '김테스트' } : {}), vid: 'devdev00', topic: 'story', item: String(body.item || ''), paid: false, via: 'story' });
+            return send(res, 200, { ok: true });
+          }
+          if (path === '/api/pay/offer' && req.method === 'POST') {
+            const body = await readBody(req);
+            const ms = Number(process.env.FAKE_OFFER_MS) || 30 * 60 * 1000;
+            const until = Date.now() + ms;
+            return send(res, 200, { now: Date.now(), offers: Object.fromEntries((body.items || []).map((id) => [id, { token: 'dev.' + until, until }])) });
+          }
           if (FAKE_PAY && path === '/api/pay/order' && req.method === 'POST') {
             const body = await readBody(req);
             const { productById } = await load('/src/lib/products.js');
@@ -217,8 +243,11 @@ export function devFakeReading() {
             const key = buyer + '|' + ownKey(body.item, body.input);
             if (p.once && PAID.has(key)) return send(res, 409, { owned: true });
             const id = 'DEV' + Date.now().toString(36).toUpperCase();
-            ORDERS.set(id, { key, item: body.item, won: p.won, goods: p.label, returnTo: body.returnTo || '/', cancelTo: body.cancelTo || body.returnTo || '/' });
-            return send(res, 200, { orderId: id, mode: 'DEV', devUrl: '/__dev/pay?o=' + id, fields: { Amt: String(p.won), GoodsName: '사주천문 ' + p.label } });
+            const { saleOn } = await load('/src/lib/products.js');
+            const tok = String(body.offer?.[body.item] || '');
+            const won = saleOn() && p.list > p.won && tok.startsWith('dev.') && Date.now() <= Number(tok.slice(4)) + 180000 ? p.won : p.list;
+            ORDERS.set(id, { key, item: body.item, won, goods: p.label, returnTo: body.returnTo || '/', cancelTo: body.cancelTo || body.returnTo || '/' });
+            return send(res, 200, { orderId: id, mode: 'DEV', devUrl: '/__dev/pay?o=' + id, fields: { Amt: String(won), GoodsName: '사주천문 ' + p.label } });
           }
           if (FAKE_PAY && path === '/__dev/pay') {
             const u = new URL(req.url, 'http://localhost');

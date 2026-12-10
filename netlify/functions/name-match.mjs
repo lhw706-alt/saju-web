@@ -3,6 +3,7 @@
 // - 근거는 서버가 다시 계산한 소리 오행(src/lib/nameSound.js)뿐. 한자·사주는 보지 않음.
 // - 스트리밍·시간 제한·끝 표시([[END:…]])는 saju-reading.mjs 와 같은 방식.
 import Anthropic from '@anthropic-ai/sdk';
+import { logView } from '../lib/viewlog.mjs';
 import { nameOk, cleanName, nameSummary, relationById } from '../../src/lib/nameSound.js';
 import { namePartById } from '../../src/lib/nameTopics.js';
 import { hit, hitTokens } from '../lib/stats.mjs';
@@ -84,6 +85,7 @@ ${part.format(rel.label, !!rel.romantic)}`;
         const final = await ms.finalMessage();
         await hitTokens(`namematch-${part.id}`, final.usage); // 관리자 통계
         if (final.stop_reason === 'end_turn') await hit('gen', `namematch-${part.id}`);
+        if (final.stop_reason === 'end_turn' && part.id === 'name1') await logView(req, context, { topic: 'namematch', item: 'namematch' }); // 사주 본 기록
         if (final.stop_reason === 'refusal') send('\n\n[[END:refusal]]');
         else if (final.stop_reason === 'max_tokens') send('\n\n[[END:truncated]]');
       } catch (error) {

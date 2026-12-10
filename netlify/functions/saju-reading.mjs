@@ -11,6 +11,7 @@ import { getStore } from '@netlify/blobs';
 import { topicById, TOPIC_FORMAT, ttiYears, splitFormat } from '../../src/lib/topics.js';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf, buyerOf, isGuestId } from '../lib/session.mjs';
+import { logView } from '../lib/viewlog.mjs';
 import { owned, freeUser, getRecord, putRecord, itemKey, itemRecordId, markDelivered } from '../lib/purchases.mjs';
 import { PAID_ITEMS, FREE_ALL } from '../../src/lib/products.js';
 import { payOn as smartroOn } from '../lib/smartro.mjs';
@@ -319,6 +320,7 @@ ${topic.format || TOPIC_FORMAT}`);
   }
   if (cached) {
     await hit('gen', topic.id);
+    await logView(req, context, { topic: topic.id, item: topic.paid || '', paid: !!(topic.paid && !topic.preview) });
     if (deliverKey) await markDelivered(deliverKey, topic.id);
     if (paidRec) {
       const prev = (await getRecord(paidRec.uid, paidRec.id)) || {};
@@ -369,6 +371,7 @@ ${topic.format || TOPIC_FORMAT}`);
           }).catch(() => {});
         }
         if (stop === 'end_turn') await hit('gen', topic.id); // 관리자 통계: 끝까지 받은 풀이 수
+        if (stop === 'end_turn') await logView(req, context, { topic: topic.id, item: topic.paid || '', paid: !!(topic.paid && !topic.preview) }); // 사주 본 기록
         if (deliverKey && stop === 'end_turn' && full.trim()) await markDelivered(deliverKey, topic.id);
         else await hit('gen_fail', `${topic.id}:${stop}`);
         if (stop === 'refusal') send('\n\n[[END:refusal]]');

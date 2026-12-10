@@ -213,6 +213,11 @@ export default function DomainStory({ item: ITEM, st, dosa, chart, input }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [reading]);
+  // 관리자 '사주 본 기록' (2026-12-10) — 맛보기 글이 펼쳐지면 한 번 알림(생년월일·이름은 안 보냄)
+  useEffect(() => {
+    if (reading || lit < 2) return;
+    fetch('/api/view', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ item: ITEM }), keepalive: true }).catch(() => {});
+  }, [reading, lit < 2]);
 
   const toPay = (from = 'lock') => {
     trackEvent('story_book', { item: ITEM, from });
