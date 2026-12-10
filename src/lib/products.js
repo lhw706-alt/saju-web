@@ -20,9 +20,10 @@ export const FREE_ALL = false;
 // 표시광고법(공정위 '부당한 표시·광고' 고시)상 할인 표시의 기준 가격(종전거래가격)은 할인 직전 실제로 그 값에 판 가격이어야 함.
 // 그래서 처음엔 정가(list)로 팔고, SALE.start 를 정한 날(정가로 20일 넘게 실제로 판 뒤)부터 출시 기념가(sale)로 내리면서 할인을 보여 줌.
 // SALE.start 전에는 할인 표시(취소선·%·혜택 금액)가 어디에도 나오지 않음. 할인율은 50% 이상(사용자 지시).
-// 출시 기념가 = 토큰 양 비례 가격(2026-12-03): 신년 14,900 · 책 5장 13,900 · 책 4장 11,900 · 평생 10,900 · 궁합 5,900 · 타로 1,900/3,900.
+// 출시 기념가(2026-12-10 다시 정함): 신년 10,900 · 책 5장·4장 9,900 · 평생 10,900 · 궁합 5,900 · 타로 1,900/3,900.
 // 어림 비용(Opus 5.5 입력 $4·출력 $20 / 1M, 더 묻고 싶은 고민 3번 포함): 신년 약 1,050원 · 책 5장 약 960원 · 책 4장 약 780원 · 평생 약 760원 · 궁합 약 430원 · 타로 50~70원
-export const SALE = { start: null, end: null }; // 'YYYY-MM-DD'(한국 날짜). start 가 null 이면 정가로 판매
+// 2026-12-10 사용자 결정: 정가 판매 기간 없이 바로 출시 기념가 + 취소선·할인율 표시(종전거래가격 위험은 안내함).
+export const SALE = { start: '2026-12-10', end: null }; // 'YYYY-MM-DD'(한국 날짜). start 가 null 이면 정가로 판매
 const kstDay = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
 // 로컬 미리보기에서만 디자인 확인용으로 할인 화면 켜기: localStorage saju:sale-preview = 1 (빌드에 영향 없음)
 const devSale = () => {
@@ -44,11 +45,11 @@ const priced = (list, sale, rest) => ({
     return list;
   },
 });
-export const BOOK_WON = (chapters) => (chapters >= 5 ? 13900 : 11900); // 출시 기념가
+export const BOOK_WON = (chapters) => (chapters >= 5 ? 9900 : 9900); // 출시 기념가 (2026-12-10 사용자 지시: 5장 13,900→9,900 · 4장 11,900→9,900)
 const BOOK_LIST = (chapters) => (chapters >= 5 ? 29000 : 25000); // 정가
 export const PRODUCTS = {
   life: priced(24000, 10900, { label: '평생 사주 리포트', short: '평생 사주', once: true }),
-  newyearMonth: priced(32000, 14900, { label: '신년운세 (한 해 흐름 + 분야·분기별 상세)', short: '신년운세', once: true }),
+  newyearMonth: priced(32000, 10900, { label: '신년운세 (한 해 흐름 + 분야·분기별 상세)', short: '신년운세', once: true }),
   match: priced(12900, 5900, { label: '사주 궁합 리포트', short: '사주 궁합', once: true }),
   // 이야기 맛보기 뒤 전체 풀이 책 — 장 수(5장/4장)로 가격
   love: priced(BOOK_LIST(5), BOOK_WON(5), { label: '연애 사주 풀이 책', short: '연애 사주', once: true }),
