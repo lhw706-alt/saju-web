@@ -24,10 +24,14 @@ const hostOf = (req) => {
     return '';
   }
 };
+// 2026-12-10 사용자 지시: 실결제 MID 를 받아 '오픈'이라고 할 때까지 실제 사이트에선 결제 버튼 = '결제 준비 중'(환경 변수와 상관없이).
+// 오픈할 때 false 로.
+export const PAY_HOLD = true;
+
 export function payOn(req) {
   const e = smartroEnv();
   if (!e.ready) return false;
-  if (req && PROD_HOSTS.has(hostOf(req))) return process.env.PAY_LIVE === '1';
+  if (req && PROD_HOSTS.has(hostOf(req))) return !PAY_HOLD && process.env.PAY_LIVE === '1';
   return true;
 }
 
