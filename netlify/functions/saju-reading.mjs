@@ -11,7 +11,7 @@ import { getStore } from '@netlify/blobs';
 import { topicById, TOPIC_FORMAT, ttiYears, splitFormat } from '../../src/lib/topics.js';
 import { json, allowedOrigin, createRateLimiter } from '../lib/guard.mjs';
 import { sessionOf, buyerOf, isGuestId } from '../lib/session.mjs';
-import { owned, freeUser, getRecord, putRecord, itemKey, itemRecordId } from '../lib/purchases.mjs';
+import { owned, freeUser, getRecord, putRecord, itemKey, itemRecordId, markDelivered } from '../lib/purchases.mjs';
 import { PAID_ITEMS, FREE_ALL } from '../../src/lib/products.js';
 import { payOn as smartroOn } from '../lib/smartro.mjs';
 import { appleOn } from '../lib/apple.mjs';
@@ -135,6 +135,7 @@ export async function handleReading(req, context, opts = {}) {
   if (topic.paid && !topic.preview && !payOn(req) && !freePass && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready' }, 402);
 
   let paidRec = null;
+  let deliverKey = ''; // 결제한 장을 끝까지 받으면 산 상품 기록에 표시 (2026-12-10, 비회원 포함)
   // 2026-12-03 사용자 지시: 평생 사주 맛보기(life1 — 요약 + 1장)는 비회원도 받음. 나머지는 로그인 + 처음 한 번 휴대폰 인증 뒤
   const previewGuest = topic.preview && !sessionOf(req);
   if (topic.paid && !previewGuest && !isPrefetch) {
@@ -150,6 +151,7 @@ export async function handleReading(req, context, opts = {}) {
     const pkey = itemKey(s.sub, topic.paid, topic.pair ? { ...body?.input, partner: body?.partner } : body?.input);
     // 맛보기(preview)는 결제 없이 — 산 상품 확인은 전체 풀이만
     if (!topic.preview && process.env.PAID_OPEN !== '1' && !(await owned(pkey))) return json({ error: '먼저 결제해 열어 주세요.', reason: 'not_owned' }, 402);
+    if (!topic.preview && !topic.qa) deliverKey = pkey;
     if (topic.qa) {
       // 하루 20번까지 (회원번호·날짜별 횟수만 저장)
       const qs = getStore({ name: 'qa-count', consistency: 'strong' });
@@ -317,6 +319,7 @@ ${topic.format || TOPIC_FORMAT}`);
   }
   if (cached) {
     await hit('gen', topic.id);
+    if (deliverKey) await markDelivered(deliverKey, topic.id);
     if (paidRec) {
       const prev = (await getRecord(paidRec.uid, paidRec.id)) || {};
       await putRecord(paidRec.uid, paidRec.id, { kind: paidRec.kind, who: paidRec.who, at: prev.at || new Date().toISOString(), ...(prev.locked ? { locked: prev.locked } : {}), parts: { ...(prev.parts || {}), [topic.id]: cached } }).catch(() => {});
@@ -366,6 +369,7 @@ ${topic.format || TOPIC_FORMAT}`);
           }).catch(() => {});
         }
         if (stop === 'end_turn') await hit('gen', topic.id); // 관리자 통계: 끝까지 받은 풀이 수
+        if (deliverKey && stop === 'end_turn' && full.trim()) await markDelivered(deliverKey, topic.id);
         else await hit('gen_fail', `${topic.id}:${stop}`);
         if (stop === 'refusal') send('\n\n[[END:refusal]]');
         else if (stop === 'max_tokens') send('\n\n[[END:truncated]]');

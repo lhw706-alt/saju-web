@@ -26,7 +26,7 @@ import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeE
 import { getStore } from '@netlify/blobs';
 import { createRateLimiter } from '../lib/guard.mjs';
 import { computeSaju, normalizeInput, SajuInputError, CITIES } from '../../src/lib/saju.js';
-import { TOPICS, REPORT_PARTS, DAY_TOPICS, BOOK_PARTS } from '../../src/lib/topics.js';
+import { TOPICS, REPORT_PARTS, DAY_TOPICS, BOOK_PARTS, PAID_PARTS } from '../../src/lib/topics.js';
 import { passwordOk } from '../../src/lib/password.js';
 import { WISH_DAILY, WISH_HIDE_REPORTS, wishCat, wishProblem } from '../../src/lib/wish.js';
 import { pollOf, kstDate } from '../../src/lib/poll.js';
@@ -40,7 +40,7 @@ import { smsEnv, sendSms } from '../lib/sms.mjs';
 import { hit, dayStats, kstDay } from '../lib/stats.mjs';
 import { guestOf, newGuest, guestPayOn } from '../lib/session.mjs';
 import { smartroEnv, payOn as smartroOn, goodsNameOf, ediDate, encryptData } from '../lib/smartro.mjs';
-import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets } from '../lib/purchases.mjs';
+import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets, purchaseOf, ticketOf } from '../lib/purchases.mjs';
 import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId, revoke } from '../lib/checkout.mjs';
 import { appleOn, isAppReq } from '../lib/apple.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -1589,10 +1589,27 @@ export default async (req, context) => {
       .filter((o) => (want ? o.status === want : o.status !== 'ready'))
       .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
       .slice(0, 300);
-    const nicks = Object.fromEntries(await Promise.all([...new Set(shown.map((o) => o.uid))].map(async (uid) => [uid, ((await users().get(uid, { type: 'json' }).catch(() => null)) || {}).displayNick || '(탈퇴)'])));
+    const nicks = Object.fromEntries(await Promise.all([...new Set(shown.map((o) => o.uid))].map(async (uid) => [uid, String(uid).startsWith('g_') ? '비회원' : ((await users().get(uid, { type: 'json' }).catch(() => null)) || {}).displayNick || '(탈퇴)'])));
+    // 풀이를 끝까지 받았는지 (2026-12-10 사용자 지시) — 상품: 산 상품 기록 got(받은 장) / 타로: 이용권 doneAt. 결제가 끝난 주문만
+    const deliveryOf = async (o) => {
+      if (o.status !== 'done' && o.status !== 'mismatch') return null;
+      if (o.kind === 'product' && o.pkey) {
+        const parts = PAID_PARTS[o.item] || [];
+        const v = await purchaseOf(o.pkey);
+        if (!v) return { total: parts.length, got: 0, revoked: true };
+        const times = parts.map((p) => v.got?.[p]).filter(Boolean).sort();
+        return { total: parts.length, got: times.length, last: times[times.length - 1] || null };
+      }
+      if (o.kind === 'tarot') {
+        const t = await ticketOf(o.uid, o.id);
+        return { total: 1, got: t?.doneAt ? 1 : 0, last: t?.doneAt || null, used: Boolean(t?.used) };
+      }
+      return null;
+    };
+    const delivery = Object.fromEntries(await Promise.all(shown.map(async (o) => [o.id, await deliveryOf(o).catch(() => null)])));
     return json({
       statusLabels: ORDER_STATUS,
-      orders: shown.map((o) => ({ id: o.id, at: o.approvedAt || o.createdAt, uid: o.uid, nick: nicks[o.uid], kind: o.kind || 'charge', goods: o.goods || (o.pkg ? `복채 충전 ${o.credits}금전` : ''), won: o.won, status: o.status, tid: o.tid || null, method: o.method || null, refundWon: o.refundWon ?? null, failMsg: o.failMsg || null })),
+      orders: shown.map((o) => ({ id: o.id, at: o.approvedAt || o.createdAt, uid: o.uid, nick: nicks[o.uid], kind: o.kind || 'charge', goods: o.goods || (o.pkg ? `복채 충전 ${o.credits}금전` : ''), won: o.won, status: o.status, tid: o.tid || null, method: o.method || null, refundWon: o.refundWon ?? null, failMsg: o.failMsg || null, guest: String(o.uid).startsWith('g_'), buyerTel: o.buyerTel ? String(o.buyerTel).replace(/^(\d{3})\d+(\d{4})$/, '$1-****-$2') : null, delivery: delivery[o.id] || null })),
     });
   }
 

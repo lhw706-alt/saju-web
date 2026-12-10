@@ -135,6 +135,8 @@ ${one ? '' : '## 세 장을 이어 보면\n(4~6문장. 과거에서 현재, 미�
         const final = await ms.finalMessage();
         await hitTokens(three ? 'tarot3' : 'tarot1', final.usage); // 관리자 통계
         if (final.stop_reason === 'end_turn') await hit('gen', three ? 'tarot3' : 'tarot1');
+        // 관리자 주문 탭 '풀이 받음' (2026-12-10): 이용권에 끝까지 받은 시각
+        if (ticket && buyer && final.stop_reason === 'end_turn' && full.trim()) await setTicket(buyer, orderId, { ...ticket, used: true, usedAt: new Date().toISOString(), doneAt: new Date().toISOString() }).catch(() => {});
         if (member && final.stop_reason === 'end_turn' && full.trim()) {
           // 마이페이지 '풀이 기록'에 남김 (회원 본인만 봄, 탈퇴하면 지움)
           await putRecord(member.sub, recordId(), {

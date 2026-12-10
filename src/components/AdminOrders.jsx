@@ -15,6 +15,15 @@ const fmt = (iso) => {
   return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 const TEL_RE = /^01[016789][0-9]{7,8}$/;
+// 풀이를 끝까지 받았는지 (2026-12-10 사용자 지시) — 서버 delivery {total, got, last, revoked}
+const deliveryText = (d) => {
+  if (!d) return null;
+  if (d.revoked) return { cls: 'is-off', text: '상품 거둠' };
+  if (d.got >= d.total) return { cls: 'is-ok', text: d.total > 1 ? `풀이 받음 ${d.got}/${d.total}` : '풀이 받음' };
+  if (d.got > 0) return { cls: 'is-part', text: `일부만 받음 ${d.got}/${d.total}` };
+  return { cls: 'is-none', text: d.total > 1 ? `아직 못 받음 0/${d.total}` : '아직 못 받음' };
+};
+const notDelivered = (o) => o.delivery && !o.delivery.revoked && o.delivery.got < o.delivery.total;
 
 export default function AdminOrders({ pw, users = [], onPhone }) {
   const [status, setStatus] = useState('');
@@ -23,6 +32,8 @@ export default function AdminOrders({ pw, users = [], onPhone }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState('');
   const [won, setWon] = useState({});
+  const [onlyMiss, setOnlyMiss] = useState(false);
+  const [find, setFind] = useState('');
   const post = (url, body) =>
     fetch(url, { method: 'POST', headers: { authorization: `Bearer ${pw}`, 'content-type': 'application/json' }, body: JSON.stringify(body) })
       .then(async (r) => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
@@ -65,6 +76,9 @@ export default function AdminOrders({ pw, users = [], onPhone }) {
   const found = q.trim() ? users.filter((u) => [u.displayNick, u.nick, u.email, u.id].join(' ').toLowerCase().includes(q.trim().toLowerCase())).slice(0, 20) : [];
 
   const total = (list || []).filter((o) => o.status === 'done').reduce((n, o) => n + (o.won || 0), 0);
+  const missN = (list || []).filter(notDelivered).length;
+  const fq = find.trim().toLowerCase();
+  const shown = (list || []).filter((o) => (!onlyMiss || notDelivered(o)) && (!fq || [o.id, o.nick, o.uid, o.buyerTel, o.goods].join(' ').toLowerCase().includes(fq)));
 
   return (
     <div className="admin-orders">
@@ -87,6 +101,10 @@ export default function AdminOrders({ pw, users = [], onPhone }) {
             { value: '3650', label: '전체' },
           ]}
         />
+        <label className="admin-orders-miss">
+          <input type="checkbox" checked={onlyMiss} onChange={(e) => setOnlyMiss(e.target.checked)} /> 풀이 못 받은 주문만
+        </label>
+        <input className="contact-input admin-orders-find" placeholder="주문번호·이름·휴대폰 끝 4자리" value={find} onChange={(e) => setFind(e.target.value)} aria-label="주문 찾기" />
         <button type="button" className="btn-ghost inline" onClick={load} disabled={busy === 'load'}>
           {busy === 'load' ? '불러오는 중…' : '새로고침'}
         </button>
@@ -99,16 +117,23 @@ export default function AdminOrders({ pw, users = [], onPhone }) {
       {list && (
         <p className="admin-orders-sum">
           {list.length}건 · 결제 완료 합계 <b>{fmtWon(total)}</b>
+          {missN > 0 && <> · <span className="admin-deliv is-none">풀이 못 받은 주문 {missN}건</span></>}
         </p>
       )}
       <ul className="admin-credit-list admin-orders-list">
-        {(list || []).map((o) => (
+        {shown.map((o) => (
           <li key={o.id} className={`is-${o.status}`}>
             <span className="admin-credit-who">
               <b>{o.goods || KIND[o.kind] || '주문'}</b>
               <small>
-                {fmt(o.at)} · {o.nick || o.uid} · {KIND[o.kind] || o.kind} · {o.id}
+                {fmt(o.at)} · {o.nick || o.uid}{o.guest && o.buyerTel ? ` (${o.buyerTel})` : ''} · {KIND[o.kind] || o.kind} · {o.id}
               </small>
+              {deliveryText(o.delivery) && (
+                <small className={`admin-deliv ${deliveryText(o.delivery).cls}`}>
+                  {deliveryText(o.delivery).text}
+                  {o.delivery.last ? ` · 마지막 ${fmt(o.delivery.last)}` : ''}
+                </small>
+              )}
             </span>
             <span className="admin-credit-bal">
               {fmtWon(o.won)}
@@ -132,7 +157,7 @@ export default function AdminOrders({ pw, users = [], onPhone }) {
             )}
           </li>
         ))}
-        {list && !list.length && <li className="hint">이 조건의 주문이 없어요.</li>}
+        {list && !shown.length && <li className="hint">이 조건의 주문이 없어요.</li>}
       </ul>
 
       <h3 className="admin-orders-h">결제 휴대폰 직접 등록 (테스트용)</h3>

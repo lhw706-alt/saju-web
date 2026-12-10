@@ -122,6 +122,18 @@ function devAdmin(path, body) {
     ];
     return [200, { user: { ...u, birthText: u.birthSet ? '양력 1994.5.12 14:30 · 여 · 서울' : null }, views, byKind: { today: 2, love: 1, match: 1, free: 1, life: 1 }, money: { paidWon: u.paidWon || 0, refundWon: u.refundN ? 13900 : 0, firstPaidAt: u.paidN ? ago(5) : null, lastPaidAt: u.paidN ? ago(0) : null }, records: [{ id: 'r1', kind: 'love', who: '나', at: new Date().toISOString(), parts: 5 }, { id: 'r2', kind: 'life', who: '1990년생 · 여성', at: new Date(Date.now() - 86400e3).toISOString(), parts: 4 }], orders: u.paidN ? [{ id: 'SCdev1', goods: '연애 사주 풀이 책', won: 13900, status: 'done', at: ago(0) }] : [], counts: { records: 2, orders: u.paidN || 0, paid: u.paidN || 0, inquiries: 1, reviews: 0, history: 3 } }];
   }
+  if (path === '/api/admin/orders') {
+    // 관리자 주문 탭 예시 (실제 주문 아님) — 풀이 받음 표시 확인용 (2026-12-10)
+    const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+    const orders = [
+      { id: 'SCdev01a', at: ago(1), uid: 'k_1', nick: '김테스트', kind: 'product', goods: '평생 사주 리포트', won: 10900, status: 'done', delivery: { total: 3, got: 3, last: ago(0.9) } },
+      { id: 'SCdev02b', at: ago(3), uid: 'g_x1', nick: '비회원', guest: true, buyerTel: '010-****-5678', kind: 'product', goods: '연애 사주 풀이 책', won: 9900, status: 'done', delivery: { total: 5, got: 2, last: ago(2.9) } },
+      { id: 'SCdev03c', at: ago(6), uid: 'k_2', nick: '이하늘', kind: 'tarot', goods: '타로 세 장 펼침', won: 3900, status: 'done', delivery: { total: 1, got: 0, last: null } },
+      { id: 'SCdev04d', at: ago(20), uid: 'k_3', nick: '박도윤', kind: 'product', goods: '신년운세 (한 해 흐름 + 분야·분기별 상세)', won: 10900, status: 'mismatch', delivery: { total: 5, got: 0, last: null } },
+      { id: 'SCdev05e', at: ago(30), uid: 'k_4', nick: '최서윤', kind: 'product', goods: '사주 궁합 리포트', won: 5900, status: 'refunded', refundWon: 5900, delivery: null },
+    ];
+    return [200, { orders: body.status ? orders.filter((o) => o.status === body.status) : orders }];
+  }
   if (path === '/api/admin/user-delete') {
     devUsers = devUsers.filter((x) => x.id !== body.userId);
     return [200, { ok: true }];

@@ -5618,3 +5618,13 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .is-app .topbar { padding-top: env(safe-area-inset-top); }
 .is-app .dtalk, .is-app .rload, .is-app .bm { padding-top: env(safe-area-inset-top); }
 .is-app .login-social { grid-auto-flow: column; justify-content: center; gap: 16px; }
+
+/* 관리자 주문 — 풀이 받음 표시 (2026-12-10) */
+.admin-deliv{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.5}
+.admin-deliv.is-ok{background:rgba(0,191,64,.12);color:#00862D}
+.admin-deliv.is-part{background:rgba(255,146,0,.14);color:#B86A00}
+.admin-deliv.is-none{background:rgba(255,66,66,.12);color:#D92C2C}
+.admin-deliv.is-off{background:rgba(112,115,124,.12);color:rgba(23,23,25,.6)}
+.admin-orders-miss{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.admin-orders-find{max-width:220px}
+.admin-credit-who .admin-deliv{justify-self:start;white-space:nowrap}

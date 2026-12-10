@@ -25,6 +25,13 @@ export const owned = async (key) => {
   return uid.startsWith('g_') ? false : freeUser(uid);
 };
 export const markOwned = (key, info) => purchases().setJSON(key, { ...info, at: new Date().toISOString() });
+// 결제한 풀이를 끝까지 받은 장 (2026-12-10 — 관리자 주문 탭 '풀이 받음'). 산 상품 기록 got[장 id] = 받은 시각. 무료 이용 회원(기록 없음)은 남기지 않음
+export async function markDelivered(key, partId) {
+  const v = await purchases().get(key, { type: 'json' }).catch(() => null);
+  if (!v || v.got?.[partId]) return;
+  await purchases().setJSON(key, { ...v, got: { ...(v.got || {}), [partId]: new Date().toISOString() } }).catch(() => {});
+}
+export const purchaseOf = (key) => purchases().get(key, { type: 'json' }).catch(() => null);
 // 사람마다 사는 상품의 키 — 신년운세는 내년 연도까지, 궁합(pair)은 input.partner 해시를 붙임
 export const itemKey = (uid, item, input) => PAID_ITEMS[item]?.pair
   ? purchaseKey(uid, item, input, purchaseKey(uid, item, input?.partner).split('/').pop())

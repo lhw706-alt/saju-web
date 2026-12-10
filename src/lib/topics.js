@@ -398,5 +398,11 @@ export function splitFormat(format) {
   return [a, b];
 }
 
+// 상품마다 결제 뒤 받아야 하는 장 (2026-12-10 — 관리자 주문 탭 '풀이 받음' 표시). 맛보기·더 묻기는 빼고, 지금 화면이 요청하는 나눠 쓰는 장만
+export const PAID_PARTS = (() => {
+  const by = {};
+  for (const t of [...REPORT_PARTS, ...MATCH_PARTS, ...NEWYEAR_MONTH_PARTS, ...BOOK_PARTS]) if (t.paid && t.split && !t.preview) (by[t.paid] ??= []).push(t.id);
+  return by;
+})();
 export const topicById = (id) =>
   TOPICS.find((t) => t.id === id) || DAY_TOPICS.find((t) => t.id === id) || REPORT_PARTS.find((t) => t.id === id) || BOOK_PARTS.find((t) => t.id === id) || MATCH_PARTS.find((t) => t.id === id) || NEWYEAR_MONTH_PARTS.find((t) => t.id === id) || PEEK_TOPICS.find((t) => t.id === id) || QA_TOPICS.find((t) => t.id === id) || NOTE_TOPICS.find((t) => t.id === id) || (id === 'match' ? MATCH_TOPIC : id === 'tti' ? TTI_TOPIC : id === 'free' ? FREE_TOPIC : null);
