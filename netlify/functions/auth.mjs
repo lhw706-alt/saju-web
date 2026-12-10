@@ -38,7 +38,7 @@ import { reviewProblem, maskNick } from '../../src/lib/review.js';
 import { STORIES_BY_ITEM } from '../../src/lib/storyScripts.js';
 import { smsEnv, sendSms } from '../lib/sms.mjs';
 import { hit, dayStats, kstDay } from '../lib/stats.mjs';
-import { guestOf, newGuest, guestPayOn } from '../lib/session.mjs';
+import { guestOf, newGuest, guestPayOn, guestCookie, GUEST_DAYS } from '../lib/session.mjs';
 import { smartroEnv, payOn as smartroOn, goodsNameOf, ediDate, encryptData } from '../lib/smartro.mjs';
 import { itemKey, owned, listRecords, deleteRecord, deleteAllRecords, unusedTickets, purchaseOf, ticketOf } from '../lib/purchases.mjs';
 import { buildOrder, saveOrder, newOrderId, ordersOf, ordersStore, createWish, cleanDraft, wishesToday, newWishId, revoke } from '../lib/checkout.mjs';
@@ -57,6 +57,7 @@ const VOTER = 'sc_voter'; // 비회원 투표용 무작위 식별값 (개인 정
 const users = () => getStore('users');
 // 관리자 비밀번호 대입 막기: 같은 IP 는 10분에 5번까지만 시도
 const adminLimited = createRateLimiter(5, 10 * 60_000);
+const lookupLimited = createRateLimiter(8, 10 * 60_000); // 비회원 주문 조회 — 같은 IP 10분 8번
 // 답변 달기처럼 연달아 부르는 관리자 요청용: 틀린 비밀번호만 세서 10분에 5번 넘으면 막음
 const adminFails = new Map();
 function adminAuth(req, ip) {
@@ -891,6 +892,49 @@ export default async (req, context) => {
   if (path === '/api/pay/config') {
     if (isAppReq(req)) return json({ on: appleOn(), mode: appleOn() ? 'apple' : null, guest: false, apple: true });
     return json({ on: smartroOn(req), mode: smartroOn(req) ? smartroEnv().mode : null, guest: smartroOn(req) && guestPayOn() });
+  }
+  // 비회원 주문 조회 (2026-12-10 사용자 지시) — POST {phone, orderId}
+  // 결제할 때 적은 휴대폰 번호 + 주문번호가 맞으면 이 브라우저에 그 비회원 번호 쿠키를 다시 걸어 줌(다른 기기·브라우저에서 산 풀이 되찾기)
+  // → { ok, orders[{id, item, kind, goods, won, at, status, until, got, total}] } — 같은 비회원 번호의 30일 안 주문만. 생년월일·풀이 글은 주지 않음
+  if (path === '/api/pay/guest-lookup') {
+    if (req.method !== 'POST') return json({ error: '잘못된 요청이에요.' }, 405);
+    if (lookupLimited(`ip:${ip}`)) return json({ error: '조회를 너무 많이 했어요. 10분 뒤 다시 시도해 주세요.' }, 429);
+    if (!secret) return json({ error: '지금은 조회할 수 없어요.' }, 503);
+    const body = await readJson();
+    const phone = String(body?.phone || '').replace(/[^0-9]/g, '');
+    const orderId = String(body?.orderId || '').trim().replace(/\s+/g, '');
+    const oid = /^sc[a-z0-9]{6,40}$/i.test(orderId) ? `SC${orderId.slice(2).toLowerCase()}` : '';
+    const nope = () => json({ error: '휴대폰 번호와 주문번호가 맞는 주문을 찾지 못했어요. 다시 확인해 주세요.' }, 404);
+    if (!/^01[016789][0-9]{7,8}$/.test(phone) || !oid) return nope();
+    const st = ordersStore();
+    const o = await st.get(oid, { type: 'json' }).catch(() => null);
+    if (!o || !o.guest || !String(o.uid).startsWith('g_') || o.buyerTel !== phone) return nope();
+    const keepMs = GUEST_DAYS * 86400e3;
+    const paidAt = (x) => Date.parse(x.approvedAt || x.createdAt || 0);
+    if (o.status !== 'done' && o.status !== 'mismatch') return json({ error: '결제가 끝나지 않은 주문이에요. 결제가 됐다면 문의해 주세요.' }, 400);
+    if (o.refundedAt) return json({ error: '환불된 주문이에요.' }, 400);
+    if (Date.now() - paidAt(o) > keepMs) return json({ error: '비회원 주문은 결제일부터 30일 동안만 다시 볼 수 있어요.' }, 400);
+    // 같은 비회원 번호의 다른 주문도 함께 (30일 안, 결제 끝난 것)
+    const { blobs } = await st.list({ prefix: `u/${o.uid}/` });
+    const all = (await Promise.all(blobs.map(async (b) => { const id = b.key.split('/').pop(); return { id, ...((await st.get(id, { type: 'json' }).catch(() => null)) || {}) }; })))
+      .filter((x) => x.uid === o.uid && (x.status === 'done' || x.status === 'mismatch') && !x.refundedAt && Date.now() - paidAt(x) <= keepMs)
+      .sort((a, b) => paidAt(b) - paidAt(a));
+    const list = await Promise.all(all.map(async (x) => {
+      let got = 0, total = 0;
+      if (x.kind === 'product' && x.pkey) {
+        const parts = PAID_PARTS[x.item] || [];
+        const v = await purchaseOf(x.pkey);
+        total = parts.length;
+        got = parts.filter((p) => v?.got?.[p]).length;
+      } else if (x.kind === 'tarot') {
+        const t = await ticketOf(x.uid, x.id);
+        total = 1;
+        got = t?.doneAt ? 1 : 0;
+      }
+      return { id: x.id, item: x.item, kind: x.kind, goods: x.goods, won: x.won, at: x.approvedAt || x.createdAt, until: new Date(paidAt(x) + keepMs).toISOString(), got, total };
+    }));
+    await hit('guest_lookup', 'ok').catch(() => {});
+    return json({ ok: true, orders: list }, 200, [guestCookie(o.uid)]);
   }
   if (path === '/api/wallet' || path.startsWith('/api/pay/') || path.startsWith('/api/wallet/')) {
     const s = secret ? verify(cookies(req)[SESSION], secret) : null;
@@ -1757,4 +1801,4 @@ export default async (req, context) => {
   return json({ error: '없는 주소예요.' }, 404);
 };
 
-export const config = { path: ['/api/auth/apple/nonce', '/api/auth/apple', '/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/free', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/config', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };
+export const config = { path: ['/api/auth/apple/nonce', '/api/auth/apple', '/api/auth/kakao/login', '/api/auth/kakao/callback', '/api/auth/me', '/api/auth/logout', '/api/auth/delete', '/api/auth/birth', '/api/auth/nickname', '/api/auth/name', '/api/auth/nickname/suggest', '/api/auth/age', '/api/auth/src', '/api/auth/email/signup', '/api/auth/email/verify', '/api/auth/email/login', '/api/auth/email/reset-request', '/api/auth/email/reset', '/api/auth/email/password', '/api/inquiry', '/api/history', '/api/charms', '/api/invite', '/api/invite/done', '/api/admin/users', '/api/admin/inquiry', '/api/admin/stats', '/api/admin/user', '/api/admin/user-delete', '/api/admin/lucky', '/api/admin/credit', '/api/admin/test-account', '/api/admin/phone', '/api/admin/free', '/api/admin/wallet', '/api/admin/wallet/refund', '/api/admin/wallet/debit', '/api/admin/orders', '/api/admin/orders/refund', '/api/lucky', '/api/review', '/api/admin/reviews', '/api/wish', '/api/wish/cheer', '/api/wish/done', '/api/wish/report', '/api/wish/paid', '/api/poll', '/api/badges', '/api/wallet', '/api/wallet/owned', '/api/wallet/buy', '/api/pay/order', '/api/pay/orders', '/api/pay/guest-lookup', '/api/pay/config', '/api/pay/phone/send', '/api/pay/phone/verify', '/api/records', '/api/cosmetics', '/api/cosmetics/buy', '/api/cosmetics/equip'] };

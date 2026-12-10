@@ -48,6 +48,11 @@ export function newGuest() {
   const id = `g_${randomBytes(18).toString('base64url')}`;
   return { id, cookie: `${GUEST}=${encodeURIComponent(`${id}.${guestMac(id, secret)}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${GUEST_DAYS * 86400}` };
 }
+// 이미 있는 비회원 번호로 쿠키 다시 걸기 — 비회원 주문 조회(2026-12-10)에서 다른 기기·브라우저로 되찾을 때
+export function guestCookie(id) {
+  const secret = process.env.SESSION_SECRET;
+  return `${GUEST}=${encodeURIComponent(`${id}.${guestMac(id, secret)}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${GUEST_DAYS * 86400}`;
+}
 // 유료 풀이를 받는 사람 — 회원번호, 없으면 비회원 번호
 export const buyerOf = (req) => sessionOf(req)?.sub || guestOf(req) || null;
 export const isGuestId = (id) => String(id || '').startsWith('g_');

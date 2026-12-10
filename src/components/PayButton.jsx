@@ -8,6 +8,7 @@ import { fmtWon } from '../lib/products.js';
 import { payOn, startPayment, isFreePass, guestPayOn, guestPayNow, payConfig } from '../lib/pay.js';
 import { askGuestCheckout } from './GuestCheckout.jsx';
 import { showAlert } from './ConfirmHost.jsx';
+import { rememberGuestOrder } from '../lib/guestOrders.js';
 import RefundNote from './RefundNote.jsx';
 import { PriceInline } from './PriceOffer.jsx';
 import { trackEvent, pageKey, trackPurchase } from '../lib/analytics.js';
@@ -99,6 +100,11 @@ export function usePayReturn(onReturn) {
       trackEvent('pay_done', {});
       trackPurchase(orderId); // GA4 purchase — 주문번호·금액·상품, 같은 주문은 한 번만 (2026-12-04)
       ctx.notify?.('결제가 끝났어요. 풀이를 펼쳐 드릴게요.');
+      // 비회원 결제 (2026-12-10): 주문번호를 이 기기에 기억하고 알려 줌 — 다른 기기에서 /order 로 되찾을 때 필요
+      if (!ctx.auth?.user && orderId) {
+        rememberGuestOrder(orderId);
+        setTimeout(() => showAlert({ title: '주문번호를 적어 두세요', message: `주문번호 ${orderId}`, note: '다른 기기나 브라우저에서 다시 보려면 아래 ‘비회원 주문 조회’에서 결제한 휴대폰 번호와 이 번호를 넣어 주세요. 결제일부터 30일 동안 볼 수 있어요.', ok: '확인했어요' }), 1200);
+      }
     } else {
       ctx.notify?.(message || '결제를 마치지 못했어요. 결제된 금액은 없어요.', 'negative');
       // 결제 칸으로 다시 데려다 놓음 — 처음부터 다시 내려오지 않게

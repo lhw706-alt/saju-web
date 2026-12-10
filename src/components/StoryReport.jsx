@@ -319,7 +319,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
                 <Check /> 맛보기에서 가려 둔 내용 전부
               </li>
               <li>
-                <Check /> 마이페이지에 보관 · PDF 책
+                <Check /> PDF 책 저장 · 다시 보기
               </li>
             </ul>
             <p className="srep-pkg-price">

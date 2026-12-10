@@ -10,5 +10,6 @@ Disallow: /my
 Disallow: /reset
 Disallow: /classic
 Disallow: /wallet
+Disallow: /order
 
 Sitemap: https://sajucheonmun.com/sitemap.xml

@@ -18,6 +18,7 @@ import { setFreePass } from '../lib/pay.js';
 import { isApp, watchAppTransactions } from '../lib/app.js';
 import ConfirmHost, { askConfirm, showAlert } from './ConfirmHost.jsx';
 import GuestCheckoutHost from './GuestCheckout.jsx';
+import { useGuestPay } from './PayButton.jsx';
 
 function setHeadTag(selector, create, update) {
   let el = document.head.querySelector(selector);
@@ -36,6 +37,7 @@ export default function Layout() {
   const closeContact = useCallback(() => setContact(false), []);
   // 로그인 상태 (카카오 로그인 — 서버 /api/auth/me). enabled: 서버에 카카오 키가 설정됐는지
   const [auth, setAuth] = useState({ enabled: false, user: null, ready: false });
+  const guestPay = useGuestPay(); // 비회원 결제가 켜졌을 때만 푸터에 '비회원 주문 조회' (2026-12-10)
   const [login, setLogin] = useState(false);
   const [loginReason, setLoginReason] = useState(''); // 로그인 창 맨 위 안내 (천둥도사 말투)
   const askLogin = (reason = '') => {
@@ -278,6 +280,7 @@ export default function Layout() {
           <Link to="/dict">사주 용어 사전</Link>
           <Link to="/terms">이용약관</Link>
           <Link to="/privacy" className="is-strong">개인정보 처리방침</Link>
+          {guestPay && <Link to="/order">비회원 주문 조회</Link>}
         </nav>
         {/* 사업자 정보 (2026-11-14) — src/site.js SITE.business */}
         <dl className="footer-biz">

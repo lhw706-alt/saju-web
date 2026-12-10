@@ -18,6 +18,7 @@ import Reset from './pages/Reset.jsx';
 import Privacy from './pages/Privacy.jsx';
 import Lucky from './pages/Lucky.jsx';
 import Terms from './pages/Terms.jsx';
+import GuestOrder from './pages/GuestOrder.jsx';
 import NewYear from './pages/NewYear.jsx';
 import Dict from './pages/Dict.jsx';
 import Tti from './pages/Tti.jsx';
@@ -62,6 +63,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/lucky" element={<Navigate to="/" replace />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/order" element={<GuestOrder />} /> {/* 비회원 주문 조회 (2026-12-10) */}
           <Route path="/newyear" element={<NewYear />} />
           <Route path="/dict/:slug?" element={<Dict />} />
           <Route path="/tti" element={<Tti />} />
