@@ -3,6 +3,7 @@
 // · 성향 머리(일주 별명 + 소개 + 60가지 중 하나)  · 성향 다섯 가지 막대(십성 무리별 개수)
 // · 장 머리(제N장 · 풀이 목록 · 천둥도사 한마디)  · 잠긴 장 상자  · 10년 재물 흐름  · 10년 몸 컨디션 흐름
 import { ELEMENT_KO, seunOf, STEMS, BRANCHES } from '../lib/saju.js';
+import { myName } from '../lib/callName.js';
 import { iljooInfo, STEM_INFO, BRANCH_INFO } from '../lib/iljoo.js';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import { createPortal } from 'react-dom';
@@ -386,7 +387,7 @@ export function PayPackage({ dosa, item, eyebrow, title, lead, chapters, perChar
           </ol>
           <ul className="srep-pkg-extra">
             <li>
-              <Check /> 흐리게 가려 둔 내용까지 모두
+              <Check /> {myName() ? `${myName()}님만을` : '나만을'} 위한 전체 풀이
             </li>
             <li>
               <Check /> PDF 책 저장 · {member ? '마이페이지에서 언제든 다시 보기' : guestOn ? '회원은 마이페이지 보관 · 비회원은 30일 다시 보기' : '로그인하면 마이페이지에 보관'}

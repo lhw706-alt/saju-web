@@ -316,7 +316,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             </ol>
             <ul className="srep-pkg-extra">
               <li>
-                <Check /> 흐리게 가려 둔 내용까지 모두
+                <Check /> {myName() ? `${myName()}님만을` : '나만을'} 위한 전체 풀이
               </li>
               <li>
                 <Check /> PDF 책 저장 · 다시 보기
