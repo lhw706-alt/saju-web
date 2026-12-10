@@ -316,7 +316,7 @@ export default function StoryReport({ item, st, dosa, chart, input }) {
             </ol>
             <ul className="srep-pkg-extra">
               <li>
-                <Check /> 맛보기에서 가려 둔 내용 전부
+                <Check /> 흐리게 가려 둔 내용까지 모두
               </li>
               <li>
                 <Check /> PDF 책 저장 · 다시 보기

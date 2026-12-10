@@ -386,7 +386,7 @@ export function PayPackage({ dosa, item, eyebrow, title, lead, chapters, perChar
           </ol>
           <ul className="srep-pkg-extra">
             <li>
-              <Check /> 맛보기에서 가려 둔 내용 전부
+              <Check /> 흐리게 가려 둔 내용까지 모두
             </li>
             <li>
               <Check /> PDF 책 저장 · {member ? '마이페이지에서 언제든 다시 보기' : guestOn ? '회원은 마이페이지 보관 · 비회원은 30일 다시 보기' : '로그인하면 마이페이지에 보관'}
