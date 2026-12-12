@@ -5683,3 +5683,5 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 .dtalk > .dtalk-box { flex: none; margin-top: -44px; z-index: 3; }
 .dtalk > .dtalk-box .dtalk-line { min-height: 96px; }
 .dtalk > .dtalk-art:not(.sana-stage) { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8); }
+/* 휴대폰 키보드가 뜨면(아이폰) 화면이 밀리며 대화 창 아래로 흰 바탕이 보였음 — 대화 창이 열린 동안 바탕도 검게 (2026-12-12 사용자 지시) */
+html:has(.dtalk), body:has(.dtalk) { background: #0d0c0b; }
