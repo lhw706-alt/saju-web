@@ -5671,3 +5671,15 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 /* 결제 내역 주문번호 (2026-12-10 — 환불·문의 때 알려 주는 번호) */
 .pay-hist-what .pay-hist-no { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; word-break: break-all; }
 .pay-hist-no button { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: none; font: inherit; font-size: 13px; color: var(--text-2); cursor: pointer; }
+
+/* 도사 대화·입력은 휴대폰 한 화면 안에 (2026-12-12 사용자 지시 — 대화가 끝난 뒤 시작 버튼·입력칸이 그림 아래로 밀려 스크롤해야 보였음)
+   그림이 남은 높이만큼 줄어들고(대사·버튼·입력칸은 늘 다 보임), 그림 아래쪽은 그라데이션으로 어둡게 녹아 대사 상자와 이어짐 */
+.dtalk { height: 100dvh; }
+.dtalk > .dtalk-art:not(.sana-stage),
+.dtalk.is-story:has(.dtalk-box.is-form) > .dtalk-art:not(.sana-stage) { flex: 1 1 0; min-height: 120px; height: auto; max-height: calc((var(--col) - 24px) * 1.25); aspect-ratio: auto; transition: none; }
+.dtalk.is-story:has(.dtalk-box.is-form) > .dtalk-art:not(.sana-stage) { min-height: 96px; }
+.dtalk > .dtalk-art:not(.sana-stage) img, .dtalk > .dtalk-art:not(.sana-stage) video { object-position: 50% 18%; }
+.dtalk > .dtalk-art:not(.sana-stage)::after { z-index: 2; background: linear-gradient(to bottom, rgba(13, 12, 11, 0.3), transparent 16%, transparent 52%, rgba(13, 12, 11, 0.6) 76%, #0d0c0b 100%); }
+.dtalk > .dtalk-box { flex: none; margin-top: -44px; z-index: 3; }
+.dtalk > .dtalk-box .dtalk-line { min-height: 96px; }
+.dtalk > .dtalk-art:not(.sana-stage) { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8); }
