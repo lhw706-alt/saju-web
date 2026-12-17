@@ -21,6 +21,8 @@ import Terms from './pages/Terms.jsx';
 import NewYear from './pages/NewYear.jsx';
 import Dict from './pages/Dict.jsx';
 import Tti from './pages/Tti.jsx';
+// 로컬 미리보기 전용 — '쓰고 있어요' 로딩 표시 확인 (빌드에는 안 들어감)
+const DevWriting = import.meta.env.DEV ? React.lazy(() => import('./pages/DevWriting.jsx')) : null;
 import NameMatch from './pages/NameMatch.jsx';
 import Wish from './pages/Wish.jsx';
 import Byeolmaru from './pages/Byeolmaru.jsx';
@@ -62,6 +64,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/lucky" element={<Navigate to="/" replace />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          {DevWriting && <Route path="/__dev/writing" element={<React.Suspense fallback={null}><DevWriting /></React.Suspense>} />}
           <Route path="/order" element={<Navigate to="/" replace />} /> {/* 비회원 주문 조회는 2026-12-17 사용자 지시로 닫음 — 비회원은 PDF 저장 */}
           <Route path="/newyear" element={<NewYear />} />
           <Route path="/dict/:slug?" element={<Dict />} />

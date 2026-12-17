@@ -145,7 +145,7 @@ function Sheet({ cur, close }) {
           <span>(필수) 만 14세 이상이에요</span>
         </label>
         {err.age && <p className="gco-err" role="alert">{err.age}</p>}
-        <p className="gco-help">비회원으로 결제한 풀이는 이 브라우저에서 결제일부터 30일 동안 다시 볼 수 있어요.</p>
+        <p className="gco-help">비회원 결제 풀이는 마이페이지에 남지 않아요. 풀이가 다 나오면 PDF로 저장해 두세요.</p>
       </section>
 
       <div className="paybtn gco-pay">

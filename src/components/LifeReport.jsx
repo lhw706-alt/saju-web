@@ -11,6 +11,7 @@ import { trackEvent } from '../lib/analytics.js';
 import { GOD_SHORT } from '../lib/glossary.js';
 import { dosaById, portraitSrc, faceSrc, productArtSrc } from '../lib/dosas.js';
 import Markdown from './Markdown.jsx';
+import Writing from './Writing.jsx';
 import ChartTable from './ChartTable.jsx';
 import ElementChart from './ElementChart.jsx';
 import { Help, TermButton } from './Glossary.jsx';
@@ -480,7 +481,7 @@ function LifeReportBody({ chart, input, member, open, onUnlock, fresh, onRead, h
             </button>
           </div>
         ) : (
-          <p className="srep-wait">천둥도사가 이 장을 쓰고 있어요…</p>
+          <Writing text="천둥도사가 이 장을 쓰고 있어요" />
         )}
       </section>
     );

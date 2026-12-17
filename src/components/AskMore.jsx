@@ -6,6 +6,7 @@ import { dosaById } from '../lib/dosas.js';
 import { streamReading } from '../lib/stream.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
+import Writing from './Writing.jsx';
 import DosaFace from './DosaFace.jsx';
 
 const MAX_Q = 3;
@@ -126,9 +127,9 @@ export default function AskMore({ paid, dosaId, input, partner = null, who = '�
           </div>
           {err && <p className="askmore-err" role="alert">{err}</p>}
           <button type="button" className="nm-rep-main askmore-go" onClick={ask} disabled={busy || q.trim().length < 5}>
-            {busy ? `${d.name}${iga(d.name)} 답을 적고 있어요…` : list.length ? `한 번 더 물어보기 (${left}번 남음)` : `${d.name}에게 물어보기`}
+            {busy ? '답을 기다리고 있어요' : list.length ? `한 번 더 물어보기 (${left}번 남음)` : `${d.name}에게 물어보기`}
           </button>
-          {busy && <p className="askmore-wait">여덟 글자와 적어 주신 상황을 함께 읽는 중이에요. 30초쯤 걸려요.</p>}
+          {busy && <Writing text={`${d.name}${iga(d.name)} 답을 적고 있어요`} sub="여덟 글자와 적어 주신 상황을 함께 읽는 중이에요. 30초쯤 걸려요." lines={2} />}
         </div>
       ) : (
         <p className="askmore-done">이 풀이에서는 {MAX_Q}번까지 물어볼 수 있어요.</p>

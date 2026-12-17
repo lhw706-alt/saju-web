@@ -11,6 +11,7 @@ import { saveTopic } from '../lib/storage.js';
 import { trackEvent } from '../lib/analytics.js';
 import { dosaArtSvg } from '../brand/dosaArt.js';
 import Markdown from '../components/Markdown.jsx';
+import Writing from '../components/Writing.jsx';
 import NameAnalyze from '../components/NameAnalyze.jsx';
 import ResultShare from '../components/ShareRow.jsx';
 import LiquidMetalButton from '../components/LiquidMetalButton.jsx';
@@ -385,7 +386,7 @@ export default function NameMatch() {
                 <Markdown text={x.text} terms={false} />
               </section>
             ))}
-            {p2.status === 'loading' && intro && <p className="srep-wait">이어지는 이야기를 쓰고 있어요…</p>}
+            {p2.status === 'loading' && intro && <Writing text="이어지는 이야기를 쓰고 있어요" />}
             <EndNote part={p1} id="name1" />
             <EndNote part={p2} id="name2" />
 

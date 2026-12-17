@@ -15,6 +15,7 @@ import { trackEvent } from '../lib/analytics.js';
 import { fmtWon } from '../lib/products.js';
 import { useUnlock } from '../lib/useUnlock.jsx';
 import Markdown from './Markdown.jsx';
+import Writing from './Writing.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
 import WispIntro, { WispEmbers, wispStart } from './WispIntro.jsx';
 import ResultShare from './ShareRow.jsx';
@@ -257,14 +258,14 @@ export default function NewYearStory({ chart, input, member, openLogin }) {
                     </div>
                   ))
                 ) : (
-                  st?.status === 'loading' && <p className="srep-wait">청명 선생이 이 장을 쓰고 있어요…</p>
+                  st?.status === 'loading' && <Writing text="청명 선생이 이 장을 쓰고 있어요" />
                 )
               ) : txt && st?.status !== 'loading' ? (
                 <div className="lfv-text">
                   <Markdown text={call(txt)} terms={false} />
                 </div>
               ) : (
-                st?.status === 'loading' && <p className="srep-wait">청명 선생이 이 장을 쓰고 있어요…</p>
+                st?.status === 'loading' && <Writing text="청명 선생이 이 장을 쓰고 있어요" />
               )}
             </section>
             </Fragment>

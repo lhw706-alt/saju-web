@@ -12,6 +12,7 @@ import { MATCH_PARTS } from '../lib/topics.js';
 import { dosaById, portraitSrc, faceSrc, productArtSrc } from '../lib/dosas.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
+import Writing from './Writing.jsx';
 import StepsAnalyze from './StepsAnalyze.jsx';
 import WispIntro, { WispEmbers, wispStart } from './WispIntro.jsx';
 import ResultShare from './ShareRow.jsx';
@@ -287,7 +288,7 @@ export default function MatchStory({ me, partner, meChart, partnerChart, member,
                   <Markdown text={sec.text} terms={false} />
                 </div>
               ) : (
-                (c.part === 'match1' ? p1 : p2).status === 'loading' && <p className="srep-wait">월하 아씨가 이 장을 쓰고 있어요…</p>
+                (c.part === 'match1' ? p1 : p2).status === 'loading' && <Writing text="월하 아씨가 이 장을 쓰고 있어요" />
               )}
             </section>
             </Fragment>

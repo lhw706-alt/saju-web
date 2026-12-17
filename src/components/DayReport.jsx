@@ -9,6 +9,7 @@ import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import { DAY_TOPICS, dayTopicDate, ymdOf, ttiYears } from '../lib/topics.js';
 import { trackEvent } from '../lib/analytics.js';
 import Markdown from './Markdown.jsx';
+import Writing from './Writing.jsx';
 import { FreshLoader } from './LifeReport.jsx';
 import { dosaFaceHtml } from './DosaFace.jsx';
 import { computeSaju } from '../lib/saju.js';
@@ -301,7 +302,7 @@ export default function DayReport({ input, member = false, initial = 'today', pi
   const luckyLine = lucky
     ? [lucky['색'] && <>행운의 색은 <strong>{String(lucky['색']).trim()}</strong></>, lucky['숫자'] && <>숫자는 <strong>{String(lucky['숫자']).trim()}</strong></>, lucky['방향'] && <>방향은 <strong>{String(lucky['방향']).trim()}</strong></>].filter(Boolean)
     : [];
-  const wait = (c) => c?.status === 'loading' && <p className="srep-wait">서린 천기가 쓰고 있어요…</p>;
+  const wait = (c) => c?.status === 'loading' && <Writing text="서린 천기가 쓰고 있어요" />;
 
   return (
     <div className={`srep nm-rep${lit ? ' is-lit' : ''}`} style={style}>

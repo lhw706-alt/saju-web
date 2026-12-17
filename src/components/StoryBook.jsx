@@ -8,6 +8,7 @@ import { BOOK_PART_IDS } from '../lib/topics.js';
 import { ELEMENT_KO } from '../lib/saju.js';
 import { localParts, rememberPart, serverParts } from '../lib/history.js';
 import Markdown from './Markdown.jsx';
+import Writing from './Writing.jsx';
 import { Link, useLocation } from 'react-router-dom';
 import { trackEvent } from '../lib/analytics.js';
 import { streamReading } from '../lib/stream.js';
@@ -117,10 +118,7 @@ function Chapter({ id, input, member, n, title }) {
     <section className="sbook-ch">
       {title && <ChapterHead n={n} title={title} />}
       {st.status === 'loading' && !st.text && (
-        <div className="loading">
-          <span className="moon-spin" aria-hidden="true" />
-          {n}장을 쓰고 있어요…
-        </div>
+        <Writing text={`${n}장을 쓰고 있어요`} sub="한 장을 끝까지 다 쓴 뒤 한 번에 펼쳐 드려요. 1~2분쯤 걸려요." />
       )}
       {st.text && <Markdown text={withName(st.text)} />}
       {st.status === 'loading' && st.text && <span className="cursor" aria-hidden="true" />}
