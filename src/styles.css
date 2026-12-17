@@ -5689,3 +5689,17 @@ html:has(.dtalk), body:has(.dtalk) { background: #0d0c0b; }
 /* 다른 어두운 풀이 화면(맛보기·결과·풀이 책·이름 궁합)도 키보드가 떠 화면이 밀릴 때 흰 바탕이 보이지 않게 (2026-12-12 사용자 지시 — 모든 도사 일괄) */
 html:has(.srep), html:has(.nm.is-dark), html:has(.dp-dk) { background: #0d0c0b; }
 body:has(.dp-dk) { background: #0d0c0b; }
+
+/* 풀이 오류·끊김 안내 칸 — 어두운 풀이 화면(2026-12-17 사용자 지시: 회색 판에 글자가 붙고 버튼이 갈색 덩어리로 보였음) */
+.srep .notice, .dk .notice, .theme-night .notice {
+  display: block; margin: 16px 0 0; padding: 16px 18px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.86); font-size: 15px; line-height: 1.6; word-break: keep-all;
+}
+.srep .notice p, .dk .notice p, .theme-night .notice p { margin: 0 0 12px; color: inherit; font-size: inherit; }
+.srep .notice p:last-child, .dk .notice p:last-child, .theme-night .notice p:last-child { margin-bottom: 0; }
+.srep .notice .btn-ghost, .dk .notice .btn-ghost, .theme-night .notice .btn-ghost {
+  height: 42px; padding: 0 20px; border-radius: 999px; background: transparent; color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3); font-family: var(--sans);
+}
+.srep .notice .btn-ghost:hover, .dk .notice .btn-ghost:hover, .theme-night .notice .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.5); }
