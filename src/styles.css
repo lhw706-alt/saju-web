@@ -5235,11 +5235,12 @@ html[data-typing] { scroll-padding-top: 120px; scroll-padding-bottom: 24px; }
 
 /* 결제 칸 가격 상자 (2026-12-06 사용자 지시 — 혜택이 크게 보이는 결제 칸, 사주천문 디자인: 먹 바탕 · 도사 색 테두리 · 낙관 붉은색 할인율)
    할인 표시는 products.js SALE.start 이후에만(is-sale). 그 전엔 이름 + 가격 한 줄 */
-.poff { --poff-seal: color-mix(in srgb, var(--seal, #b3261e) 55%, #fff); margin: 18px 0 4px; text-align: left; }
+.poff { --poff-seal: color-mix(in srgb, var(--seal, #b3261e) 55%, #fff); margin: 18px 0 4px; text-align: left; font-family: var(--sans); }
+.poff * { font-family: inherit; } /* 2026-12-17 사용자 지시: 가격 상자 글자는 모든 화면에서 Pretendard JP */
 .poff-h { margin: 0 0 12px; }
 .poff-eyebrow { margin: 0 0 4px !important; font-size: 13px !important; color: var(--poff-seal) !important; letter-spacing: 0.02em; }
 .poff-eyebrow span { color: rgba(255, 255, 255, 0.6); }
-.poff-save { margin: 0 !important; font-family: var(--serif); font-size: 21px !important; line-height: 1.35; color: #fff !important; }
+.poff-save { margin: 0 !important; font-size: 21px !important; line-height: 1.35; color: #fff !important; }
 .poff-save b { font-weight: 600; color: var(--poff-seal); }
 .poff-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 16px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--t0, #b3261e) 18%, rgba(0, 0, 0, 0.35)), rgba(0, 0, 0, 0.3));

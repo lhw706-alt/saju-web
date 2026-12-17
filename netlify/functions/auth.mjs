@@ -1057,7 +1057,15 @@ export default async (req, context) => {
       const tel = guestTel || (TEL_RE.test(me.phone || '') ? me.phone : '01000000000');
       const edi = ediDate();
       const amt = String(order.won);
-      const vat = Math.round(order.won / 11); // 디지털 콘텐츠는 과세 — MID 가 '부가세 직접계산'이면 Amt = TaxAmt + VatAmt + TaxFreeAmt 가 맞아야 함(2026-11-19 [1614])
+      // 부가세: MID 설정에 따라 다름(매뉴얼 module.do #vat_index·faq.do W055)
+      //  - 직접계산 MID: Amt = TaxAmt + VatAmt + TaxFreeAmt, VatAmt = floor(Amt − Amt/1.1)(절사) — 안 보내면 [1614]
+      //  - 자동계산 MID: Amt 만 — 세 값을 보내면 [W055](2026-12-17 운영 MID 에서 남)
+      //  환경 변수 SMARTRO_VAT = auto | direct, 없으면 REAL = auto(운영 MID), STG = direct(테스트 MID)
+      const vatMode = ['auto', 'direct'].includes(String(process.env.SMARTRO_VAT || '').toLowerCase())
+        ? String(process.env.SMARTRO_VAT).toLowerCase()
+        : sm.mode === 'REAL' ? 'auto' : 'direct';
+      const vat = Math.floor(order.won - order.won / 1.1);
+      const vatFields = vatMode === 'direct' ? { VatAmt: String(vat), TaxAmt: String(order.won - vat), TaxFreeAmt: '0' } : {};
       return json({
         mode: sm.mode,
         orderId,
@@ -1077,9 +1085,7 @@ export default async (req, context) => {
           ShowEasyPay: 'Y',
           EdiDate: edi,
           EncryptData: encryptData(edi, sm.mid, amt, sm.key),
-          VatAmt: String(vat),
-          TaxAmt: String(order.won - vat),
-          TaxFreeAmt: '0',
+          ...vatFields,
         },
       }, 200, setCk);
     }
