@@ -8,6 +8,8 @@ import { isApp } from './app.js';
 
 export const META_PIXEL_ID = '2773598006430378';
 export const KAKAO_PIXEL_ID = '';
+// 2026-12-17: GA4 를 Google Ads 와 연결(측정항목·잠재고객 가져오기 = 리마케팅) — 픽셀 코드는 따로 없고 GA4 태그가 그대로 씀. 연결을 끊으면 false.
+export const GOOGLE_ADS_LINKED = true;
 export const adPixelsOn = () => Boolean(META_PIXEL_ID || KAKAO_PIXEL_ID);
 
 // 픽셀을 켜지 않는 화면: 관리자, 비밀번호 재설정(주소에 토큰), 궁합 초대 링크(주소에 토큰)

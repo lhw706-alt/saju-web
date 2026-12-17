@@ -2,6 +2,9 @@
 // GA4 측정 ID(G-로 시작)를 넣으면 활성화된다. 비어 있으면 아무것도 전송하지 않는다.
 // 주의: 생년월일·시각·성별·출생지 등 입력값은 이벤트에 절대 넣지 않는다 (주소에도 없음 — sessionStorage 에만 있음).
 export const GA_MEASUREMENT_ID = 'G-6029Q0DB8F';
+// Google Ads 구매 전환(2026-12-17) — 결제 완료 때 금액·주문번호를 보냄. 끊으려면 빈 값.
+export const GOOGLE_ADS_ID = 'AW-18640446350';
+const GOOGLE_ADS_PURCHASE = 'AW-18640446350/r5fbCKuUt84dEI7HurhF';
 import { adPage, adEvent } from './adPixels.js';
 // 메타 픽셀로도 보내는 일 (2026-12-04): 맛보기·풀이를 끝까지 봄 = ViewContent(화면마다 한 번), 가입 = CompleteRegistration
 const adViewed = new Set();
@@ -36,6 +39,7 @@ export function initAnalytics() {
   const resetPage = window.location.pathname.startsWith('/reset');
   if (resetPage) window.gtag('config', GA_MEASUREMENT_ID, { page_location: `${window.location.origin}/reset` });
   else window.gtag('config', GA_MEASUREMENT_ID);
+  if (GOOGLE_ADS_ID && !resetPage) window.gtag('config', GOOGLE_ADS_ID);
 }
 
 export function trackEvent(name, params = {}) {
@@ -218,5 +222,6 @@ export async function trackPurchase(orderId) {
   adEvent('Purchase', { currency: 'KRW', value: o.won, content_ids: [o.item || ''], content_type: 'product', num_items: 1 }, o.id);
   if (typeof window.gtag === 'function') {
     window.gtag('event', 'purchase', { transaction_id: o.id, currency: 'KRW', value: o.won, items: [gaItem(o)] });
+    if (GOOGLE_ADS_ID) window.gtag('event', 'conversion', { send_to: GOOGLE_ADS_PURCHASE, value: o.won, currency: 'KRW', transaction_id: o.id });
   }
 }
