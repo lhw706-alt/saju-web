@@ -7,6 +7,7 @@ import { myName } from '../lib/callName.js';
 import { iljooInfo, STEM_INFO, BRANCH_INFO } from '../lib/iljoo.js';
 import { useEffect, useRef, useState, Fragment } from 'react';
 import { createPortal } from 'react-dom';
+import { useOutletContext } from 'react-router-dom';
 import { portraitSrc } from '../lib/dosas.js';
 import DosaFace from './DosaFace.jsx';
 import RefundNote from './RefundNote.jsx';
@@ -425,12 +426,13 @@ export function PayPackage({ dosa, item, eyebrow, title, lead, chapters, perChar
 
 // 다 열린 뒤: PDF 로 저장 (인쇄 — styles.css '평생 사주 PDF')
 export function SaveRow({ label = 'PDF 책으로 저장' }) {
+  const member = !!(useOutletContext() || {}).auth?.user; // 비회원은 마이페이지가 없음 (2026-12-17)
   return (
     <div className="lfv-save no-print">
       <button type="button" onClick={() => window.print()}>
         {label}
       </button>
-      <p>모든 장이 나온 뒤 저장 창에서 ‘PDF로 저장’을 골라 주세요. 마이페이지 › 풀이 기록에도 남아요.</p>
+      <p>모든 장이 나온 뒤 저장 창에서 ‘PDF로 저장’을 골라 주세요. {member ? '마이페이지 › 풀이 기록에도 남아요.' : '비회원 결제 풀이는 마이페이지에 남지 않으니 PDF로 꼭 저장해 두세요.'}</p>
     </div>
   );
 }

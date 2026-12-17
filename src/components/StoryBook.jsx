@@ -74,7 +74,7 @@ export function BookActions({ item, link, member }) {
         )}
       </div>
       )}
-      <p>{onMy ? '' : '모든 장이 나온 뒤 '}저장 창에서 ‘PDF로 저장’을 골라 주세요. {member === false ? '비회원 결제 풀이는 이 브라우저에서 결제일부터 30일 동안 다시 볼 수 있으니 PDF로 꼭 저장해 두세요.' : '이 책은 마이페이지 › 풀이 기록에 남아요.'}</p>
+      <p>{onMy ? '' : '모든 장이 나온 뒤 '}저장 창에서 ‘PDF로 저장’을 골라 주세요. {member === false ? '비회원 결제 풀이는 마이페이지에 남지 않으니 PDF로 꼭 저장해 두세요.' : '이 책은 마이페이지 › 풀이 기록에 남아요.'}</p>
       <ReviewForm item={item} />
     </div>
   );
