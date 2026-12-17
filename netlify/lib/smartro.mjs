@@ -25,8 +25,8 @@ const hostOf = (req) => {
   }
 };
 // 2026-12-10 사용자 지시: 실결제 MID 를 받아 '오픈'이라고 할 때까지 실제 사이트에선 결제 버튼 = '결제 준비 중'(환경 변수와 상관없이).
-// 오픈할 때 false 로.
-export const PAY_HOLD = true;
+// 2026-12-17 사용자 '오픈' — 운영 MID·상점키·SMARTRO_MODE=REAL·PAY_LIVE=1 을 Production 에 넣고 풂. 다시 막으려면 true.
+export const PAY_HOLD = false;
 
 export function payOn(req) {
   const e = smartroEnv();
