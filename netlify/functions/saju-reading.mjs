@@ -373,7 +373,8 @@ ${topic.format || TOPIC_FORMAT}`);
         if (stop === 'end_turn') await hit('gen', topic.id); // 관리자 통계: 끝까지 받은 풀이 수
         if (stop === 'end_turn') await logView(req, context, { topic: topic.id, item: topic.paid || '', paid: !!(topic.paid && !topic.preview) }); // 사주 본 기록
         if (deliverKey && stop === 'end_turn' && full.trim()) await markDelivered(deliverKey, topic.id);
-        else await hit('gen_fail', `${topic.id}:${stop}`);
+        // 2026-12-19: 예전엔 위 줄의 else 라 결제 표시가 없는 풀이(무료·맛보기·고민)는 잘 끝나도 '끊긴 풀이 end_turn' 으로 셌음
+        if (stop !== 'end_turn' || !full.trim()) await hit('gen_fail', `${topic.id}:${stop === 'end_turn' ? 'empty' : stop}`);
         if (stop === 'refusal') send('\n\n[[END:refusal]]');
         else if (stop === 'max_tokens') send('\n\n[[END:truncated]]');
       } catch (error) {

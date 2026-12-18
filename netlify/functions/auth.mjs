@@ -100,6 +100,8 @@ function personText(i) {
   const g = i.gender === 'female' ? '여' : i.gender === 'male' ? '남' : '';
   return [`${cal} ${i.year}.${i.month}.${i.day} ${time}`, g, CITY_NAME[i.city] || ''].filter(Boolean).join(' · ');
 }
+// 관리자 대시보드 결제 집계 시작 시각 (2026-12-19 00:10 KST — 이 전 결제는 운영자 시험이라 대시보드 숫자에서 뺌)
+const STATS_PAY_FROM = Date.parse('2026-12-19T00:10:00+09:00');
 // 회원별 결제 합계·본 풀이 수 — 주문(orders SC…)을 모두 읽고, 풀이 기억(history)은 키만 셈
 async function memberTotals() {
   const out = {};
@@ -1619,7 +1621,8 @@ export default async (req, context) => {
     };
     const ost = ordersStore();
     const { blobs: ob } = await ost.list();
-    const ords = (await Promise.all(ob.map((b) => b.key).filter((k) => k.startsWith('SC')).map((id) => ost.get(id, { type: 'json' }).catch(() => null)))).filter(Boolean);
+    // 대시보드 결제 숫자는 STATS_PAY_FROM 뒤 주문만 (2026-12-19 사용자 지시 — 그 전은 운영자 시험 결제). 주문 원본은 5년 보관이라 지우지 않음
+    const ords = (await Promise.all(ob.map((b) => b.key).filter((k) => k.startsWith('SC')).map((id) => ost.get(id, { type: 'json' }).catch(() => null)))).filter((o) => o && Date.parse(o.approvedAt || o.createdAt || 0) >= STATS_PAY_FROM);
     const paid = ords.filter((o) => o.status === 'done' && !o.refundedAt);
     const orders = {
       paid: paid.length,
@@ -1630,7 +1633,7 @@ export default async (req, context) => {
     };
     const inqs = await listInquiries().catch(() => []);
     const rv = await getStore({ name: 'reviews', consistency: 'strong' }).list({ prefix: 'v/' }).catch(() => ({ blobs: [] }));
-    return json({ today: dayList[0], days: daily, members, orders, inquiries: { total: inqs.length, waiting: inqs.filter((q) => !q.answer).length }, reviews: (rv.blobs || []).length });
+    return json({ today: dayList[0], days: daily, members, orders: { ...orders, from: new Date(STATS_PAY_FROM).toISOString() }, inquiries: { total: inqs.length, waiting: inqs.filter((q) => !q.answer).length }, reviews: (rv.blobs || []).length });
   }
 
   if (path === '/api/admin/credit' || path.startsWith('/api/admin/wallet')) return json({ error: '금전 기능은 없어졌어요. 주문 탭을 써 주세요.' }, 410);

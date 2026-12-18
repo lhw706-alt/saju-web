@@ -90,6 +90,9 @@ function DayBars({ title, data, unit = '' }) {
 }
 
 // 순위 표 (이름 · 막대 · 숫자)
+// 끊긴 풀이 이유를 쉬운 말로 (2026-12-19) — end_turn 은 12-19 전 집계 오류(잘 끝난 풀이를 끊김으로 셌음)
+const FAIL_WHY = { end_turn: '정상 끝(예전 집계 오류)', auth: 'API 키 오류', timeout: '시간 초과', busy: '사용량 많음', max_tokens: '길이 초과', refusal: '답 거절', empty: '빈 글', unknown: '알 수 없음' };
+
 function RankTable({ title, rows, nameOf = (x) => x, unit = '', empty = '아직 기록이 없어요.' }) {
   const max = Math.max(1, ...rows.map((r) => r[1]));
   return (
@@ -102,7 +105,7 @@ function RankTable({ title, rows, nameOf = (x) => x, unit = '', empty = '아직 
           <tbody>
             {rows.map(([k, v]) => (
               <tr key={k}>
-                <th scope="row">{nameOf(k)}</th>
+                <th scope="row" title={nameOf(k)}>{nameOf(k)}</th>
                 <td className="adb-rank-bar">
                   <i style={{ width: `${(v / max) * 100}%` }} />
                 </td>
@@ -219,7 +222,7 @@ export default function AdminDashboard({ pw }) {
         <div className="adb-kpi"><span>7일 안에 로그인</span><b>{n0(data.members.active7)}</b><small>마지막 로그인 기준</small></div>
         <div className="adb-kpi"><span>휴대폰 인증 · 내 사주 등록</span><b>{n0(data.members.phone)} · {n0(data.members.birth)}</b><small>회원 수</small></div>
         <div className="adb-kpi"><span>문의 답변 대기</span><b>{n0(data.inquiries.waiting)}</b><small>전체 {n0(data.inquiries.total)} · 공개 후기 {n0(data.reviews)}</small></div>
-        <div className="adb-kpi"><span>누적 결제</span><b>{n0(data.orders.paid)}건</b><small>{n0(data.orders.won)}원 · 환불 {n0(data.orders.refunded)}건</small></div>
+        <div className="adb-kpi"><span>누적 결제</span><b>{n0(data.orders.paid)}건</b><small>{n0(data.orders.won)}원 · 환불 {n0(data.orders.refunded)}건{data.orders.from ? ' · 12월 19일부터' : ''}</small></div>
       </div>
 
       {range > 1 && (
@@ -299,7 +302,7 @@ export default function AdminDashboard({ pw }) {
         <RankTable title="풀이 비용(어림)" rows={v.cost.slice(0, 15)} nameOf={itemName} unit="원" />
         <RankTable title="도사 대화 열기" rows={rank(ev.dosa_talk_open)} nameOf={(k) => dosaById(k)?.name || k} />
         <RankTable title="공유 · 저장" rows={rank({ ...Object.fromEntries(Object.entries(ev.result_share || {}).map(([k, n]) => [`공유 ${k === '-' ? '' : itemName(k)}`, n])), 'PDF 저장': total(ev.book_pdf), '카카오톡으로 책 보내기': total(ev.book_kakao), '공유 링크 열림': total(ev.shared_open) })} />
-        <RankTable title="끊긴 풀이(이유)" rows={rank(ev.gen_fail)} nameOf={(k) => { const [t, why] = k.split(':'); return `${itemName(t)} · ${why}`; }} empty="끊긴 풀이가 없어요." />
+        <RankTable title="끊긴 풀이(이유)" rows={rank(ev.gen_fail)} nameOf={(k) => { const [t, why] = k.split(':'); return `${FAIL_WHY[why] || (why?.startsWith('api_') ? `API 오류 ${why.slice(4)}` : why)} · ${itemName(t)}`; }} empty="끊긴 풀이가 없어요." />
       </div>
     </div>
   );
