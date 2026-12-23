@@ -45,19 +45,22 @@ const priced = (list, sale, rest) => ({
     return list;
   },
 });
-export const BOOK_WON = (chapters) => (chapters >= 5 ? 9900 : 9900); // 출시 기념가 (2026-12-10 사용자 지시: 5장 13,900→9,900 · 4장 11,900→9,900)
-const BOOK_LIST = (chapters) => (chapters >= 5 ? 29000 : 25000); // 정가
+// 2026-12-23 사용자 지시 '결제가 너무 없어 반값으로': 출시 기념가를 반으로 내리고 끝자리 900 으로 내림(최소 1,900원),
+// 정가는 할인율이 예전과 같게 다시 맞춤 — 평생 10,900→4,900(54%) · 신년 10,900→4,900(65%) · 궁합 5,900→2,900(54%)
+// · 책 5장 9,900→4,900(65%) · 책 4장 9,900→4,900(60%) · 타로 한 장 1,900 그대로(34%) · 세 장 3,900→1,900(33%)
+export const BOOK_WON = (chapters) => (chapters >= 5 ? 4900 : 4900); // 출시 기념가
+const BOOK_LIST = (chapters) => (chapters >= 5 ? 14000 : 12500); // 정가 (예전 29,000 · 25,000)
 export const PRODUCTS = {
-  life: priced(24000, 10900, { label: '평생 사주 리포트', short: '평생 사주', once: true }),
-  newyearMonth: priced(32000, 10900, { label: '신년운세 (한 해 흐름 + 분야·분기별 상세)', short: '신년운세', once: true }),
-  match: priced(12900, 5900, { label: '사주 궁합 리포트', short: '사주 궁합', once: true }),
+  life: priced(10800, 4900, { label: '평생 사주 리포트', short: '평생 사주', once: true }),
+  newyearMonth: priced(14000, 4900, { label: '신년운세 (한 해 흐름 + 분야·분기별 상세)', short: '신년운세', once: true }),
+  match: priced(6400, 2900, { label: '사주 궁합 리포트', short: '사주 궁합', once: true }),
   // 이야기 맛보기 뒤 전체 풀이 책 — 장 수(5장/4장)로 가격
   love: priced(BOOK_LIST(5), BOOK_WON(5), { label: '연애 사주 풀이 책', short: '연애 사주', once: true }),
   reunion: priced(BOOK_LIST(4), BOOK_WON(4), { label: '재회 사주 풀이 책', short: '재회 사주', once: true }),
   ...Object.fromEntries(Object.entries(STORY_DOMAINS).map(([id, c]) => { const n = c.chapters?.length || 5; return [id, priced(BOOK_LIST(n), BOOK_WON(n), { label: `${c.title} 풀이 책`, short: c.title, once: true })]; })),
   // 타로는 토큰이 아주 적어 비례값(700~1,000원)보다 결제 수수료·최소 금액을 생각해 바닥값
   tarot1: priced(2900, 1900, { label: '타로 한 장', short: '타로 한 장', ticket: true }),
-  tarot3: priced(5900, 3900, { label: '타로 세 장 펼침', short: '타로 세 장', ticket: true }),
+  tarot3: priced(2850, 1900, { label: '타로 세 장 펼침', short: '타로 세 장', ticket: true }),
 };
 // 결제 칸에는 늘 실제 가격. 결제가 켜졌는지(스마트로 키)는 서버 /api/pay/config — 화면은 src/lib/pay.js payOn() 으로 물음.
 // 꺼져 있으면 버튼을 눌렀을 때 '결제 준비 중' (2026-12-03 사용자 지시 그대로)
