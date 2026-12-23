@@ -72,7 +72,7 @@ export default async (req, context) => {
   const price = PRODUCTS[itemId];
   const member = sessionOf(req);
   const buyer = buyerOf(req); // 회원번호 또는 비회원 결제 번호(2026-12-06)
-  // 2026-12-03 사용자 지시: 타로도 유료(한 장 1,900 · 세 장 1,900 — 2026-12-23 반값) — 결제(페이업) 전까지 풀이는 '결제 준비 중'
+  // 2026-12-03 사용자 지시: 타로도 유료(한 장 1,900 · 세 장 2,900 — 2026-12-23) — 결제(페이업) 전까지 풀이는 '결제 준비 중'
   const freePass = member ? await freeUser(member.sub) : false; // 관리자가 고른 무료 이용 회원 (2026-12-05)
   if (!payOn(req) && !freePass && process.env.PAID_OPEN !== '1') return json({ error: '결제 준비 중이에요. 곧 열어 드릴게요.', reason: 'pay_ready', won: price.won }, 402);
   // 2026-12-03 사용자 지시: 무료인 동안은 비회원도 풀이까지. 비용 때문에 비회원은 같은 IP 하루 GUEST_DAILY 번까지(KST)
